@@ -65,9 +65,12 @@
   { const _m=mainMenu; mainMenu=function(){ const r=_m.apply(this,arguments); try{ if(checkReqNations().length&&menuScreen==='hangar') renderHangar(); }catch(e){ console.warn('naciones',e); } return r; }; }
   // antiaéreos que se sacaron del juego (aaRefund, 08-progresion.js): se avisa una vez en el menú lo que se devolvió
   { const _m=mainMenu; mainMenu=function(){ const r=_m.apply(this,arguments);
-      try{ aaRefund(); const M=PROG&&PROG.aaMsg; if(M&&M.length){ const tot=M.reduce((a,x)=>a+x[1],0); delete PROG.aaMsg; saveProg();
-        setTimeout(()=>banner((window.LANG==='en')?'Anti-aircraft vehicles coming back soon':'El antiaéreo va a volver próximamente',
-          ((window.LANG==='en')?`We refunded your ${tot.toLocaleString('en-US')} Yaguaretés (${M.map(x=>x[0]).join(', ')}).`:`Te devolvemos tus ${tot.toLocaleString('es-AR')} Yaguaretés (${M.map(x=>x[0]).join(', ')}).`),7),1500); } }
+      try{ aaRefund(); const M=PROG&&PROG.aaMsg; if(M&&M.length){ const E=window.LANG==='en', loc=E?'en-US':'es-AR', yp=M.reduce((a,x)=>a+(x.yp||0),0);
+        delete PROG.aaMsg; saveProg(); const txt=[];
+        if(yp) txt.push(E?`We refunded your ${yp.toLocaleString(loc)} Yaguaretés.`:`Te devolvemos tus ${yp.toLocaleString(loc)} Yaguaretés.`);
+        for(const x of M) if(x.rp){ const t=x.to&&VEH[x.to]?VEH[x.to].label:''; const dn=(x.done||[]).filter(k=>VEH[k]).map(k=>VEH[k].label).join(', ');
+          txt.push((E?`The ${x.rp.toLocaleString(loc)} RP from the ${x.l} go to ${t||'your next tank'}.`:`Los ${x.rp.toLocaleString(loc)} PI del ${x.l} pasan al ${t||'siguiente tanque'}.`)+(dn?(E?` Researched: ${dn}.`:` Ya investigado: ${dn}.`):'')); }
+        setTimeout(()=>banner(E?'Anti-aircraft vehicles coming back soon':'El antiaéreo va a volver próximamente',txt.join(' '),8),1500); } }
       catch(e){ console.warn('antiaéreos',e); }
       return r; }; }
   // hangar: 🔒 en las naciones con requisito y el botón de jugar dice qué falta

@@ -84,14 +84,22 @@ function giveReserves(){ if(!PROG||PROG.train) return;
     // requisitos; si en la puerta de entrada no hay, el de BR más alto del rango anterior que no pase al primero (EE. UU.: M2A4).
     { const ok2=k=>k!==T[0]&&!VEH[k].aa&&!VEH[k].req, b0=VEH[T[0]].br;
       const k2=T.find(k=>ok2(k)&&VEH[k].br<=b0+.3)||vehTreeE(n,RANK_ENTRY-1).filter(k=>ok2(k)&&VEH[k].br<=b0).pop(); if(k2){ PROG.unlocked[k2]=1; PROG.owned[k2]=1; if(!G.includes(k2)&&G.length<3) G.push(k2); } } } }
-// Antiaéreos fuera del juego (AA_OFF en gm3-datos.js, 29/11/2026): al que tenía uno comprado se le saca y se le devuelven los Yaguaretés
-// una sola vez (PROG.aaDev; si la nube lo vuelve a traer, solo se saca). El aviso sale en el menú (PROG.aaMsg, brasil.js).
-function aaRefund(){ if(!PROG||typeof AA_GONE==='undefined') return;
-  for(const k in AA_GONE){ if(!PROG.owned[k]&&!PROG.unlocked[k]) continue; const had=PROG.owned[k]; delete PROG.owned[k]; delete PROG.unlocked[k];
-    for(const n in PROG.garage||{}){ const G=PROG.garage[n], i=G.indexOf(k); if(i>=0) G.splice(i,1); }
-    PROG.aaDev=PROG.aaDev||{}; if(!had||PROG.aaDev[k]) continue;
-    VEH[k]=AA_GONE[k]; const c=ypCost(k); delete VEH[k]; PROG.yp=(PROG.yp||0)+c; PROG.aaDev[k]=c; (PROG.aaMsg=PROG.aaMsg||[]).push([AA_GONE[k].label,c]); }
-  if(PROG.aaMsg) try{ localStorage.setItem(PROG_KEY,JSON.stringify(PROG)); }catch(e){} }
+// Antiaéreos fuera del juego (AA_OFF en gm3-datos.js, 29/11/2026, pedido de Sebastián): al que tenía uno se le saca; una sola vez por
+// antiaéreo se le devuelven los Yaguaretés si lo había comprado (PROG.aaDev) y los PI que gastó en investigarlo (todo si lo terminó, lo que
+// llevaba si estaba a medias) pasan al siguiente tanque de esa nación con addRP (PROG.aaRP). Si la nube lo vuelve a traer, solo se saca.
+// El aviso sale en el menú (PROG.aaMsg, brasil.js).
+function aaRefund(){ if(!PROG||typeof AA_GONE==='undefined') return; let any=0;
+  PROG.aaDev=PROG.aaDev||{}; PROG.aaRP=PROG.aaRP||{}; PROG.rp=PROG.rp||{};
+  for(const k in AA_GONE){ const V=AA_GONE[k], n=V.nation, own=!!PROG.owned[k], done=!!PROG.unlocked[k]||!!PROG.aaDev[k], part=PROG.rp[k]||0;
+    if(!own&&!PROG.unlocked[k]&&!part&&!(PROG.aaDev[k]&&!PROG.aaRP[k])) continue;
+    delete PROG.owned[k]; delete PROG.unlocked[k]; delete PROG.rp[k]; if(PROG.target[n]===k) delete PROG.target[n];
+    for(const g in PROG.garage||{}){ const G=PROG.garage[g], x=G.indexOf(k); if(x>=0) G.splice(x,1); }
+    VEH[k]=V; const yc=ypCost(k), rc=rpCost(k); delete VEH[k];
+    const yp=own&&!PROG.aaDev[k]?yc:0, rp=PROG.aaRP[k]?0:(done?rc:part);
+    if(yp){ PROG.yp=(PROG.yp||0)+yp; PROG.aaDev[k]=yp; }
+    let to=[], first=''; if(rp){ PROG.aaRP[k]=rp; first=nextResearch(n)||''; to=addRP(n,rp); }
+    if(yp||rp){ any=1; (PROG.aaMsg=PROG.aaMsg||[]).push({l:V.label,yp,rp,n,to:first,done:to}); } }
+  if(any) try{ localStorage.setItem(PROG_KEY,JSON.stringify(PROG)); }catch(e){} }
 // Época en la que se juega con una nación: la del tanque de BR más alto del garaje (pone el mapa, las reglas y la sala)
 function lineEra(n){ const G=PROG&&n?garageOf(n):[]; if(!G.length) return RANK_ENTRY; const k=G.reduce((a,b)=>VEH[b].br>VEH[a].br?b:a); return eraOf(k); }
 function syncLineEra(n){ const e=lineEra(n); if(eraReady(e)&&e!==curEra){ curEra=e; applyEraNations(e); } return curEra; }

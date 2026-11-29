@@ -6,6 +6,13 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-11-29',fecha:'29/11/2026',
+     es:['Ahora tenés 2 tanques de reserva en cada nación, los dos de BR bajo: si te destruyen el primero, podés volver a salir con el otro. Los jugadores nuevos los reciben al terminar el entrenamiento.',
+         'Los antiaéreos autopropulsados (Wirbelwind, Ostwind, ZSU-37, M16, Crusader AA y Ta-Se) salen del juego por ahora: mientras estemos dedicados a la guerra en tierra no tienen mucho sentido. Van a volver próximamente.',
+         'Si habías comprado alguno, te devolvemos tus Yaguaretés. Y los PI que gastaste en investigarlo pasan al siguiente tanque de esa nación.'],
+     en:['You now get 2 reserve tanks in every nation, both low BR: if your first one is destroyed, you can go back in with the other. New players get them when they finish the training.',
+         'Self-propelled anti-aircraft vehicles (Wirbelwind, Ostwind, ZSU-37, M16, Crusader AA and Ta-Se) are out of the game for now: while we focus on ground warfare they don\'t make much sense. They\'ll be back soon.',
+         'If you had bought one, we refunded your Yaguaretés. And the RP you spent researching it go to that nation\'s next tank.']},
     {id:'2026-11-25',fecha:'25/11/2026',
      es:['Mejoras: en el garaje elegís qué investigar de cada tanque (lanzahumos, 2ª y 3ª munición, reparación rápida, munición mejorada, control de tiro). La experiencia del tanque va a la que elegiste.',
          'Despliegue nuevo: mapa grande para elegir la base, la munición con la que salís y la ficha del tanque al pasar el mouse.',
