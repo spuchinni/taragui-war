@@ -63,6 +63,13 @@
   window.checkReqNations=checkReqNations;
   { const _s=summary; summary=function(){ const r=_s.apply(this,arguments); setTimeout(()=>{ try{ checkReqNations(); }catch(e){ console.warn('naciones',e); } },2200); return r; }; }
   { const _m=mainMenu; mainMenu=function(){ const r=_m.apply(this,arguments); try{ if(checkReqNations().length&&menuScreen==='hangar') renderHangar(); }catch(e){ console.warn('naciones',e); } return r; }; }
+  // antiaéreos que se sacaron del juego (aaRefund, 08-progresion.js): se avisa una vez en el menú lo que se devolvió
+  { const _m=mainMenu; mainMenu=function(){ const r=_m.apply(this,arguments);
+      try{ aaRefund(); const M=PROG&&PROG.aaMsg; if(M&&M.length){ const tot=M.reduce((a,x)=>a+x[1],0); delete PROG.aaMsg; saveProg();
+        setTimeout(()=>banner((window.LANG==='en')?'Anti-aircraft vehicles coming back soon':'El antiaéreo va a volver próximamente',
+          ((window.LANG==='en')?`We refunded your ${tot.toLocaleString('en-US')} Yaguaretés (${M.map(x=>x[0]).join(', ')}).`:`Te devolvemos tus ${tot.toLocaleString('es-AR')} Yaguaretés (${M.map(x=>x[0]).join(', ')}).`),7),1500); } }
+      catch(e){ console.warn('antiaéreos',e); }
+      return r; }; }
   // hangar: 🔒 en las naciones con requisito y el botón de jugar dice qué falta
   { const _rh=renderHangar; renderHangar=function(){ const r=_rh.apply(this,arguments);
       try{ document.querySelectorAll('.hgN[data-n]').forEach(b=>{ const n=b.dataset.n; if(!natOpen(n)){ b.title=reqTxt(n); if(!b.querySelector('.lk')) b.insertAdjacentHTML('beforeend','<span class="lk" data-notr> 🔒</span>'); } });

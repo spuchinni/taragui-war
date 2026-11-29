@@ -63,7 +63,7 @@ let PROG_KEY='tw2_progress';
 function loadProg(){ try{ PROG=JSON.parse(localStorage.getItem(PROG_KEY)||'null'); }catch(e){ PROG=null; }
   { const cp=progLS(PROG_KEY+'#copia'); if(cp&&progBat(cp)>progBat(PROG&&PROG.v===PROG_V?PROG:null)+.5){ PROG=cp; PROG.recuperado=1; try{ localStorage.setItem(PROG_KEY,JSON.stringify(cp)); }catch(e){} } }   // se había pisado: vuelve la copia
   if(!PROG||PROG.v!==PROG_V){ for(const k of ['tw2_arranque','tw2_coach','tw2_elegido','tw2_menuFull','tw2_lFoe','tw2_lWeak','tw2_lMira','tw2_lCap']) try{ localStorage.removeItem(k); }catch(e){}   // progreso nuevo: el entrenamiento vuelve a salir
-    PROG={v:PROG_V,unlocked:{},owned:{},rp:{},target:{},yp:YP_START,garage:{},stats:{battles:0,wins:0},eraOpen:{1:1},camp:{},train:1,res2:1}; }   // res2: 2 tanques de reserva por nación (29/11/2026, solo progresos nuevos). train: entrenamiento (3 primeras batallas, rapida.js/primeras.js): sin tanques propios
+    PROG={v:PROG_V,unlocked:{},owned:{},rp:{},target:{},yp:YP_START,garage:{},stats:{battles:0,wins:0},eraOpen:{1:1},camp:{},train:1}; }   // train: entrenamiento (3 primeras batallas, rapida.js/primeras.js): sin tanques propios
   PROG.camp=PROG.camp||{}; PROG.owned=PROG.owned||{}; PROG.target=PROG.target||{};
   // cada nación arranca con el primer tanque de su línea en la puerta de entrada (rango III), investigado y comprado (los jugadores nuevos no:
   // reciben uno solo al terminar el entrenamiento; PROG.openN = naciones abiertas). Lo que ya tenías de otras épocas queda.
@@ -72,18 +72,26 @@ function loadProg(){ try{ PROG=JSON.parse(localStorage.getItem(PROG_KEY)||'null'
   // Desde la línea única ya no hay naciones que se abren por victorias (27/11/2026, pedido de Sebastián): se borra el candado viejo
   // (PROG.lockN/openN de rapida.js) y todas las naciones sin requisito quedan abiertas con su tanque de reserva.
   if(PROG.lockN||PROG.openN){ delete PROG.lockN; delete PROG.openN; }
-  giveReserves(); 
+  giveReserves(); aaRefund();
   syncEraOpen(); curEra=PROG.era&&PROG.eraOpen[PROG.era]?PROG.era:3; }
 // Tanque de reserva de cada nación (el primero de su puerta de entrada), investigado y comprado; las naciones con requisito dejan el suyo
 // investigado pero hay que comprarlo. Se llama al cargar el progreso y al terminar el entrenamiento.
 function giveReserves(){ if(!PROG||PROG.train) return;
   for(const n in NATIONS){ if(NATIONS[n].special||(NATIONS[n].abre&&!(PROG.reqN||[]).includes(n))) continue; const T=vehTreeE(n,RANK_ENTRY); if(!T.length) continue;
     PROG.unlocked[T[0]]=1; if(NATIONS[n].abre) continue; PROG.owned[T[0]]=1; const G=garRef(n); if(!G.length) G.push(T[0]);
-    // progresos nuevos (PROG.res2, 29/11/2026, pedido de Sebastián): un 2º tanque de reserva, así al perder el primero en la batalla se puede
-    // reaparecer. Tiene que ser de BR bajo como el primero (hasta +0,3; "no regalamos los de línea", p. ej. el M4A1), sin antiaéreos ni
+    // 2º tanque de reserva (29/11/2026, pedido de Sebastián; primero para los nuevos y después para todos), así al perder el primero en la
+    // batalla se puede reaparecer. Tiene que ser de BR bajo como el primero (hasta +0,3; "no regalamos los de línea", p. ej. el M4A1), sin antiaéreos ni
     // requisitos; si en la puerta de entrada no hay, el de BR más alto del rango anterior que no pase al primero (EE. UU.: M2A4).
-    if(PROG.res2){ const ok2=k=>k!==T[0]&&!VEH[k].aa&&!VEH[k].req, b0=VEH[T[0]].br;
+    { const ok2=k=>k!==T[0]&&!VEH[k].aa&&!VEH[k].req, b0=VEH[T[0]].br;
       const k2=T.find(k=>ok2(k)&&VEH[k].br<=b0+.3)||vehTreeE(n,RANK_ENTRY-1).filter(k=>ok2(k)&&VEH[k].br<=b0).pop(); if(k2){ PROG.unlocked[k2]=1; PROG.owned[k2]=1; if(!G.includes(k2)&&G.length<3) G.push(k2); } } } }
+// Antiaéreos fuera del juego (AA_OFF en gm3-datos.js, 29/11/2026): al que tenía uno comprado se le saca y se le devuelven los Yaguaretés
+// una sola vez (PROG.aaDev; si la nube lo vuelve a traer, solo se saca). El aviso sale en el menú (PROG.aaMsg, brasil.js).
+function aaRefund(){ if(!PROG||typeof AA_GONE==='undefined') return;
+  for(const k in AA_GONE){ if(!PROG.owned[k]&&!PROG.unlocked[k]) continue; const had=PROG.owned[k]; delete PROG.owned[k]; delete PROG.unlocked[k];
+    for(const n in PROG.garage||{}){ const G=PROG.garage[n], i=G.indexOf(k); if(i>=0) G.splice(i,1); }
+    PROG.aaDev=PROG.aaDev||{}; if(!had||PROG.aaDev[k]) continue;
+    VEH[k]=AA_GONE[k]; const c=ypCost(k); delete VEH[k]; PROG.yp=(PROG.yp||0)+c; PROG.aaDev[k]=c; (PROG.aaMsg=PROG.aaMsg||[]).push([AA_GONE[k].label,c]); }
+  if(PROG.aaMsg) try{ localStorage.setItem(PROG_KEY,JSON.stringify(PROG)); }catch(e){} }
 // Época en la que se juega con una nación: la del tanque de BR más alto del garaje (pone el mapa, las reglas y la sala)
 function lineEra(n){ const G=PROG&&n?garageOf(n):[]; if(!G.length) return RANK_ENTRY; const k=G.reduce((a,b)=>VEH[b].br>VEH[a].br?b:a); return eraOf(k); }
 function syncLineEra(n){ const e=lineEra(n); if(eraReady(e)&&e!==curEra){ curEra=e; applyEraNations(e); } return curEra; }
