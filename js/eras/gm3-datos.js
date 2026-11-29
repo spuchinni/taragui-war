@@ -509,6 +509,10 @@ Object.assign(AMMO_DEF,{
 const W2_AA=['wirbelwind','ostwind','zsu37','m16mgmc','crusaderaa','tase'];
 W2_KEYS.push(...W2_AA);
 for(const k of W2_AA){ FC[k]={crew:VEH[k].seats.length,autoL:1}; OPTIC[k]=[2,4]; }
+// Antiaéreos fuera del juego por ahora (29/11/2026, pedido de Sebastián: "todavía estamos dedicados a tierra", sin aviones no tienen sentido):
+// no se investigan, no se compran y los bots no los usan. Los datos quedan acá; para volver a activarlos, AA_OFF=false.
+const AA_OFF=true;
+if(AA_OFF) for(const k of W2_AA){ delete VEH[k]; const i=W2_KEYS.indexOf(k); if(i>=0) W2_KEYS.splice(i,1); }
 // Aumento real de cada mira (Tank Encyclopedia y manuales de época): TZF alemanas 2,5× (Panther/Tiger I tardío 2,5/5×, Tiger II 3/6×), Sfl.ZF de los cazacarros 5×,
 // soviéticas TMFD 2,5× y TSh 4×, M70 yanqui 3× y M71 de 5×/4×, británicas No. 30/33 1,9× y No. 50/43 3×
 Object.assign(OPTIC,{pz3j:[2.5],pz4f2:[2.5],pz4h:[2.5],stug3g:[5],panther:[2.5,5],tiger1:[2.5,5],tiger2:[3,6],jagdpanther:[5],pz38t:[2.5],
