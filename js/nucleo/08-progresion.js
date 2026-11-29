@@ -79,9 +79,11 @@ function loadProg(){ try{ PROG=JSON.parse(localStorage.getItem(PROG_KEY)||'null'
 function giveReserves(){ if(!PROG||PROG.train) return;
   for(const n in NATIONS){ if(NATIONS[n].special||(NATIONS[n].abre&&!(PROG.reqN||[]).includes(n))) continue; const T=vehTreeE(n,RANK_ENTRY); if(!T.length) continue;
     PROG.unlocked[T[0]]=1; if(NATIONS[n].abre) continue; PROG.owned[T[0]]=1; const G=garRef(n); if(!G.length) G.push(T[0]);
-    // progresos nuevos (PROG.res2, 29/11/2026, pedido de Sebastián): un 2º tanque de reserva, el siguiente de la línea que no sea antiaéreo,
-    // así al perder el primero en la batalla se puede reaparecer
-    if(PROG.res2){ const k2=T.find(k=>k!==T[0]&&!VEH[k].aa&&!VEH[k].req); if(k2){ PROG.unlocked[k2]=1; PROG.owned[k2]=1; if(!G.includes(k2)&&G.length<3) G.push(k2); } } } }
+    // progresos nuevos (PROG.res2, 29/11/2026, pedido de Sebastián): un 2º tanque de reserva, así al perder el primero en la batalla se puede
+    // reaparecer. Tiene que ser de BR bajo como el primero (hasta +0,3; "no regalamos los de línea", p. ej. el M4A1), sin antiaéreos ni
+    // requisitos; si en la puerta de entrada no hay, el de BR más alto del rango anterior que no pase al primero (EE. UU.: M2A4).
+    if(PROG.res2){ const ok2=k=>k!==T[0]&&!VEH[k].aa&&!VEH[k].req, b0=VEH[T[0]].br;
+      const k2=T.find(k=>ok2(k)&&VEH[k].br<=b0+.3)||vehTreeE(n,RANK_ENTRY-1).filter(k=>ok2(k)&&VEH[k].br<=b0).pop(); if(k2){ PROG.unlocked[k2]=1; PROG.owned[k2]=1; if(!G.includes(k2)&&G.length<3) G.push(k2); } } } }
 // Época en la que se juega con una nación: la del tanque de BR más alto del garaje (pone el mapa, las reglas y la sala)
 function lineEra(n){ const G=PROG&&n?garageOf(n):[]; if(!G.length) return RANK_ENTRY; const k=G.reduce((a,b)=>VEH[b].br>VEH[a].br?b:a); return eraOf(k); }
 function syncLineEra(n){ const e=lineEra(n); if(eraReady(e)&&e!==curEra){ curEra=e; applyEraNations(e); } return curEra; }
