@@ -100,9 +100,9 @@ Object.assign(VEH,{
       iw:{trW:.3,trH:.85,trF:.75,trR:.9,deck:1.45,glacis:.65,nW:4,wR:.3,bog:1,ret:2,tur:'cyl',tx:-.42,twinT:1,ins:'us'}}},
   m2a4:{nation:'us',era:2,year:1938,br:2.7,cls:'ligero',label:'M2A4',desc:'El M2 con una sola torre y el cañón de 37 mm M5: perfora más que el Panzer III. Blindaje de 25 mm. Lo heredó directamente el M3 Stuart.',
     maxF:kmh2(58),maxR:3,turn:.85,trav:1.0,reload:3.2,pen:46,hp:75,crewReal:4,seats:['driver','commander','gunner','mg1'],
-    armor:{hull:{front:25,side:25,rear:25,top:10},turret:{front:25,side:25,rear:25,top:10}},camo:['#5b5a3c','#4a4930','#2e2d1f'],camoMode:'flat',mgc:7.62,
-    m:{ww1:'iw',L:4.43,W:2.47,H:2.49,tz:-.1,tw:1.55,th:.85,tl:1.6,gl:1.6,gr:.035,
-      iw:{trW:.3,trH:.85,trF:.75,trR:.9,deck:1.5,glacis:.65,nW:4,wR:.3,bog:1,ret:2,tur:'oct',coax:1,ins:'us'}}},
+    armor:{hull:{front:25,side:25,rear:25,top:10},turret:{front:25,side:25,rear:25,top:10}},camo:['#4a4e2f','#3d4127','#2a2d1b'],camoMode:'flat',mgc:7.62,
+    m:{ww1:'iw',L:4.43,W:2.47,H:2.49,tz:.2,tw:1.38,th:.86,tl:1.45,gl:1.15,gr:.034,
+      iw:{trW:.3,trH:.85,trF:.75,trR:.9,deck:1.57,glacis:.55,nW:4,wR:.3,bog:1,ret:2,tur:'oct',coax:1,ins:'us',ref:'m2a4'}}},   // modelo en m2a4.js
   // ---- Cañones antitanque (solo los usa la IA) ----
   pak36:{nation:'de',era:2,static:1,uses:1,br:2,cls:'cañón',label:'37 mm Pak 36',desc:'El antitanque alemán: liviano y bajo, lo mueven dos hombres.',
     maxF:0,maxR:0,turn:.25,trav:.4,reload:3,pen:40,hp:45,arc:.5,crewReal:4,seats:['gunner','loader','commander','driver'],
