@@ -104,14 +104,14 @@ Object.assign(VEH,{
   // ---- Reino Unido ----
   matilda2:{nation:'uk',era:3,year:1940,br:3.3,cls:'pesado',label:'Matilda II',desc:'"La reina del desierto": 78 mm de blindaje fundido que ningún cañón italiano ni alemán de 1940 podía perforar. Lentísima y con el 2 libras de 40 mm, sin explosivo.',
     maxF:kmh2(24),maxR:1.6,turn:.55,trav:.6,reload:3.2,pen:64,hp:140,crewReal:4,seats:['driver','commander','gunner','loader'],
-    armor:{hull:{front:78,side:70,rear:55,top:20},turret:{front:75,side:75,rear:75,top:20}},camo:['#c2b48a','#7a8a8e','#5a5a4e'],camoMode:'flat',mgc:7.92,
-    m:{ww1:'w2',L:5.61,W:2.59,H:2.51,tz:.0,tw:1.6,th:.8,tl:1.9,gl:1.8,gr:.04,
-      w2:{trW:.42,trH:1.0,trF:1.0,trR:1.0,deck:1.65,glacis:.5,nW:10,wR:.16,bog:1,ret:0,skirt:.95,cover:1,tur:'cast',ins:'uk',coax:1,det:'uk',uk:'matilda'}}},
+    armor:{hull:{front:78,side:70,rear:55,top:20},turret:{front:75,side:75,rear:75,top:20}},camo:['#4a4c35','#3e402c','#2b2c1f'],camoMode:'flat',mgc:7.92,
+    m:{ww1:'w2',L:5.61,W:2.59,H:2.51,tz:.22,tw:1.5,th:.72,tl:1.75,gl:1.2,gr:.03,
+      w2:{trW:.36,trH:1.0,trF:1.0,trR:1.0,deck:1.45,glacis:.5,nW:10,wR:.16,bog:1,ret:0,skirt:.95,cover:1,tur:'cast',ins:'uk',coax:1,det:'uk',uk:'matilda',ref:'matilda'}}},   // modelo en matilda.js
   crusader3:{nation:'uk',era:3,year:1942,br:3.3,cls:'medio',label:'Crusader Mk III',desc:'Crucero rápido de Christie con el 6 libras de 57 mm: perfora a los Panzer III y IV de frente. En El Alamein encabezó las brigadas blindadas. Blindaje fino y poco confiable.',
     maxF:kmh2(42),maxR:3,turn:.8,trav:.9,reload:3.4,pen:87,hp:95,crewReal:3,seats:['driver','commander','gunner'],
-    armor:{hull:{front:51,side:28,rear:28,top:10},turret:{front:51,side:28,rear:28,top:10}},camo:['#c2b48a','#a89a72','#6e6a50'],camoMode:'flat',mgc:7.92,
-    m:{ww1:'w2',L:5.97,W:2.77,H:2.24,tz:.15,tw:1.9,th:.7,tl:1.9,gl:2.6,gr:.04,
-      w2:{trW:.38,trH:1.0,trF:.95,trR:.95,deck:1.45,glacis:.6,nW:5,wR:.4,chr:1,ret:0,tur:'pan',ins:'uk',coax:1,det:'uk',uk:'crusader'}}},
+    armor:{hull:{front:51,side:28,rear:28,top:10},turret:{front:51,side:28,rear:28,top:10}},camo:['#46492f','#3b3e29','#2a2c1d'],camoMode:'flat',mgc:7.92,
+    m:{ww1:'w2',L:5.97,W:2.77,H:2.24,tz:.42,tw:1.6,th:.62,tl:1.85,gl:1.5,gr:.035,
+      w2:{trW:.3,trH:1.0,trF:.95,trR:.95,deck:1.52,glacis:.6,nW:5,wR:.4,chr:1,ret:0,tur:'pan',ins:'uk',coax:1,det:'uk',uk:'crusader',ref:'crusader'}}},   // modelo en crusader.js
   cromwell:{nation:'uk',era:3,year:1944,br:4.0,cls:'medio',label:'Cromwell Mk V',desc:'El crucero más rápido de la guerra: 64 km/h con el motor Meteor (un Rolls-Royce Merlin de avión) y 75 mm. Su punto fuerte es flanquear; de frente no aguanta mucho.',
     maxF:kmh2(64),maxR:3.5,turn:.85,trav:.9,reload:3.6,pen:81,hp:115,crewReal:5,seats:['driver','commander','gunner','loader','mg1'],
     armor:{hull:{front:64,side:32,rear:32,top:20},turret:{front:76,side:63,rear:57,top:20}},camo:W2UK,camoMode:'flat',mgc:7.92,
@@ -125,13 +125,13 @@ Object.assign(VEH,{
   firefly:{nation:'uk',era:3,year:1944,br:5.0,cls:'medio',label:'Sherman Firefly VC',desc:'Un Sherman con el 17 libras metido a presión: el único aliado de 1944 que perforaba al Tiger y al Panther de frente. El tubo largo lo delataba: los alemanes le tiraban primero.',
     maxF:kmh2(40),maxR:2.8,turn:.7,trav:.8,reload:5.0,pen:163,hp:125,crewReal:4,seats:['driver','commander','gunner','loader'],
     armor:{hull:{front:90,side:38,rear:38,top:19},turret:{front:76,side:51,rear:51,top:25}},camo:W2UK,camoMode:'flat',mgc:7.62,
-    m:{ww1:'w2',L:5.89,W:2.62,H:2.74,tz:.0,tw:1.85,th:.85,tl:2.2,gl:4.4,gr:.05,
-      w2:{trW:.42,trH:.95,trF:.85,trR:.95,deck:1.85,glacis:1.15,lowF:.35,slope:.1,nW:6,wR:.26,bog:1,ret:3,nose:'sher',tur:'cast',bus:1,mb:1,ins:'uk',aa:1}}},
+    m:{ww1:'w2',L:6.06,W:2.62,H:2.74,tz:.1,tw:1.75,th:.75,tl:2.0,gl:3.9,gr:.05,
+      w2:{trW:.42,trH:.95,trF:.85,trR:.95,deck:1.85,glacis:1.15,lowF:.35,slope:.1,nW:6,wR:.26,bog:1,ret:3,nose:'sher',tur:'cast',bus:1,mb:1,ins:'uk',aa:1,ref:'ffvc'}}},   // modelo en shermanv.js
   // ---- Argentina ----
   nahuel:{nation:'ar',era:3,year:1943,br:3.7,cls:'medio',label:'Nahuel DL-43',desc:'El primer tanque argentino, diseñado por el coronel Alfredo Baisi y fabricado en el Arsenal Esteban de Luca en plena guerra, cuando nadie nos vendía blindados. 35 t, glacis de 80 mm a 55° (más que el del Sherman), torre fundida y el 75 mm Krupp 1909 de la artillería, de poca velocidad. Motor de avión Lorraine-Dietrich de 12 cilindros. Se hicieron 12.',
     maxF:kmh2(40),maxR:2.6,turn:.68,trav:.7,reload:4.0,pen:70,hp:130,crewReal:5,seats:['driver','commander','gunner','loader','mg1'],
-    armor:{hull:{front:139,side:58,rear:40,top:20},turret:{front:92,side:57,rear:55,top:20}},camo:['#6b6a48','#575638','#3d3c28'],camoMode:'flat',mgc:7.65,
-    m:{ww1:'w2',L:6.23,W:2.63,H:2.95,tz:-.15,tw:1.8,th:.95,tl:2.3,gl:2.25,gr:.05,
+    armor:{hull:{front:139,side:58,rear:40,top:20},turret:{front:92,side:57,rear:55,top:20}},camo:['#7b7e63','#686b52','#4b4d3b'],camoMode:'flat',mgc:7.65,
+    m:{ww1:'w2',L:6.23,W:2.63,H:2.95,tz:.2,tw:1.7,th:.92,tl:2.0,gl:1.3,gr:.062,
       w2:{trW:.42,trH:.95,trF:.9,trR:.95,deck:1.95,glacis:1.35,lowF:.55,slope:.24,sideH:.75,nW:6,wR:.27,tur:'cast',ins:'ar',insZ:.29,bmg:.38,coax:0,mant:'none',det:'nahuel'}}},
   // ---- Cañones antitanque (solo los usa la IA) ----
   pak40:{nation:'de',era:3,static:1,uses:1,br:3,cls:'cañón',label:'75 mm Pak 40',desc:'El antitanque alemán estándar desde 1942: perfora a cualquier T-34 o Sherman.',

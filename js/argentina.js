@@ -11,7 +11,9 @@
 (()=>{
   if(typeof copiaVeh!=='function') return;
   copiaVeh('sh_ar','m4a1','ar','ar',{label:'M4 Sherman (Argentina)',year:1947,
-    desc:'Sherman ex británicos que el IAPI compró en Bélgica entre 1946 y 1948; las fuentes no coinciden en cuántos (entre 360 y 450 contando los Firefly). Fueron la base de los regimientos de caballería blindada hasta el TAM. Modelo y números del M4A1.'});
+    desc:'Sherman ex británicos que el IAPI compró en Bélgica entre 1946 y 1948; las fuentes no coinciden en cuántos (entre 360 y 450 contando los Firefly). Fueron la base de los regimientos de caballería blindada hasta el TAM. Modelo del Sherman V (M4A4, casco soldado largo), números del M4A1.'});
+  // modelo del Sherman V (M4A4) en shermanv.js (07/12/2026, referencia "Sherman V (War Thunder)" de KojfDiscord)
+  if(VEH.sh_ar&&VEH.m4a4cn){ const B=VEH.m4a4cn.m; VEH.sh_ar.m=Object.assign({},B,{tz:.1,tw:1.75,th:.75,tl:2.0,gl:2.3,gr:.045,w2:Object.assign({},B.w2,{ins:'ar',ref:'sh5'})}); }
   copiaVeh('ff_ar','firefly','ar','ar',{label:'Sherman Firefly (Argentina)',year:1947,
     desc:'Llegaron en la misma compra: entre 120 y 250 Firefly con el cañón británico de 17 libras, según la fuente. En 1978 unos 120 se convirtieron en el Sherman Repotenciado con cañón de 105 mm. Mismos números que el Firefly.'});
 })();
