@@ -79,9 +79,9 @@ Object.assign(VEH,{
   // ---- Unión Soviética ----
   t26:{nation:'ru',era:2,year:1933,br:2.3,cls:'ligero',label:'T-26 mod. 1933',desc:'Copia soviética del Vickers 6 toneladas con el excelente 45 mm 20K. En España (1936–1939) dominó a los Panzer I y a las tanquetas italianas.',
     maxF:kmh2(31),maxR:2.2,turn:.7,trav:.8,reload:3.6,pen:50,hp:70,crewReal:3,seats:['driver','commander','gunner'],
-    armor:{hull:{front:15,side:15,rear:15,top:6},turret:{front:15,side:15,rear:15,top:6}},camo:['#5c6440','#4a5232','#333923'],camoMode:'flat',mgc:7.62,
-    m:{ww1:'iw',L:4.65,W:2.44,H:2.24,tz:-.05,tw:1.65,th:.75,tl:1.9,gl:1.8,gr:.04,
-      iw:{trW:.3,trH:.8,trF:.8,trR:.75,deck:1.45,glacis:.6,nW:8,wR:.18,bog:1,ret:4,tur:'cyl',bus:1,coax:1,rail:1,ins:'ru'}}},
+    armor:{hull:{front:15,side:15,rear:15,top:6},turret:{front:15,side:15,rear:15,top:6}},camo:['#3f4a33','#343f2b','#232b1d'],camoMode:'flat',mgc:7.62,
+    m:{ww1:'iw',L:4.62,W:2.44,H:2.33,tz:.08,tw:1.3,th:.64,tl:1.3,gl:1.3,gr:.036,
+      iw:{trW:.26,trH:.8,trF:.8,trR:.75,deck:1.4,glacis:.6,nW:8,wR:.18,bog:1,ret:4,tur:'cyl',bus:1,coax:1,rail:1,ins:'ru',tx:.15,ref:'t26'}}},   // modelo en t26.js
   bt5:{nation:'ru',era:2,year:1933,br:2.7,cls:'ligero',label:'BT-5',desc:'"Tanque rápido" con suspensión Christie: más de 70 km/h, casi volando. Mismo 45 mm que el T-26 y blindaje fino. En Fuentes de Ebro (1937) cargaron con la infantería encima.',
     maxF:kmh2(72),maxR:3.5,turn:.9,trav:.8,reload:3.6,pen:50,hp:65,crewReal:3,seats:['driver','commander','gunner'],
     armor:{hull:{front:13,side:13,rear:10,top:6},turret:{front:15,side:15,rear:15,top:6}},camo:['#5c6440','#4a5232','#333923'],camoMode:'flat',mgc:7.62,
