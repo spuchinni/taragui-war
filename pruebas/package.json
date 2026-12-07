@@ -1,0 +1,11 @@
+{
+  "name": "tarawar-pruebas",
+  "private": true,
+  "description": "Pruebas automáticas de TaraWar con Playwright (abren el juego en Chromium y juegan solas)",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

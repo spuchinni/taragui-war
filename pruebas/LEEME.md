@@ -1,0 +1,32 @@
+# Pruebas automáticas
+
+Abren el juego en Chromium (sin pantalla, con WebGL por software) y juegan solas. Fallan si aparece un error de
+JavaScript, un error en la consola o un archivo del juego que no carga. Internet se corta (Firebase, PeerJS, fuentes):
+el juego anda sin conexión, con bots.
+
+| Prueba | Qué hace |
+|---|---|
+| abre y llega al menú (español / inglés) | Carga el juego, saltea la intro y espera el menú |
+| jugador nuevo | Partida guardada vacía → "Jugar ahora" → "Elegí tu tanque" → 20 s de batalla con el entrenador |
+| época 1, 2, 3 y 5 | Batalla de bots (modo espectador) en el primer mapa de cada época, 15 s (`?evento=1` abre las épocas de eventos) |
+
+## Correrlas
+
+En GitHub corren solas en cada subida a `main` (`.github/workflows/pruebas.yml`); el resultado está en la pestaña
+**Actions** y GitHub avisa por mail si fallan. El informe con capturas queda para bajar como `informe-pruebas`.
+
+En la compu (hace falta Node y Python 3):
+
+```bash
+cd pruebas
+npm install
+npx playwright install chromium
+npx playwright test
+```
+
+Tardan unos 4 minutos. Para correr una sola: `npx playwright test -g "época 3"`.
+
+## Agregar pruebas
+
+En `juego.spec.js`. `abrir(page, params)` abre el juego y devuelve la lista de errores, `jugar(page, s)` deja correr
+la batalla `s` segundos y comprueba que avance, y `sinErrores(errores)` falla si hubo alguno (todo en `ayuda.js`).

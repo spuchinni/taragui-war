@@ -1,0 +1,35 @@
+# Pruebas automáticas (pruebas/LEEME.md): en cada subida a main abre el juego en Chromium y juega solo.
+# Si algo se rompe, GitHub avisa por mail y el informe con las capturas queda en la pestaña Actions.
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  juego:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: pruebas
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: pruebas/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: informe-pruebas
+          path: |
+            pruebas/playwright-report/
+            pruebas/test-results/
+          retention-days: 14

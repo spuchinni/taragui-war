@@ -10,3 +10,6 @@ herramientas/cine/frames2/
 herramientas/cine/tmp2/
 herramientas/cine/sonido2.json
 herramientas/trincheras/fotos/
+pruebas/node_modules/
+pruebas/test-results/
+pruebas/playwright-report/
