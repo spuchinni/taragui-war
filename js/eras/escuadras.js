@@ -10,7 +10,7 @@
   spawnSquad=function(team){ const n0=infantry.length; const r=_ss.apply(this,arguments);
     const M=infantry.slice(n0).filter(P=>P.team===team&&!isCiv(P)); if(M.length>1){ const S={id:++sqN,m:M}; M.forEach((P,i)=>{ P.sq=S; P.sqI=i; }); } return r; };
   window.squadOf=P=>P.sq;
-  const lead=S=>S.m.find(P=>!P.dead&&!P.removed&&infantry.includes(P));
+  const lead=S=>S.m.find(P=>!P.dead&&!P.removed&&!P.wounded&&infantry.includes(P));   // un herido (heridos.js) no manda
   // lugar en la cuña: atrás del jefe, alternando a izquierda y derecha
   function slot(L,i){ const k=Math.ceil(i/2), s=i%2?-1:1, back=k*3.2, side=s*k*2.6, h=L.heading||0;
     return {x:L.pos.x-Math.sin(h)*back+Math.cos(h)*side, z:L.pos.z-Math.cos(h)*back-Math.sin(h)*side}; }

@@ -22,5 +22,9 @@
  "¿Seguro? El progreso de este navegador no pasa a tu cuenta (queda en Ajustes → Recuperar progreso).": "Are you sure? This browser's progress won't move to your account (it stays in Settings → Recover progress).",
  "Tu progreso ya se guarda en la nube, sin mail. Entrá con Google o con mail para usarlo en cualquier compu o celular (no perdés nada). Sin mail, usá el código de Ajustes → Recuperar progreso.": "Your progress is already saved in the cloud, without email. Sign in with Google or email to use it on any PC or phone (you lose nothing). Without email, use the code in Settings → Recover progress.",
  "Tu progreso ya se guarda en la nube. Entrá con Google o mail para usarlo en otros dispositivos": "Your progress is already saved in the cloud. Sign in with Google or email to use it on other devices",
- "Tu progreso queda en la nube aunque no inicies sesión, y nunca se pisa con uno de menos batallas. En Ajustes → Recuperar progreso podés crear un código con PIN para recuperarlo en otro celular o compu sin poner tu mail.": "Your progress is saved in the cloud even if you don't sign in, and it is never overwritten by one with fewer battles. In Settings → Recover progress you can create a code with a PIN to recover it on another phone or PC without your email."
+ "Tu progreso queda en la nube aunque no inicies sesión, y nunca se pisa con uno de menos batallas. En Ajustes → Recuperar progreso podés crear un código con PIN para recuperarlo en otro celular o compu sin poner tu mail.": "Your progress is saved in the cloud even if you don't sign in, and it is never overwritten by one with fewer battles. In Settings → Recover progress you can create a code with a PIN to recover it on another phone or PC without your email.",
+ "¡Médico!": "Medic!",
+ "Soldado herido": "Soldier wounded",
+ "Herido: {}": "Wounded: {}",
+ "{} (herido)": "{} (wounded)"
 }
