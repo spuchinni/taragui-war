@@ -110,7 +110,7 @@ function updateAI(t,dt){
     if(best!==t.target){ t.target=best; t.errScale=1; t.flankTried=false; t.reactT=now+rand(2,4)*(1.6-sk); if(t.mode==='cover'||t.mode==='peek'||t.mode==='flank') t.mode='adv'; }
     if(best&&t.mode==='adv') planFlank(t,best);
     if(t.target) t.target.spottedT=3;
-    if(!best&&(!t.infT||t.infT.dead)){ t.infT=null; let bi=160; for(const P of infantry){ if(P.dead||isCiv(P)||P.team===t.team) continue; const d=P.pos.distanceTo(t.pos); if(d<bi&&los(e,infEye(P))){bi=d;t.infT=P;} } }
+    if(!best&&(!t.infT||t.infT.dead||t.infT.wounded||t.infT.surr)){ t.infT=null; let bi=160; for(const P of infantry){ if(P.dead||isCiv(P)||P.team===t.team||P.wounded||P.surr) continue; /* heridos y rendidos no son blanco */ const d=P.pos.distanceTo(t.pos); if(d<bi&&los(e,infEye(P))){bi=d;t.infT=P;} } }
     if(!t.goal) pickGoal(t);
   }
   let throttle=0, steer=0, aimErr=1;

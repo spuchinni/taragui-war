@@ -98,7 +98,7 @@
       if(P.wounded){ woundedThink(P,dt); return; }
       if(P.medicFor&&medicThink(P,dt)) return;
       if(P.target&&P.target.wounded) P.target=null;                                              // no se le tira a un herido:
-      const WL=infantry.filter(Q=>Q.wounded&&!Q.dead); for(const Q of WL) Q.dead=true;            // mientras elige blanco, los heridos no cuentan
+      const WL=infantry.filter(Q=>(Q.wounded||Q.surr)&&!Q.dead);   // también los rendidos (infanteria2.js) for(const Q of WL) Q.dead=true;            // mientras elige blanco, los heridos no cuentan
       let r; try{ r=_st.apply(this,arguments); } finally{ for(const Q of WL) Q.dead=false; }
       if(!P.dead&&(P.kind==='rifle'||P.kind==='eng')&&P.target&&!P.target.dead&&now>(P.nadeT||0)){
         const T=P.target, d=T.pos.distanceTo(P.pos);
@@ -114,14 +114,15 @@
       if(wnd){ P.pose=5; const k=Math.min(1,dt*6), moving=(P.spd||0)>.1;
         if(p.wep) p.wep.visible=false;
         P.crawl=(P.crawl||0)+dt*(moving?5:0); const s=Math.sin(P.crawl);
-        if(moving){ p.hip.position.y+=(.2-p.hip.position.y)*k; p.hip.rotation.x+=(1.45-p.hip.rotation.x)*k;   // boca abajo, se arrastra
+        P._hr=(P._hr??1.45)+((moving?1.45:-1.42)-(P._hr??1.45))*Math.min(1,dt*3); p.hip.rotation.x=P._hr;   // propio: la base tira hacia 1,45
+        if(moving){ p.hip.position.y+=(.2-p.hip.position.y)*k;   // boca abajo, se arrastra
           p.armL.rotation.set(-2.5+s*.6,0,.15); p.armR.rotation.set(-2.5-s*.6,0,-.15);
           p.legL.rotation.set(-1.45+Math.max(0,s)*.7,0,.12); p.legR.rotation.set(-1.45+Math.max(0,-s)*.7,0,-.12); }
-        else { p.hip.position.y+=(.16-p.hip.position.y)*k; p.hip.rotation.x+=(-1.42-p.hip.rotation.x)*k;   // boca arriba
+        else { p.hip.position.y+=(.16-p.hip.position.y)*k;   // boca arriba
           const t=now*1.6+P.id, call=P._callAnim>now;
           p.armR.rotation.set(-.55,0,.55); if(p.armR.userData.fore) p.armR.userData.fore.rotation.set(-1.6,0,0);    // se agarra la herida
           p.armL.rotation.set(call?-2.7+Math.sin(now*9)*.35:-.3,0,call?-.2:.25);
-          p.legL.rotation.set(1.42-(.35+Math.sin(t)*.15),0,.1); p.legR.rotation.set(1.42-.05,0,-.1);   // una rodilla levantada que se mueve
+          p.legL.rotation.set(-.45-Math.sin(t)*.15,0,.1); p.legR.rotation.set(-.05,0,-.1);   // una rodilla levantada que se mueve
           if((P._callT=(P._callT??rand(1,3))-dt)<=0&&!(P.wounded&&P.wounded.treat>0)){ P._callT=rand(5,9); P._callAnim=now+1.4; shout(P); } }
         return r; }
       if(P.wounded&&P.wounded.back){ p.hip.rotation.z=Math.sin(P.bob)*.12; if(p.wep) p.wep.visible=false; }   // rengueando

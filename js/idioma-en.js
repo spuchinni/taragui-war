@@ -1748,7 +1748,11 @@ I18N.add({
 "¡Médico!": "Medic!",
 "Soldado herido": "Soldier wounded",
 "Herido: {}": "Wounded: {}",
-"{} (herido)": "{} (wounded)"
+"{} (herido)": "{} (wounded)",
+"Prisionero": "Prisoner",
+"Prisionero abatido": "Prisoner shot",
+"Se rindió un {}": "A {} surrendered",
+"{} (rendido)": "{} (surrendered)"
 });
 I18N.words({
 "Perforante sólido": "Solid AP",
