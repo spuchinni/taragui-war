@@ -40,3 +40,42 @@ for (const era of [1, 2, 3, 5]) {
     sinErrores(errores);
   });
 }
+
+// Misión de campaña (2ª Guerra, Alam Halfa): briefing → despliegue → objetivo en pantalla → se gana y sale el resumen.
+test('campaña: misión Alam Halfa de punta a punta', async ({ page }) => {
+  const errores = await abrir(page);
+  await page.evaluate(() => startMission('alamhalfa'));
+  await page.waitForFunction(() => state === 'brief', null, { timeout: 90_000 });
+  await expect(page.locator('#briefGo')).toBeVisible();
+  await page.click('#briefGo');
+  await page.waitForFunction(() => state === 'deploy');
+  await page.evaluate(() => {                                   // el primer tanque de la misión
+    if (!selKey || !available(playerCrew, selKey)) selKey = playerCrew.lineup.find(k => available(playerCrew, k));
+    doDeploy();
+  });
+  await page.waitForFunction(() => state === 'play' && player && !player.dead, null, { timeout: 30_000 });
+  expect(await page.evaluate(() => player.key)).toMatch(/pz3j|pz4f2/);
+  await jugar(page, 15);
+  await expect(page.locator('#objT')).toBeVisible();          // el objetivo de la misión
+  await page.evaluate(() => objEnd(true, 'prueba automática'));  // se da por cumplida para probar el final
+  await page.waitForFunction(() => state === 'summary' || document.querySelector('.wts'), null, { timeout: 30_000 });
+  await expect(page.locator('.wts')).toBeVisible();           // resumen de la batalla
+  sinErrores(errores);
+});
+
+// Tanque destruido sin que vuele la torre: escotilla abierta y tripulantes que salen (algunos en llamas) sin errores.
+test('tanque destruido: escotillas abiertas y tripulación que sale', async ({ page }) => {
+  const errores = await abrir(page);
+  await page.evaluate(() => startBattle(true, 'alamein'));
+  await page.waitForFunction(() => state === 'brief', null, { timeout: 90_000 });
+  await page.click('#briefGo');
+  await page.waitForFunction(() => state === 'spectate');
+  const r = await page.evaluate(() => {
+    const vivos = tanks.filter(t => !t.dead && !t.T.static && !t.T.support).slice(0, 4);
+    vivos.forEach((t, i) => { if (i % 2 === 0) t.fireT = 30; if (i === 1) t.mod.engine = 0; destroy(t, null, false); });
+    return { escotillas: vivos.filter(t => (t._hatches || []).length > 0).length, total: vivos.length };
+  });
+  expect(r.escotillas, 'tanques destruidos sin escotilla abierta').toBe(r.total);
+  await jugar(page, 12);
+  sinErrores(errores);
+});

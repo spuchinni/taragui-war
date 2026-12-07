@@ -9,6 +9,8 @@ el juego anda sin conexión, con bots.
 | abre y llega al menú (español / inglés) | Carga el juego, saltea la intro y espera el menú |
 | jugador nuevo | Partida guardada vacía → "Jugar ahora" → "Elegí tu tanque" → 20 s de batalla con el entrenador |
 | época 1, 2, 3 y 5 | Batalla de bots (modo espectador) en el primer mapa de cada época, 15 s (`?evento=1` abre las épocas de eventos) |
+| campaña | Misión Alam Halfa: briefing → despliegue → 15 s con el objetivo en pantalla → se da por cumplida y sale el resumen |
+| tanque destruido | Destruye 4 tanques (con y sin fuego): todos quedan con escotilla abierta y los tripulantes salen sin errores |
 
 ## Correrlas
 
@@ -24,7 +26,7 @@ npx playwright install chromium
 npx playwright test
 ```
 
-Tardan unos 4 minutos. Para correr una sola: `npx playwright test -g "época 3"`.
+Tardan unos 5 minutos. Para correr una sola: `npx playwright test -g "época 3"`.
 
 ## Agregar pruebas
 
