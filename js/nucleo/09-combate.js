@@ -38,7 +38,7 @@ function updateShells(dt){
       ray.set(p0,dir); ray.far=seg;
       let hits=ray.intersectObjects(colliders.concat(houseMeshes,treeMeshes(),civHits),false).filter(x=>x.object.userData.tank!==s.owner);
       ray.far=Infinity;
-      hits=hits.filter(x=>{const tr=treeOf(x); if(!tr) return true; if(!tr.fallen){knockTree(tr,dir.x,dir.z);debris(x.point,4,dirtMat,3,.6);} return false;});
+      hits=hits.filter(x=>{const tr=treeOf(x); if(!tr) return true; if(!tr.fallen){knockTree(tr,dir.x,dir.z); if(typeof matHit==='function') matHit(x.point,{mat:'wood',kind:s.A.kind,leaves:1}); else debris(x.point,4,dirtMat,3,.6);} return false;});
       if(hits.length){ const hit=hits[0];
         if(hit.object.userData.wplane){ explode(hit.point,'metal'); if(!s.fx) wplaneHit(hit.object.userData.wplane,s.owner&&s.owner.T&&s.owner.T.auto?(s.owner.T.pen>45?20:9):s.A.kind==='ke'?40:70,s.owner); done=true; break; }
         if(hit.object.userData.plane){ explode(hit.point,'metal'); if(!s.fx) planeHit(hit.object.userData.plane,999,s.owner,hit.point,s.A);   /* un cañonazo destruye un avión de línea (pedido de Sebastián) */ done=true; break; }
@@ -48,7 +48,7 @@ function updateShells(dt){
         if(hit.object.userData.tank) hitTank(s.owner,hit,dir,(s.A.kind==='ke'?s.A.pen*Math.max(.5,1-s.travel/3000):s.A.pen)*(s.owner.penK||1),'shell',s.A);
         else { if(hit.object.userData.ground&&typeof groundHit==='function') groundHit(hit.point,s.A);
           if((s.A.kind==='he'||s.A.kind==='hesh')&&s.A.sc<1){explode(hit.point,'ground');heSplash(hit.point,s.owner,s.A);} else if(s.A.kind==='he'||s.A.kind==='hesh'){blast(hit.point,.35);heSplash(hit.point,s.owner,s.A);} else {explode(hit.point,'ground');boom(distVol(hit.point,.25),.5,500);}
-          const b=bldOf(hit); if(b){ const big=s.A.kind==='he'||s.A.kind==='hesh'; markBuilding(hit,b,big?rand(1.1,1.7)*(s.A.sc<1?.7:1):s.A.kind==='heat'?rand(.6,.85):rand(.4,.6),big||s.A.kind==='heat'?'big':'ke'); damageBuilding(b,(15+s.owner.T.m.gr*250)*({ke:.6,heat:1,hesh:2.2,he:2.2})[s.A.kind]*(s.A.sc||1)*.5); /* un cañonazo abre un boquete, no voltea la casa */ } }
+          const b=bldOf(hit); if(b){ const big=s.A.kind==='he'||s.A.kind==='hesh'; if(typeof matHit==='function') matHit(hit.point,{mat:bldMat(b),kind:s.A.kind,b,n:hitNormal(hit,b)}); markBuilding(hit,b,big?rand(1.1,1.7)*(s.A.sc<1?.7:1):s.A.kind==='heat'?rand(.6,.85):rand(.4,.6),big||s.A.kind==='heat'?'big':'ke'); damageBuilding(b,(15+s.owner.T.m.gr*250)*({ke:.6,heat:1,hesh:2.2,he:2.2})[s.A.kind]*(s.A.sc||1)*.5); /* un cañonazo abre un boquete, no voltea la casa */ } }
         done=true; break; }
       const gh=hAtY(s.p.x,s.p.z,s.p.y);
       if(s.p.y<gh&&s.fx){ s.p.y=gh; explode(s.p,'ground'); if(typeof groundHit==='function') groundHit(s.p,s.A); boom(distVol(s.p,.25),.5,500); done=true; }
@@ -117,7 +117,7 @@ const trkTop=M=>M.wr!=null?(M.wr*2+.25)*.55+M.H*.3:((M.w2&&Math.max(M.w2.trF||0,
 function hitTank(by,hit,dir,pen,kind,A){
   const t=hit.object.userData.tank, zone=hit.object.userData.zone, face=faceOf(hit.face.normal);
   if(kind==='shell'){explode(hit.point,'metal'); if(!sfx('metal',hit.point,t.isPlayer?1.2:.9,{rate:rand(.55,.72),near:t.isPlayer})) clang(distVol(hit.point,.25));}
-  else debris(hit.point,2,sparkMat,3,.5);
+  else if(typeof matHit==='function') matHit(hit.point,{mat:'metal',kind:'mg'}); else debris(hit.point,2,sparkMat,3,.5);
   if(t.dead) return;
   if(t.team===by.team){ if(by.isPlayer&&kind==='shell') hitMsg('Fuego amigo: sin daño','var(--paper)'); return; }
   if(t.immuneT>0){ if(by.isPlayer) hitMsg('Protegido: recién aparecido','var(--paper)'); return; }
@@ -390,13 +390,13 @@ function fireMG(t){
   let dist=380, hit=hits[0]||null; if(hit) dist=hit.distance;
   { const s=infOnRay(o,d,dist,t,.3); if(s>=0){dist=s;hit=null;} }
   { const s=propsOnRay(o,d,dist,t,'mg'); if(s>=0){dist=s;hit=null;} }
-  for(let s=3;s<dist;s+=3){const p=o.clone().addScaledVector(d,s); if(p.y<heightAt(p.x,p.z)){dist=s;hit=null;debris(p,2,dirtMat,2,.5);break;}}
+  for(let s=3;s<dist;s+=3){const p=o.clone().addScaledVector(d,s); if(p.y<heightAt(p.x,p.z)){dist=s;hit=null; if(typeof matHit==='function') matHit(p,{kind:'mg'}); else debris(p,2,dirtMat,2,.5);break;}}
   const end=o.clone().addScaledVector(d,dist);
   if(t.mgN++%3===0) tracer(o,end,t.team===0?0xffd080:0xff9a70);
   if(hit&&hit.object.userData.wplane){ debris(hit.point,2,sparkMat,2,.5); wplaneHit(hit.object.userData.wplane,3,t); hit=null; }
   if(hit&&hit.object.userData.plane){ debris(hit.point,2,sparkMat,2,.5); planeHit(hit.object.userData.plane,2,t,hit.point,null); hit=null; }
-  if(hit){ const tr=treeOf(hit); if(tr){ tr.hp-=1; debris(hit.point,2,leafMat,2,.5); if(tr.hp<=0) knockTree(tr,d.x,d.z); }
-    else if(hit.object.userData.tank){ if(!net.guest) hitTank(t,hit,d,mgPen(mgCal(t)),'mg'); } else { debris(hit.point,2,dirtMat,2,.5); const b=bldOf(hit); if(b){ if(Math.random()<.6) markBuilding(hit,b,rand(.14,.24)*(mgCal(t)>=12?1.6:1),'mg'); if(Math.random()<.15) damageBuilding(b,mgCal(t)>=12?8:2.5); } } }
+  if(hit){ const tr=treeOf(hit); if(tr){ tr.hp-=1; if(typeof matHit==='function') matHit(hit.point,{mat:'wood',kind:'mg',leaves:1}); else debris(hit.point,2,leafMat,2,.5); if(tr.hp<=0) knockTree(tr,d.x,d.z); }
+    else if(hit.object.userData.tank){ if(!net.guest) hitTank(t,hit,d,mgPen(mgCal(t)),'mg'); } else { const b=bldOf(hit); if(typeof matHit==='function') matHit(hit.point,{mat:b?bldMat(b):'ground',kind:'mg',b,n:b?hitNormal(hit,b):null}); else debris(hit.point,2,dirtMat,2,.5); if(b){ if(Math.random()<.6) markBuilding(hit,b,rand(.14,.24)*(mgCal(t)>=12?1.6:1),'mg'); if(Math.random()<.15) damageBuilding(b,mgCal(t)>=12?8:2.5); } } }
   if(t.isPlayer&&LOOPS.mgburst){ mgLastShot=AC.currentTime; } else if(!sfx('mgshot',o,.55,{rate:rand(.95,1.1),maxD:700})) boom(t.isPlayer?.12:distVol(o,.08),.06,2500);
 }
 
