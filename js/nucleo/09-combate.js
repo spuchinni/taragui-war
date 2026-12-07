@@ -38,7 +38,7 @@ function updateShells(dt){
       ray.set(p0,dir); ray.far=seg;
       let hits=ray.intersectObjects(colliders.concat(houseMeshes,treeMeshes(),civHits),false).filter(x=>x.object.userData.tank!==s.owner);
       ray.far=Infinity;
-      hits=hits.filter(x=>{const tr=treeOf(x); if(!tr) return true; if(!tr.fallen){knockTree(tr,dir.x,dir.z); if(typeof matHit==='function') matHit(x.point,{mat:'wood',kind:s.A.kind,leaves:1}); else debris(x.point,4,dirtMat,3,.6);} return false;});
+      hits=hits.filter(x=>{const tr=treeOf(x); if(!tr) return true; if(!tr.fallen){ if(typeof snapTree==='function') snapTree(tr,dir.x,dir.z,x.point); else knockTree(tr,dir.x,dir.z); if(typeof matHit==='function') matHit(x.point,{mat:'wood',kind:s.A.kind,leaves:1}); else debris(x.point,4,dirtMat,3,.6);} return false;});
       if(hits.length){ const hit=hits[0];
         if(hit.object.userData.wplane){ explode(hit.point,'metal'); if(!s.fx) wplaneHit(hit.object.userData.wplane,s.owner&&s.owner.T&&s.owner.T.auto?(s.owner.T.pen>45?20:9):s.A.kind==='ke'?40:70,s.owner); done=true; break; }
         if(hit.object.userData.plane){ explode(hit.point,'metal'); if(!s.fx) planeHit(hit.object.userData.plane,999,s.owner,hit.point,s.A);   /* un cañonazo destruye un avión de línea (pedido de Sebastián) */ done=true; break; }

@@ -25,7 +25,7 @@
        float ph=instanceMatrix[3].x*.31+instanceMatrix[3].z*.23;
        float k=uv.y*uv.y; transformed.x+=sin(uT*1.6+ph)*.09*k; transformed.z+=cos(uT*1.3+ph*1.7)*.06*k;
      #endif`); };
-  const GF={im:null,R:0,last:new THREE.Vector2(1e9,1e9),mask:new Map(),flat:new Set(),px:null,pw:0,ph:0,key:null};
+  const GF={im:null,R:0,last:new THREE.Vector2(1e9,1e9),mask:new Map(),flat:new Set(),burnt:new Set(),px:null,pw:0,ph:0,key:null};
   const CS=1.5, MAXN=4200;
   const hash=(i,j,s)=>{ let h=Math.imul(i,73856093)^Math.imul(j,19349663)^Math.imul(s,83492791); h=Math.imul(h^(h>>>13),1274126177); return ((h^(h>>>16))>>>0)/4294967296; };
   function pixel(x,z){ if(!GF.px) return null; const u=Math.floor((W.mmEX-x)/(2*W.mmEX)*GF.pw), v=Math.floor((W.mmEZ-z)/(2*W.mmEZ)*GF.ph); if(u<0||v<0||u>=GF.pw||v>=GF.ph) return null; const k=(v*GF.pw+u)*4; return [GF.px[k],GF.px[k+1],GF.px[k+2]]; }
@@ -47,11 +47,11 @@
   function rebuild(cx,cz){ const R=GF.R, im=GF.im; let n=0; const i0=Math.floor((cx-R)/CS), i1=Math.floor((cx+R)/CS), j0=Math.floor((cz-R)/CS), j1=Math.floor((cz+R)/CS);
     for(let i=i0;i<=i1&&n<MAXN;i++) for(let j=j0;j<=j1&&n<MAXN;j++){ const m=cellInfo(i,j); if(!m) continue; if(hash(i,j,1)>m.d) continue;
       const x=(i+hash(i,j,2))*CS, z=(j+hash(i,j,3))*CS, d=Math.hypot(x-cx,z-cz); if(d>R) continue;
-      const fl=GF.flat.has(i*100003+j), s=(.75+hash(i,j,4)*.6)*clamp((R-d)/7,0,1);
-      _q.setFromAxisAngle(_y,hash(i,j,5)*6.283); _m.compose(_v.set(x,heightAt(x,z)-.03,z),_q,_s.set(s,s*(fl?.22:(.8+hash(i,j,6)*.5)),s)); im.setMatrixAt(n,_m);
-      im.setColorAt(n,_c.copy(m.c).multiplyScalar(fl?.7:.92+hash(i,j,7)*.2)); n++; }
+      const fl=GF.flat.has(i*100003+j), bu=GF.burnt.has(i*100003+j), s=(.75+hash(i,j,4)*.6)*clamp((R-d)/7,0,1);
+      _q.setFromAxisAngle(_y,hash(i,j,5)*6.283); _m.compose(_v.set(x,heightAt(x,z)-.03,z),_q,_s.set(s,s*(bu?.3:fl?.22:(.8+hash(i,j,6)*.5)),s)); im.setMatrixAt(n,_m);
+      if(bu) im.setColorAt(n,_c.setRGB(.07,.06,.05)); else im.setColorAt(n,_c.copy(m.c).multiplyScalar(fl?.7:.92+hash(i,j,7)*.2)); n++; }   // quemado (arboles-pasto.js)
     im.count=n; im.instanceMatrix.needsUpdate=true; if(im.instanceColor) im.instanceColor.needsUpdate=true; GF.last.set(cx,cz); }
-  function setup(){ if(GF.im){ worldGroup.remove(GF.im); GF.im.dispose(); GF.im=null; } GF.mask=new Map(); GF.flat=new Set(); GF.px=null; GF.last.set(1e9,1e9);
+  function setup(){ if(GF.im){ worldGroup.remove(GF.im); GF.im.dispose(); GF.im=null; } GF.mask=new Map(); GF.flat=new Set(); GF.burnt=new Set(); GF.px=null; GF.last.set(1e9,1e9);
     GF.R=radio(); GF.key=W.key; if(!GF.R||!(W.ww1||W.osm)||!W.mmCanvas) return;
     try{ const c=W.mmCanvas, d=c.getContext('2d').getImageData(0,0,c.width,c.height); GF.px=d.data; GF.pw=c.width; GF.ph=c.height; }catch(e){ return; }
     const im=new THREE.InstancedMesh(tuftGeo,tuftMat,MAXN); im.setColorAt(0,_c.set(1,1,1)); im.count=0; im.frustumCulled=false; im.receiveShadow=true; im.castShadow=false; GF.im=im; worldGroup.add(im); }
@@ -59,7 +59,7 @@
   function flatten(){ let ch=false; for(const t of tanks){ if(t.dead||!t.pos||Math.abs(t.speed||0)<.3) continue; const p=t.pos, r=(t.R||2.6)*.85;
       for(let i=Math.floor((p.x-r)/CS);i<=Math.floor((p.x+r)/CS);i++) for(let j=Math.floor((p.z-r)/CS);j<=Math.floor((p.z+r)/CS);j++){ const k=i*100003+j; if(!GF.flat.has(k)){ GF.flat.add(k); ch=true; } } } return ch; }
   let acc=0, lastT=performance.now();
-  window.grassField=GF;
+  GF.CS=CS; GF.cell=cellInfo; window.grassField=GF;
   const _bw=buildWorld;
   buildWorld=function(key){ const r=_bw.apply(this,arguments); try{ setup(); }catch(e){ console.warn('pasto',e); } return r; };
   const _cu=cullUpdate;
