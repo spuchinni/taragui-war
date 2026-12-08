@@ -6,6 +6,9 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-08',fecha:'08/12/2026',
+     es:['Tanques de Estados Unidos rehechos, más parecidos a los de verdad: M24 Chaffee, M18 Hellcat, M26 Pershing, M4A3E8 "Easy Eight", M10 Wolverine y M36 Jackson (suspensiones, cascos, torres, cañones y estrellas nuevas).'],
+     en:['United States tanks remade, closer to the real ones: M24 Chaffee, M18 Hellcat, M26 Pershing, M4A3E8 "Easy Eight", M10 Wolverine and M36 Jackson (new suspensions, hulls, turrets, guns and stars).']},
     {id:'2026-11-29',fecha:'29/11/2026',
      es:['Ahora tenés 2 tanques de reserva en cada nación, los dos de BR bajo: si te destruyen el primero, podés volver a salir con el otro. Los jugadores nuevos los reciben al terminar el entrenamiento.',
          'Los antiaéreos autopropulsados (Wirbelwind, Ostwind, ZSU-37, M16, Crusader AA y Ta-Se) salen del juego por ahora: mientras estemos dedicados a la guerra en tierra no tienen mucho sentido. Van a volver próximamente.',
