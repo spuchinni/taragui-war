@@ -20,15 +20,38 @@ if(MOVIL){
     if(s) s=s.replace(/^Clic en el mapa/,'Tocá el mapa').replace(/ \(abajo\): donde apuntás/,' otra vez: donde apuntás').replace('Esc: cancelar','☰: cancelar'); return _ban(t,s,d); };
 
   // ---- controles en pantalla ----
+  // íconos de los botones táctiles (SVG: los emojis salían distinto en cada celular, pedido de Sebastián 08/12/2026)
+  const SV=(b,vb='0 0 24 24')=>`<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+  window.MICO={
+    // cañón: proyectil perforante con banda y fogonazo atrás
+    fire:SV('<path d="M5 9.2h8.2c3.4 0 6.3 1.1 7.8 2.8-1.5 1.7-4.4 2.8-7.8 2.8H5z" fill="currentColor" stroke="none"/><path d="M9 9.2v5.6" stroke="#7a2416" stroke-width="1.4"/><path d="M3 9.6v4.8M1.2 10.8v2.4" stroke-width="1.6"/>'),
+    // ametralladora: cuerpo, camisa perforada, bípode y cinta
+    mg:SV('<path d="M1.5 8.5l3 .8h7v4.2H6.5L5 16H2.6l.9-3.4-2-.8z" fill="currentColor" stroke="none"/><rect x="11.5" y="9.3" width="7" height="2.8" rx=".6" fill="currentColor" stroke="none"/><path d="M18.5 10.7h4" stroke-width="1.6"/><path d="M13 10.7h.01M15 10.7h.01M17 10.7h.01" stroke="#14161e" stroke-width="1.3"/><path d="M15 12.1l-2.2 6M15 12.1l2.2 6" stroke-width="1.5"/><path d="M8.5 13.5v1.8c.6.6 1.4.6 2 0s1.4-.6 2 0" stroke-width="1.3"/>'),
+    // mira: retícula con chevrón y alzas
+    scope:SV('<circle cx="12" cy="12" r="9"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5" stroke-width="1.5"/><path d="M9.6 13.6L12 11.2l2.4 2.4" stroke-width="1.8"/>'),
+    // zoom: largavista
+    zoom:SV('<circle cx="6.5" cy="15" r="3.6"/><circle cx="17.5" cy="15" r="3.6"/><path d="M3.4 13.2L6 5.5h3.4l.6 7M20.6 13.2L18 5.5h-3.4l-.6 7M10 12.4h4"/>'),
+    ping:SV('<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0113 0c0 4.8-6.5 11-6.5 11z"/><path d="M12 6.8v3.8M12 13v.1" stroke-width="2.2"/>'),
+    tab:SV('<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.5-3.4 3-5.2 6-5.2s5.5 1.8 6 5.2"/><path d="M15.5 5.2a3 3 0 010 5.6M18 13.8c1.6.6 2.7 2.2 3 4.6"/>'),
+    menu:SV('<path d="M4 6.5h16M4 12h16M4 17.5h16" stroke-width="2.2"/>')};
+  // en los textos del tutorial y los carteles, los emojis de los botones pasan a ser el mismo ícono
+  const MIG=[['⁞⁞','mg'],['🔥','fire'],['◎','scope'],['🔍','zoom']], MIBOX='#tutbox,#pHint,#pLesson,#coachCard,p.s';
+  function micoNode(n){ const t=n.nodeValue; if(!MIG.some(([g])=>t.includes(g))) return; const el=n.parentElement; if(!el||!el.closest(MIBOX)||el.closest('#tch')) return;
+    let h=t.replace(/&/g,'&amp;').replace(/</g,'&lt;'); for(const [g,k] of MIG) h=h.split(g).join(`<span class="mi">${MICO[k]}</span>`);
+    const sp=document.createElement('span'); sp.innerHTML=h; n.replaceWith(...sp.childNodes); }
+  function micoScan(root){ if(root.nodeType===3){ micoNode(root); return; } if(root.nodeType!==1) return;
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), L=[]; while(w.nextNode()) L.push(w.currentNode); L.forEach(micoNode); }
+  new MutationObserver(ms=>{ for(const m of ms){ if(m.type==='characterData') micoNode(m.target); else m.addedNodes.forEach(micoScan); } })
+    .observe(document.body,{childList:true,subtree:true,characterData:true});
   const ui=document.createElement('div'); ui.id='tch';
   ui.innerHTML=`<div id="tStick"><i></i></div>
-    <button data-t="menu" class="tb tMenu" aria-label="Menú">☰ Menú</button>
-    <button data-t="tab" class="tb tTab" aria-label="Jugadores">👥</button>
-    <button data-t="ping" class="tb tPing" aria-label="Marcar">❗</button>
-    <button data-t="fire" class="tb tFire" aria-label="Disparar">🔥</button>
-    <button data-t="mg" class="tb tMg" aria-label="Ametralladora">⁞⁞</button>
-    <button data-t="scope" class="tb tScope" aria-label="Mira">◎</button>
-    <button data-t="zoom" class="tb tZoom" aria-label="Zoom">🔍</button>`;
+    <button data-t="menu" class="tb tMenu" aria-label="Menú">${MICO.menu}<span>Menú</span></button>
+    <button data-t="tab" class="tb tTab" aria-label="Jugadores">${MICO.tab}</button>
+    <button data-t="ping" class="tb tPing" aria-label="Marcar">${MICO.ping}</button>
+    <button data-t="fire" class="tb tFire" aria-label="Disparar">${MICO.fire}</button>
+    <button data-t="mg" class="tb tMg" aria-label="Ametralladora">${MICO.mg}</button>
+    <button data-t="scope" class="tb tScope" aria-label="Mira">${MICO.scope}</button>
+    <button data-t="zoom" class="tb tZoom" aria-label="Zoom">${MICO.zoom}</button>`;
   document.body.appendChild(ui);
   const rot=document.createElement('div'); rot.id='rotar'; rot.innerHTML='<div>📱↻</div><p>Girá el celular y ponelo acostado para jugar</p>'; document.body.appendChild(rot);
   const stick=ui.querySelector('#tStick'), knob=stick.querySelector('i'), R=52;
