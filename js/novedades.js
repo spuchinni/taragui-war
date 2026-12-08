@@ -8,9 +8,11 @@
   const NOV=[
     {id:'2026-12-08',fecha:'08/12/2026',
      es:['Tanques de Estados Unidos rehechos, más parecidos a los de verdad: M24 Chaffee, M18 Hellcat, M26 Pershing, M4A3E8 "Easy Eight", M10 Wolverine y M36 Jackson (suspensiones, cascos, torres, cañones y estrellas nuevas).',
-         'También los alemanes: Panzer 38(t), Panzer III J, Panzer IV F2 y H, StuG III G, Panther A, Tiger I, Jagdpanther y Tiger II.'],
+         'También los alemanes: Panzer 38(t), Panzer III J, Panzer IV F2 y H, StuG III G, Panther A, Tiger I, Jagdpanther y Tiger II.',
+         'Y los soviéticos T-34 mod. 1941, T-34-85, SU-100 y KV-1. Además, cada base de despliegue ahora es una base militar: muro de sacos terreros (o gaviones en la Guerra Fría), alambre de púas, torres de vigilancia, carpas, galpón, combustible, red de camuflaje y la bandera de tu bando.'],
      en:['United States tanks remade, closer to the real ones: M24 Chaffee, M18 Hellcat, M26 Pershing, M4A3E8 "Easy Eight", M10 Wolverine and M36 Jackson (new suspensions, hulls, turrets, guns and stars).',
-         'German tanks too: Panzer 38(t), Panzer III J, Panzer IV F2 and H, StuG III G, Panther A, Tiger I, Jagdpanther and Tiger II.']},
+         'German tanks too: Panzer 38(t), Panzer III J, Panzer IV F2 and H, StuG III G, Panther A, Tiger I, Jagdpanther and Tiger II.',
+         'And the Soviet T-34 mod. 1941, T-34-85, SU-100 and KV-1. Also, every deployment base is now a military base: sandbag wall (or gabions in the Cold War), barbed wire, watchtowers, tents, a hut, fuel, a camouflage net and your side\'s flag.']},
     {id:'2026-11-29',fecha:'29/11/2026',
      es:['Ahora tenés 2 tanques de reserva en cada nación, los dos de BR bajo: si te destruyen el primero, podés volver a salir con el otro. Los jugadores nuevos los reciben al terminar el entrenamiento.',
          'Los antiaéreos autopropulsados (Wirbelwind, Ostwind, ZSU-37, M16, Crusader AA y Ta-Se) salen del juego por ahora: mientras estemos dedicados a la guerra en tierra no tienen mucho sentido. Van a volver próximamente.',
