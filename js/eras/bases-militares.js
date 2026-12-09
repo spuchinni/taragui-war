@@ -106,11 +106,13 @@
     for(const s of [-1,1]){ const r=(180+s*58)*Math.PI/180, x=Math.sin(r)*(R-4), z=Math.cos(r)*(R-4); if(free(B,x,z,2)) tower(K,B,x,z,0,modern); }
     // carpas, galpón, depósito de combustible, cajones, red de camuflaje
     for(let i=0;i<3;i++){ const x=-14+i*5.2, z=-22; if(free(B,x,z,3.4)) tent(K,x,z,0); }
-    if(free(B,14,-21,6)) nissen(K,B,14,-21,Math.PI/2);
+    // objetivos que se pueden destruir cuando la base queda expuesta (asalto.js): cada uno en sus propias mallas
+    const obj={}, objK=(k,x,z,r,f)=>{ if(!free(B,x,z,r)) return; const OK=new Kit(B); f(OK); const c=Math.cos(B.a), s=Math.sin(B.a); obj[k]={K:OK,x:B.x+x*c+z*s,z:B.z-x*s+z*c,r,lx:x,lz:z}; };
+    objK('taller',14,-21,6,OK=>{ nissen(OK,B,14,-21,Math.PI/2); gantry(OK,B,14,-13); });
     if(free(B,-24,-8,3)) drums(K,-24,-8,9,1); if(free(B,-21,-14,2.5)) drums(K,-21,-14,6,0);
-    if(free(B,23,-6,2)) crates(K,23,-6,.3); if(free(B,20,-11,2)) crates(K,20,-11,-.2);
+    objK('muni',21,-8,3,OK=>{ ammoDump(OK,B,21,-8); });
     if(free(B,-1,-12,6)) camoNet(K,-1,-12,0);
-    if(free(B,-5,-28.5,1.2)) radio(K,-5,-28.5);
+    objK('radio',-5,-28,1.6,OK=>{ radio(OK,-5,-28.5); radioHut(OK,B,-8,-27.5); });
     if(free(B,9,-12,1)){ K.box(1.6,1.0,.9,mats.drum,9,.5,-12); K.cyl(.07,.6,mats.steel,9.5,1.25,-12,6); }                               // grupo electrógeno
     // nidos de ametralladora a los costados de la salida
     for(const s of [-1,1]){ const r=s*68*Math.PI/180, x=Math.sin(r)*(R-2), z=Math.cos(r)*(R-2); if(free(B,x,z,2)) mgNest(K,x,z,r,modern); }
@@ -123,7 +125,22 @@
     const meshes=K.build(); const cy=heightAt(B.x,B.z)+3;
     for(const m of meshes){ scene.add(m); cullAdd(m,B.x,cy,B.z,R+6,1100); }
     if(flag){ scene.add(flag); cullAdd(flag,B.x,cy,B.z,R+6,900); }
-    BASES.push({B,meshes,flag,nat:null}); }
+    for(const k in obj){ const o=obj[k]; o.meshes=o.K.build(); delete o.K; o.gy=heightAt(o.x,o.z); for(const m of o.meshes){ m.material=m.material.clone(); scene.add(m); cullAdd(m,o.x,o.gy+2,o.z,o.r+6,1100); meshes.push(m); } }
+    BASES.push({B,meshes,flag,nat:null,obj}); }
+  // pórtico del taller de campaña (donde el vehículo de rescate deja el tanque: rescate.js) y depósito de munición y radio (asalto.js)
+  function gantry(K,B,x,z){ const H=4.6, w=2.4, d=2.0;
+    for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]) K.box(.22,H,.22,mats.drum,x+a*w,H/2,z+b*d,0,0,a*.06);
+    for(const b of [-1,1]) K.box(2*w+.4,.3,.24,mats.drum,x,H,z+b*d); K.box(.3,.34,2*d+.4,mats.drum,x,H+.05,z);
+    K.box(.4,.3,.3,mats.steel,x,H-.25,z); K.cyl(.025,1.6,mats.steel,x,H-1.15,z,4); K.box(.18,.3,.18,mats.steel,x,H-2,z);           // aparejo y cadena
+    K.box(1.6,.9,.8,mats.steel,x+w+1.6,.45,z-1.2); K.box(1.0,.7,.6,mats.drum,x+w+1.7,1.25,z-1.2);                                     // banco con morsa y cajón
+    for(let i=0;i<4;i++) K.cyl(.36,.22,mats.steel,x-w-1.4,.11+i*.23,z+1.0,14);                                                          // ruedas de repuesto apiladas
+    K.cyl(.29,.88,mats.drum,x-w-1.3,.44,z-1.3,12); K.cyl(.29,.88,mats.drum,x-w-.7,.44,z-1.6,12); }
+  function ammoDump(K,B,x,z){ for(let i=0;i<9;i++){ const a=-1.9+i*.475; K.add(new THREE.BoxGeometry(1.1,1.0,.6),mats.bag,x+Math.sin(a+Math.PI)*3.0,.5,z+Math.cos(a+Math.PI)*3.0,a+Math.PI); }
+    for(let i=-1;i<=1;i++) for(let j=0;j<3;j++){ if(j===2&&i!==0) continue; K.box(1.1,.48,.6,mats.wood,x+i*1.15,.24+j*.48,z-.5,0); K.box(1.1,.48,.6,mats.wood,x+i*1.15+.3,.24+(j>1?0:j)*.48,z+.5,0); }
+    for(let i=0;i<5;i++) K.cyl(.12,.62,mats.drum,x-2+i*.27,.31,z+1.5,8);                                                                 // vainas/proyectiles parados
+    K.box(.06,1.6,.06,mats.wood,x+2.2,.8,z+1.6); K.box(.7,.5,.03,mats.red,x+2.2,1.5,z+1.62); }                                          // cartel rojo de peligro
+  function radioHut(K,B,x,z){ K.box(2.4,1.7,2.0,mats.can,x,.85,z); K.box(2.6,.12,2.2,mats.wood,x,1.75,z); for(const s of [-1,1]) K.add(new THREE.BoxGeometry(2.4,.9,.6),mats.bag,x,.45,z+s*1.35);
+    K.box(.5,.35,.4,mats.drum,x+.6,1.98,z); K.cyl(.02,1.6,mats.steel,x-.8,2.6,z,4); }
 
   function flagFor(m,nat){ const c=document.createElement('canvas'); c.width=120; c.height=80; const x=c.getContext('2d');
     if(typeof FLAG_DRAW!=='undefined'&&FLAG_DRAW[nat]) FLAG_DRAW[nat](x); else { const N=(typeof NATIONS!=='undefined'&&NATIONS[nat])||{}; const cols=N.uni||['#556b2f','#8b8b6b']; cols.forEach((k,i)=>{ x.fillStyle=typeof k==='number'?'#'+k.toString(16).padStart(6,'0'):k; x.fillRect(i*120/cols.length,0,120/cols.length+1,80); }); }
@@ -148,5 +165,6 @@
     try{ const S=W.spawns; if(S&&window.BASES_MIL!==false){ let i=0; const L=[].concat(S[0]||[],S[1]||[],S.west||[],S.east||[]);
         for(const s of L){ const p=s.px?toW(...s.px):{x:s.x,z:s.z}; if(p&&isFinite(p.x)) makeBase(p,-1,i++); } } }catch(e){ console.warn('bases-militares',e); }
     return r; };
+  window.basesList=()=>BASES;
   window.basesInfo=()=>BASES.map(b=>({x:Math.round(b.B.x),z:Math.round(b.B.z),team:b.B.team,mallas:b.meshes.length,tris:b.meshes.reduce((s,m)=>s+m.geometry.attributes.position.count/3,0),bandera:b.nat}));
 })();

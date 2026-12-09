@@ -403,7 +403,7 @@
     mbrake(G,M,2);
     finish(t,M,I,tur,G,deck,{gy,drvZ:zG-.2,glL:1.3,open:1}); }
 
-  window.U44={tbGear,turShape,cupola,liftEyes,antenna,mbrake,finish,headlight,periscope,hatch,grille,tools,shackle,tailL,ring,ringT,half};   // ayudas que usa alemanes44.js
+  window.U44={vvss,tbGear,turShape,cupola,liftEyes,antenna,mbrake,finish,headlight,periscope,hatch,grille,tools,shackle,tailL,ring,ringT,half};   // ayudas que usa alemanes44.js
   // ---- estrellas blancas proyectadas (o la insignia de la nación en las copias) ----
   let starTex=null;
   function starT(){ if(starTex) return starTex; const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); x.fillStyle='#e9e6da';

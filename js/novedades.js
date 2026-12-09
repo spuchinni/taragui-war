@@ -6,6 +6,12 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-08b',fecha:'08/12/2026',
+     es:['🚛 <b>Rescate y taller de campaña</b> (2ª Guerra): si te destruyen el motor ya no se arregla en el campo. Podés pedir rescate (H): sale de tu base un Bergepanther, un M31 o un T-34 sin torre, te engancha y te remolca al taller, donde cambian el motor y salís como nuevo sin gastar una salida. Mientras te remolcan, la torre sigue tirando. O cambiá de tanque (J): ese vuelve a estar disponible en 90 s.',
+         '⚔ <b>Asalto a las bases</b>: cuando tu bando tiene los tres puntos, la base enemiga queda expuesta. Destruí su taller (no pueden rescatar), su radio (sin artillería ni aviones) y su depósito de munición (no reponen): cada uno les saca tickets y si caen los tres, pierden. Las bases están defendidas con antitanques y ametralladoras, y si el enemigo recupera un punto, se cierran otra vez.'],
+     en:['🚛 <b>Recovery and field workshop</b> (WWII): if your engine is destroyed it can no longer be fixed in the field. Call a recovery vehicle (H): a Bergepanther, an M31 or a turretless T-34 leaves your base, hooks you up and tows you to the workshop, where they change the engine and you come out like new without spending a sortie. Your turret keeps firing while you are towed. Or switch tank (J): that one is available again in 90 s.',
+         '⚔ <b>Base assault</b>: when your side holds all three points, the enemy base is exposed. Destroy its workshop (no recovery), its radio (no artillery or aircraft) and its ammo dump (no resupply): each one costs them tickets and if all three fall, they lose. Bases are defended by anti-tank guns and machine guns, and if the enemy retakes a point they close again.'],
+     btn:{es:'▶ Probarlo en una práctica',en:'▶ Try it in a practice',fn:'practicaBase'}},
     {id:'2026-12-08',fecha:'08/12/2026',
      es:['Tanques de Estados Unidos rehechos, más parecidos a los de verdad: M24 Chaffee, M18 Hellcat, M26 Pershing, M4A3E8 "Easy Eight", M10 Wolverine y M36 Jackson (suspensiones, cascos, torres, cañones y estrellas nuevas).',
          'También los alemanes: Panzer 38(t), Panzer III J, Panzer IV F2 y H, StuG III G, Panther A, Tiger I, Jagdpanther y Tiger II.',
@@ -181,6 +187,7 @@
     #novBox .card{width:min(640px,96vw);max-height:90vh;overflow:auto;background:rgba(18,20,24,.97);border:2px solid #ffd24a;border-radius:14px;padding:16px 20px;color:#fff;font:600 17px 'Saira Condensed',system-ui,sans-serif}
     #novBox h2{margin:0 0 8px;font:800 30px 'Saira Condensed',system-ui,sans-serif;color:#ffd24a;text-align:center}
     #novBox h3{margin:12px 0 4px;color:#cfc6b0;font-size:16px;letter-spacing:.06em} #novBox ul{margin:0;padding-left:20px} #novBox li{margin:4px 0;line-height:1.3}
+    #novBox .novTry{display:block;margin:8px auto 2px;font-size:18px}
     #novBox .x{display:block;margin:14px auto 0;min-width:180px;font-size:20px}
     #novBox .nh{position:sticky;top:-16px;margin:-16px -20px 6px;padding:12px 52px 6px;background:rgba(18,20,24,.98);z-index:1;border-bottom:1px solid rgba(255,210,74,.25)}
     #novBox .nh h2{margin:0}
@@ -196,10 +203,11 @@
   const box=document.createElement('div'); box.id='novBox'; box.setAttribute('data-notr',''); document.body.appendChild(box);
   function showNov(){ const L=EN();
     // ✕ fija arriba a la derecha (no hace falta bajar hasta el final para cerrar), Esc o tocar afuera también cierran (22/11/2026, opinión de un jugador de itch.io)
-    box.innerHTML=`<div class="card"><div class="nh"><h2>${L?'What\'s new':'Novedades'}</h2><button class="nx" id="novX2" title="${L?'Close':'Cerrar'}" aria-label="${L?'Close':'Cerrar'}">✕</button></div>${NOV.map(n=>`<h3>${n.fecha}</h3><ul>${(L?n.en:n.es).map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}
+    box.innerHTML=`<div class="card"><div class="nh"><h2>${L?'What\'s new':'Novedades'}</h2><button class="nx" id="novX2" title="${L?'Close':'Cerrar'}" aria-label="${L?'Close':'Cerrar'}">✕</button></div>${NOV.map(n=>`<h3>${n.fecha}</h3><ul>${(L?n.en:n.es).map(x=>`<li>${x}</li>`).join('')}</ul>${n.btn?`<button class="go novTry" data-fn="${n.btn.fn}">${L?n.btn.en:n.btn.es}</button>`:''}`).join('')}
       <button class="go alt x" id="novX">${L?'Close':'Cerrar'}</button></div>`;
     box.style.display='flex'; LS('tw2_nov',NOV[0].id);
-    document.getElementById('novX').onclick=document.getElementById('novX2').onclick=closeNov; }
+    document.getElementById('novX').onclick=document.getElementById('novX2').onclick=closeNov;
+    box.querySelectorAll('.novTry').forEach(b=>b.onclick=()=>{ const f=window[b.dataset.fn]; box.style.display='none'; if(typeof f==='function') f(); }); }
   function closeNov(){ if(box.style.display==='none') return; box.style.display='none'; if(state==='menu') mainMenu(); }
   box.addEventListener('click',e=>{ if(e.target===box) closeNov(); });
   document.addEventListener('keydown',e=>{ if(e.code==='Escape'&&box.style.display==='flex'){ e.preventDefault(); e.stopImmediatePropagation(); closeNov(); } },true);

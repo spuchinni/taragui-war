@@ -315,6 +315,7 @@ function guestData(d){
     case 'hf': hitFrom(+d.x,+d.z,+d.s||1); break;
     case 'a10': { const t=player&&player.id===d.id?player:netTanks.get(d.id); if(t&&!t.dead){ t.a10=true; a10Strike(t); } break; }
     case 'sup': supFx(d); break;
+    case 'x': if(typeof window.netExt==='function') window.netExt(d); break;   // extensiones (asalto.js: estado de las bases)
     case 'ping': { const P=(d.p||[]).map(Number); if(P.length===3&&P.every(isFinite)) makePing(0,P[0],P[1],P[2],d.k,String(d.name||'').slice(0,24),d.zid); break; }
     case 'aw': showAward(String(d.n).slice(0,40),d.s|0); break;
     case 'rk': { if(!Array.isArray(d.p)||!Array.isArray(d.v)) break; const o=new THREE.Vector3(...d.p.map(Number)), v=new THREE.Vector3(...d.v.map(Number)); const mm=new THREE.Mesh(shellGeo,d.m?SHELL_MAT.he:SHELL_MAT.heat); mm.position.copy(o); scene.add(mm);
