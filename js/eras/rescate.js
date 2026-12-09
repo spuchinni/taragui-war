@@ -111,11 +111,13 @@
     setGun(t,tur,G,M);
     U.finish(t,M,I,tur,G,deck,{gy:.45,drvZ:1.0,glL:1}); t.topH=deck+.75;
     try{ if(window.decalBT&&typeof crossTex==='function'){} }catch(e){} }
+  // cajón de la DT y su cargador de plato: el caño de gunMount arranca 12 cm adelante del pivote y quedaba separado del poste
+  function dtBody(G){ box(G.barrel,.07,.1,.3,0,0,.02,darkMat); cyl(G.barrel,.11,.11,.04,0,.07,.02,14,darkMat); }
   // T-34 tractor: el casco del T-34 (sovieticos44.js) sin torre, el aro tapado con una chapa y una DT en pivote
   function t34t(t,M,mat,root){ const tur=t.turret, deck=M.w2.deck, zr=-M.L/2, tz=(VEH.t34.m.tz||.48);
     cyl(root,.88,.92,.08,0,deck+.04,tz,20,mat); cyl(root,.3,.32,.1,.35,deck+.12,tz-.15,14,mat); box(root,.08,.04,.4,.35,deck+.18,tz-.15,darkMat);
     tur.position.set(-.35,deck+.08,tz+.25); tur.rotation.set(0,0,0); cyl(tur,.04,.05,.5,0,.25,0,6,darkMat);
-    const G=gunMount(t,tur,0,.5,.05,M.gl,M.gr,mat,{shield:false}); setGun(t,tur,G,M);
+    const G=gunMount(t,tur,0,.5,.05,M.gl,M.gr,mat,{shield:false}); setGun(t,tur,G,M); dtBody(G);
     { const b=box(root,.12,.12,1.4,0,.62,zr-.75,steelM); b.rotation.x=.3; }
     for(const s of [-1,1]){ const v=box(root,.18,.18,2.6,s*1.05,deck+.12,-.8,wood); v.rotation.y=s*.03; }
     for(const s of [-1,1]){ const c=new THREE.Mesh(new THREE.TorusGeometry(.3,.025,4,14),cable); c.position.set(s*1.25,deck-.1,.6); c.rotation.y=Math.PI/2; c.scale.set(1,.5,1); root.add(c); }
@@ -155,7 +157,7 @@
       for(const s of [-1,1]){ box(root,.1,.62,.22,s*1.5,.52,PZb-.2,mat); rod(root,[s*1.2,.42,PZb-.25],[s*1.25,.62,zf-1.4],mat,3.2); rod(root,[s*.75,.86,PZb-.32],[s*.7,1.22,zf-.55],steelM,1.6); } }
     // DT del jefe en la cúpula (x = -(st-.35), donde va la cúpula en sovieticos44.js)
     const tur=t.turret; tur.position.set(-.67,top+.3,.25); tur.rotation.set(0,0,0); cyl(tur,.035,.045,.4,0,.18,0,6,darkMat);
-    const G=gunMount(t,tur,0,.4,.05,M.gl,M.gr,mat,{shield:false}); setGun(t,tur,G,M);
+    const G=gunMount(t,tur,0,.4,.05,M.gl,M.gr,mat,{shield:false}); setGun(t,tur,G,M); dtBody(G);
     t.topH=tip.y+.3; }
   // M31: casco del M3 Lee, torre de mentira con la pluma que gira, cabrestante atrás
   function m31(t,M,mat,root,lkL,lkR){ const U=window.U44, I=M.w2, L=M.L, zr=-L/2, deck=I.deck, tw=I.trW, tx=1.1, hb=.86, fy=1.05, sw=1.32;

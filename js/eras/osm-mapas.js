@@ -319,14 +319,16 @@ function buildOSM(key){
   const TOPE=C.maxArb||4500; while(list.length>TOPE) list.splice((R()*list.length)|0,1);
   buildTrees(list);
   // ---- caminos de la IA (grafo sobre las calles reales dentro del mapa) ----
+  // cada nodo guarda su altura (tablero del puente o suelo): las calles que pasan por debajo de un puente no se unen con el tablero
+  // (antes sí, y en el mapa del puente los bots iban de A, abajo de la rampa, derecho hacia el tablero 30 m más arriba y se trancaban)
   nodes=[]; const NG=new Map(), nk=(X,Z)=>Math.floor(X/10)*7919+Math.floor(Z/10);
   for(const L of roads){ if(!OSM_CAR.has(L.t)||L.tun) continue; let prev=null;
     for(let i=0;i<L.pts.length-1;i++){ const A=L.pts[i], B=L.pts[i+1], len=Math.hypot(B[0]-A[0],B[1]-A[1]), n=Math.max(1,Math.round(len/12));
       for(let k=(i===0?0:1);k<=n;k++){ const t=k/n, p=new THREE.Vector3(A[0]+(B[0]-A[0])*t,0,A[1]+(B[1]-A[1])*t);
         if(!inPlay(p.x,p.z,-3)){ prev=null; continue; }
-        const nd={p,nb:[],s:L}; nodes.push(nd); const key2=nk(p.x,p.z); if(!NG.has(key2)) NG.set(key2,[]); NG.get(key2).push(nd); if(prev){ prev.nb.push(nd); nd.nb.push(prev); } prev=nd; } } }
+        const dy=L.br&&W.deckAt?W.deckAt(p.x,p.z):null, nd={p,nb:[],s:L,y:dy!==null?dy:hg(p.x,p.z)}; nodes.push(nd); const key2=nk(p.x,p.z); if(!NG.has(key2)) NG.set(key2,[]); NG.get(key2).push(nd); if(prev){ prev.nb.push(nd); nd.nb.push(prev); } prev=nd; } } }
   for(const nd of nodes){ const cx=Math.floor(nd.p.x/10), cz=Math.floor(nd.p.z/10); for(let a=cx-1;a<=cx+1;a++) for(let b=cz-1;b<=cz+1;b++){ const L=NG.get(a*7919+b); if(!L) continue;
-    for(const o of L) if(o!==nd&&o.s!==nd.s&&!nd.nb.includes(o)&&nd.p.distanceTo(o.p)<8){ nd.nb.push(o); o.nb.push(nd); } } }
+    for(const o of L) if(o!==nd&&o.s!==nd.s&&!nd.nb.includes(o)&&nd.p.distanceTo(o.p)<8&&Math.abs(nd.y-o.y)<2.5){ nd.nb.push(o); o.nb.push(nd); } } }
   nodes.near=NG; if(!nodes.length) nodes=null;
   W.boundary=[[-bx,-bz],[-bx,bz],[bx,bz],[bx,-bz]];
   console.log(`Mapa ${key}: ${nOSM} edificios de OSM + ${buildings.length-nOSM} casas sobre calles, ${list.length} árboles, ${streetSegs.length} tramos de calle, ${nodes?nodes.length:0} nodos, ${decks.length} puentes`);
@@ -405,3 +407,18 @@ function osmPresa(o){ const M=new THREE.MeshLambertMaterial({color:0xb4b0a6}), g
     const mx=(a[0]+b[0])/2, mz=(a[1]+b[1])/2; if(!o.wetAt(mx,mz)&&o.hg(mx,mz)>1) continue; const top=(W.deckAt(mx,mz)??4)-1.2, bot=-7, g=new THREE.BoxGeometry(o.ancho,top-bot,len+.5);
     g.translate(0,(top+bot)/2,0); g.rotateY(Math.atan2(b[0]-a[0],b[1]-a[1])); g.translate(mx,0,mz); gs.push(g); } }
   if(!gs.length) return; const m=new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(gs),M); m.castShadow=m.receiveShadow=true; worldGroup.add(m); houseMeshes.push(m); }
+
+// Barandas del tablero (09/12/2026, pedido de Sebastián: en Corrientes–Resistencia los tanques se caían del puente al río):
+// el tablero no tenía bordes que chocaran. Si un tanque va sobre un tablero alto y el paso lo deja con el casco afuera
+// (centro o cualquier costado a su radio sin tablero ni suelo a su altura), vuelve a donde estaba y pierde velocidad, como contra una pared.
+// se instala en DOMContentLoaded: 07-tanques.js carga después y su function drive0 pisaría el envoltorio
+addEventListener('DOMContentLoaded',()=>{ const _d0=drive0; drive0=function(t,throttle,steer,dt){
+    const D=W&&W.osm&&W.deckAt&&W.groundH, p=t.pos;
+    if(!D||t.air) return _d0.apply(this,arguments);
+    const x0=p.x, z0=p.z, y0=p.y, d0=W.deckAt(x0,z0);
+    if(d0===null||Math.abs(d0-y0)>1.2||d0-W.groundH(x0,z0)<2) return _d0.apply(this,arguments);   // no va arriba de un tablero alto
+    const ok=(x,z)=>{ const d=W.deckAt(x,z); return (d!==null&&d>y0-1.5)||W.groundH(x,z)>y0-1.5; }, r=Math.min(1.6,(t.R||1.8)*.85),
+      fails=(x,z)=>(ok(x,z)?0:9)+(ok(x+r,z)?0:1)+(ok(x-r,z)?0:1)+(ok(x,z+r)?0:1)+(ok(x,z-r)?0:1), f0=fails(x0,z0);
+    const out=_d0.apply(this,arguments);
+    if(fails(p.x,p.z)>f0){ p.x=x0; p.z=z0; t.speed*=.3; }   // solo si el paso lo saca más afuera (pegado al borde puede seguir andando)
+    return out; }; });

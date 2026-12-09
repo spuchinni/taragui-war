@@ -46,7 +46,10 @@
     if(Math.abs(wx)>W.bx-4||Math.abs(wz)>W.bz-4) return false;
     if(W.water!=null&&heightAt(wx,wz)<W.water+.6) return false;
     try{ if(gridQuery(wx,wz,r+2).some(b=>obPush(wx,wz,r,b))) return false; }catch(e){}
-    if(W.deckNear&&W.deckNear(wx,wz,r+3)) return false; return true; }
+    if(W.deckNear&&W.deckNear(wx,wz,r+3)) return false;
+    // mapas reales: nada sobre las calles (el muro de la base del lado chaqueño cortaba la calle de salida y los bots quedaban trabados)
+    if(W.osm&&typeof streetSegs!=='undefined'&&streetSegs.length&&nearestSeg(wx,wz,streetSegs).d<r+4) return false;
+    return true; }
   // choque: cajas giradas partidas en celdas casi cuadradas (el descarte rápido de 07-tanques.js mira hw/hd sin girar)
   function solid(B,x,z,w,d,h,ry=0){ const a=B.a+ry, n=Math.max(1,Math.round(Math.max(w,d)/Math.min(w,d))), long=w>=d, cw=long?w/n:w, cd=long?d:d/n;
     for(let i=0;i<n;i++){ const t=(i-(n-1)/2)*(long?cw:cd), lx=x+(long?Math.cos(ry)*t:Math.sin(ry)*t), lz=z+(long?-Math.sin(ry)*t:Math.cos(ry)*t);
