@@ -333,4 +333,5 @@
         else w2Insignia(root,I.ins,sx*(b.max.x+.01),y,zc,sx>0?0:Math.PI,.7); }
       if(de) window.decalBT(root,[hull],crossT(),new THREE.Vector3(.55,b.max.y-.35,b.min.z-.3),Z,Y,.32,.32);
     } finally { if(tur) tur.rotation.y=ty0; root.position.copy(P0); root.quaternion.copy(Q0); root.scale.copy(S0); if(par) par.add(root); root.updateMatrixWorld(true); } }
+  window.A44={leafGear,visor,bowMG};   // ayudas que usa rescate.js (Bergepanzer 38(t))
 })();

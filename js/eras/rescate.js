@@ -1,7 +1,7 @@
 /* ---------- Rescate y taller de campaña (08/12/2026, pedido de Sebastián: "cómo se reparaban los tanques en cada era"; diseño charlado con él:
    rescate opcional, empezar por la 2ª Guerra; referencias de Sketchfab: "Tank - M31" de youssef.koumi y el Bergepanther; todo por código) ----------
    Daño grave = motor destruido (2ª Guerra, `t.grave`): ya no se arregla en el campo ni se recupera solo. El jugador elige:
-     · 🚛 Pedir rescate (H): sale de su base el vehículo de rescate de la época (Bergepanther para el Eje, T-34 tractor para la URSS,
+     · 🚛 Pedir rescate (H): sale de su base el vehículo de rescate de la época (Bergepanzer 38(t) para el Eje, T-34 tractor para la URSS,
        M31 para los demás Aliados), va hasta el tanque, lo engancha y lo remolca al taller de campaña de la base (el pórtico al lado del
        galpón: bases-militares.js). Mientras lo remolcan la torre sigue tirando. El enemigo puede destruir el vehículo de rescate.
        En el taller los mecánicos cambian el motor (25 s) y el tanque sale como nuevo (motor, orugas, cañón, tripulación y munición).
@@ -17,10 +17,10 @@
   const pm=VEH.panther&&VEH.panther.m, tm=VEH.t34&&VEH.t34.m;
   if(pm&&tm){
     Object.assign(VEH,{
-      berge_de:{nation:'de',era:3,support:1,uses:1,br:3,cls:'medio',label:'Bergepanther',year:1943,desc:'Vehículo de rescate sobre el chasis del Panther: sin torre, con un cabrestante de 40 t adentro, una pala de anclaje atrás y un cañón de 20 mm adelante.',
-        auto:{mag:20,rof:.12},maxF:kmh2(46),maxR:4,turn:.7,trav:1.0,reload:4,pen:22,hp:110,crewReal:3,seats:['driver','gunner','commander'],
-        armor:{hull:{front:140,side:40,rear:40,top:16},turret:{front:10,side:8,rear:8,top:0}},camo:VEH.panther.camo,camoMode:VEH.panther.camoMode,mgc:7.92,
-        m:Object.assign({},pm,{tw:.9,th:.6,tl:.9,gl:1.5,gr:.022,w2:Object.assign({},pm.w2,{ref:'berge'})})},
+      berge_de:{nation:'de',era:3,support:1,uses:1,br:3,cls:'ligero',label:'Bergepanzer 38(t)',year:1944,desc:'Vehículo de rescate sobre el chasis del Hetzer: sin techo ni cañón, con una pala de anclaje que se baja atrás, un cabrestante adentro y una MG 34.',
+        auto:{mag:50,rof:.08},maxF:kmh2(42),maxR:4,turn:.8,trav:1.4,reload:4,pen:8,hp:70,crewReal:4,seats:['driver','gunner','commander'],
+        armor:{hull:{front:120,side:26,rear:20,top:8},turret:{front:8,side:8,rear:8,top:0}},camo:['#5d6c46','#5b2a27','#d8d0b4'],camoMode:'w2de',mgc:7.92,
+        m:{ww1:'w2',L:4.87,W:2.63,H:1.9,tz:.4,tw:.5,th:.4,tl:.5,gl:.85,gr:.013,w2:{ref:'berge38',deck:1.62,trW:.35}}},
       t34t_ru:{nation:'ru',era:3,support:1,uses:1,br:3,cls:'medio',label:'T-34 tractor',year:1942,desc:'T-34 sin torre: el Ejército Rojo convertía así los tanques con la torre rota para remolcar a los demás hasta las bases móviles de reparación.',
         auto:{mag:63,rof:.1},maxF:kmh2(50),maxR:4,turn:.75,trav:1.4,reload:4,pen:8,hp:90,crewReal:2,seats:['driver','gunner'],
         armor:{hull:{front:90,side:45,rear:40,top:20},turret:{front:10,side:10,rear:10,top:0}},camo:VEH.t34.camo,camoMode:VEH.t34.camoMode,mgc:7.62,
@@ -30,7 +30,7 @@
         armor:{hull:{front:51,side:38,rear:38,top:13},turret:{front:51,side:51,rear:51,top:22}},camo:(typeof W2US!=='undefined'?W2US:VEH.m4a1&&VEH.m4a1.camo),camoMode:'flat',mgc:7.62,
         m:{ww1:'w2',L:5.64,W:2.72,H:3.1,tz:-.15,tw:1.75,th:.66,tl:1.85,gl:.75,gr:.03,w2:{ref:'m31',deck:2.02,trW:.42}}}
     });
-    Object.assign(AMMO_DEF,{berge_de:[['Explosivo 20 mm','he',6,900],['Perforante 20 mm','ke',22,830]],t34t_ru:[['DT 7,62 mm','ke',8,840]],m31_us:[['Browning 7,62 mm','ke',8,850]]});
+    Object.assign(AMMO_DEF,{berge_de:[['MG 34 perforante','ke',8,800]],t34t_ru:[['DT 7,62 mm','ke',8,840]],m31_us:[['Browning 7,62 mm','ke',8,850]]});
     for(const k of ['berge_de','t34t_ru','m31_us']){ FC[k]={crew:VEH[k].seats.length,autoL:1}; OPTIC[k]=[2]; }
   }
   const RV_OF=team=>{ const n=teamNation(team); return n==='ru'?'t34t_ru':axisOf(team)?'berge_de':'m31_us'; };
@@ -65,6 +65,48 @@
     { const b=box(root,.12,.12,1.6,0,.75,zr-1.05,steelM); b.rotation.x=.25; }
     for(const s of [-1,1]){ const c=new THREE.Mesh(new THREE.TorusGeometry(.32,.025,4,14),cable); c.position.set(s*1.5,deck-.2,1.0); c.rotation.y=Math.PI/2; c.scale.set(1,.55,1); root.add(c); }
     t.topH=deck+Hb+.3; }
+  // Bergepanzer 38(t) (Sd.Kfz. 136): casco del Hetzer sin techo, aros de la lona, caños estibados a la izquierda, pala de anclaje levantada atrás
+  // con franjas blancas y bordó, MG 34 en el compartimento. Referencia: "Bergepanzer 38(t) SD.KFZ.136" de Basic Hsu en Sketchfab; medidas del Hetzer.
+  let stripeT=null;
+  const stripes=()=>{ if(stripeT) return stripeT; const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'); x.fillStyle='#e8e2d0'; x.fillRect(0,0,128,128);
+    x.fillStyle='#5a1f1d'; for(let i=-4;i<8;i++){ x.beginPath(); x.moveTo(i*32,0); x.lineTo(i*32+16,0); x.lineTo(i*32+16+128,128); x.lineTo(i*32+128,128); x.fill(); } stripeT=new THREE.CanvasTexture(c); return stripeT; };
+  function berge38(t,M,mat,root,lkL,lkR){ const U=window.U44, A=window.A44, I=M.w2, L=M.L, zr=-L/2, deck=I.deck, tw=I.trW, tx=1.14, hb=.82, fy=.95, sw=1.31;
+    A.leafGear(root,lkL,lkR,mat,{tx,tw,hb,wy:.42,wR:.41,BZ:[.86,-.82],dz:.43,SZ:2.02,SY:.86,SR:.3,IZ:-2.08,IY:.58,IR:.3,RZ:[0],RY:1.0,RR:.1,teeth:19});
+    profMesh(root,[[2.3,fy],[zr+.12,fy],[zr,fy-.15],[zr,.45],[zr+.3,.38],[1.95,.38],[2.42,.62],[2.44,fy-.05]],hb*2,0,mat);
+    const RT=(z,b,tp,y0,y1)=>[[-b,y0,z],[b,y0,z],[tp,y1,z],[-tp,y1,z]];
+    const zO=.62, zB=-1.02, hull=window.fixWindingBT(window.loftBT(root,[RT(2.44,1.05,1.0,fy-.03,fy+.06),RT(2.3,sw,1.18,fy-.03,fy+.12),RT(zO,sw,.92,fy-.03,deck),RT(zB,sw,.92,fy-.03,deck),RT(-2.2,sw,.96,fy-.03,deck-.12),RT(zr+.02,sw-.04,1.12,fy-.03,fy+.3)],mat,true)); hull.userData.hullSide=1;
+    // compartimento abierto: hueco oscuro, borde de chapa, piso con cajones y el cabrestante
+    box(root,1.72,.04,zO-zB-.06,0,deck+.005,(zO+zB)/2,darkMat);
+    for(const s of [-1,1]){ const w=box(root,.05,.14,zO-zB,s*.9,deck+.06,(zO+zB)/2,mat); w.rotation.z=-s*.5; }
+    box(root,1.8,.14,.05,0,deck+.06,zO,mat); box(root,1.8,.14,.05,0,deck+.06,zB,mat);
+    box(root,.7,.3,.45,.45,deck-.02,-.1,wood); box(root,.5,.25,.4,.5,deck-.02,-.6,wood2); { const w=cyl(root,.2,.2,.8,-.35,deck-.05,-.75,12,steelM); w.rotation.z=Math.PI/2; }
+    // aros de la lona y largueros
+    for(const z of [.45,-.25,-.92]){ const a=new THREE.Mesh(new THREE.TorusGeometry(.86,.022,5,14,Math.PI),steelM); a.position.set(0,deck+.02,z); a.scale.y=.62; root.add(a); }
+    for(const s of [-1,1]) box(root,.03,.03,1.42,s*.62,deck+.4,-.24,steelM);
+    // caños y vigas estibados sobre el costado izquierdo, y un tronco a la derecha
+    for(let i=0;i<4;i++){ const c=cyl(root,.055,.055,3.0,-1.02-i*.06,fy+.28+i*.11,-.3,8,i%2?mat:steelM); c.rotation.x=Math.PI/2; c.rotation.z=.0; }
+    for(const z of [.9,-.6,-1.7]) box(root,.3,.36,.06,-1.12,fy+.38,z,steelM);
+    // frente: taco de madera, faro, ganchos, visor del conductor
+    box(root,.6,.22,.4,-.55,fy+.32,1.9,wood).rotation.x=-.32; U.headlight(root,.75,fy+.18,2.1,false);
+    for(const s of [-1,1]) U.shackle(root,s*.6,.6,2.45,.8);
+    box(root,.36,.07,.04,-.42,deck-.08,zO+.08,darkMat).rotation.x=-1.25;
+    // cubierta del motor: rejillas y tapas
+    U.grille(root,0,deck-.03,-1.55,1.2,.7,6,mat); rbox(root,.9,.05,.45,0,deck-.08,-2.05,mat,.02);
+    // pala de anclaje levantada atrás, con sus brazos y franjas de aviso
+    const sp=new THREE.Group(); sp.position.set(0,fy+.05,zr-.05); sp.rotation.x=1.0; root.add(sp);
+    for(const s of [-1,1]){ box(sp,.14,.16,1.5,s*.95,0,-.72,mat); cyl(sp,.13,.13,.3,s*.95,0,0,10,darkMat).rotation.z=Math.PI/2; }
+    const bl=new THREE.Group(); bl.position.set(0,0,-1.45); bl.rotation.x=-.55; sp.add(bl);
+    box(bl,2.2,1.05,.08,0,.5,0,mat); const st=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.95),new THREE.MeshLambertMaterial({map:stripes()})); st.position.set(0,.5,-.05); st.rotation.y=Math.PI; bl.add(st);
+    for(let i=0;i<6;i++) box(bl,.06,1.0,.22,-1.0+i*.4,.5,.1,mat);
+    for(let i=0;i<7;i++){ const tth=new THREE.Mesh(new THREE.ConeGeometry(.08,.22,4),steelM); tth.position.set(-.9+i*.3,1.12,.02); bl.add(tth); }
+    box(bl,2.2,.12,.35,0,1.0,.15,mat);
+    { const b=box(root,.12,.12,1.2,0,.62,zr-.45,steelM); b.rotation.x=.25; }
+    // MG 34 en el compartimento (la "torre" que pide el juego)
+    const tur=new THREE.Group(); tur.position.set(-.45,deck,.4); root.add(tur); cyl(tur,.03,.035,.45,0,.2,0,6,darkMat);
+    const G=gunMount(t,tur,0,.45,.05,M.gl,M.gr,mat,{shield:false}); box(G.barrel||tur,.08,.1,.32,0,0,.1,darkMat);
+    setGun(t,tur,G,M);
+    U.finish(t,M,I,tur,G,deck,{gy:.45,drvZ:1.0,glL:1}); t.topH=deck+.75;
+    try{ if(window.decalBT&&typeof crossTex==='function'){} }catch(e){} }
   // T-34 tractor: el casco del T-34 (sovieticos44.js) sin torre, el aro tapado con una chapa y una DT en pivote
   function t34t(t,M,mat,root){ const tur=t.turret, deck=M.w2.deck, zr=-M.L/2, tz=(VEH.t34.m.tz||.48);
     cyl(root,.88,.92,.08,0,deck+.04,tz,20,mat); cyl(root,.3,.32,.1,.35,deck+.12,tz-.15,14,mat); box(root,.08,.04,.4,.35,deck+.18,tz-.15,darkMat);
@@ -118,6 +160,7 @@
     if(r==='berge'||r==='t34t'){ const base=r==='berge'?VEH.panther.m:VEH.t34.m, M2=Object.assign({},M,{tw:base.tw,th:base.th,tl:base.tl,gl:base.gl,gr:base.gr,tz:base.tz,w2:Object.assign({},M.w2,{ref:r==='berge'?'pan':'t34'})});
       const out=_b.call(this,t,M2,mat,root,lkL,lkR); try{ strip(t); (r==='berge'?berge:t34t)(t,M,mat,root); }catch(e){ console.warn('rescate:',e); } return out; }
     if(r==='m31') return m31(t,M,mat,root,lkL,lkR);
+    if(r==='berge38'&&window.U44&&window.A44) return berge38(t,M,mat,root,lkL,lkR);
     return _b.apply(this,arguments); };
   if(typeof piezasAireSkip!=='undefined') piezasAireSkip.push('berge_de','t34t_ru','m31_us');
 
