@@ -30,9 +30,10 @@
   setM('m26',{L:6.33,W:3.51,H:2.78,tz:.28,tw:2.35,th:.84,tl:2.9,gl:4.35,gr:.058},{deck:1.78,trW:.6,ref:'m26'});
   setM('m4a3e8',{L:5.89,W:2.68,H:2.97,tz:-.08,tw:2.02,th:.86,tl:2.7,gl:3.95,gr:.05},{deck:1.88,trW:.58,ref:'e8'});
   setM('m10',{L:5.97,W:3.05,H:2.57},{deck:1.78,ref:'m10h'});
+  setM('achilles',{L:5.97,W:3.05,H:2.57,tz:-.2,tw:2.3,th:.75,tl:2.5,gl:4.25,gr:.052},{deck:1.78,ref:'ach'});   // Achilles: el M10 con el 17 libras (09/12/2026)
   setM('m36',{L:5.88,W:3.05,H:2.72,tz:-.15,tw:2.2,th:.8,tl:2.25,gl:4.3,gr:.056},{deck:1.78,ref:'m36h'});
 
-  const REFS={m24,m18,m26,e8,m10h:m10,m36h:m36};
+  const REFS={m24,m18,m26,e8,m10h:m10,m36h:m36,ach};
   const _b=buildW2;
   buildW2=function(t,M,mat,root,lkL,lkR){ const f=M&&M.w2&&REFS[M.w2.ref]; if(!f) return _b.apply(this,arguments);
     shTurMG.t=t; const r=f(t,M,mat,root,lkL,lkR); try{ insignias(t,M,root); }catch(e){ console.warn('usa44:',e); } return r; };
@@ -403,6 +404,15 @@
     mbrake(G,M,2);
     finish(t,M,I,tur,G,deck,{gy,drvZ:zG-.2,glL:1.3,open:1}); }
 
+  // ---- Achilles (17 libras SP, 09/12/2026, pedido de Sebastián con "UK M10 Achilles (War Thunder)" de KojfDiscord de referencia): el M10
+  //      británico rearmado con el 17 libras: tubo largo y fino con el contrapeso en bulbo detrás del freno de boca de una cámara, escudo del
+  //      cañón con la cuña del M10 y una chapa de arriba más alta; lona sobre los contrapesos y la .50 en el fondo. ----
+  function ach(t,M,mat,root,lkL,lkR){ m10(t,M,mat,root,lkL,lkR); const G={barrel:t.barrel,gp:t.gunPivot}, gl=M.gl, gr=M.gr;
+    { const b=cyl(G.barrel,gr*2.0,gr*1.25,.42,0,0,gl-.38,12,darkMat); b.rotation.x=Math.PI/2; const c=cyl(G.barrel,gr*1.25,gr*2.0,.22,0,0,gl-.06,12,darkMat); c.rotation.x=Math.PI/2; }   // contrapeso en bulbo
+    { const k=cyl(G.barrel,gr*1.9,gr*1.9,.2,0,0,gl+.18,10,darkMat); k.rotation.x=Math.PI/2; for(const sx of [-1,1]) box(G.barrel,.03,gr*2.6,.14,sx*gr*1.9,0,gl+.18,darkMat); }   // freno de boca
+    { const s=cyl(G.barrel,gr*1.5,gr*1.6,.7,0,0,.7,10,darkMat); s.rotation.x=Math.PI/2; }
+    box(G.gp,.62,.06,.3,0,.32,.3,mat);                                                                                         // chapa de arriba del escudo
+    const tur=t.turret; if(tur) rbox(tur,M.tw*.7,.18,.4,0,M.th+.1,-M.tl/2-.05,_cv,.08); }
   window.U44={vvss,tbGear,turShape,cupola,liftEyes,antenna,mbrake,finish,headlight,periscope,hatch,grille,tools,shackle,tailL,ring,ringT,half};   // ayudas que usa alemanes44.js
   // ---- estrellas blancas proyectadas (o la insignia de la nación en las copias) ----
   let starTex=null;
@@ -415,7 +425,7 @@
     const P0=root.position.clone(), Q0=root.quaternion.clone(), S0=root.scale.clone(), par=root.parent; if(par) par.remove(root);
     root.position.set(0,0,0); root.quaternion.identity(); root.scale.set(1,1,1); const ty0=tur?tur.rotation.y:0; if(tur) tur.rotation.y=0;
     try{ root.updateMatrixWorld(true); const X=new THREE.Vector3(1,0,0), Y=new THREE.Vector3(0,1,0), deck=I.deck, fy=I.ref==='m26'?1.12:1.02;
-      const zS={m24:.35,m18:.3,m26:-.4,e8:.55,m10h:.2,m36h:.2}[I.ref]||0, yS=(deck+fy)/2+.02, sz=Math.min(.62,(deck-fy)*.95);
+      const zS={m24:.35,m18:.3,m26:-.4,e8:.55,m10h:.2,m36h:.2,ach:.2}[I.ref]||0, yS=(deck+fy)/2+.02, sz=Math.min(.62,(deck-fy)*.95);
       for(const sx of [-1,1]){
         if(yank) window.decalBT(root,[hull],starT(),new THREE.Vector3(sx*M.W/2,yS,zS),X.clone().multiplyScalar(sx),Y,sz,sz);
         else { const b=new THREE.Box3().setFromObject(hull); w2Insignia(root,I.ins,sx*(b.max.x+.01),yS,zS,sx>0?0:Math.PI,.8); } }
