@@ -38,6 +38,25 @@
         '<b>July 9, 1978.</b> It was shown to the public in a parade with two squadrons of the 8th Tank Cavalry Regiment. That year some squadrons waited near the border; Pope John Paul II mediated and there was no war.',
         '<b>The end.</b> It left service in <b>May 1998</b>, when EA0060 fired for the last time at the Magdalena range. A few remain as historical vehicles for parades and as mine-clearing roller tanks.'],
       src:'Sources', close:'Close'}};
+  // TAM (capítulo TAM, semana 2). Fuentes: Tank Encyclopedia "Tanque Argentino Mediano"; Wikipedia "TAM (tank)"; argentina.gob.ar (20/12/2024); iProfesional y Elonce (2026).
+  const HT={
+    es:{t:'TAM: el Tanque Argentino Mediano',
+      p:['<b>1973.</b> Los Sherman ya no daban más y los AMX-13 eran livianos. El Estado Mayor pidió un tanque propio: cañón de <b>105 mm</b> o más, <b>menos de 30 t</b> (los puentes, los caminos y el tren viejo no aguantaban tanques pesados), 70 km/h y más de 500 km de autonomía.',
+        '<b>1974.</b> Se firmó con la alemana <b>Thyssen-Henschel</b>: el diseño, los prototipos y que se fabricara en la Argentina. La base fue el casco del <b>Marder</b>, con el motor adelante y la torre atrás. El primer prototipo estuvo en <b>septiembre de 1976</b> y el segundo en enero de 1977; en dos años de pruebas recorrieron casi <b>10.000 km</b>.',
+        '<b>TAMSE.</b> La producción arrancó en abril de 1979 y en <b>marzo de 1980</b> se creó Tanque Argentino Mediano Sociedad del Estado, con su planta en <b>Boulogne</b>, provincia de Buenos Aires. El pedido: <b>200 TAM y 312 VCTP</b>, el transporte de infantería de la misma familia.',
+        '<b>1982.</b> Durante la guerra de Malvinas, los TAM recién llegados se mandaron al sur por si había un desembarco británico en el continente. <b>No llegaron a combatir.</b>',
+        '<b>Crisis y exportaciones que no fueron.</b> En 1983 la plata se acabó con <b>150 TAM y 100 VCTP</b> hechos. Perú, Panamá, Irán y Ecuador estuvieron por comprarlo y ninguno lo concretó. La planta volvió a trabajar en 1994 y se llegó a unos <b>200 TAM</b> (algunos dicen 231). Los usan la I y la II Brigada Blindada.',
+        '<b>TAM 2C-A2.</b> En 2010–2011 se contrató a la israelí Elbit para modernizarlos y el prototipo se mostró en marzo de 2013, pero el plan avanzó lento. El <b>20 de diciembre de 2024</b>, en el cuartel de Boulogne, se entregó el primer escuadrón de <b>10 TAM 2C-A2</b> al <b>Regimiento de Caballería de Tanques 8</b>: cámaras térmicas, control de tiro computado y torre estabilizada para tirar en marcha. En septiembre de 2026 ese regimiento recibió el segundo escuadrón.'],
+      src:'Fuentes', close:'Cerrar'},
+    en:{t:'TAM: the Argentine Medium Tank',
+      p:['<b>1973.</b> The Shermans were worn out and the AMX-13s were light. The General Staff asked for a tank of its own: a <b>105 mm</b> or larger gun, <b>under 30 t</b> (bridges, roads and the old railway could not carry heavy tanks), 70 km/h and over 500 km of range.',
+        '<b>1974.</b> A contract was signed with Germany\'s <b>Thyssen-Henschel</b>: the design, the prototypes and production in Argentina. It was based on the <b>Marder</b> hull, with the engine in front and the turret at the back. The first prototype was ready in <b>September 1976</b> and the second in January 1977; two years of trials covered almost <b>10,000 km</b>.',
+        '<b>TAMSE.</b> Production started in April 1979 and in <b>March 1980</b> the state company Tanque Argentino Mediano Sociedad del Estado was created, with its plant in <b>Boulogne</b>, Buenos Aires province. The order: <b>200 TAM and 312 VCTP</b>, the infantry carrier of the same family.',
+        '<b>1982.</b> During the Falklands/Malvinas war, the newly delivered TAMs were sent south in case of a British landing on the mainland. <b>They never saw combat.</b>',
+        '<b>Crisis and exports that never happened.</b> In 1983 the money ran out with <b>150 TAM and 100 VCTP</b> built. Peru, Panama, Iran and Ecuador came close to buying it, but none did. The plant restarted in 1994 and reached about <b>200 TAM</b> (some say 231). They serve with the 1st and 2nd Armored Brigades.',
+        '<b>TAM 2C-A2.</b> In 2010–2011 Israel\'s Elbit was hired to modernize them and the prototype was shown in March 2013, but the program moved slowly. On <b>December 20, 2024</b>, at the Boulogne barracks, the first squadron of <b>10 TAM 2C-A2</b> went to the <b>8th Tank Cavalry Regiment</b>: thermal cameras, computerized fire control and a stabilized turret to fire on the move. In September 2026 the same regiment received the second squadron.'],
+      src:'Sources', close:'Close'}};
+  const SRCT='<a href="https://tanks-encyclopedia.com/coldwar/Argentina/Tanque_Argentino_Mediano.php" target="_blank" rel="noopener">Tank Encyclopedia: Tanque Argentino Mediano</a> · <a href="https://en.wikipedia.org/wiki/TAM_(tank)" target="_blank" rel="noopener">Wikipedia</a> · <a href="https://www.argentina.gob.ar/node/453755" target="_blank" rel="noopener">argentina.gob.ar (20/12/2024)</a> · <a href="https://www.elonce.com/uid-887479" target="_blank" rel="noopener">Elonce (28/9/2026)</a>';
   const SRCR='<a href="https://tanks-encyclopedia.com/coldwar-argentina-sherman-repotenciado/" target="_blank" rel="noopener">Tank Encyclopedia: Sherman Repotenciado</a>';
   const SRC='<a href="https://tanks-encyclopedia.com/nahuel-dl-43/" target="_blank" rel="noopener">Tank Encyclopedia: Nahuel DL 43</a> · R. J. Sigal Fogliani, <i>Nahuel DL 43</i> (Dunken, 2004) · <a href="https://en.wikipedia.org/wiki/Nahuel_DL_43" target="_blank" rel="noopener">Wikipedia</a>';
   const st=document.createElement('style'); st.textContent=`
@@ -50,15 +69,16 @@
     body.movil #nahBox .card{zoom:.8}`;
   document.head.appendChild(st);
   const box=document.createElement('div'); box.id='nahBox'; box.setAttribute('data-notr',''); document.body.appendChild(box);
-  function show(k){ const rep=k==='repot', HH=rep?HR:H, L=EN()?HH.en:HH.es;
-    box.innerHTML=`<div class="card"><i class="esc"></i><h2>${L.t}</h2>${L.p.map(x=>`<p>${x}</p>`).join('')}<div class="src">${L.src}: ${rep?SRCR:SRC}</div><button class="go alt x" id="nahX">${L.close}</button></div>`;
+  const HIST={nahuel:[H,SRC],repot:[HR,SRCR],tam:[HT,SRCT]};
+  function show(k){ const [HH,SS]=HIST[k]||HIST.nahuel, L=EN()?HH.en:HH.es;
+    box.innerHTML=`<div class="card"><i class="esc"></i><h2>${L.t}</h2>${L.p.map(x=>`<p>${x}</p>`).join('')}<div class="src">${L.src}: ${SS}</div><button class="go alt x" id="nahX">${L.close}</button></div>`;
     box.style.display='flex'; document.getElementById('nahX').onclick=()=>{ box.style.display='none'; };
     box.onclick=e=>{ if(e.target===box) box.style.display='none'; }; }
   window.nahuelHist=()=>show('nahuel'); window.tankHist=show;
   // garaje: botón de historia con los tanques argentinos
   const _rh=renderHangar; renderHangar=function(){ const r=_rh.apply(this,arguments);
     try{ const V=typeof hgSel!=='undefined'&&VEH[hgSel], cam=document.getElementById('hgCam');
-      const hk=hgSel==='repot'?'repot':V&&V.era===3?'nahuel':null;   // el TAM y los demás de la Guerra Fría tendrán la suya (semana 2)
+      const hk=hgSel==='repot'?'repot':/^(tam|tam2c|vctp)$/.test(hgSel)?'tam':V&&V.era===3?'nahuel':null;
       if(V&&V.nation==='ar'&&hk&&cam&&!document.getElementById('hgHist')){ cam.insertAdjacentHTML('beforebegin',`<button class="hgB" id="hgHist" data-notr>📜 ${EN()?'History':'Historia'}</button>`); document.getElementById('hgHist').onclick=()=>show(hk); } }catch(e){}
     return r; };
 })();

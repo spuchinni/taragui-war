@@ -6,6 +6,11 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-09c',fecha:'09/12/2026',
+     es:['📜 <b>Historia del TAM</b>: en el garaje, con el TAM, el TAM 2C-A2 o el VCTP, el botón Historia cuenta cómo nació el Tanque Argentino Mediano, de los requisitos de 1973 y Thyssen-Henschel a TAMSE en Boulogne, Malvinas, la crisis de 1983 y los TAM 2C-A2 que recibió el Regimiento de Caballería de Tanques 8. Todo con fuentes.',
+         '🇦🇷 <b>Línea argentina</b>: el TAM 2C-A2 ahora se investiga después del TAM (antes salía directo del Firefly).'],
+     en:['📜 <b>TAM history</b>: in the garage, with the TAM, TAM 2C-A2 or VCTP selected, the History button tells how the Argentine Medium Tank was born, from the 1973 requirements and Thyssen-Henschel to TAMSE in Boulogne, the Falklands, the 1983 crisis and the TAM 2C-A2s delivered to the 8th Tank Cavalry Regiment. All with sources.',
+         '🇦🇷 <b>Argentine line</b>: the TAM 2C-A2 is now researched after the TAM (it used to come straight after the Firefly).']},
     {id:'2026-12-09b',fecha:'09/12/2026',
      es:['🛠 <b>Guerra Fría: 19 vehículos más rehechos con modelos de referencia</b>: M60A1, Tiran, VCTP, Marder 1A3, Leopard 1, 1V y 1A5, Leopard 2A4, Centurion, Chieftain, M41, Scorpion, Sheridan, PT-76, M113, SK-105 y Patagón (con su torre oscilante), EE-9 Cascavel y Ru 251.',
          '🚗 <b>Autos que se rompen de verdad</b>: un tanque primero empuja el auto y después se le sube, y la chapa se hunde solo donde pasan las orugas; la ametralladora deja cada agujero y astilla los vidrios; el perforante lo atraviesa y el explosivo lo hincha y lo prende fuego. El incendio avanza: humo negro, la pintura se quema de a poco y queda sobre las llantas. Los autos estacionados también.',

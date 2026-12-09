@@ -16,4 +16,6 @@
   if(VEH.sh_ar&&VEH.m4a4cn){ const B=VEH.m4a4cn.m; VEH.sh_ar.m=Object.assign({},B,{tz:.1,tw:1.75,th:.75,tl:2.0,gl:2.3,gr:.045,w2:Object.assign({},B.w2,{ins:'ar',ref:'sh5'})}); }
   copiaVeh('ff_ar','firefly','ar','ar',{label:'Sherman Firefly (Argentina)',year:1947,
     desc:'Llegaron en la misma compra: entre 120 y 250 Firefly con el cañón británico de 17 libras, según la fuente. En 1978 unos 120 se convirtieron en el Sherman Repotenciado con cañón de 105 mm. Mismos números que el Firefly.'});
+  // el TAM 2C-A2 es el TAM modernizado: se investiga después del TAM (antes, al ser el primer "principal", pedía el Firefly)
+  if(VEH.tam2c) VEH.tam2c.req='tam';
 })();
