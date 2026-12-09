@@ -6,6 +6,11 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-09d',fecha:'09/12/2026',
+     es:['🎖 <b>Desafíos del TAM</b>: en el garaje, con el TAM, el botón Desafíos trae dos pruebas de hechos reales. <b>El TAM en Plaza de Mayo</b> (1977): el prototipo se muestra a la gente; recorré la Avenida de Mayo a paso de desfile, rodeá la Pirámide y frená frente a la Casa Rosada.',
+         '🌾 <b>Ejercicio Timbú</b> (Corrientes, 2019): en el Campo General Ávalos, contraataque del monte El Yaguareté a la estancia La Regalona, combustible en el punto logístico y tiro en El Limonal, tirando en movimiento con el cañón estabilizado.'],
+     en:['🎖 <b>TAM challenges</b>: in the garage, with the TAM selected, the Challenges button brings two trials based on real events. <b>The TAM at Plaza de Mayo</b> (1977): the prototype is shown to the public; drive down Avenida de Mayo at parade pace, go round the Pirámide and stop in front of the Casa Rosada.',
+         '🌾 <b>Exercise Timbú</b> (Corrientes, 2019): at the General Ávalos training ground, counterattack from the El Yaguareté woods to the La Regalona ranch, refuel at the logistics point and shoot at El Limonal on the move with the stabilized gun.']},
     {id:'2026-12-09c',fecha:'09/12/2026',
      es:['📜 <b>Historia del TAM</b>: en el garaje, con el TAM, el TAM 2C-A2 o el VCTP, el botón Historia cuenta cómo nació el Tanque Argentino Mediano, de los requisitos de 1973 y Thyssen-Henschel a TAMSE en Boulogne, Malvinas, la crisis de 1983 y los TAM 2C-A2 que recibió el Regimiento de Caballería de Tanques 8. Todo con fuentes.',
          '🇦🇷 <b>Línea argentina</b>: el TAM 2C-A2 ahora se investiga después del TAM (antes salía directo del Firefly).'],

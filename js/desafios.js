@@ -62,11 +62,12 @@
     box.innerHTML=`<div class="card"><h2>🎖 ${T2('Desafíos del Nahuel','Nahuel challenges')}</h2><div class="sub">${T2('Pruebas reales de 1944 y 1947. Se juegan con el Nahuel DL-43.','Real trials from 1944 and 1947. Played with the Nahuel DL-43.')}</div>
       ${DES.map(d=>`<div class="it"><div><b>${d.t}</b><small>${d.date} · ${d.goal}</small></div><span class="st">${stars(R[d.id]||0)}</span><button class="go" data-d="${d.id}" ${has?'':'disabled'}>${T2('Jugar','Play')}</button></div>`).join('')}
       ${has?'':`<p style="color:#ff9a7a">${T2('Necesitás el Nahuel DL-43.','You need the Nahuel DL-43.')}</p>`}
-      <div class="row"><button class="go alt" id="desHist">📜 ${T2('Historia del Nahuel','Nahuel history')}</button><button class="go alt" id="desX">${T2('Cerrar','Close')}</button></div></div>`;
+      <div class="row"><button class="go alt" id="desHist">📜 ${T2('Historia del Nahuel','Nahuel history')}</button>${window.desafiosTAM?`<button class="go alt" id="desTam">🎖 ${T2('Desafíos del TAM','TAM challenges')}</button>`:''}<button class="go alt" id="desX">${T2('Cerrar','Close')}</button></div></div>`;
     box.style.display='flex';
     box.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ box.style.display='none'; startDesafio(b.dataset.d); });
     document.getElementById('desX').onclick=()=>{ box.style.display='none'; };
-    document.getElementById('desHist').onclick=()=>{ if(window.nahuelHist) nahuelHist(); }; }
+    document.getElementById('desHist').onclick=()=>{ if(window.nahuelHist) nahuelHist(); };
+    { const b=document.getElementById('desTam'); if(b) b.onclick=()=>window.desafiosTAM(); } }
   window.desafiosNahuel=list;
   const _rh=renderHangar; renderHangar=function(){ const r=_rh.apply(this,arguments);
     try{ const cam=document.getElementById('hgCam'); if(cam&&chosenNation==='ar'&&!document.getElementById('hgDes')){ cam.insertAdjacentHTML('beforebegin',`<button class="hgB" id="hgDes" data-notr>🎖 ${T2('Desafíos','Challenges')}</button>`); document.getElementById('hgDes').onclick=list; } }catch(e){}
