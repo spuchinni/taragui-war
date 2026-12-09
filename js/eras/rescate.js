@@ -1,7 +1,7 @@
 /* ---------- Rescate y taller de campaña (08/12/2026, pedido de Sebastián: "cómo se reparaban los tanques en cada era"; diseño charlado con él:
    rescate opcional, empezar por la 2ª Guerra; referencias de Sketchfab: "Tank - M31" de youssef.koumi y el Bergepanther; todo por código) ----------
    Daño grave = motor destruido (2ª Guerra, `t.grave`): ya no se arregla en el campo ni se recupera solo. El jugador elige:
-     · 🚛 Pedir rescate (H): sale de su base el vehículo de rescate de la época (Bergepanzer 38(t) para el Eje, T-34 tractor para la URSS,
+     · 🚛 Pedir rescate (H): sale de su base el vehículo de rescate de la época (Bergepanzer 38(t) para el Eje, SU-100 de rescate con grúa para la URSS,
        M31 para los demás Aliados), va hasta el tanque, lo engancha y lo remolca al taller de campaña de la base (el pórtico al lado del
        galpón: bases-militares.js). Mientras lo remolcan la torre sigue tirando. El enemigo puede destruir el vehículo de rescate.
        En el taller los mecánicos cambian el motor (25 s) y el tanque sale como nuevo (motor, orugas, cañón, tripulación y munición).
@@ -25,15 +25,19 @@
         auto:{mag:63,rof:.1},maxF:kmh2(50),maxR:4,turn:.75,trav:1.4,reload:4,pen:8,hp:90,crewReal:2,seats:['driver','gunner'],
         armor:{hull:{front:90,side:45,rear:40,top:20},turret:{front:10,side:10,rear:10,top:0}},camo:VEH.t34.camo,camoMode:VEH.t34.camoMode,mgc:7.62,
         m:Object.assign({},tm,{tw:.6,th:.4,tl:.6,gl:.7,gr:.012,w2:Object.assign({},tm.w2,{ref:'t34t'})})},
+      su100g_ru:{nation:'ru',era:3,support:1,uses:1,br:3,cls:'medio',label:'SU-100 de rescate',year:1945,desc:'Versión imaginaria (modelo JPG71 de Jan P. Grüntjes): el casco del SU-100 sin el cañón, con una grúa pesada que pivota atrás, un gran cilindro hidráulico en la tronera y una pala adelante.',
+        auto:{mag:63,rof:.1},maxF:kmh2(46),maxR:4,turn:.72,trav:1.4,reload:4,pen:8,hp:100,crewReal:3,seats:['driver','gunner','commander'],
+        armor:{hull:{front:75,side:45,rear:40,top:20},turret:{front:20,side:20,rear:20,top:0}},camo:VEH.t34.camo,camoMode:VEH.t34.camoMode,mgc:7.62,
+        m:Object.assign({},VEH.su100&&VEH.su100.m||tm,{gl:.7,gr:.012,w2:Object.assign({},(VEH.su100&&VEH.su100.m||tm).w2,{ref:'su100g'})})},
       m31_us:{nation:'us',era:3,support:1,uses:1,br:3,cls:'medio',label:'M31 (rescate)',year:1943,desc:'Vehículo de rescate sobre el M3 Lee: la torre y el 75 mm son de mentira, la torre lleva una pluma que gira y atrás un cabrestante de 27 t.',
         auto:{mag:250,rof:.1},maxF:kmh2(38),maxR:4,turn:.75,trav:1.2,reload:4,pen:8,hp:90,crewReal:3,seats:['driver','gunner','commander'],
         armor:{hull:{front:51,side:38,rear:38,top:13},turret:{front:51,side:51,rear:51,top:22}},camo:(typeof W2US!=='undefined'?W2US:VEH.m4a1&&VEH.m4a1.camo),camoMode:'flat',mgc:7.62,
         m:{ww1:'w2',L:5.64,W:2.72,H:3.1,tz:-.15,tw:1.75,th:.66,tl:1.85,gl:.75,gr:.03,w2:{ref:'m31',deck:2.02,trW:.42}}}
     });
-    Object.assign(AMMO_DEF,{berge_de:[['MG 34 perforante','ke',8,800]],t34t_ru:[['DT 7,62 mm','ke',8,840]],m31_us:[['Browning 7,62 mm','ke',8,850]]});
-    for(const k of ['berge_de','t34t_ru','m31_us']){ FC[k]={crew:VEH[k].seats.length,autoL:1}; OPTIC[k]=[2]; }
+    Object.assign(AMMO_DEF,{berge_de:[['MG 34 perforante','ke',8,800]],t34t_ru:[['DT 7,62 mm','ke',8,840]],su100g_ru:[['DT 7,62 mm','ke',8,840]],m31_us:[['Browning 7,62 mm','ke',8,850]]});
+    for(const k of ['berge_de','t34t_ru','su100g_ru','m31_us']){ FC[k]={crew:VEH[k].seats.length,autoL:1}; OPTIC[k]=[2]; }
   }
-  const RV_OF=team=>{ const n=teamNation(team); return n==='ru'?'t34t_ru':axisOf(team)?'berge_de':'m31_us'; };
+  const RV_OF=team=>{ const n=teamNation(team); return n==='ru'?(VEH.su100g_ru?'su100g_ru':'t34t_ru'):axisOf(team)?'berge_de':'m31_us'; };
 
   /* ---- modelos ---- */
   const wood=new THREE.MeshLambertMaterial({color:0x6e5434}), wood2=new THREE.MeshLambertMaterial({color:0x8a6b42}), steelM=new THREE.MeshLambertMaterial({color:0x34352f}), cable=new THREE.MeshLambertMaterial({color:0x1d1d1b});
@@ -117,6 +121,42 @@
     for(const s of [-1,1]){ const c=new THREE.Mesh(new THREE.TorusGeometry(.3,.025,4,14),cable); c.position.set(s*1.25,deck-.1,.6); c.rotation.y=Math.PI/2; c.scale.set(1,.5,1); root.add(c); }
     box(root,.9,.4,.5,.5,deck+.2,-1.2,wood2);
     t.topH=deck+.75; }
+  // SU-100 de rescate con grúa (referencia: "Bergepanzer JPG71" de Jan P. Grüntjes en MakerWorld, versión imaginaria sobre el SU-100):
+  // casco y casamata del SU-100 (sovieticos44.js) sin el cañón; pluma telescópica que pivota sobre la cubierta del motor y pasa por arriba
+  // de la casamata hasta adelante de la trompa, cilindro hidráulico grande que sale de la tronera del cañón, gancho y pala topadora adelante
+  function su100g(t,M,mat,root){ const deck=M.w2.deck, zf=M.L/2, top=2.2;
+    // bocha de la tronera con la base del cilindro
+    const by=1.92, bz=1.62;
+    { const b=new THREE.Mesh(new THREE.SphereGeometry(.4,16,10,0,Math.PI*2,0,Math.PI/2),mat); b.rotation.x=Math.PI/2; b.scale.set(1,.85,.7); b.position.set(-.22,by,bz); root.add(b); }
+    // pedestal de la pluma sobre la cubierta del motor
+    const PZ=-1.75, PY=deck+.72, A=.4, BL=6.6, ca=Math.cos(A), sa=Math.sin(A);
+    for(const s of [-1,1]){ const pl=box(root,.08,.8,1.1,s*.32,deck+.38,PZ,mat); rod(root,[s*.32,deck+.05,PZ+.9],[s*.32,PY-.05,PZ+.05],mat,1.6); rod(root,[s*.32,deck+.05,PZ-.7],[s*.32,PY-.05,PZ-.05],mat,1.4); }
+    box(root,.8,.12,1.4,0,deck+.06,PZ,mat); cyl(root,.13,.13,.82,0,PY,PZ,12,darkMat).rotation.z=Math.PI/2;
+    // pluma telescópica: tramo exterior y tramo interior más fino, con la cabeza de poleas en la punta
+    const boom=new THREE.Group(); boom.position.set(0,PY,PZ); boom.rotation.x=-A; root.add(boom);
+    const L1=4.0; rbox(boom,.38,.34,L1,0,0,L1/2,mat,.03); rbox(boom,.3,.26,BL-L1+.6,0,0,L1+(BL-L1+.6)/2-.6,mat,.025);
+    for(const z of [.6,1.9,3.2]){ box(boom,.44,.08,.12,0,.18,z,mat); } box(boom,.46,.42,.22,0,0,L1-.05,mat);
+    { const h=new THREE.Group(); h.position.set(0,0,BL); boom.add(h); box(h,.5,.5,.5,0,0,0,mat); for(const s of [-1,1]) box(h,.06,.62,.62,s*.27,0,0,mat); cyl(h,.2,.2,.62,0,0,.08,14,darkMat).rotation.z=Math.PI/2; }
+    for(const s of [-1,1]) rod(boom,[s*.21,.12,.5],[s*.17,.08,BL-.3],darkMat,.7);                       // mangueras
+    // cilindro hidráulico: de la tronera a la mitad del tramo exterior
+    const d=2.75, ax=0, ay=PY+sa*d, az=PZ+ca*d;
+    { const p0=new THREE.Vector3(-.12,by+.05,bz-.1), p1=new THREE.Vector3(ax,ay-.16,az), m=p0.clone().lerp(p1,.55);
+      rod(root,[p0.x,p0.y,p0.z],[m.x,m.y,m.z],mat,8.5); rod(root,[m.x,m.y,m.z],[p1.x,p1.y,p1.z],steelM,4.2);
+      const c=cyl(root,.24,.24,.18,p0.x,p0.y,p0.z,14,mat); c.lookAt(p1.x,p1.y,p1.z); c.rotateX(Math.PI/2);
+      box(boom,.5,.14,.4,0,-.22,d,mat); cyl(boom,.08,.08,.56,0,-.25,d,8,darkMat).rotation.z=Math.PI/2; }
+    // gancho que cuelga de la punta: dos tirantes, el aparejo y el gancho
+    const tip=new THREE.Vector3(0,0,BL).applyEuler(boom.rotation).add(boom.position), hy=1.9;
+    for(const s of [-1,1]) rod(root,[s*.12,tip.y-.15,tip.z],[s*.12,hy+.55,tip.z],steelM,.9);
+    { const blk=rbox(root,.32,.45,.3,0,hy+.32,tip.z,darkMat,.05); const r=new THREE.Mesh(new THREE.TorusGeometry(.22,.06,6,16),steelM); r.position.set(0,hy+.32,tip.z+.16); root.add(r);
+      const hk=new THREE.Mesh(new THREE.TorusGeometry(.16,.055,6,14,Math.PI*1.5),steelM); hk.position.set(0,hy-.05,tip.z); hk.rotation.set(0,Math.PI/2,Math.PI*.75); root.add(hk); cyl(root,.05,.05,.25,0,hy+.08,tip.z,6,steelM); }
+    // pala topadora adelante con sus brazos y cilindros
+    const PZb=zf+.38;
+    { const g=new THREE.CylinderGeometry(.62,.62,3.1,18,1,true,-Math.PI*.42,Math.PI*.62); const bl=new THREE.Mesh(g,mat); bl.rotation.z=Math.PI/2; bl.position.set(0,.76,PZb-.42); bl.material.side=THREE.DoubleSide; root.add(bl); bl.castShadow=true;
+      for(const s of [-1,1]){ box(root,.1,.62,.22,s*1.5,.52,PZb-.2,mat); rod(root,[s*1.2,.42,PZb-.25],[s*1.25,.62,zf-1.4],mat,3.2); rod(root,[s*.75,.86,PZb-.32],[s*.7,1.22,zf-.55],steelM,1.6); } }
+    // DT del jefe en la cúpula
+    const tur=t.turret; tur.position.set(-.85,top+.3,.25); tur.rotation.set(0,0,0); cyl(tur,.035,.045,.4,0,.18,0,6,darkMat);
+    const G=gunMount(t,tur,0,.4,.05,M.gl,M.gr,mat,{shield:false}); setGun(t,tur,G,M);
+    t.topH=tip.y+.3; }
   // M31: casco del M3 Lee, torre de mentira con la pluma que gira, cabrestante atrás
   function m31(t,M,mat,root,lkL,lkR){ const U=window.U44, I=M.w2, L=M.L, zr=-L/2, deck=I.deck, tw=I.trW, tx=1.1, hb=.86, fy=1.05, sw=1.32;
     U.vvss(root,lkL,lkR,mat,tx,tw,hb);
@@ -159,10 +199,12 @@
   buildW2=function(t,M,mat,root,lkL,lkR){ const r=M&&M.w2&&M.w2.ref;
     if(r==='berge'||r==='t34t'){ const base=r==='berge'?VEH.panther.m:VEH.t34.m, M2=Object.assign({},M,{tw:base.tw,th:base.th,tl:base.tl,gl:base.gl,gr:base.gr,tz:base.tz,w2:Object.assign({},M.w2,{ref:r==='berge'?'pan':'t34'})});
       const out=_b.call(this,t,M2,mat,root,lkL,lkR); try{ strip(t); (r==='berge'?berge:t34t)(t,M,mat,root); }catch(e){ console.warn('rescate:',e); } return out; }
+    if(r==='su100g'){ const M2=Object.assign({},M,{gl:4.6,gr:.056,w2:Object.assign({},M.w2,{ref:'su100'})});
+      const out=_b.call(this,t,M2,mat,root,lkL,lkR); try{ strip(t); su100g(t,M,mat,root); }catch(e){ console.warn('rescate:',e); } return out; }
     if(r==='m31') return m31(t,M,mat,root,lkL,lkR);
     if(r==='berge38'&&window.U44&&window.A44) return berge38(t,M,mat,root,lkL,lkR);
     return _b.apply(this,arguments); };
-  if(typeof piezasAireSkip!=='undefined') piezasAireSkip.push('berge_de','t34t_ru','m31_us');
+  if(typeof piezasAireSkip!=='undefined') piezasAireSkip.push('berge_de','t34t_ru','su100g_ru','m31_us');
 
   /* ================= taller de campaña de cada base ================= */
   // dónde deja el tanque el vehículo de rescate: el pórtico del galpón (bases-militares.js) de la base del bando más cercana; si no hay, la base
