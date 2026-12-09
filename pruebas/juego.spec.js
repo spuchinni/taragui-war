@@ -81,15 +81,15 @@ test('tanque destruido: escotillas abiertas y tripulación que sale', async ({ p
 });
 
 // Desafíos del TAM (capítulo TAM, semana 3): cada uno arma su mapa, arranca y corre unos segundos sin errores.
-for (const id of ['plaza', 'timbu']) {
+for (const id of ['plaza', 'timbu', 'magda']) {
   test(`desafío del TAM: ${id}`, async ({ page }) => {
     const errores = await abrir(page);
-    await page.evaluate((id) => { PROG.train = 0; PROG.owned.tam = 1; PROG.unlocked.tam = 1; startDesafioTAM(id); }, id);
+    await page.evaluate((id) => { PROG.train = 0; PROG.owned.tam = 1; PROG.unlocked.tam = 1; PROG.owned.tam2c = 1; PROG.unlocked.tam2c = 1; startDesafioTAM(id); }, id);
     await page.waitForSelector('#desGo', { timeout: 90_000 });
     await page.click('#desGo');
     await page.waitForFunction(() => state === 'play' && tut && tut.tam && tut.phase === 'run');
     await page.waitForTimeout(5000);
-    expect(await page.evaluate(() => player && !player.dead && player.key)).toBe('tam');
+    expect(await page.evaluate(() => player && !player.dead && player.key)).toBe(id === 'magda' ? 'tam2c' : 'tam');
     sinErrores(errores);
   });
 }

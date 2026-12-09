@@ -6,6 +6,11 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-09e',fecha:'09/12/2026',
+     es:['📡 <b>TAM 2C-A2</b>: alerta láser ELAWS. Si un tanque enemigo con telémetro te apunta, suena un pitido y aparece «ALERTA LÁSER» con flechas hacia cada amenaza. Ficha corregida con lo que tiene de verdad: miras COAPS-L con térmica y telémetro láser para el jefe y el apuntador, torre eléctrica estabilizada y faldones.',
+         '🎯 <b>Desafío nuevo: la munición nacional en Magdalena</b> (junio de 2026). Con el TAM 2C-A2 y 16 disparos, como en la prueba de Fabricaciones Militares: salen 8 blancos de a uno entre 700 y 1.200 m y hay que acertarle a por lo menos 5.'],
+     en:['📡 <b>TAM 2C-A2</b>: ELAWS laser warning. If an enemy tank with a rangefinder aims at you, it beeps and «LASER WARNING» shows up with arrows towards each threat. Data sheet fixed with what it really has: COAPS-L sights with thermal imaging and laser rangefinder for commander and gunner, stabilized electric turret and side skirts.',
+         '🎯 <b>New challenge: the national ammunition at Magdalena</b> (June 2026). With the TAM 2C-A2 and 16 shots, as in the Fabricaciones Militares trial: 8 targets pop up one at a time between 700 and 1,200 m and you must hit at least 5.']},
     {id:'2026-12-09d',fecha:'09/12/2026',
      es:['🎖 <b>Desafíos del TAM</b>: en el garaje, con el TAM, el botón Desafíos trae dos pruebas de hechos reales. <b>El TAM en Plaza de Mayo</b> (1977): el prototipo se muestra a la gente; recorré la Avenida de Mayo a paso de desfile, rodeá la Pirámide y frená frente a la Casa Rosada.',
          '🌾 <b>Ejercicio Timbú</b> (Corrientes, 2019): en el Campo General Ávalos, contraataque del monte El Yaguareté a la estancia La Regalona, combustible en el punto logístico y tiro en El Limonal, tirando en movimiento con el cañón estabilizado.'],

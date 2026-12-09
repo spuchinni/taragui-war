@@ -49,8 +49,13 @@
     woods:[{x:-30,z:-138,r:16,n:40,sp:['espinillo','algarrobo','pindo']},{x:-70,z:-40,r:18,n:40,sp:['espinillo','espinillo','algarrobo']},
       {x:70,z:-110,r:16,n:30,sp:['pindo','espinillo']},{x:-120,z:120,r:20,n:40,sp:['algarrobo','espinillo']},{x:130,z:100,r:18,n:36,sp:['pindo','pindo','espinillo']}],
     zones:[{id:'A',x:0,z:-120,r:14,label:'Monte El Yaguareté'},{id:'B',x:10,z:-8,r:14,label:'Estancia La Regalona'},{id:'C',x:-85,z:55,r:14,label:'Polígono El Limonal'}]};
-  for(const k of ['plazamayo','avalos']){ const C=ww1Big(WW1_CFG[k]);
-    WORLDS[k]={key:k,label:C.label,desc:C.desc,era:5,ww1:true,bx:C.bx,bz:C.bz,sky:C.sky,fog:C.fog,dust:k==='avalos'?0x8a7a5a:0x7a746a,cfg:C,h:(x,z)=>ww1Sample(WORLDS[k],x,z),zones:C.zones,
+  WW1_CFG.magdalena={seed:2026.6,era:5,label:'Polígono de Magdalena (Buenos Aires)',desc:'Campo de tiro del Ejército junto al Río de la Plata: pampa baja, talares y bañados.',
+    bx:175,bz:155,sky:0xb8c8d6,fog:[260,820],ground:['#86a050','#7a9448','#90aa5a','#72893f'],grass:1,craters:0,crR:[1,2],front:60,noTrench:1,posts:0,churn:0,deadTrees:0,
+    village:{x:-30,z:-150,n:4,ruin:0,r:10,name:'Torre de control del polígono',walls:['#e8e4da','#dcd6c8'],roofs:['#6a6e70','#7a7268']},
+    woods:[{x:-150,z:60,r:22,n:40,sp:['espinillo','algarrobo']},{x:150,z:40,r:20,n:36,sp:['espinillo']},{x:-120,z:150,r:18,n:30,sp:['espinillo','algarrobo']},{x:130,z:150,r:18,n:30,sp:['espinillo']}],
+    zones:[{id:'A',x:-60,z:-110,r:12,label:'Línea de tiro'},{id:'B',x:0,z:40,r:14,label:'Blancos'},{id:'C',x:60,z:120,r:12,label:'Talar'}]};
+  for(const k of ['plazamayo','avalos','magdalena']){ const C=ww1Big(WW1_CFG[k]);
+    WORLDS[k]={key:k,label:C.label,desc:C.desc,era:5,ww1:true,bx:C.bx,bz:C.bz,sky:C.sky,fog:C.fog,dust:k==='plazamayo'?0x7a746a:0x8a7a5a,cfg:C,h:(x,z)=>ww1Sample(WORLDS[k],x,z),zones:C.zones,
       spawns:{0:[{label:'Base oeste',x:-90,z:-C.spawnZ},{label:'Base este',x:90,z:-C.spawnZ}],1:[{label:'Retaguardia oeste',x:-90,z:C.spawnZ},{label:'Retaguardia este',x:90,z:C.spawnZ}]}};
     WORLDS[k].wxs=['dia']; if(typeof FOCO!=='undefined'&&!FOCO.hideMaps.includes(k)) FOCO.hideMaps.push(k); }
 
@@ -65,18 +70,23 @@
      ctx:T2('Campo de Instrucción General Ávalos, Corrientes. La II Brigada Blindada, con el Regimiento de Caballería de Tanques 1 «Coronel Brandsen», cierra el año: una fuerza de tarea de más de 600 soldados y 80 vehículos contraataca desde el monte El Yaguareté hasta la estancia La Regalona, carga combustible en un punto logístico adelantado y termina tirando con los TAM en el polígono El Limonal.',
             'General Ávalos training ground, Corrientes. The 2nd Armored Brigade, with the 1st Tank Cavalry Regiment «Coronel Brandsen», closes the year: a task force of over 600 troops and 80 vehicles counterattacks from the El Yaguareté woods to the La Regalona ranch, refuels at a forward logistics point and ends with TAM gunnery at the El Limonal range.'),
      goal:T2('1) Llegá a la estancia La Regalona y destruí los blancos. 2) Pará en el punto logístico a cargar combustible. 3) En El Limonal, destruí los blancos tirando en movimiento: el cañón del TAM está estabilizado.',
-             '1) Reach the La Regalona ranch and destroy the targets. 2) Stop at the logistics point to refuel. 3) At El Limonal, destroy the targets while moving: the TAM\'s gun is stabilized.')}];
+             '1) Reach the La Regalona ranch and destroy the targets. 2) Stop at the logistics point to refuel. 3) At El Limonal, destroy the targets while moving: the TAM\'s gun is stabilized.')},
+    {id:'magda',need:'tam2c',date:T2('Junio de 2026','June 2026'),t:T2('La munición nacional en Magdalena','The national ammunition at Magdalena'),
+     ctx:T2('Polígono de Magdalena, Buenos Aires. Fabricaciones Militares termina las pruebas de su munición de 105 mm TP (HESH), hecha en el país, con 16 disparos de tanques TAM y TAM 2C-A2, para armar la tabla balística. Cuatro meses después, los TAM 2C-A2 la usaron tirando en Brasil, en el ejercicio combinado Arandú 2026.',
+            'Magdalena range, Buenos Aires. Fabricaciones Militares finishes testing its locally made 105 mm TP (HESH) round with 16 shots from TAM and TAM 2C-A2 tanks, to build the ballistic table. Four months later, the TAM 2C-A2s fired it in Brazil, in the combined exercise Arandú 2026.'),
+     goal:T2('Tenés 16 disparos. Salen 8 blancos, de a uno, entre 700 y 1.200 m, y cada uno queda 30 s: medí la distancia con el telémetro láser y acertales a por lo menos 5.',
+             'You have 16 shots. 8 targets appear one at a time, between 700 and 1,200 m, and each stays 30 s: range them with the laser rangefinder and hit at least 5.')}];
   const byId=id=>DES.find(d=>d.id===id), rec=()=>{ PROG.desafios=PROG.desafios||{}; return PROG.desafios; };
-  const TANK=()=>owned('tam')?'tam':owned('tam2c')?'tam2c':null;
+  const TANK=()=>owned('tam')?'tam':owned('tam2c')?'tam2c':null, NEED=D=>D.need?(owned(D.need)?D.need:null):TANK();
   { const st=document.createElement('style'); st.textContent='body.tamdes #counts{display:none}'; document.head.appendChild(st); }   // sin "aliados contra…": es un ejercicio
   const dbox=document.getElementById('desBox')||(()=>{ const b=document.createElement('div'); b.id='desBox'; b.setAttribute('data-notr',''); document.body.appendChild(b); return b; })();
   const mk=document.getElementById('desMk');
   const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 
   function list(){ const R=rec(), k=TANK();
-    dbox.innerHTML=`<div class="card"><h2>🎖 ${T2('Desafíos del TAM','TAM challenges')}</h2><div class="sub">${T2('Hechos reales de 1977 y 2019. Se juegan con el TAM.','Real events from 1977 and 2019. Played with the TAM.')}</div>
-      ${DES.map(d=>`<div class="it"><div><b>${d.t}</b><small>${d.date} · ${d.goal}</small></div><span class="st">${stars(R[d.id]||0)}</span><button class="go" data-d="${d.id}" ${k?'':'disabled'}>${T2('Jugar','Play')}</button></div>`).join('')}
-      ${k?'':`<p style="color:#ff9a7a">${T2('Necesitás el TAM.','You need the TAM.')}</p>`}
+    dbox.innerHTML=`<div class="card"><h2>🎖 ${T2('Desafíos del TAM','TAM challenges')}</h2><div class="sub">${T2('Hechos reales de 1977, 2019 y 2026. Se juegan con el TAM y el TAM 2C-A2.','Real events from 1977, 2019 and 2026. Played with the TAM and the TAM 2C-A2.')}</div>
+      ${DES.map(d=>`<div class="it"><div><b>${d.t}</b><small>${d.date} · ${d.goal}</small></div><span class="st">${stars(R[d.id]||0)}</span><button class="go" data-d="${d.id}" ${NEED(d)?'':'disabled'}>${T2('Jugar','Play')}</button></div>`).join('')}
+      ${k?'':`<p style="color:#ff9a7a">${T2('Necesitás el TAM.','You need the TAM.')}</p>`}${owned('tam2c')?'':`<p style="color:#cfc6b0">${T2('La munición nacional se juega con el TAM 2C-A2.','The national ammunition challenge needs the TAM 2C-A2.')}</p>`}
       <div class="row"><button class="go alt" id="desHist">📜 ${T2('Historia del TAM','TAM history')}</button>${window.desafiosNahuel?`<button class="go alt" id="desNah">🎖 ${T2('Desafíos del Nahuel','Nahuel challenges')}</button>`:''}<button class="go alt" id="desX">${T2('Cerrar','Close')}</button></div></div>`;
     dbox.style.display='flex';
     dbox.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ dbox.style.display='none'; start(b.dataset.d); });
@@ -123,8 +133,8 @@
   const clock=s=>`${Math.floor(Math.max(0,s)/60)}:${String(Math.max(0,Math.floor(s))%60).padStart(2,'0')}`;
 
   // ---------------- arranque ----------------
-  function start(id){ const D=byId(id), key=TANK(); if(!D||!key) return; if(!PROG) loadProg();
-    clearDeco(); curEra=5; applyEraNations(5); chosenNation='ar'; battleBR=null; startBattle(false,id==='plaza'?'plazamayo':'avalos',null,true); battleBR=null;
+  function start(id){ const D=byId(id), key=D&&NEED(D); if(!D||!key) return; if(!PROG) loadProg();
+    clearDeco(); curEra=5; applyEraNations(5); chosenNation='ar'; battleBR=null; startBattle(false,{plaza:'plazamayo',timbu:'avalos',magda:'magdalena'}[id],null,true); battleBR=null;
     tut={desafio:id,tam:1,t0:null,phase:'intro',shots:0};
     infantry.slice().forEach(removeInf); infantry.length=0; tanks.slice().forEach(removeTank);
     crews=[playerCrew]; playerCrew.sp=400; playerCrew.lineup=[key];
@@ -147,7 +157,11 @@
       for(let z=-20;z<=500;z+=60) for(const sd of [-1,1]) flag(-430+sd*12,z,0,4);
       tut.tg1=null; tut.tg3=null; tut.refuel=0;
       S={x:0,z:-600,h:0}; }
+    if(id==='magda'){ tut.limit=420; tut.max=16; tut.i=-1; tut.hits=0; tut.wait=3;
+      tut.seq=[[760,-.18],[880,.22],[700,.05],[1000,-.3],[1120,.12],[950,.32],[1200,-.08],[1060,-.22]];
+      for(let x=-40;x<=40;x+=10) flag(x,-492,0,4); tut.lineR=ring(0,-500,6,0x7ce07c); S={x:0,z:-500,h:0}; }
     player=spawnCrew(playerCrew,key,{label:'',x:S.x,z:S.z}); placeAt(player,S.x,S.z,S.h);
+    if(id==='magda'&&player.ammoCount&&player.ammoCount[2]>0) player.ammoIdx=2;   // la HESH, si está desbloqueada
     camYaw=player.heading; camPitch=.02; camDist=14; $('overlay').style.display='none'; document.body.classList.remove('deploy','menu','home'); document.body.classList.add('tut','tamdes');
     { const b=document.getElementById('tutbox'); if(b){ b._t=''; b.innerHTML=`<b>🎖 ${D.t}</b>${D.goal}`; } }
     try{ const h=player.heading; camera.position.set(player.pos.x-Math.sin(h)*14,player.pos.y+5,player.pos.z-Math.cos(h)*14); camera.lookAt(player.pos.x+Math.sin(h)*20,player.pos.y+1,player.pos.z+Math.cos(h)*20); }catch(e){}
@@ -215,6 +229,20 @@
         if(live&&!live.length){ const s=tut.shots<=10&&tt<330?3:tut.shots<=15&&tt<450?2:1;
           return end(true,T2(`Ejercicio cumplido en ${clock(tt)} con ${tut.shots} disparos. Tripulación certificada.`,`Exercise complete in ${clock(tt)} with ${tut.shots} shots. Crew certified.`),s); } }
       if(left<=0) return end(false,T2('Se acabó el tiempo del ejercicio.','The exercise ran out of time.')); }
+    if(id==='magda'){ const cur=tut.cur;
+      if(cur&&(cur.dead||now-tut.tShow>30)){ if(cur.dead) tut.hits++; else { hitMsg(T2('Blanco perdido: se bajó a los 30 s','Target lost: it went down after 30 s'),'#ff8a6a'); removeTank(cur); }
+        tut.cur=null; tut.wait=2.5; }
+      if(!tut.cur){ tut.wait-=dt; const done=tut.i>=tut.seq.length-1||tut.shots>=tut.max;
+        if(done&&tut.wait<=0){ const h=tut.hits; if(h<5) return end(false,T2(`Acertaste ${h} de 8 blancos: hacían falta 5 para la tabla balística.`,`You hit ${h} of 8 targets: 5 were needed for the ballistic table.`));
+          return end(true,T2(`Acertaste ${h} de 8 blancos con ${tut.shots} disparos. Tabla balística lista.`,`You hit ${h} of 8 targets with ${tut.shots} shots. Ballistic table done.`),h===8&&tut.shots<=10?3:h>=7?2:1); }
+        if(!done&&tut.wait<=0){ tut.i++; const [d,a]=tut.seq[tut.i], F=FOES(), eye=eyeOf(player); let x=player.pos.x+Math.sin(a)*d, z=player.pos.z+Math.cos(a)*d;
+          for(let tr=0;tr<6&&!los(eye,new V3(x,heightAt(x,z)+1.2,z));tr++){ x+=(a>0?-1:1)*30; }
+          tut.cur=target(clamp(x,-W.bx+25,W.bx-25),clamp(z,-W.bz+25,W.bz-25),Math.PI,F[tut.i%F.length]); tut.tShow=now; hitMsg(`${T2('Blanco','Target')} ${tut.i+1} / 8`,'#ffd24a'); } }
+      const c=tut.cur, rem=c?Math.max(0,30-(now-tut.tShow)):0;
+      el(`<b>🎖 ${D.t}</b>${T2('Blancos','Targets')}: ${tut.hits} / 8 · ${T2('disparos','shots')} ${tut.shots} / ${tut.max}${c?` · ${T2('se baja en','goes down in')} ${Math.ceil(rem)} s`:''}`);
+      if(c) marker(c.pos,`${T2('Blanco','Target')} ${tut.i+1}`); else marker(null);
+      if(tut.shots>=tut.max&&c&&!c.dead&&now-(tut.lastShotT||0)>4){ tut.i=tut.seq.length-1; removeTank(c); tut.cur=null; tut.wait=0; }
+      if(left<=0) return end(false,T2('Se acabó el tiempo.','Time is up.')); }
   };
   // cualquier impacto de cañón en un blanco lo destruye; en El Limonal solo vale tirando en movimiento
   { const _a=hitTank; hitTank=function(by,hit,dir,pen,kind){ const t=hit&&hit.object&&hit.object.userData.tank;
@@ -222,5 +250,5 @@
         if(tut.desafio==='timbu'&&tut.stage===3&&!by._mv){ hitMsg(T2('Tiro no válido: en El Limonal se tira en movimiento','Shot not valid: at El Limonal you fire on the move'),'#ff8a6a'); return; }
         try{ hitMark(hit,1,'Penetración',dir); }catch(e){} destroy(t,by,false); return; }
       return _a.apply(this,arguments); }; }
-  { const _fg=fireGun; fireGun=function(t){ if(t&&t.isPlayer) t._mv=Math.abs(t.speed)*3.6>=8; const r=_fg.apply(this,arguments); if(tut&&tut.tam&&t&&t.isPlayer&&r!==false) tut.shots++; return r; }; }
+  { const _fg=fireGun; fireGun=function(t){ if(t&&t.isPlayer) t._mv=Math.abs(t.speed)*3.6>=8; if(tut&&tut.tam&&tut.desafio==='magda'&&t&&t.isPlayer&&tut.shots>=tut.max){ hitMsg(T2('No quedan disparos de prueba','No test rounds left'),'#ff8a6a'); return false; } const r=_fg.apply(this,arguments); if(tut&&tut.tam&&t&&t.isPlayer&&r!==false){ tut.shots++; tut.lastShotT=now; } return r; }; }
 })();
