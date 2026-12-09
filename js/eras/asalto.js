@@ -112,23 +112,42 @@
     return r; };
 
   // ---- HUD: estado de las bases y marcas sobre los objetivos ----
+  /* ---- íconos de los objetivos (trazos propios en 24×24: sirven como SVG en el HUD y como Path2D en el canvas) ---- */
+  const ICO={
+    taller:'M14.5 3.5a5 5 0 0 0-5.6 6.7L3.3 15.8a1.8 1.8 0 0 0 0 2.6l2.3 2.3a1.8 1.8 0 0 0 2.6 0l5.6-5.6a5 5 0 0 0 6.7-5.6l-3 3-3.2-.8-.8-3.2z',
+    radio:'M12 10v11 M8.5 21h7 M9.6 21 12 11.5 14.4 21 M10.3 17h3.4 M8.6 4.6a4.8 4.8 0 0 0 0 6.8 M15.4 4.6a4.8 4.8 0 0 1 0 6.8 M5.8 1.8a8.8 8.8 0 0 0 0 12.4 M18.2 1.8a8.8 8.8 0 0 1 0 12.4 M12 7.2v1.6',
+    muni:'M5 21h6 M5.6 21V11.2C5.6 7.8 8 3.5 8 3.5s2.4 4.3 2.4 7.7V21 M5.6 16.5h4.8 M13 21h6 M13.6 21V11.2c0-3.4 2.4-7.7 2.4-7.7s2.4 4.3 2.4 7.7V21 M13.6 16.5h4.8',
+    ataque:'M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 1 0 0-15 M12 1.5v5 M12 17.5v5 M1.5 12h5 M17.5 12h5 M12 11v2',
+    defensa:'M12 2.5 4.5 5.5v6c0 4.6 3.2 8.4 7.5 10 4.3-1.6 7.5-5.4 7.5-10v-6z M9 12l2.2 2.2L15.5 10',
+    roto:'M5 5l14 14 M19 5 5 19' };
+  const svgI=(k,col,px)=>`<svg viewBox="0 0 24 24" width="${px||16}" height="${px||16}" fill="none" stroke="${col||'currentColor'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px">${ICO[k].split(' M').map((d,i)=>`<path d="${i?'M'+d:d}"/>`).join('')}</svg>`;
+  const P2={}; const p2=k=>P2[k]||(P2[k]=new Path2D(ICO[k]));
+  function drawIco(c,k,x,y,size,col){ c.save(); c.translate(x-size/2,y-size/2); c.scale(size/24,size/24); c.lineCap='round'; c.lineJoin='round';
+    c.strokeStyle='rgba(0,0,0,.85)'; c.lineWidth=4.6; c.stroke(p2(k)); c.strokeStyle=col; c.lineWidth=2.2; c.stroke(p2(k)); c.restore(); }
+  window.objIconSVG=svgI;
   const hb=document.createElement('div'); hb.id='baseT'; document.body.appendChild(hb);
   const st=document.createElement('style'); st.textContent=`#baseT{position:fixed;left:50%;top:86px;transform:translateX(-50%);z-index:6;display:none;pointer-events:none;background:rgba(18,20,24,.82);border-radius:8px;padding:3px 12px;
-      font:700 15px 'Saira Condensed',system-ui,sans-serif;color:#fff;white-space:nowrap;text-shadow:0 1px 2px #000} #baseT .e{color:#ffb39f} #baseT .a{color:#a8e08a} #baseT s{opacity:.55}
+      font:700 15px 'Saira Condensed',system-ui,sans-serif;color:#fff;white-space:nowrap;text-shadow:0 1px 2px #000} #baseT .e{color:#ffb39f} #baseT .a{color:#a8e08a} #baseT>div{display:flex;align-items:center;gap:6px;line-height:22px} #baseT em{font-style:normal;margin-right:6px;letter-spacing:.3px;text-transform:uppercase;font-size:13px} #baseT .o{display:inline-flex;align-items:center;gap:4px;color:#fff;margin-left:8px} #baseT .o.x{opacity:.6} #baseT i{display:inline-block;width:38px;height:5px;background:rgba(255,255,255,.18);border-radius:2px;overflow:hidden} #baseT i b{display:block;height:100%;background:currentColor} #baseT .a i b{background:#a8e08a} #baseT .e i b{background:#ff8f78}
     body.movil #baseT{top:54px;font-size:12px}`; document.head.appendChild(st);
   let hsig='';
   function hud(){ const show=['play','spectate'].includes(state)&&(A.open[0]||A.open[1]);
     if(!show){ if(hsig){ hsig=''; hb.style.display='none'; } return; }
-    const L=team=>A.obj[team].map(O=>O.dead?`<s>💥 ${O.label}</s>`:`${O.label} ${Math.round(100*O.hp/O.max)} %`).join(' · ');
-    const h=(A.open[1]?`<div class="a">⚔ Base enemiga: ${L(1)}</div>`:'')+(A.open[0]?`<div class="e">🛡 ¡Atacan tu base! ${L(0)}</div>`:'');
+    const L=team=>A.obj[team].map(O=>O.dead?`<span class="o x">${svgI(O.k,'#8a8f96',15)}<s>${O.label}</s></span>`:`<span class="o">${svgI(O.k,null,15)}${O.label} <i><b style="width:${Math.round(100*O.hp/O.max)}%"></b></i></span>`).join('');
+    const h=(A.open[1]?`<div class="a">${svgI('ataque',null,16)}<em>Base enemiga</em>${L(1)}</div>`:'')+(A.open[0]?`<div class="e">${svgI('defensa',null,16)}<em>¡Atacan tu base!</em>${L(0)}</div>`:'');
     if(h!==hsig){ hsig=h; hb.innerHTML=h; } hb.style.display='block'; }
   const _do=drawOverlay;
   drawOverlay=function(){ const r=_do.apply(this,arguments); try{ if(!['play','spectate'].includes(state)) return r;
-      for(const team of [0,1]){ if(!A.open[team]) continue; for(const O of A.obj[team]){ if(O.dead) continue; const s=project(new THREE.Vector3(O.x,O.gy+(O.k==='radio'?10:7),O.z)); if(!s) continue;
-          const [sx,sy]=Array.isArray(s)?s:[s.x,s.y]; const col=team===0?'#7fd36a':'#ff6a4a';
-          oc.fillStyle=col; oc.strokeStyle='rgba(0,0,0,.8)'; oc.lineWidth=3; oc.font='700 15px "Saira Condensed",sans-serif'; oc.textAlign='center';
-          const ic=O.k==='taller'?'🔧':O.k==='radio'?'📡':'💣'; const pp=player&&!player.dead?player.pos:camera.position, d=Math.round(Math.hypot(pp.x-O.x,pp.z-O.z));
-          oc.strokeText(`${ic} ${O.label}`,sx,sy); oc.fillText(`${ic} ${O.label}`,sx,sy); oc.font='600 13px "Saira Condensed",sans-serif'; oc.strokeText(`${Math.round(100*O.hp/O.max)} % · ${d} m`,sx,sy+15); oc.fillText(`${Math.round(100*O.hp/O.max)} % · ${d} m`,sx,sy+15); } } }catch(e){} return r; };
+      const used=[]; for(const team of [0,1]){ if(!A.open[team]) continue; for(const O of A.obj[team]){ if(O.dead) continue; const s=project(new THREE.Vector3(O.x,O.gy+(O.k==='radio'?10:7),O.z)); if(!s) continue;
+          let [sx,sy]=Array.isArray(s)?s:[s.x,s.y]; const col=team===0?'#7fd36a':'#ff6a4a';
+          for(let k=0;k<4&&used.some(u=>Math.abs(u[0]-sx)<124&&Math.abs(u[1]-sy)<62);k++) sx+=(k%2?-1:1)*(k+1)*128; used.push([sx,sy]);   // si se enciman, el siguiente va al costado
+          const pp=player&&!player.dead?player.pos:camera.position, d=Math.round(Math.hypot(pp.x-O.x,pp.z-O.z)), f=O.hp/O.max;
+          // placa: rombo oscuro con borde del color del bando, el ícono adentro, nombre, barra de vida y distancia
+          oc.save(); oc.translate(sx,sy-14); oc.rotate(Math.PI/4); oc.fillStyle='rgba(14,16,20,.82)'; oc.strokeStyle=col; oc.lineWidth=2; oc.beginPath(); oc.rect(-13,-13,26,26); oc.fill(); oc.stroke(); oc.restore();
+          drawIco(oc,O.k,sx,sy-14,20,col);
+          oc.textAlign='center'; oc.font='700 13px "Saira Condensed",sans-serif'; oc.lineWidth=3; oc.strokeStyle='rgba(0,0,0,.85)'; oc.fillStyle='#fff';
+          oc.strokeText(O.label.toUpperCase(),sx,sy+16); oc.fillText(O.label.toUpperCase(),sx,sy+16);
+          oc.fillStyle='rgba(0,0,0,.65)'; oc.fillRect(sx-22,sy+21,44,5); oc.fillStyle=col; oc.fillRect(sx-21,sy+22,42*Math.max(0,f),3);
+          oc.font='600 12px "Saira Condensed",sans-serif'; oc.fillStyle='rgba(255,255,255,.85)'; oc.strokeText(`${d} m`,sx,sy+38); oc.fillText(`${d} m`,sx,sy+38); } } }catch(e){} return r; };
 
   let last=0; const _fr=frame;
   frame=function(){ const r=_fr.apply(this,arguments); const n=performance.now()/1000, dt=Math.min(.5,n-(last||n)); last=n; tk+=dt;
@@ -162,7 +181,7 @@
     const sp=W.sp[0][0]; player=spawnCrew(playerCrew,key,sp); tut.sp=sp;
     { const l=Math.hypot(sp.x,sp.z)||1, q=findSpawnPos({x:sp.x-sp.x/l*140,z:sp.z-sp.z/l*140}); player.pos.x=q.x; player.pos.z=q.z; player.heading=Math.atan2(-sp.x,-sp.z); }   // 140 m adelante de la base
     camYaw=player.heading; camPitch=.02; camDist=14; state='play'; $('overlay').style.display='none'; document.body.classList.remove('deploy','menu','home'); document.body.classList.add('tut');
-    { const b=$('tutbox'); if(b) b.innerHTML='<b>🔧 Práctica: rescate y asalto</b>Esc → Abandonar para volver'; }
+    { const b=$('tutbox'); if(b) b.innerHTML='<b>Práctica: rescate y asalto</b>Esc → Abandonar para volver'; }
     updateHud(); setTimeout(()=>{ if(tut&&tut.prac) card('Práctica: rescate y asalto a la base',`<p>Tu bando ya tiene los tres puntos, así que la <b>base enemiga está expuesta</b>.</p><p>Primero vas a ver qué pasa cuando te rompen el motor; después, a destruir la base.</p>`,[['¡Vamos!',null]]); },600); }
   window.practicaBase=practicaBase;
   function pracWin(){ tut.phase='fin'; setTimeout(()=>card('¡Base enemiga destruida!',`<p>Así se gana también una partida: con los tres puntos, la base enemiga queda expuesta y si caen el taller, la radio y el depósito, el enemigo pierde.</p><p>Ojo: si el enemigo recupera un punto, su base se cierra otra vez.</p>`,[['Volver al menú',()=>{ clearBattle(); mainMenu(); }]]),1500); }
@@ -175,6 +194,6 @@
           <p>🚛 <b>Pedir rescate (${keyName(binds.rescue)})</b>: sale un vehículo de rescate de tu base (en la 2ª Guerra, el Bergepanzer 38(t) alemán, el M31 aliado o un T-34 sin torre), te engancha y te remolca al taller de campaña. Mientras tanto la torre sigue tirando. En el taller cambian el motor y salís como nuevo. <b>No gastás una salida</b>.</p>
           <p>🔄 <b>Cambiar de tanque (${keyName(binds.swapTank)})</b>: vas al despliegue con otro tanque y este vuelve a estar disponible en 90 s.</p><p>Ahora pedí el rescate.</p>`,[['Entendido',null]]); }
       if(tut.phase==='espera'&&tut.rescDone){ tut.phase='asalto'; card('Ahora, a la base enemiga',`<p>Con los <b>tres puntos</b> capturados la base enemiga queda expuesta. Tiene tres objetivos marcados en la pantalla:</p>
-          <p>🔧 <b>Taller</b>: sin él no pueden rescatar tanques. 📡 <b>Radio</b>: sin ella no pueden pedir artillería ni aviones. 💣 <b>Depósito de munición</b>: sin él no reponen munición.</p>
+          <p>${svgI('taller','#ffd24a')} <b>Taller</b>: sin él no pueden rescatar tanques. ${svgI('radio','#ffd24a')} <b>Radio</b>: sin ella no pueden pedir artillería ni aviones. ${svgI('muni','#ffd24a')} <b>Depósito de munición</b>: sin él no reponen munición.</p>
           <p>Cada uno destruido le saca tickets; si caen los tres, pierden. Está defendida con antitanques y ametralladoras. Usá munición explosiva.</p>`,[['¡Al ataque!',null]]); } }; }
 })();
