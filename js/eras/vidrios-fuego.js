@@ -84,5 +84,5 @@
   { const _ua=updateArty; updateArty=function(dt){ _ua(dt); updFires(dt); }; }
   { const _cb=clearBattle; clearBattle=function(){ fires.length=0; return _cb.apply(this,arguments); }; }
 
-  window.vidriosFuego={shatter,ignite:b=>ignite(b,mulberry0(b.i+1)),fires};
+  window.vidriosFuego={shatter,tinkle,ignite:b=>ignite(b,mulberry0(b.i+1)),fires};
 })();

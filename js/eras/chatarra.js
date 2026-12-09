@@ -92,8 +92,7 @@ float fb(vec3 p){ return vn(p)*.55+vn(p*2.13)*.28+vn(p*4.7)*.17; }`).replace('#i
   const _ut=updateTraffic;
   updateTraffic=function(dt){ const r=_ut.apply(this,arguments);
     for(const C of traffic){ if(C.state!==3) continue; const u=C.g.userData; if(!u||isCart(u.V)) continue;
-      if(!C._flat) for(const t of tanks){ if(t.dead||!t.pos||Math.abs(t.speed||0)<1) continue; if(Math.hypot(C.x-t.pos.x,C.z-t.pos.z)<(t.R||3)+1.2){ C._flat=1; C.burn=0;
-          debris(new THREE.Vector3(C.x,heightAt(C.x,C.z)+.6,C.z),8,rustDoor,3,1); puff(new THREE.Vector3(C.x,heightAt(C.x,C.z)+.5,C.z),0x6a5e50,3,1.2,1.4,.5); break; } }
+      // el aplastado bajo los tanques lo hace autos-danio.js (progresivo, por donde pasan las orugas)
       if(C._fireAt&&now>C._fireAt&&!C._flat){ C._fireAt=0; C._fire=1; u._burnt=0; const k=C._cause; C._cause='ap'; burn(C,'ap'); C._cause=k; C.burn=now+25;   // se prendió fuego
         for(let i=0;i<4;i++) puff(new THREE.Vector3(C.x+rand(-1,1),heightAt(C.x,C.z)+rand(.5,1.5),C.z+rand(-1,1)),0xff8a30,rand(2,3),.6,1,1,true); }
       if(C.id<9e5&&!C._flat&&!C._pose) continue;

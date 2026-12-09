@@ -465,7 +465,7 @@ function callArtillery(by,point){
   for(let i=0;i<nS;i++) arty.push({t:now+D+i*.4,p:point.clone().add(new THREE.Vector3(rand(-sp,sp),0,rand(-sp,sp))),by});
   markZone(point,13,0xffb43c,now+D+nS*.4+.6);
   // la batería dispara unos 4 s antes de que caigan: ahí se oyen los cañonazos lejanos
-  supQ.push({t:now+D-4,f:()=>{ if(AC&&SFX.thump&&SFX.thump.length){ for(let i=0;i<4;i++) setTimeout(()=>sfx('thump',null,.35,{rate:rand(.55,.75)}),i*260+rand(0,120)); } else whistle(); }});
+  supQ.push({t:now+D-4,f:()=>{ if(window.BATERIA&&BATERIA.has(by.team)) return; if(AC&&SFX.thump&&SFX.thump.length){ for(let i=0;i<4;i++) setTimeout(()=>sfx('thump',null,.35,{rate:rand(.55,.75)}),i*260+rand(0,120)); } else whistle(); }});
   if(by.isPlayer) banner('Artillería pedida',`La batería calcula y dispara: cae en ${D} s`,2.5);
   supNet('arty',by,point); feed(`${by.name} pidió artillería`,by.team===0?'var(--amber)':'var(--enemy)'); return true;
 }

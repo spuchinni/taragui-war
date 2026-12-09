@@ -156,13 +156,18 @@
         if(ok){ cx=x0; cz=z0; break; } } if(cx!=null) break; }
     if(cx==null){ cx=clamp(bx-dx*45,-(W.bx||700)+40,(W.bx||700)-40); cz=clamp(bz-dz*45,-(W.bz||700)+40,(W.bz||700)-40); }
     const yaw=Math.atan2(dx,dz), nat=(by.crew&&by.crew.nation)||(typeof teamNation==='function'?teamNation(team):'');
+    // batería fija de la base (apoyo-bases.js): la cámara va a esas piezas, que disparan solas (gunFlash); si no hay, la de siempre
+    const FB=window.BATERIA&&BATERIA.get(team), fixed=!!(FB&&FB.guns.some(g=>g.alive));
+    if(fixed){ cx=FB.cx; cz=FB.cz; let ex=point.x-cx, ez=point.z-cz; const l2=Math.hypot(ex,ez)||1; dx=ex/l2; dz=ez/l2; }
+    const sx2=-dz, sz2=dx;
     const grp=new THREE.Group(); scene.add(grp); const guns=[];
-    for(let i=0;i<4;i++){ const o=(i-1.5)*11, x=cx+sx*o, z=cz+sz*o, g=gunPiece(nat,i); g.position.set(x,gAt(x,z),z); g.rotation.y=yaw; crewMen(g,team); grp.add(g); guns.push({g,fired:false,at:short?.25+i*.35:.55+i*.5}); }
+    if(fixed) for(const G of FB.guns) guns.push({g:G.g,fired:true,at:0});
+    else for(let i=0;i<4;i++){ const o=(i-1.5)*11, x=cx+sx*o, z=cz+sz*o, g=gunPiece(nat,i); g.position.set(x,gAt(x,z),z); g.rotation.y=yaw; crewMen(g,team); grp.add(g); guns.push({g,fired:false,at:short?.25+i*.35:.55+i*.5}); }
     // cámara: al costado de la primera pieza, se va corriendo por la fila
-    const side=(t)=>{ const o=-24+t*9; return new THREE.Vector3(cx+sx*o-dx*9+dz*0,0,cz+sz*o-dz*9); };
+    const side=(t)=>{ const o=-24+t*9; return new THREE.Vector3(cx+sx2*o-dx*9,0,cz+sz2*o-dz*9); };
     cineStart({dur:short?2.6:4.2,title:short?(EN()?'⚠ Enemy artillery!':'⚠ ¡Artillería enemiga!'):(EN()?'✸ The battery opens fire':'✸ La batería abre fuego'),
       upd:(k,t,c)=>{ const p=side(t); p.y=gAt(p.x,p.z)+2.1; c.position.copy(p);
-        const lk=new THREE.Vector3(cx+sx*(-6+t*4)+dx*4,0,cz+sz*(-6+t*4)+dz*4); lk.y=gAt(lk.x,lk.z)+2.4; c.lookAt(lk);
+        const lk=new THREE.Vector3(cx+sx2*(-6+t*4)+dx*4,0,cz+sz2*(-6+t*4)+dz*4); lk.y=gAt(lk.x,lk.z)+2.4; c.lookAt(lk);
         for(const G of guns){ const br=G.g.userData.br; if(!G.fired&&t>=G.at){ G.fired=true; G.rt=t;
             const mz=G.g.userData.mz.clone(); G.g.userData.pv.localToWorld(mz);
             puff(mz.clone(),0xffa040,3.2,.22,0,1,true); puff(mz.clone(),0xfff0c0,1.8,.12,0,1,true);
@@ -174,12 +179,14 @@
   }
   function airCine(by,point,n0,short){ const P=planes[planes.length-1]; if(!P||planes.length<=n0) return;
     const dir=P.dir.clone(), sd=new THREE.Vector3(-dir.z,0,dir.x), gh=heightAt(point.x,point.z); let last=null;
-    cineStart({dur:short?3:8,title:short?(EN()?'⚠ Enemy aircraft!':'⚠ ¡Aviones enemigos!'):(EN()?'✈ Air support is coming in':'✈ Llega el apoyo aéreo'),
-      upd:(k,t,c)=>{ const pp=P.g.position;
-        if(t<4.4&&planes.includes(P)){ const p=pp.clone().addScaledVector(dir,-30+t*3).addScaledVector(sd,12).setY(pp.y+5);
-          c.position.copy(p); c.lookAt(pp.clone().addScaledVector(dir,14+t*4)); last=p.clone(); }
+    const F=P._hold&&P._ferry, ex=F?Math.max(0,F.T-(now-F.t0)):0;   // avión que viene del aeródromo (apoyo-bases.js)
+    cineStart({dur:short?3+ex:8+ex,title:short?(EN()?'⚠ Enemy aircraft!':'⚠ ¡Aviones enemigos!'):(EN()?'✈ Air support is coming in':'✈ Llega el apoyo aéreo'),
+      upd:(k,t,c)=>{ const pp=(P._hold&&P._ferry?P._ferry.g:P.g).position;
+        if(t<4.4+ex&&planes.includes(P)){ const FF=P._hold&&P._ferry, d2=FF&&FF.yaw!=null?new THREE.Vector3(Math.sin(FF.yaw),0,Math.cos(FF.yaw)):dir, s2=new THREE.Vector3(-d2.z,0,d2.x), tt=Math.min(t,4.4);
+          const p=pp.clone().addScaledVector(d2,-30+tt*3).addScaledVector(s2,12).setY(pp.y+5);
+          c.position.copy(p); c.lookAt(pp.clone().addScaledVector(d2,14+tt*4)); last=p.clone(); }
         else { const w=point.clone().addScaledVector(dir,-110).addScaledVector(sd,55); w.y=gh+30;
-          const f=Math.min(1,(t-4.4)/1.2), s=f*f*(3-2*f); c.position.copy(last?last.clone().lerp(w,s):w);
+          const f=Math.min(1,(t-4.4-ex)/1.2), s=f*f*(3-2*f); c.position.copy(last?last.clone().lerp(w,s):w);
           c.lookAt(new THREE.Vector3(point.x,gh+4,point.z)); } } });
   }
 
