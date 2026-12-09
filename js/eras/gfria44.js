@@ -31,7 +31,11 @@
   setM('repot',{gl:4.75,gr:.066},{ref:'repot'});
   if(VEH.sherman&&VEH.sherman.m&&VEH.sherman.m.w2&&VEH.sherman.m.w2.rep) setM('sherman',{gl:4.75,gr:.066},{ref:'repot'});   // el repotenciado paraguayo (ficción)
 
-  const REFS={tam,tam2c:tam,m60a3,t62m:sov,t55am:sov,repot};
+  setM('m60',{L:6.95,W:3.63,H:3.2,tz:-.05,tw:2.8,th:.92,tl:3.9,gl:5.0,gr:.068},{deck:1.8,trW:.71,ref:'m60a1'}); setM('tiran',{L:6.2,W:3.27,H:2.4,tz:.6,tw:2.35,th:.88,tl:2.5,gl:5.0,gr:.066},{deck:1.42,trW:.58,ref:'tiran'});
+  setM('vctp',{L:6.83,W:3.12,H:2.68,tz:-.2,tw:1.75,th:.62,tl:1.95,gl:2.2,gr:.035},{deck:1.62,trW:.45,ref:'vctp'});
+  setM('marder',{L:6.79,W:3.24,H:3.0,tz:-.1,tw:1.7,th:.5,tl:1.9,gl:2.3,gr:.035},{deck:1.64,trW:.45,ref:'marder'});
+  const REFS={tam,tam2c:tam,vctp:tam,marder:tam,m60a3,m60a1:m60a3,t62m:sov,t55am:sov,tiran:sov,repot};
+  window.GF44={REFS,setM:(...a)=>setM(...a)};
   const _b=buildW2;
   buildW2=function(t,M,mat,root,lkL,lkR){ const f=M&&M.w2&&REFS[M.w2.ref]; if(!f||!window.U44) return _b.apply(this,arguments);
     shTurMG.t=t; return f(t,M,mat,root,lkL,lkR); };
@@ -52,7 +56,7 @@
   function mantletFront(G,w,h,d,mat){ return rbox(G.gp,w,h,d,0,0,d/2-.02,mat,.03); }
 
   // =================================== TAM y TAM 2C-A2 ===================================
-  function tam(t,M,mat,root,lkL,lkR){ const H=U(), I=M.w2, c2=I.ref==='tam2c', L=M.L, W=M.W, zf=L/2, zr=-L/2, deck=I.deck, tw=I.trW;
+  function tam(t,M,mat,root,lkL,lkR){ const H=U(), I=M.w2, c2=I.ref==='tam2c', ifv=I.ref==='vctp'||I.ref==='marder', mard=I.ref==='marder', L=M.L, W=M.W, zf=L/2, zr=-L/2, deck=I.deck, tw=I.trW;
     const tx=W/2-tw/2-.06, hb=tx-tw/2-.05, fy=1.14, sw=W/2-.03;
     const WZ=[2.12,1.3,.48,-.34,-1.16,-1.98];
     H.tbGear(root,lkL,lkR,mat,{tx,tw,hb,wy:.34,wR:.33,WZ,SZ:2.86,SY:.74,SR:.31,IZ:-2.84,IY:.62,IR:.29,RZ:[1.7,.08,-1.56],RY:.94,RR:.095,teeth:12,holes:0});
@@ -92,6 +96,7 @@
     // techo: escotilla de la tropa (tapada en el TAM), herramientas, antenas atrás
     H.tools(root,.95,deck+.03,.95,mat); H.tools(root,-.95,deck+.03,.95,mat);
     // popa: chapa trasera con la puerta, los dos tambores de 200 l, luces, ganchos
+    if(ifv) return ifvRest(t,M,I,mat,root,{H,deck,zf,zr,sw,fy,mard,W,L});
     { const zp=zr+.02; rbox(root,1.1,.75,.04,0,(fy+deck)/2-.08,zp-.02,mat,.02); box(root,.04,.4,.03,.4,(fy+deck)/2,zp-.05,darkMat);
       for(const sx of [-1,1]){ const d=rz(cyl(root,.29,.29,.92,sx*.82,deck-.05,zr-.25,16,mat),Math.PI/2); for(const k of [-.3,0,.3]) cyl(d,.3,.3,.03,0,k,0,16,darkMat);
         cyl(root,.02,.02,.45,sx*.82,deck-.05,zr-.25,4,darkMat).rotation.x=Math.PI/2; box(root,.06,.5,.06,sx*.4,deck-.25,zr-.14,darkMat); box(root,.06,.5,.06,sx*1.24,deck-.25,zr-.14,darkMat);
@@ -200,8 +205,49 @@
   }
   function insig(root,I,x,y,z,ryv,sc){ const k=I.ins; if(!k) return null; const g=w2Insignia(root,k,x,y,z,ryv,sc); if(g) st(g); return g; }
 
+  // =================================== VCTP y Marder 1A3 (casco del TAM/Marder) ===================================
+  // VCTP ("Vehículo de Combate Transporte de Personal", TAM): torre biplaza al medio con el Rh 202 de 20 mm en el mantelete, 2 troneras por lado,
+  // 4 Wegmann por lado en el casco, escotillas de la tropa en el techo de atrás, puerta trasera y MAG a control remoto atrás.
+  // Marder 1A3 (referencia "Marder 1A3" de 42manako): torre baja de dos con el 20 mm por fuera arriba a la derecha, MILAN, placas abulonadas
+  // del 1A3 en la torre y en los costados del casco, cajón de estiba sobre la popa, escotillas de la tropa y rampa trasera.
+  function ifvRest(t,M,I,mat,root,o){ const H=o.H, deck=o.deck, zf=o.zf, zr=o.zr, sw=o.sw, fy=o.fy, mard=o.mard;
+    // popa: puerta (VCTP) o rampa (Marder), luces, ganchos
+    { const zp=zr+.02; if(mard){ rbox(root,1.5,deck-fy+.25,.06,0,(fy+deck)/2-.12,zp-.03,mat,.02); for(const sx of [-1,1]) box(root,.05,deck-fy,.05,sx*.72,(fy+deck)/2-.12,zp-.07,darkMat); }
+      else { rbox(root,1.0,.8,.05,-.2,(fy+deck)/2-.1,zp-.03,mat,.02); box(root,.05,.08,.12,.22,(fy+deck)/2,zp-.08,darkMat); epis(root,-.2,(fy+deck)/2+.15,zp-.06,Math.PI,mat); }
+      for(const sx of [-1,1]){ H.tailL(root,sx*(sw-.15),deck-.28,zp-.03); H.shackle(root,sx*.7,.6,zr-.02,.72); } }
+    { const e=rbox(root,.1,.26,.6,-(sw+.02),deck-.42,zf-1.55,darkMat,.03); for(let i=0;i<4;i++) box(root,.02,.2,.04,-(sw+.08),deck-.42,zf-1.8+i*.16,_steel); }
+    // techo de la tropa: 4 escotillas (Marder) o 2 + periscopios; periscopios a los costados
+    for(const [x,z] of mard?[[-.55,-1.9],[.55,-1.9],[-.55,-2.75],[.55,-2.75]]:[[-.5,-2.2],[.5,-2.2]]){ rbox(root,.75,.05,.7,x,deck+.025,z,mat,.02); box(root,.6,.03,.05,x,deck+.06,z-.25,darkMat); }
+    for(const sx of [-1,1]) for(let i=0;i<3;i++) epis(root,sx*(sw-.25),deck+.04,-1.2-i*.75,sx*Math.PI/2,mat);
+    if(!mard){ for(const sx of [-1,1]){ for(const z of [-1.4,-2.4]){ const p=rx(cyl(root,.09,.11,.12,sx*(sw+.02),deck-.4,z,10,darkMat),0); p.rotation.z=Math.PI/2; } // troneras
+        const g=new THREE.Group(); g.position.set(sx*(sw-.1),deck+.02,zf-2.6); g.rotation.y=sx*.4; root.add(g); box(g,.18,.32,.5,0,.16,0,mat); for(let r=0;r<2;r++) for(let c=0;c<2;c++){ const tb=cyl(g,.045,.045,.24,sx*.06,.08+r*.14,-.1+c*.2,8,darkMat); tb.rotation.z=sx*1.15; } }
+      mgMount(root,-.3,deck+.35,zr+.7,{post:.32,...MG_AA,op:false,face:Math.PI,seat:['commander']}); }                       // MAG a control remoto atrás
+    else { for(const sx of [-1,1]) for(const [z,l] of [[.9,1.1],[-.35,1.2],[-1.6,1.2],[-2.75,1.0]]){ const pl=st(rbox(root,.07,.55,l,sx*(sw+.06),deck-.38,z,mat,.015)); for(const dz of [-l/2+.12,l/2-.12]) for(const dy of [-.18,.18]) bolt(root,sx*(sw+.1),deck-.38+dy,z+dz,'x',.022); }
+      const b=rbox(root,1.9,.45,.55,0,deck+.25,zr+.32,_cv,.06); box(root,2.0,.05,.6,0,deck+.03,zr+.32,darkMat); }
+    // ---- torre biplaza ----
+    const tur=new THREE.Group(); tur.position.set(mard?.15:0,deck,M.tz); root.add(tur); const th=M.th, hw=M.tw/2, hl=M.tl/2;
+    const plan=mard?[[-hw,-hl],[hw,-hl],[hw,hl*.35],[hw*.65,hl],[-hw*.65,hl],[-hw,hl*.35]]:[[-hw*.9,-hl],[hw*.9,-hl],[hw,-hl*.2],[hw*.7,hl],[-hw*.7,hl],[-hw,-hl*.2]];
+    const tr=(y,k,dz=0)=>plan.map(([x,z])=>[x*k,y,z*k+dz]);
+    fixW(loft(tur,[tr(0,1),tr(th*.55,1.02),tr(th,.82,-.05)],mat,true)).userData.turShell=1; cyl(tur,hw*.8,hw*.84,.07,0,-.02,0,20,darkMat);
+    let G, gy;
+    if(mard){ gy=th+.32; G=gunMount(t,tur,hw*.55,gy,hl*.1,M.gl,M.gr,mat,{shield:false});                                    // 20 mm por fuera, arriba a la derecha
+      rbox(G.gp,.36,.34,1.3,0,0,-.2,mat,.04); rx(cyl(G.barrel,M.gr*1.6,M.gr*1.6,.35,0,0,M.gl-.12,10,darkMat),Math.PI/2); rbox(tur,.3,.3,.4,hw*.55,th+.1,hl*.1,mat,.03);
+      for(const sx of [-1,1]) for(const dy of [-.12,.12]) for(const dz of [-.35,.35]) bolt(tur,sx*(hw+.06),th*.5+dy,dz,'x',.025);
+      for(const sx of [-1,1]) st(rbox(tur,.06,th*.75,hl*1.5,sx*(hw+.04),th*.5,0,mat,.015));                                       // placas del 1A3
+      { const mi=new THREE.Group(); mi.position.set(-hw-.25,th*.75,.1); tur.add(mi); rx(cyl(mi,.08,.08,1.2,0,.2,0,10,_cv),Math.PI/2); box(mi,.24,.28,.3,0,0,-.2,darkMat); box(mi,.04,.25,.04,0,-.12,.2,darkMat); }   // MILAN
+      for(const sx of [-1,1]) for(let k=0;k<3;k++){ const c=cyl(tur,.04,.045,.26,sx*hw*.7,th*.55+k*.1,hl*.75,8,darkMat); c.rotation.x=1.0; } }
+    else { gy=th*.45; G=gunMount(t,tur,0,gy,hl*.95,M.gl,M.gr,mat,{shield:false}); rbox(G.gp,.42,.34,.3,0,0,.05,mat,.04); rx(cyl(G.barrel,M.gr*1.7,M.gr*1.7,.3,0,0,M.gl-.1,10,darkMat),Math.PI/2);
+      rx(cyl(G.gp,.022,.022,.2,.18,-.04,.2,6,darkMat),Math.PI/2); }
+    { const cx=mard?-hw*.4:-hw*.45, cz=-hl*.2; cyl(tur,.28,.3,.18,cx,th+.06,cz,16,mat); for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; epis(tur,cx+Math.sin(a)*.3,th+.13,cz+Math.cos(a)*.3,a,mat); }
+      const d=new THREE.Mesh(new THREE.SphereGeometry(.26,14,6,0,Math.PI*2,0,Math.PI/2),mat); d.scale.y=.3; d.position.set(cx,th+.15,cz); tur.add(d); }
+    { const gx=mard?.1:hw*.45; cyl(tur,.25,.26,.06,gx,th,-hl*.25,14,mat); epis(tur,gx,th+.06,-hl*.25+.3,0,mat); }
+    if(!mard) for(const sx of [-1,1]) arRoundel(tur,sx*(hw*.95+.01),th*.5,-hl*.1,sx>0?0:Math.PI,.6);
+    H.antenna(t,tur,hw*.6,th,-hl*.8,2.2);
+    H.finish(t,M,I,tur,G,deck,{gy,cup:1,drvZ:zf-.9,glL:1.1,engF:1});
+    t.seatPos.driver=V3(.72,deck-.5,zf-1.0); t.seatPos.engine=V3(-.6,deck*.55,zf-1.2); t.seatPos.trans=V3(0,.7,zf-.35); }
+
   // =================================== M60A3 ===================================
-  function m60a3(t,M,mat,root,lkL,lkR){ const H=U(), I=M.w2, L=M.L, W=M.W, zf=L/2, zr=-L/2, deck=I.deck, tw=I.trW;
+  function m60a3(t,M,mat,root,lkL,lkR){ const a1=M.w2.ref==='m60a1', H=U(), I=M.w2, L=M.L, W=M.W, zf=L/2, zr=-L/2, deck=I.deck, tw=I.trW;
     const tx=W/2-tw/2-.02, hb=tx-tw/2-.04, fy=1.12, sw=1.2;
     const WZ=[2.02,1.22,.42,-.38,-1.18,-1.98];
     dualGear(root,lkL,lkR,mat,{tx,tw,hb,wy:.36,wR:.34,WZ,SZ:-2.95,SY:.74,SR:.33,IZ:2.86,IY:.62,IR:.31,RZ:[1.62,.22,-1.18],RY:.99,RR:.1,teeth:11,shock:1});
@@ -243,8 +289,9 @@
     const gy=th*.36, G=gunMount(t,tur,0,gy,hl*.96,M.gl,M.gr,mat,{shield:false});
     rbox(G.gp,.66,.5,.32,0,0,.02,mat,.06); rx(cyl(G.gp,.17,.2,.3,0,0,.28,14,mat),Math.PI/2);
     rx(cyl(G.gp,.022,.022,.18,.26,.02,.24,6,darkMat),Math.PI/2);
-    { rx(cyl(G.barrel,M.gr*1.35,M.gr*1.35,M.gl*.62,0,0,M.gl*.33+.12,12,mat),Math.PI/2); for(let z=.5;z<M.gl*.62;z+=.55) rx(cyl(G.barrel,M.gr*1.48,M.gr*1.48,.04,0,0,z+.12,12,darkMat),Math.PI/2);
+    if(!a1){ rx(cyl(G.barrel,M.gr*1.35,M.gr*1.35,M.gl*.62,0,0,M.gl*.33+.12,12,mat),Math.PI/2); for(let z=.5;z<M.gl*.62;z+=.55) rx(cyl(G.barrel,M.gr*1.48,M.gr*1.48,.04,0,0,z+.12,12,darkMat),Math.PI/2);
       rx(cyl(G.barrel,M.gr*1.8,M.gr*1.8,.6,0,0,M.gl*.76,14,mat),Math.PI/2); rx(cyl(G.barrel,M.gr*1.3,M.gr*1.3,M.gl*.2,0,0,M.gl*.92,12,mat),Math.PI/2); }
+    else { rx(cyl(G.barrel,M.gr*1.75,M.gr*1.75,.58,0,0,M.gl*.72,14,darkMat),Math.PI/2); rx(cyl(G.barrel,M.gr*1.25,M.gr*1.75,.1,0,0,M.gl*.72-.34,14,darkMat),Math.PI/2); rx(cyl(G.barrel,M.gr*1.75,M.gr*1.25,.1,0,0,M.gl*.72+.34,14,darkMat),Math.PI/2); }   // A1: tubo desnudo con el evacuador
     // reflector AN/VSS-1 sobre el mantelete
     { const s=rbox(G.gp,.62,.5,.36,0,.52,.04,mat,.05); box(s,.5,.4,.02,0,0,.185,lens); for(const sx of [-1,1]) box(G.gp,.05,.25,.08,sx*.22,.24,.05,darkMat); }
     // cúpula M19 del jefe a la derecha (-x) con la M85 y bloques de visión; escotilla y aro del cargador a la izquierda
@@ -256,7 +303,7 @@
     { const lx=hw*.45, lz=-hl*.25; cyl(tur,.32,.34,.07,lx,th*.94,lz,16,mat); box(tur,.45,.03,.05,lx,th*.94+.05,lz-.06,darkMat); epis(tur,lx,th*.97,lz+.42,0,mat); }
     // mira del apuntador (telémetro láser) en el techo a la derecha adelante, lanzahumos M239, argollas, antenas, canasto grande
     { const s=rbox(tur,.32,.22,.4,-hw*.38,th*.88+.08,hl*.32,mat,.04); box(s,.22,.12,.02,0,.02,.2,lens); }
-    for(const sx of [-1,1]){ const g=new THREE.Group(); g.position.set(sx*hw*.82,th*.62,hl*.32); g.rotation.y=sx*.55; tur.add(g); box(g,.1,.3,.42,0,0,0,mat);
+    if(!a1) for(const sx of [-1,1]){ const g=new THREE.Group(); g.position.set(sx*hw*.82,th*.62,hl*.32); g.rotation.y=sx*.55; tur.add(g); box(g,.1,.3,.42,0,0,0,mat);
       for(let r=0;r<2;r++) for(let c=0;c<3;c++){ const tb=cyl(g,.04,.04,.24,sx*.06,-.08+r*.16,-.14+c*.14,8,darkMat); tb.rotation.z=sx*1.1; } }
     H.liftEyes(tur,[[hw*.7,th*.8,hl*.2],[-hw*.7,th*.8,hl*.2],[hw*.7,th*.7,-hl*.85],[-hw*.7,th*.7,-hl*.85]]);
     H.antenna(t,tur,hw*.7,th*.8,-hl*.92,2.4); cyl(tur,.04,.05,.07,-hw*.7,th*.8,-hl*.92,8,darkMat); cyl(tur,.01,.01,2.2,-hw*.7,th*.8+1.1,-hl*.92,4,darkMat);
@@ -270,7 +317,7 @@
   }
 
   // =================================== T-62M y T-55AM ===================================
-  function sov(t,M,mat,root,lkL,lkR){ const H=U(), I=M.w2, t62=I.ref==='t62m', L=M.L, W=M.W, zf=L/2, zr=-L/2, deck=I.deck, tw=I.trW;
+  function sov(t,M,mat,root,lkL,lkR){ const H=U(), I=M.w2, t62=I.ref==='t62m', ti=I.ref==='tiran', L=M.L, W=M.W, zf=L/2, zr=-L/2, deck=I.deck, tw=I.trW;
     const tx=W/2-tw/2-.02, hb=tx-tw/2-.05, fy=1.0, sw=W/2-.02, wR=.41, wy=.43;
     const WZ=t62?[2.2,1.32,.44,-.68,-1.86]:[1.98,1.1,.22,-.66,-1.6];
     const IZ=zf-.34, IY=.5, IR=.3, SZ=zr+.36, SY=.62, SR=.3;
@@ -304,7 +351,7 @@
     // guardabarros: tanques de combustible y cajones a la derecha (-x), cajones a la izquierda; faldones de goma
     for(const [z,l] of [[.95,.9],[-.05,.9],[-1.05,.9]]){ const tk=rbox(root,.42,.42,l,-(sw-.25),deck+.2,z,mat,.06); box(tk,.44,.03,.04,0,.12,l/2-.06,darkMat); box(tk,.44,.03,.04,0,.12,-l/2+.06,darkMat); }
     for(const [z,l] of [[1.1,.7],[.25,.7],[-1.1,1.0]]) rbox(root,.4,.36,l,(sw-.24),deck+.18,z,mat,.03);
-    if(!t62) for(const sx of [-1,1]){ const x=sx*(sw+.01), n=8, z0=zf-.85, z1=zr+.55;
+    if(!t62&&!ti) for(const sx of [-1,1]){ const x=sx*(sw+.01), n=8, z0=zf-.85, z1=zr+.55;
       for(let i=0;i<n;i++){ const zz=z0-(i+.5)*(z0-z1)/n; st(box(root,.03,.42,(z0-z1)/n-.04,x,fy-.18,zz,_rub)); } }
     // cubierta del motor: rejillas, tapa del ventilador; popa con los tambores y el tronco
     H.grille(root,0,deck+.01,zr+1.2,1.9,.8,9,mat); { const c=cyl(root,.32,.34,.04,.6,deck+.02,zr+2.15,16,mat); box(root,.9,.03,.3,-.4,deck+.02,zr+2.15,darkMat); }
@@ -322,16 +369,18 @@
         x*=hw; z*=z>0?hl*1.04:hl*.96; y=Math.pow(y,1.15)*th; if(z<0&&!t62) z*=1+.06*(1-y/th); P.setXYZ(i,x,y,z); }
       g.computeVertexNormals(); const m=new THREE.Mesh(g,mat); m.castShadow=m.receiveShadow=true; tur.add(m); m.userData.turShell=1; }
     cyl(tur,hw*.94,hw*.98,.08,0,0,0,24,darkMat);
-    brows(tur,hw,hl,th,mat);
+    if(!ti) brows(tur,hw,hl,th,mat);
     // mantelete y cañón (115 mm U-5TS del T-62 con el evacuador a un tercio; 100 mm D-10T2S del T-55 con el evacuador en la boca)
     const gy=th*.34, G=gunMount(t,tur,0,gy,hl*.92,M.gl,M.gr,mat,{shield:false});
     { const m=new THREE.Mesh(new THREE.SphereGeometry(.34,14,10,0,Math.PI*2,0,Math.PI/2),mat); m.rotation.x=Math.PI/2; m.scale.set(1,.7,.9); m.position.z=.05; G.gp.add(m); }
     rx(cyl(G.gp,.022,.022,.22,.24,.04,.3,6,darkMat),Math.PI/2);
     if(t62){ rx(cyl(G.barrel,M.gr*1.35,M.gr*1.35,M.gl*.5,0,0,M.gl*.27+.12,12,mat),Math.PI/2); rx(cyl(G.barrel,M.gr*1.8,M.gr*1.8,.6,0,0,M.gl*.64,14,darkMat),Math.PI/2); }
+    else if(ti){ rx(cyl(G.barrel,M.gr*1.75,M.gr*1.75,.6,0,0,M.gl*.6,14,darkMat),Math.PI/2); rx(cyl(G.barrel,M.gr*1.25,M.gr*1.25,M.gl*.25,0,0,M.gl*.86,12,mat),Math.PI/2); }   // L7 de 105 mm
     else rx(cyl(G.barrel,M.gr*1.7,M.gr*1.7,.55,0,0,M.gl*.88,14,darkMat),Math.PI/2);
     // telémetro láser KTD-2 sobre el mantelete, reflector L-2 a la derecha (-x)
-    { const k=rbox(G.gp,.32,.2,.36,0,.36,.08,mat,.04); box(k,.2,.1,.02,0,0,.185,lens); box(G.gp,.06,.16,.06,0,.24,.08,darkMat); }
-    { const r=new THREE.Group(); r.position.set(-.55,gy+.22,hl*.88); tur.add(r); const c=rx(cyl(r,.2,.2,.28,0,0,0,16,mat),Math.PI/2); cyl(r,.17,.17,.01,0,0,.145,16,lens).rotation.x=Math.PI/2;
+    if(ti){ const m=rbox(G.gp,.22,.2,.5,.08,.36,.1,darkMat,.03); rx(cyl(G.gp,.035,.035,.9,.08,.38,.7,8,darkMat),Math.PI/2); box(G.gp,.06,.16,.06,.08,.24,.1,darkMat); }   // .50 sobre el cañón (israelí)
+    else { const k=rbox(G.gp,.32,.2,.36,0,.36,.08,mat,.04); box(k,.2,.1,.02,0,0,.185,lens); box(G.gp,.06,.16,.06,0,.24,.08,darkMat); }
+    if(!ti){ const r=new THREE.Group(); r.position.set(-.55,gy+.22,hl*.88); tur.add(r); const c=rx(cyl(r,.2,.2,.28,0,0,0,16,mat),Math.PI/2); cyl(r,.17,.17,.01,0,0,.145,16,lens).rotation.x=Math.PI/2;
       box(r,.06,.22,.06,0,-.18,-.05,darkMat); }
     // cúpula del jefe a la izquierda (+x) con el reflector OU-3; escotilla del cargador a la derecha con la DShK
     { const cx=hw*.4, cz=-hl*.12; cyl(tur,.34,.37,.16,cx,th*.9+.04,cz,16,mat); epis(tur,cx+.1,th*.9+.14,cz+.32,0,mat); epis(tur,cx-.2,th*.9+.14,cz+.28,-.6,mat);
@@ -340,7 +389,12 @@
     { const lx=-hw*.42, lz=-hl*.25; cyl(tur,.32,.34,.07,lx,th*.88,lz,16,mat); box(tur,.42,.03,.05,lx,th*.88+.05,lz-.05,darkMat);
       mgMount(tur,lx,th*.88+.42,lz+.15,{post:.36,cal:12.7,...MG_AA,seat:['loader','commander']}); }
     // lanzahumos 902B: 4 por lado en el frente de la torre
-    for(const sx of [-1,1]) for(let i=0;i<4;i++){ const a=sx*(.62+i*.13), x=Math.sin(a)*hw*.86, z=Math.cos(a)*hl*.8, c=cyl(tur,.04,.045,.3,x,th*.55,z,8,darkMat);
+    if(ti){ const z0=-hl+.1, zb=z0-.85, y0=th*.12, y1=th*.62, bw=hw*.88;                      // cesto israelí grande atrás, con bolsas y lona
+      for(const sx of [-1,1]){ tube(tur,[sx*bw,y0,z0],[sx*bw,y0,zb],.025); tube(tur,[sx*bw,y1,z0],[sx*bw,y1,zb],.025); tube(tur,[sx*bw,y0,zb],[sx*bw,y1,zb],.025); }
+      tube(tur,[-bw,y0,zb],[bw,y0,zb],.025); tube(tur,[-bw,y1,zb],[bw,y1,zb],.025); for(let i=1;i<7;i++) tube(tur,[-bw+i*bw/3.5,y0,zb],[-bw+i*bw/3.5,y1,zb],.012);
+      box(tur,bw*2,.02,.85,0,y0,(z0+zb)/2,darkMat); rbox(tur,bw*1.2,.36,.6,-.2,y0+.2,(z0+zb)/2,_cv,.12); rbox(tur,.6,.3,.5,bw*.6,y0+.16,(z0+zb)/2,_cv,.08);
+      for(const sx of [-1,1]){ const g=new THREE.Group(); g.position.set(sx*hw*.86,th*.5,hl*.15); g.rotation.y=sx*.5; tur.add(g); box(g,.12,.26,.36,0,0,0,mat); for(let c=0;c<3;c++){ const tb=cyl(g,.04,.04,.22,sx*.06,0,-.1+c*.1,8,darkMat); tb.rotation.z=sx*1.1; } } }
+    if(!ti) for(const sx of [-1,1]) for(let i=0;i<4;i++){ const a=sx*(.62+i*.13), x=Math.sin(a)*hw*.86, z=Math.cos(a)*hl*.8, c=cyl(tur,.04,.045,.3,x,th*.55,z,8,darkMat);
       c.rotation.order='YXZ'; c.rotation.y=a; c.rotation.x=1.05; }
     // portañuela de las vainas atrás, ventilador, pasamanos, antena, cajón trasero
     rbox(tur,.4,.28,.06,0,th*.45,-hl+.04,darkMat,.02);
