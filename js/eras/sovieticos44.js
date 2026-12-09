@@ -92,7 +92,9 @@
     const cas=fixW(loft(root,[R(zG+.05,st,st-.05,deck-.03,deck+.02),R(zT,st,st-.28,deck-.03,top),R(zR+.15,st,st-.28,deck-.03,top),R(zR-.2,st,st-.2,deck-.03,deck+.15)],mat,true)); cas.userData.cas=1;
     { const k=(top-deck)/(zG-zT), p={y:(deck+top)/2,z:(zG+zT)/2}; const h=rbox(root,.55,.06,.45,.5,p.y,p.z,mat,.02); h.rotation.x=-Math.atan(k); }   // escotilla del conductor
     // cúpula del jefe que sale a la derecha
-    { const cx=-(st-.2), cz=zT-.6; const b=cyl(root,.42,.44,.3,cx,top+.12,cz,18,mat); for(let i=0;i<5;i++){ const a=i/5*Math.PI*2; const v=rbox(root,.12,.1,.06,cx+Math.sin(a)*.43,top+.2,cz+Math.cos(a)*.43,mat,.015); v.rotation.y=a; } U().hatch(root,cx,top+.27,cz,.6,.6,mat,true); }
+    // (antes iba a st-.2 y media cúpula quedaba en el aire, afuera del techo y de la chapa de abajo: ahora va en su abultamiento
+    //  sobre el costado derecho, un cilindro que baja hasta la chapa inclinada del casco como en el SU-100 de verdad)
+    { const cx=-(st-.35), cz=zT-.6, yb=deck-.1; cyl(root,.4,.4,top-yb,cx,(top+yb)/2,cz,18,mat); const b=cyl(root,.42,.44,.3,cx,top+.12,cz,18,mat); for(let i=0;i<5;i++){ const a=i/5*Math.PI*2; const v=rbox(root,.12,.1,.06,cx+Math.sin(a)*.43,top+.2,cz+Math.cos(a)*.43,mat,.015); v.rotation.y=a; } U().hatch(root,cx,top+.27,cz,.6,.6,mat,true); }
     for(const sx of [-1,1]) U().periscope(root,sx*.35,top+.02,zT-.25,mat); U().hatch(root,.45,top,zR+.55,.5,.45,mat,false);
     for(const v of [-.3,.3]){ const f=new THREE.Mesh(new THREE.SphereGeometry(.11,10,6,0,Math.PI*2,0,Math.PI/2),mat); f.position.set(v,top-.01,zR+.3); root.add(f); }
     U().antenna(t,root,.9,top,zR+.2,1.6);

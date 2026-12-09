@@ -153,8 +153,8 @@
     const PZb=zf+.38;
     { const g=new THREE.CylinderGeometry(.62,.62,3.1,18,1,true,-Math.PI*.42,Math.PI*.62); const bl=new THREE.Mesh(g,mat); bl.rotation.z=Math.PI/2; bl.position.set(0,.76,PZb-.42); bl.material.side=THREE.DoubleSide; root.add(bl); bl.castShadow=true;
       for(const s of [-1,1]){ box(root,.1,.62,.22,s*1.5,.52,PZb-.2,mat); rod(root,[s*1.2,.42,PZb-.25],[s*1.25,.62,zf-1.4],mat,3.2); rod(root,[s*.75,.86,PZb-.32],[s*.7,1.22,zf-.55],steelM,1.6); } }
-    // DT del jefe en la cúpula
-    const tur=t.turret; tur.position.set(-.85,top+.3,.25); tur.rotation.set(0,0,0); cyl(tur,.035,.045,.4,0,.18,0,6,darkMat);
+    // DT del jefe en la cúpula (x = -(st-.35), donde va la cúpula en sovieticos44.js)
+    const tur=t.turret; tur.position.set(-.67,top+.3,.25); tur.rotation.set(0,0,0); cyl(tur,.035,.045,.4,0,.18,0,6,darkMat);
     const G=gunMount(t,tur,0,.4,.05,M.gl,M.gr,mat,{shield:false}); setGun(t,tur,G,M);
     t.topH=tip.y+.3; }
   // M31: casco del M3 Lee, torre de mentira con la pluma que gira, cabrestante atrás

@@ -39,6 +39,8 @@ function baseScene(){
   const tg=(z,big)=>{ const [x]=lane(z), k=big?1.6:1, w=add(new THREE.BoxGeometry(3*k,2.6*k,.15),L(BASE_COL.board),x,1.6*k+.6,z); w.castShadow=true;
     for(const [r,c] of [[1.1,0xb03a2a],[.75,0xece6d4],[.42,0xb03a2a],[.14,0x222222]]){ const d=add(new THREE.CircleGeometry(r*k,20),new THREE.MeshBasicMaterial({color:c}),x,1.6*k+.6,z+.09+r*.001); }
     for(const s of [-1,1]) add(new THREE.BoxGeometry(.15,1.4*k,.15),cm,x+s*1.2*k,.7*k,z);
+    // bordo de tierra al pie (tapa las patas): de lejos las patas no se ven y desde el garaje el blanco parecía flotar
+    { const hb=1.1*k+.15, m=add(new THREE.CylinderGeometry(1,1,4.6*k,10,1,false,0,Math.PI),em,x,0,z+.9); m.rotation.set(0,0,Math.PI/2); m.scale.set(hb,1,1.3); }
     const sg2=add(new THREE.BoxGeometry(1.4,.6,.06),L(0xe8e0c8),x-4.5,1.4,z+3); add(new THREE.BoxGeometry(.1,1.4,.1),cm,x-4.5,.7,z+3); return sg2; };
   tg(-100,false); tg(-200,false); tg(-400,true);
   { const [x]=lane(-300), hm=L(0x4a4038), hk=new THREE.Group(); hk.position.set(x+2,0,-300); hk.rotation.y=.6; sc.add(hk);
