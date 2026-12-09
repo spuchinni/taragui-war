@@ -6,9 +6,19 @@ module.exports=[
  // --- cuerno (0–6 s): tomas lentas, una por época ---
  {id:'mk1',map:'somme',wx:'niebla',ed:[0,1.97],cap:'1916',grade:'old',setup:`(()=>{ const Z=spot(1,140); const t=act('mk1',0,Z.x,Z.z,0); t.cine.th=1;
    CAM=()=>{ const u=ease(CAM_U), p=rel(t,lerp(15,13,u),0,lerp(7,-1,u)); p.y=ground(p.x,p.z)+1.3; fov(36); camera.position.copy(p); camera.lookAt(rel(t,0,1.8,1.5)); }; return true; })()`},
- {id:'tiger',map:'normandia',wx:'tarde',ed:[13.54,14.88],cap:'1944',setup:`(()=>{ const Z=spot(1); const t=act('tiger1',1,Z.x,Z.z,0); t.cine.th=.45; t.turretYaw=1.1;
-   ON_T=s=>{ t.turretYaw=Math.max(.35,1.1-s*.4); t.gunPitch=0; t.turret.rotation.y=t.turretYaw; t.gunPivot.rotation.x=0; };
-   CAM=()=>{ const u=ease(CAM_U), p=rel(t,lerp(-3.5,-2.5,u),0,lerp(11.5,9,u)); p.y=ground(p.x,p.z)+.9; fov(34); camera.position.copy(p); camera.lookAt(rel(t,0,2.1,0)); }; return true; })()`},
+ // rescate (09/12/2026, pedido de Sebastián: mostrar el remolque al taller): el Bergepanzer 38(t) se lleva un Panther con el motor roto
+ {id:'remolque',map:'normandia',wx:'tarde',ed:[13.54,14.88],cap:'1944',setup:`(()=>{ const Z=spot(1,0,false,18); const rv=act('berge_de',1,Z.x,Z.z,.35); rv.cine.th=.32;
+   const pz=act('panther',1,Z.x,Z.z,.35); pz.turretYaw=-.35; pz.turret.rotation.y=-.35;
+   const gap=(VEH.panther.m.L+VEH.berge_de.m.L)/2+2.2, cab=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,1,6),new THREE.MeshLambertMaterial({color:0x2a2a26})); scene.add(cab);
+   const place=()=>{ const s=Math.sin(rv.heading), c=Math.cos(rv.heading); const x=rv.pos.x-s*gap, z=rv.pos.z-c*gap; pz.pos.set(x,ground(x,z),z); pz.heading=rv.heading; pz.speed=rv.speed;
+     pz.root.position.copy(pz.pos); pz.root.rotation.y=pz.heading;
+     const a=rel(rv,0,.75,-VEH.berge_de.m.L/2-.1), b=rel(pz,0,.75,VEH.panther.m.L/2+.1), d=b.clone().sub(a); a.y=ground(a.x,a.z)+.75; b.y=ground(b.x,b.z)+.75;
+     cab.position.copy(a).add(b).multiplyScalar(.5); cab.scale.set(1,a.distanceTo(b),1); cab.quaternion.setFromUnitVectors(V3(0,1,0),b.clone().sub(a).normalize()); };
+   for(let i=0;i<40;i++){ frame(1/30); place(); }
+   ON_T=s=>{ place(); if(Math.random()<.5){ const p=rel(pz,rand(-.5,.5),2.1,-2.4); puff(p,0x2b2824,rand(1.6,2.6),rand(1.2,2),2.2,.7); } };
+   CAM=()=>{ const u=ease(CAM_U), m=rel(rv,0,0,-gap*.5), s=Math.sin(rv.heading), c=Math.cos(rv.heading), r=lerp(17,14.5,u), a=lerp(-.42,-.2,u);
+     const p=V3(m.x+(c*Math.cos(a)+s*Math.sin(a))*r*0+Math.cos(rv.heading+a)*r, 0, m.z-Math.sin(rv.heading+a)*r); p.y=ground(p.x,p.z)+lerp(2.4,1.9,u);
+     fov(36); camera.position.copy(p); camera.lookAt(m.x,m.y+1.4,m.z); }; return true; })()`},
  {id:'nahuel',map:'campomayo',wx:'tarde',ed:[11.85,13.54],cap:'Nahuel DL-43 · 1944',setup:`(()=>{ const Z=spot(1); const t=act('nahuel',0,Z.x,Z.z,1.2); t.cine.th=.8;
    CAM=()=>{ const u=CAM_U, p=rel(t,-9,0,lerp(-3,2,u)); p.y=ground(p.x,p.z)+1.6; fov(38); camera.position.copy(p); camera.lookAt(rel(t,0,1.4,.5)); }; return true; })()`},
  // --- tambores (6–16,3 s): cortes en los golpes ---
