@@ -39,13 +39,20 @@
   }
   // Guerra Fría (09/12/2026, pedido de Sebastián: "encará con el rescate en la Guerra Fría"; referencia "M88 Hercules" de FamousUnityHubSoldier en Sketchfab,
   // modelo por código en gfria44b.js, ref 'm88'). Datos del M88A1 (1977): 8,27 × 3,43 × 3,13 m, 50,8 t, AVDS-1790 de 750 CV, 42 km/h, 3 tripulantes, pluma de 25 t y cabrestante de 40 t.
-  // Por ahora lo usan todos los bandos de la Guerra Fría; después: Bergepanzer 2 (Leopard 1) y VT-55.
+  // Lo usan los bandos de la Guerra Fría que no tienen el Bergepanzer 2 (abajo); falta el VT-55 para soviéticos y Perú.
   VEH.m88_us={nation:'us',era:5,support:1,uses:1,br:5,cls:'pesado',label:'M88A1 (rescate)',year:1977,desc:'Vehículo de rescate de EE. UU. sobre piezas del M48/M60: pala topadora adelante, pluma en A de 25 t que se acuesta sobre el techo, cabrestante de 40 t y una .50 en la cúpula del jefe.',
     auto:{mag:100,rof:.11},maxF:kmh2(42),maxR:6,turn:.62,trav:1.2,reload:4,pen:20,hp:140,crewReal:3,seats:['driver','gunner','commander'],
     armor:{hull:{front:50,side:25,rear:20,top:15},turret:{front:20,side:20,rear:20,top:10}},camo:(VEH.m60&&VEH.m60.camo)||VEH.m4a1.camo,camoMode:(VEH.m60&&VEH.m60.camoMode)||'flat',mgc:12.7,
     m:{ww1:'w2',L:7.3,W:3.43,H:3.13,tz:.75,tw:.95,th:.42,tl:.95,gl:1.65,gr:.03,w2:{ref:'m88',deck:2.42,trW:.71,tx:-.55}}};
   AMMO_DEF.m88_us=[['M2 12,7 mm','ke',22,890]]; FC.m88_us={crew:3,autoL:1}; OPTIC.m88_us=[2];
-  const RV_OF=team=>{ const n=teamNation(team); if(ERA()===5) return 'm88_us'; return n==='ru'?(VEH.su100g_ru?'su100g_ru':'t34t_ru'):axisOf(team)?'berge_de':'m31_us'; };
+  // Bergepanzer 2 (09/12/2026, referencia "Bergepanzer 2 ARV (Germany, Cold war)" de Wargame3D en Cults que encontró Sebastián en yeggi; modelo en gfria44b.js, ref 'bpz2'):
+  // Alemania, Latinoamérica (Chile lo usa) y Brasil (llegaron con los Leopard 1A5BR). 7,57 × 3,25 × 2,69 m, 39,8 t, 830 CV, 62 km/h, 4 tripulantes, grúa de 20 t, cabrestante de 35 t, MG3.
+  VEH.bpz2_de={nation:'de',era:5,support:1,uses:1,br:5,cls:'medio',label:'Bergepanzer 2 (rescate)',year:1966,desc:'Vehículo de rescate sobre el chasis del Leopard 1: pala adelante, grúa de 20 t en una viga que se acuesta hacia atrás, cabrestante de 35 t y una MG3.',
+    auto:{mag:120,rof:.06},maxF:kmh2(62),maxR:6,turn:.72,trav:1.4,reload:4,pen:8,hp:120,crewReal:4,seats:['driver','gunner','commander'],
+    armor:{hull:{front:40,side:25,rear:20,top:12},turret:{front:12,side:12,rear:12,top:8}},camo:(VEH.leopard1&&VEH.leopard1.camo)||VEH.m4a1.camo,camoMode:(VEH.leopard1&&VEH.leopard1.camoMode)||'flat',mgc:7.62,
+    m:{ww1:'w2',L:7.3,W:3.25,H:2.69,tz:1.95,tw:.9,th:.4,tl:.9,gl:1.2,gr:.022,w2:{ref:'bpz2',deck:1.6,roof:2.25,trW:.55,tx:.6}}};
+  AMMO_DEF.bpz2_de=[['MG3 7,62 mm','ke',8,820]]; FC.bpz2_de={crew:3,autoL:1}; OPTIC.bpz2_de=[2];
+  const RV_OF=team=>{ const n=teamNation(team); if(ERA()===5) return (n==='de'||n==='la'||n==='br')&&VEH.bpz2_de?'bpz2_de':'m88_us'; return n==='ru'?(VEH.su100g_ru?'su100g_ru':'t34t_ru'):axisOf(team)?'berge_de':'m31_us'; };
 
   /* ---- modelos ---- */
   const wood=new THREE.MeshLambertMaterial({color:0x6e5434}), wood2=new THREE.MeshLambertMaterial({color:0x8a6b42}), steelM=new THREE.MeshLambertMaterial({color:0x34352f}), cable=new THREE.MeshLambertMaterial({color:0x1d1d1b});
@@ -214,7 +221,7 @@
     if(r==='m31') return m31(t,M,mat,root,lkL,lkR);
     if(r==='berge38'&&window.U44&&window.A44) return berge38(t,M,mat,root,lkL,lkR);
     return _b.apply(this,arguments); };
-  if(typeof piezasAireSkip!=='undefined') piezasAireSkip.push('berge_de','t34t_ru','su100g_ru','m31_us','m88_us');
+  if(typeof piezasAireSkip!=='undefined') piezasAireSkip.push('berge_de','t34t_ru','su100g_ru','m31_us','m88_us','bpz2_de');
 
   /* ================= taller de campaña de cada base ================= */
   // dónde deja el tanque el vehículo de rescate: el pórtico del galpón (bases-militares.js) de la base del bando más cercana; si no hay, la base

@@ -24,7 +24,7 @@
   setM('ee9',{L:5.2,W:2.64,H:2.68,tz:-.3,tw:1.95,th:.62,tl:2.1,gl:3.2,gr:.055},{deck:1.62,trW:.42,ref:'ee9'});
   setM('ru251',{L:6.3,W:3.0,H:2.2,tz:-.1,tw:2.3,th:.68,tl:2.9,gl:3.9,gr:.055},{deck:1.45,trW:.5,ref:'ru251'});
 
-  const REFS={leo1,leo2,cent:centur,chief,m41,scorp,sher551,pt76,m113,sk,ee9,ru251,m88};
+  const REFS={leo1,leo2,cent:centur,chief,m41,scorp,sher551,pt76,m113,sk,ee9,ru251,m88,bpz2};
   const _b=buildW2;
   buildW2=function(t,M,mat,root,lkL,lkR){ const f=M&&M.w2&&REFS[M.w2.ref]; if(!f||!window.U44) return _b.apply(this,arguments);
     if(typeof shTurMG!=='undefined') shTurMG.t=t; return f(t,M,mat,root,lkL,lkR); };
@@ -439,4 +439,54 @@
     H.finish(t,M,I,tur,G,deck,{gy,cup:0,drvZ:zf-1.35,glL:.8});
     t.seatPos.driver=V3(.62,deck-.5,zf-1.35); t.seatPos.engine=V3(0,dE*.6,-2.2); t.seatPos.trans=V3(0,.7,zr+.5);
     t.topH=deck+th+.55; }
+
+  // =================================== Bergepanzer 2 (rescate sobre el Leopard 1) ===================================
+  // referencia: "Bergepanzer 2 ARV (Germany, Cold war)" de Wargame3D en Cults (fotos de costado, arriba y atrás; solo para mirar).
+  // Datos: 7,57 × 3,25 × 2,69 m, 39,8 t, MTU MB 838 de 830 CV, 62 km/h, 4 tripulantes, grúa de 20 t, cabrestante de 35 t.
+  // Tren del Leopard 1 (7 ruedas, 4 rodillos, motriz atrás); casamata alta adelante a todo el ancho con el frente inclinado, cubierta del motor
+  // atrás con rejillas y la rueda de repuesto; pala adelante; grúa de viga cajón abisagrada adelante a la derecha y acostada hacia atrás.
+  function bpz2(t,M,mat,root,lkL,lkR){ const H=U(), I=M.w2, L=M.L, W=M.W, zf=L/2, zr=-L/2, deck=I.deck, tw=I.trW, tx=W/2-tw/2-.04, hb=tx-tw/2-.05, fy=1.05, sw=W/2-.02, rf=I.roof, zC=-.35;
+    const sh=zf-3.55;   // el tren del Leopard 1 corrido para que la casamata quede adelante
+    gear(root,lkL,lkR,mat,{tx,tw,hb,wy:.37,wR:.355,WZ:[2.4,1.62,.84,.06,-.72,-1.5,-2.28].map(z=>z+sh),SZ:-3.0+sh,SY:.72,SR:.33,IZ:2.98+sh,IY:.6,IR:.3,RZ:[2.02,.45,-1.1,-2.5].map(z=>z+sh),RY:.95,RR:.09,teeth:12});
+    profMesh(root,[[zf-.5,fy-.03],[zr+.1,fy-.03],[zr,fy-.18],[zr,.48],[zr+.3,.42],[zf-.95,.42],[zf-.1,.84]],hb*2,0,mat);
+    // casamata: glacis bajo, plancha inclinada hasta el techo, techo plano, pared de atrás
+    hullBox(root,mat,{secs:[[zf-.02,sw-.3,sw-.32,.84,.98],[zf-.5,sw,sw-.08,fy-.06,1.45],[zf-1.35,sw,sw-.1,fy-.06,rf],[zC,sw,sw-.1,fy-.06,rf]]});
+    hullBox(root,mat,{secs:[[zC+.03,sw,sw-.1,fy-.06,deck],[zr+.2,sw,sw-.1,fy-.06,deck],[zr+.02,sw-.04,sw-.16,fy,deck-.15]]});
+    box(root,sw*2-.25,.03,.04,0,rf-.01,zC+.01,darkMat);
+    for(const sx of [-1,1]){ st(box(root,.035,.34,L-1.6,sx*(sw+.01),fy-.12,-.5,new THREE.MeshLambertMaterial({color:0x2c2c2a}))); for(let k=0;k<7;k++) box(root,.05,.05,.05,sx*(sw+.03),fy-.03,zf-1.9-k*.72,darkMat);
+      H.headlight(root,sx*(sw-.32),1.32,zf-.42); H.shackle(root,sx*.75,.72,zf-.02,.85); H.tailL(root,sx*(sw-.2),deck-.15,zr-.01); H.shackle(root,sx*.75,.66,zr-.03,.8); }
+    // costado izquierdo: rejilla del escape atrás de la casamata; barras de remolque a los costados
+    { const g=rbox(root,.08,.4,1.15,sw+.02,deck-.25,zr+1.35,darkMat,.02); for(let i=0;i<7;i++) box(root,.03,.32,.04,sw+.07,deck-.25,zr+.85+i*.16,_steel); }
+    for(const sx of [-1,1]){ tube(root,[sx*(sw+.04),1.6,zf-1.0],[sx*(sw+.04),1.6,zC-.2],.03,_steel); tube(root,[sx*(sw+.04),1.78,zf-1.15],[sx*(sw+.04),1.78,zC-.1],.03,_steel); }
+    // techo de la casamata: escotillas del conductor y del mecánico, periscopios, baliza
+    { cyl(root,.3,.32,.06,.6,rf+.03,zf-1.65,14,mat); for(const a of [-.4,0,.4]) epis(root,.6+Math.sin(a)*.34,rf+.08,zf-1.65+Math.cos(a)*.32,a,mat); }
+    rbox(root,.7,.05,.6,-.15,rf+.025,-.05,mat,.02); box(root,.05,.04,.5,-.48,rf+.05,-.05,darkMat);
+    cyl(root,.035,.035,.32,.95,rf+.16,zf-2.25,6,darkMat); { const b=cyl(root,.07,.06,.12,.95,rf+.36,zf-2.25,10,new THREE.MeshStandardMaterial({color:0xff8a10,emissive:0x552200,roughness:.4})); }
+    for(let i=0;i<3;i++) rx(cyl(root,.07,.07,.4,sw-.15,rf-.35,zf-1.9-i*.2,10,darkMat),0).rotation.z=Math.PI/2;   // tubos estibados al costado
+    // cubierta del motor: rejillas, rueda de repuesto a la izquierda, popa con la chapa y las luces
+    H.grille(root,-.1,deck+.01,zr+1.1,1.9,1.0,10,mat); H.grille(root,-.1,deck+.01,zr+2.25,1.9,.75,8,mat);
+    { const w=cyl(root,.36,.36,.24,.85,deck+.13,zr+1.75,20,_rub); cyl(root,.28,.28,.26,.85,deck+.13,zr+1.75,16,mat); }
+    rbox(root,1.6,.3,.25,0,deck-.25,zr-.08,mat,.04); for(const sx of [-1,1]) box(root,.3,.12,.5,sx*.55,deck+.06,zr+.3,mat);
+    // pala adelante: hoja inclinada a todo el ancho con su filo, brazos y cilindros
+    { const bz=zf+.32, bw=W-.08; const h=rbox(root,bw,.75,.07,0,.62,bz,mat,.02); h.rotation.x=-.45; box(root,bw,.08,.14,0,.3,bz+.15,darkMat);
+      for(let i=0;i<5;i++) box(root,.05,.5,.18,-bw/2+.25+i*(bw-.5)/4,.68,bz-.12,mat);
+      for(const sx of [-1,1]){ rod(root,[sx*(sw-.12),.5,bz-.1],[sx*(sw-.12),.62,zf-.95],mat,1.8); rod(root,[sx*.6,.85,bz-.15],[sx*.6,1.25,zf-.45],darkMat,1.3); } }
+    // grúa: viga cajón abisagrada adelante a la derecha (-x), acostada hacia atrás hasta pasar la popa, con su caballete de descanso y el gancho
+    { const px=-(sw-.32), py=rf+.25, pz=zf-1.25, ex=-(sw-.45), ey=rf+.08, ez=zr-.25, len=Math.hypot(ex-px,ey-py,ez-pz);
+      { const b=rbox(root,.32,.36,len,(px+ex)/2,(py+ey)/2,(pz+ez)/2,mat,.03); b.rotation.order='YXZ'; b.rotation.y=Math.atan2(px-ex,pz-ez); b.rotation.x=-Math.atan2(py-ey,Math.hypot(px-ex,pz-ez));
+        for(const sy of [-1,1]) box(b,.34,.03,len-.3,0,sy*.17,0,darkMat); }
+      box(root,.55,.42,.5,px,rf+.12,pz+.05,darkMat); rz(cyl(root,.12,.12,.6,px,py,pz,12,_steel),Math.PI/2);       // bisagra en el techo
+      tube(root,[px+.25,rf+.05,pz-.35],[px+.1,py+.05,pz-1.2],.075,darkMat);                                     // cilindro de levante
+      { const rz0=zr+.75; for(const dx of [-.28,.28]) tube(root,[ex+dx,deck,rz0],[ex,ey+(py-ey)*((rz0-ez)/(pz-ez))-.2,rz0],.05,darkMat); box(root,.7,.06,.12,ex,deck+.03,rz0,darkMat); }   // caballete
+      { const hy=ey-.05; rbox(root,.36,.42,.32,ex,hy,ez-.05,mat,.04); rz(cyl(root,.17,.17,.12,ex,hy-.05,ez-.2,14,darkMat),Math.PI/2); box(root,.22,.28,.16,ex,hy-.45,ez-.22,darkMat);
+        for(const sx of [-1,1]) tube(root,[ex+sx*.06,hy-.15,ez-.22],[ex+sx*.06,hy-.33,ez-.22],.012,darkMat); } }
+    // la "torre" es el aro del jefe con la MG3, adelante a la izquierda
+    const tur=new THREE.Group(); tur.position.set(I.tx||0,rf,M.tz); root.add(tur); const th=M.th;
+    { const c=cyl(tur,.42,.44,th,0,th/2,0,18,mat); c.userData.turShell=1; for(let i=0;i<6;i++){ const a=i/6*Math.PI*2+.3; epis(tur,Math.sin(a)*.43,th*.6,Math.cos(a)*.43,a,mat); } cyl(tur,.36,.38,.05,0,th+.02,-.05,16,mat); }
+    const gy=th+.32, G=gunMount(t,tur,0,gy,.2,M.gl,M.gr,mat,{shield:false}); rbox(G.gp,.12,.16,.5,0,0,-.12,darkMat,.02); rx(cyl(G.barrel,M.gr*1.6,M.gr*1.6,.45,0,0,.25,8,darkMat),Math.PI/2);
+    box(tur,.05,.3,.06,0,th+.15,.14,darkMat);
+    H.antenna(t,tur,-.2,th,-.35,2.3);
+    H.finish(t,M,I,tur,G,rf,{gy,cup:0,drvZ:zf-1.65,glL:.8});
+    t.seatPos.driver=V3(.6,rf-.6,zf-1.65); t.seatPos.engine=V3(0,deck*.6,zr+1.4); t.seatPos.trans=V3(0,.7,zr+.5);
+    t.hTop=rf; t.topH=rf+th+.55; }
 })();
