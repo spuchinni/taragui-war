@@ -52,7 +52,14 @@
     armor:{hull:{front:40,side:25,rear:20,top:12},turret:{front:12,side:12,rear:12,top:8}},camo:(VEH.leopard1&&VEH.leopard1.camo)||VEH.m4a1.camo,camoMode:(VEH.leopard1&&VEH.leopard1.camoMode)||'flat',mgc:7.62,
     m:{ww1:'w2',L:7.3,W:3.25,H:2.69,tz:1.95,tw:.9,th:.4,tl:.9,gl:1.2,gr:.022,w2:{ref:'bpz2',deck:1.6,roof:2.25,trW:.55,tx:.6}}};
   AMMO_DEF.bpz2_de=[['MG3 7,62 mm','ke',8,820]]; FC.bpz2_de={crew:3,autoL:1}; OPTIC.bpz2_de=[2];
-  const RV_OF=team=>{ const n=teamNation(team); if(ERA()===5) return (n==='de'||n==='la'||n==='br')&&VEH.bpz2_de?'bpz2_de':'m88_us'; return n==='ru'?(VEH.su100g_ru?'su100g_ru':'t34t_ru'):axisOf(team)?'berge_de':'m31_us'; };
+  // VT-55A (09/12/2026, referencia "VT-55 Russian ARV" de VJM787 en Wargaming3D que pasó Sebastián; modelo en gfria44b.js, ref 'vt55'): la URSS.
+  // Chasis del T-55A sin torre (36 t, V-55 de 580 CV, ~50 km/h), grúa de 1,5 t, plataforma para 3 t de repuestos, pala, DShK.
+  VEH.vt55_ru={nation:'ru',era:5,support:1,uses:1,br:5,cls:'medio',label:'VT-55A (rescate)',year:1968,desc:'Vehículo de rescate soviético sobre el chasis del T-55A: sin torre, con cabina adelante, plataforma de carga, grúa de 1,5 t, pala y una DShK.',
+    auto:{mag:50,rof:.1},maxF:kmh2(50),maxR:6,turn:.66,trav:1.2,reload:4,pen:22,hp:120,crewReal:4,seats:['driver','gunner','commander'],
+    armor:{hull:{front:100,side:70,rear:40,top:20},turret:{front:15,side:15,rear:15,top:8}},camo:(VEH.t55&&VEH.t55.camo)||VEH.t34.camo,camoMode:(VEH.t55&&VEH.t55.camoMode)||'flat',mgc:12.7,
+    m:{ww1:'w2',L:6.7,W:3.27,H:2.4,tz:1.55,tw:.8,th:.38,tl:.8,gl:1.55,gr:.03,w2:{ref:'vt55',deck:1.62,cab:1.98,trW:.58,tx:-.55}}};
+  AMMO_DEF.vt55_ru=[['DShK 12,7 mm','ke',22,840]]; FC.vt55_ru={crew:3,autoL:1}; OPTIC.vt55_ru=[2];
+  const RV_OF=team=>{ const n=teamNation(team); if(ERA()===5) return (n==='de'||n==='la'||n==='br')&&VEH.bpz2_de?'bpz2_de':n==='ru'&&VEH.vt55_ru?'vt55_ru':'m88_us'; return n==='ru'?(VEH.su100g_ru?'su100g_ru':'t34t_ru'):axisOf(team)?'berge_de':'m31_us'; };
 
   /* ---- modelos ---- */
   const wood=new THREE.MeshLambertMaterial({color:0x6e5434}), wood2=new THREE.MeshLambertMaterial({color:0x8a6b42}), steelM=new THREE.MeshLambertMaterial({color:0x34352f}), cable=new THREE.MeshLambertMaterial({color:0x1d1d1b});
@@ -221,7 +228,7 @@
     if(r==='m31') return m31(t,M,mat,root,lkL,lkR);
     if(r==='berge38'&&window.U44&&window.A44) return berge38(t,M,mat,root,lkL,lkR);
     return _b.apply(this,arguments); };
-  if(typeof piezasAireSkip!=='undefined') piezasAireSkip.push('berge_de','t34t_ru','su100g_ru','m31_us','m88_us','bpz2_de');
+  if(typeof piezasAireSkip!=='undefined') piezasAireSkip.push('berge_de','t34t_ru','su100g_ru','m31_us','m88_us','bpz2_de','vt55_ru');
 
   /* ================= taller de campaña de cada base ================= */
   // dónde deja el tanque el vehículo de rescate: el pórtico del galpón (bases-militares.js) de la base del bando más cercana; si no hay, la base

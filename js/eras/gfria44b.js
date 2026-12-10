@@ -24,7 +24,7 @@
   setM('ee9',{L:5.2,W:2.64,H:2.68,tz:-.3,tw:1.95,th:.62,tl:2.1,gl:3.2,gr:.055},{deck:1.62,trW:.42,ref:'ee9'});
   setM('ru251',{L:6.3,W:3.0,H:2.2,tz:-.1,tw:2.3,th:.68,tl:2.9,gl:3.9,gr:.055},{deck:1.45,trW:.5,ref:'ru251'});
 
-  const REFS={leo1,leo2,cent:centur,chief,m41,scorp,sher551,pt76,m113,sk,ee9,ru251,m88,bpz2};
+  const REFS={leo1,leo2,cent:centur,chief,m41,scorp,sher551,pt76,m113,sk,ee9,ru251,m88,bpz2,vt55};
   const _b=buildW2;
   buildW2=function(t,M,mat,root,lkL,lkR){ const f=M&&M.w2&&REFS[M.w2.ref]; if(!f||!window.U44) return _b.apply(this,arguments);
     if(typeof shTurMG!=='undefined') shTurMG.t=t; return f(t,M,mat,root,lkL,lkR); };
@@ -489,4 +489,54 @@
     H.finish(t,M,I,tur,G,rf,{gy,cup:0,drvZ:zf-1.65,glL:.8});
     t.seatPos.driver=V3(.6,rf-.6,zf-1.65); t.seatPos.engine=V3(0,deck*.6,zr+1.4); t.seatPos.trans=V3(0,.7,zr+.5);
     t.hTop=rf; t.topH=rf+th+.55; }
+
+  // =================================== VT-55A (rescate soviético sobre el T-55) ===================================
+  // referencia: "VT-55 Russian ARV" de VJM787 en Wargaming3D (fotos del modelo impreso; solo para mirar). Chasis del T-55A sin torre:
+  // 5 ruedas grandes sin rodillos, motriz atrás; casco con la cabina de la tripulación adelante, plataforma de carga con piso de reja
+  // (repuestos de hasta 3 t), el snorkel acostado sobre la cubierta, la grúa de 1,5 t plegada sobre el costado izquierdo, pala adelante
+  // y la chapa de anclaje rebatible atrás; DShK en la cúpula del jefe.
+  function vt55(t,M,mat,root,lkL,lkR){ const H=U(), I=M.w2, L=M.L, W=M.W, zf=L/2-.3, zr=-L/2+.05, deck=I.deck, tw=I.trW, tx=W/2-tw/2-.03, hb=tx-tw/2-.05, fy=.98, sw=W/2-.02, cab=I.cab;
+    gear(root,lkL,lkR,mat,{tx,tw,hb,wy:.41,wR:.405,WZ:[2.0,1.15,.3,-.55,-1.45],SZ:-2.45,SY:.7,SR:.32,IZ:2.62,IY:.56,IR:.3,single:1,holes2:6,noArm:1,teeth:13});
+    profMesh(root,[[zf-.3,fy-.03],[zr+.1,fy-.03],[zr,fy-.2],[zr,.48],[zr+.3,.42],[zf-.85,.42],[zf,.82]],hb*2,0,mat);
+    // casco del T-55: glacis inclinado, cubierta plana, popa
+    hullBox(root,mat,{secs:[[zf+.02,sw-.35,sw-.38,.8,.92],[zf-.95,sw-.06,sw-.12,fy-.06,deck],[zr+.2,sw-.06,sw-.12,fy-.06,deck],[zr+.02,sw-.1,sw-.18,fy,deck-.12]]});
+    for(const sx of [-1,1]){ st(box(root,(W/2-sw)+.12,.03,L-.7,sx*(sw-.02),fy,-.25,mat)); H.headlight(root,sx*(sw-.4),deck-.06,zf-.9); H.shackle(root,sx*.65,.62,zf+.06,.8); H.shackle(root,sx*.65,.6,zr-.02,.75); }
+    // rompeolas en V en el glacis
+    for(const sx of [-1,1]){ const r=box(root,1.25,.12,.04,sx*.55,1.2,zf-.42,mat); r.rotation.y=sx*.35; r.rotation.x=-.3; }
+    // cabina de la tripulación adelante (más alta), con la cúpula del jefe a la izquierda y la escotilla del conductor
+    hullBox(root,mat,{secs:[[zf-.98,sw-.25,sw-.38,deck-.02,cab-.05],[zf-1.12,sw-.25,sw-.4,deck-.02,cab],[zf-2.25,sw-.25,sw-.4,deck-.02,cab]]});
+    cyl(root,.28,.3,.06,-.55,cab+.03,zf-1.5,14,mat); for(const a of [-.4,0,.4]) epis(root,-.55+Math.sin(a)*.32,cab+.08,zf-1.5+Math.cos(a)*.3,a,mat);
+    for(let i=0;i<4;i++) box(root,.18,.14,.04,-.9+i*.6,cab-.2,zf-1.0,lens);
+    // cubierta: rejillas del motor atrás, plataforma de carga con reja al medio-izquierda
+    H.grille(root,0,deck+.01,zr+.75,1.9,.9,9,mat);
+    { const px=.5, pz=-.35, pw=1.5, pl=1.7, g=new THREE.Group(); g.position.set(px,deck,pz); root.add(g);
+      box(g,pw,.03,pl,0,.02,0,darkMat); for(let i=0;i<9;i++) box(g,.02,.04,pl,-pw/2+i*pw/8,.04,0,_steel); for(let i=0;i<9;i++) box(g,pw,.04,.02,0,.04,-pl/2+i*pl/8,_steel);
+      for(const sx of [-1,1]){ box(g,.05,.32,pl,sx*pw/2,.18,0,mat); } box(g,pw,.32,.05,0,.18,-pl/2,mat); box(g,pw,.32,.05,0,.18,pl/2,mat);
+      rbox(g,.5,.35,.4,-.3,.22,.35,_cv,.05); box(g,.4,.3,.5,.3,.2,-.35,_steel); }
+    // snorkel acostado sobre la derecha con sus abrazaderas, y el aro de la punta
+    { const sx=-.75, z0=zf-2.1, z1=zr+.35, y=cab+.12; const c=rx(cyl(root,.17,.17,z0-z1,sx,y,(z0+z1)/2,14,mat),Math.PI/2);
+      rx(cyl(root,.21,.21,.08,sx,y,z1+.05,14,darkMat),Math.PI/2); for(const z of [z0-.3,z1+.6]){ box(root,.5,y-deck,.1,sx,(y+deck)/2-.08,z,mat); } }
+    // grúa de 1,5 t plegada sobre el costado izquierdo: viga reticulada, poste y gancho
+    { const x=sw-.2, y=deck+.42, z0=zf-2.3, z1=zr+.25; for(const dy of [-.12,.12]) tube(root,[x,y+dy,z0],[x,y+dy,z1],.035,mat);
+      for(let i=0;i<=10;i++){ const z=z0+(z1-z0)*i/10; tube(root,[x,y-.12,z],[x,y+.12,z+(z1-z0)/20],.018,mat); }
+      cyl(root,.09,.11,.45,x,deck+.2,z0+.1,10,mat); box(root,.12,.2,.14,x,y-.2,z1-.08,darkMat); for(const z of [z0-.6,-1.0]) box(root,.08,.36,.08,x,deck+.18,z,darkMat); }
+    // tanques de combustible y cajones en el guardabarros derecho, barras de remolque, tronco
+    for(const [z,l] of [[1.3,.8],[.25,.8]]){ const tk=rz(cyl(root,.2,.2,l,-(sw+.03),fy+.2,z,12,mat),0); tk.rotation.x=Math.PI/2; }
+    rbox(root,.4,.32,.9,-(sw+.02),fy+.17,-.9,mat,.03); rbox(root,.4,.32,.9,sw+.02,fy+.17,.6,mat,.03);
+    for(const sx of [-1,1]) tube(root,[sx*(sw+.06),fy+.45,.9],[sx*(sw+.06),fy+.45,-1.9],.035,_steel);
+    { const lg=rz(cyl(root,.12,.12,W-.5,0,deck+.1,zr+.18,10,_wd),Math.PI/2); }
+    // pala adelante y chapa de anclaje rebatible atrás (levantada)
+    { const bz=zf+.38, bw=W-.25; const h=rbox(root,bw,.7,.07,0,.6,bz,mat,.02); h.rotation.x=-.5; box(root,bw,.08,.14,0,.28,bz+.16,darkMat);
+      for(const sx of [-1,1]) rod(root,[sx*(sw-.3),.5,bz-.1],[sx*(sw-.3),.65,zf-.6],mat,1.8); }
+    { const sp=rbox(root,W-.7,.7,.06,0,deck+.15,zr-.28,mat,.02); sp.rotation.x=.55; for(let i=0;i<5;i++) box(root,.05,.12,.12,-(W-.9)/2+i*(W-.9)/4,deck-.2,zr-.42,darkMat); }
+    // la "torre" es la cúpula del jefe con la DShK
+    const tur=new THREE.Group(); tur.position.set(I.tx||0,cab,M.tz); root.add(tur); const th=M.th;
+    { const c=cyl(tur,.36,.38,th,0,th/2,0,16,mat); c.userData.turShell=1; for(let i=0;i<5;i++){ const a=i/5*Math.PI*2+.3; epis(tur,Math.sin(a)*.37,th*.6,Math.cos(a)*.37,a,mat); } }
+    const gy=th+.3, G=gunMount(t,tur,0,gy,.2,M.gl,M.gr,mat,{shield:false}); rbox(G.gp,.14,.18,.55,0,0,-.14,darkMat,.02); rx(cyl(G.barrel,M.gr*1.6,M.gr*1.6,.4,0,0,.25,8,darkMat),Math.PI/2);
+    rx(cyl(G.barrel,M.gr*1.4,M.gr*2.0,.14,0,0,M.gl-.05,10,darkMat),Math.PI/2);
+    box(tur,.05,.28,.06,0,th+.14,.14,darkMat);
+    H.antenna(t,tur,.25,th,-.3,2.2);
+    H.finish(t,M,I,tur,G,cab,{gy,cup:0,drvZ:zf-1.4,glL:.8});
+    t.seatPos.driver=V3(.5,cab-.6,zf-1.4); t.seatPos.engine=V3(0,deck*.6,zr+1.0); t.seatPos.trans=V3(0,.7,zr+.4);
+    t.hTop=cab; t.topH=cab+th+.55; }
 })();
