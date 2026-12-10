@@ -24,7 +24,7 @@
   setM('ee9',{L:5.2,W:2.64,H:2.68,tz:-.3,tw:1.95,th:.62,tl:2.1,gl:3.2,gr:.055},{deck:1.62,trW:.42,ref:'ee9'});
   setM('ru251',{L:6.3,W:3.0,H:2.2,tz:-.1,tw:2.3,th:.68,tl:2.9,gl:3.9,gr:.055},{deck:1.45,trW:.5,ref:'ru251'});
 
-  const REFS={leo1,leo2,cent:centur,chief,m41,scorp,sher551,pt76,m113,sk,ee9,ru251};
+  const REFS={leo1,leo2,cent:centur,chief,m41,scorp,sher551,pt76,m113,sk,ee9,ru251,m88};
   const _b=buildW2;
   buildW2=function(t,M,mat,root,lkL,lkR){ const f=M&&M.w2&&REFS[M.w2.ref]; if(!f||!window.U44) return _b.apply(this,arguments);
     if(typeof shTurMG!=='undefined') shTurMG.t=t; return f(t,M,mat,root,lkL,lkR); };
@@ -385,4 +385,58 @@
     H.antenna(t,tur,hw*.55,th*.9,-hl*.8,2.2);
     if(I.ins) for(const sx of [-1,1]) insig(root,I,sx*(sw+.01),deck-.3,-.6,sx>0?0:Math.PI,.8);
     H.finish(t,M,I,tur,G,deck,{gy,cup:1,drvZ:zf-1.2,glL:1.1}); t.topH=deck+th+.45; }
+
+  // =================================== M88A1 (rescate de la Guerra Fría) ===================================
+  // referencia "M88 Hercules" de FamousUnityHubSoldier en Sketchfab (solo para mirar; por fuera el A2 es casi igual al A1): tren del M48/M60 con
+  // 6 ruedas dobles, 3 rodillos, motriz atrás; casco de cajón a todo el ancho con el frente inclinado, cubierta del motor más baja atrás,
+  // pala topadora adelante, pluma en A abisagrada adelante y acostada sobre el techo hasta pasar la popa, cúpula del jefe con la .50 a la derecha
+  function m88(t,M,mat,root,lkL,lkR){ const H=U(), I=M.w2, L=M.L, W=M.W, zf=L/2, zr=-L/2, deck=I.deck, tw=I.trW, tx=W/2-tw/2-.02, hb=tx-tw/2-.04, fy=1.12, sw=W/2-.04, dE=1.82, zE=-.95;
+    gear(root,lkL,lkR,mat,{tx,tw,hb,wy:.36,wR:.34,WZ:[2.25,1.4,.55,-.3,-1.15,-2.0],SZ:-2.95,SY:.76,SR:.33,IZ:2.95,IY:.62,IR:.31,RZ:[1.82,.12,-1.58],RY:1.0,RR:.1,teeth:11});
+    profMesh(root,[[3.0,fy-.03],[zr+.1,fy-.03],[zr,fy-.2],[zr,.5],[zr+.3,.42],[2.6,.42],[3.3,.75]],hb*2,0,mat);
+    // cajón: frente bajo casi vertical, plancha inclinada larga hasta el techo, techo plano, escalón a la cubierta del motor
+    hullBox(root,mat,{secs:[[zf+.02,sw-.06,sw-.06,.72,1.25],[zf-.85,sw,sw-.04,fy-.08,deck-.02],[zf-1.05,sw,sw-.05,fy-.08,deck],[zE+.02,sw,sw-.05,fy-.08,deck]]});
+    hullBox(root,mat,{secs:[[zE+.05,sw,sw-.05,fy-.08,dE],[zr+.15,sw,sw-.05,fy-.08,dE],[zr+.02,sw-.03,sw-.1,fy,dE-.12]]});
+    box(root,sw*2-.1,.04,.05,0,deck-.01,zE+.02,darkMat);
+    const gA=Math.atan2(deck-1.25,.85), gp=(u,h=0)=>({y:1.25+(deck-1.25)*u+h*Math.cos(gA),z:zf-.85*u+h*Math.sin(gA)});
+    // guardabarros con cajones, faros y ganchos
+    for(const sx of [-1,1]){ st(box(root,.04,.12,L-.2,sx*(sw+.02),fy-.04,0,darkMat));
+      H.headlight(root,sx*(sw-.3),1.34,zf+.0); H.shackle(root,sx*.75,.62,zf+.06,.85); H.tailL(root,sx*(sw-.18),dE-.18,zr-.01); H.shackle(root,sx*.7,.62,zr-.03,.8);
+      for(const [z,l] of [[-1.6,1.0],[-2.75,.9]]){ const b=rbox(root,.42,.36,l,sx*(sw-.24),dE+.18,z,mat,.03); box(b,.03,.03,l-.1,sx*.22,.1,0,darkMat); } }
+    // escotilla del conductor a la izquierda con periscopios, escotilla del mecánico, rejillas y escape a la derecha
+    { const p=gp(.9,.02); cyl(root,.34,.36,.06,.62,deck+.03,zf-1.35,16,mat); for(const a of [-.45,0,.45]) epis(root,.62+Math.sin(a)*.36,deck+.08,zf-1.35+Math.cos(a)*.34,a,mat); }
+    rbox(root,.75,.05,.75,.55,deck+.025,.2,mat,.02); box(root,.05,.04,.6,.2,deck+.05,.2,darkMat);
+    for(let i=0;i<2;i++) H.grille(root,0,dE+.01,-1.45-i*.95,1.9,.8,9,mat);
+    { const ex=rbox(root,.3,.3,.9,-(sw-.15),dE+.14,-2.0,darkMat,.05); for(let i=0;i<6;i++) box(root,.32,.02,.05,-(sw-.15),dE+.3,-2.35+i*.14,mat); }
+    // popa: chapa, cabrestante de 40 t, gancho de remolque
+    { const zp=zr+.01; rbox(root,1.3,.5,.08,0,dE-.55,zp-.02,mat,.02); rx(cyl(root,.14,.14,.9,0,.95,zp-.08,12,darkMat),0).rotation.z=Math.PI/2; box(root,.3,.2,.25,0,.68,zp-.15,darkMat); }
+    // pala topadora adelante: hoja curva en 4 fajas, brazos de empuje a los costados, cilindros
+    { const bz=zf+.42, bw=W-.06; for(let i=0;i<4;i++){ const a=-.35+i*.24; const f=box(root,bw,.26,.05,0,.18+i*.24,bz-.06+Math.sin(a)*.12,mat); f.rotation.x=a; }
+      box(root,bw,.06,.18,0,1.07,bz-.12,darkMat); box(root,bw,.08,.1,0,.08,bz+.05,darkMat);
+      for(const sx of [-1,1]){ box(root,.05,.95,.32,sx*(bw/2),.6,bz-.12,mat); for(const dx of [-.55,.55]) box(root,.04,.6,.12,dx,.6,bz-.18,darkMat);
+        rod(root,[sx*(sw-.1),.6,bz-.18],[sx*(sw-.1),.55,zf-.55],mat,1.6); rod(root,[sx*.45,.85,bz-.2],[sx*.45,1.35,zf-.4],darkMat,1.2); } }
+    // pluma en A: abisagrada adelante arriba, acostada sobre el techo y saliendo por atrás, con su cabeza de poleas y el gancho
+    { const hy=deck+.22, hz=zf-1.05, ty=deck+.18, tzB=zr-.55, hwA=1.12, hwB=.26;
+      for(const sx of [-1,1]){ box(root,.22,.36,.3,sx*hwA,hy-.1,hz,darkMat); const leg=tube(root,[sx*hwA,hy,hz],[sx*hwB,ty,tzB],.085,mat); tube(root,[sx*(hwA-.02),hy+.06,hz],[sx*(hwB),ty+.06,tzB],.04,darkMat);
+      }
+      // soportes de descanso sobre el techo y la cubierta del motor
+      for(const [z,y0] of [[-.6,deck],[-2.5,dE]]){ const u=(hz-z)/(hz-tzB), w=hwA+(hwB-hwA)*u, y=hy+(ty-hy)*u; box(root,w*2+.2,.08,.12,0,y-.11,z,darkMat); for(const sx of [-1,1]) box(root,.08,y-.11-y0,.1,sx*w,(y-.11+y0)/2,z,darkMat); }
+      for(const u of [.3,.62]){ const w=hwA+(hwB-hwA)*u, y=hy+(ty-hy)*u, z=hz+(tzB-hz)*u; tube(root,[-w,y,z],[w,y,z],.04,mat); }
+      { const u1=.3,u2=.62, w1=hwA+(hwB-hwA)*u1, w2=hwA+(hwB-hwA)*u2, y1=hy+(ty-hy)*u1, y2=hy+(ty-hy)*u2, z1=hz+(tzB-hz)*u1, z2=hz+(tzB-hz)*u2; tube(root,[-w1,y1,z1],[w2,y2,z2],.03,mat); tube(root,[w1,y1,z1],[-w2,y2,z2],.03,mat); }
+      { const hd=rbox(root,.7,.32,.4,0,ty,tzB-.12,mat,.04); rz(cyl(root,.2,.2,.14,0,ty,tzB-.32,14,darkMat),Math.PI/2); box(root,.28,.3,.2,0,ty-.3,tzB-.3,darkMat);
+        for(const sx of [-1,1]) tube(root,[sx*.08,ty-.15,tzB-.3],[sx*.08,ty-.45,tzB-.3],.012,darkMat); }
+      // cilindros de levante (dos, del frente del techo a las patas)
+      for(const sx of [-1,1]){ const u=.22, w=hwA+(hwB-hwA)*u, y=hy+(ty-hy)*u, z=hz+(tzB-hz)*u; tube(root,[sx*(hwA-.25),deck+.1,zf-1.3],[sx*(w-.15),y-.04,z],.07,darkMat); }
+      // cable del cabrestante de la pluma, enrollado adelante
+      rz(cyl(root,.18,.18,.8,0,deck+.2,.95,14,darkMat),Math.PI/2); }
+    // la "torre" es la cúpula del jefe con la .50 (gira)
+    const tur=new THREE.Group(); tur.position.set(I.tx||0,deck,M.tz); root.add(tur); const th=M.th;
+    { const c=cyl(tur,.46,.48,th,0,th/2,0,18,mat); c.userData.turShell=1; for(let i=0;i<6;i++){ const a=i/6*Math.PI*2+.3; const b=rbox(tur,.17,.11,.08,Math.sin(a)*.47,th*.62,Math.cos(a)*.47,mat,.02); b.rotation.y=a; box(b,.13,.05,.015,0,0,.04,lens); }
+      const d=new THREE.Mesh(new THREE.SphereGeometry(.44,16,6,0,Math.PI*2,0,Math.PI/2),mat); d.scale.y=.25; d.position.y=th; tur.add(d); }
+    const gy=th+.25, G=gunMount(t,tur,0,gy,.15,M.gl,M.gr,mat,{shield:false}); rbox(G.gp,.17,.2,.62,0,0,-.18,darkMat,.03); rx(cyl(G.barrel,M.gr*1.45,M.gr*1.45,.55,0,0,.32,8,darkMat),Math.PI/2);
+    box(tur,.06,.25,.08,0,th+.1,.12,darkMat); rbox(tur,.18,.16,.3,.22,th+.2,.05,_cv,.02);
+    H.antenna(t,tur,.3,th,-.35,2.2);
+    if(I.ins) for(const sx of [-1,1]) insig(root,I,sx*(sw+.01),(fy+deck)/2,.6,sx>0?0:Math.PI,.8);
+    H.finish(t,M,I,tur,G,deck,{gy,cup:0,drvZ:zf-1.35,glL:.8});
+    t.seatPos.driver=V3(.62,deck-.5,zf-1.35); t.seatPos.engine=V3(0,dE*.6,-2.2); t.seatPos.trans=V3(0,.7,zr+.5);
+    t.topH=deck+th+.55; }
 })();
