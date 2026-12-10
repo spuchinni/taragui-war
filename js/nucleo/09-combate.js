@@ -552,6 +552,9 @@ const nukeTex=(()=>{const c=document.createElement('canvas');c.width=c.height=12
     const l=(232-(py-64)*.9+rand(-12,12))|0; g.addColorStop(0,`rgba(${l},${l},${l},.35)`); g.addColorStop(1,`rgba(${l},${l},${l},0)`); x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill();}
   const m=x.getImageData(0,0,128,128),d=m.data; for(let y=0;y<128;y++)for(let X=0;X<128;X++){const i=(y*128+X)*4,q=Math.hypot(X-64,y-64)/64; d[i+3]=d[i+3]*Math.max(0,1-q*q);}
   x.putImageData(m,0,0); return new THREE.CanvasTexture(c);})();
+// luz del hongo fija en la escena desde el arranque (apagada): agregar una PointLight nueva al detonar cambiaba la cantidad de luces y three.js
+// recompilaba TODOS los materiales (~1 s congelado al detonar y otra vez al irse el hongo; medido 09/12/2026, pedido de Sebastián: "la nuke se pone muy lenta")
+const nukeL=new THREE.PointLight(0xffb060,0,3500,1.1); scene.add(nukeL);
 function nukeCloud(p){
   const g=new THREE.Group(); g.position.copy(p); scene.add(g);
   const mk=(color,op,add,tex)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:tex||nukeTex,color,transparent:true,opacity:op,depthWrite:false,fog:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending})); m.material.rotation=Math.random()*6.28; g.add(m); return m;};
@@ -564,7 +567,7 @@ function nukeCloud(p){
   for(let i=0;i<30;i++) P.push({m:mk(0xe8e8ea,0),k:'collar',th:i/30*Math.PI*2+rand(-.1,.1),sz:rand(.8,1.15)});
   for(let i=0;i<80;i++) P.push({m:mk(0xa8957a,.85),k:'surge',th:i/80*Math.PI*2+rand(-.05,.05),rr:rand(.75,1.15),sz:rand(.9,1.5)});
   const fb=mk(0xffffff,1,true,smokeTex); P.push({m:fb,k:'ball'}); const fb2=mk(0xffd890,1,true,smokeTex); P.push({m:fb2,k:'ball2'});
-  const L=new THREE.PointLight(0xffb060,16,3500,1.1); L.position.y=60; g.add(L);
+  const L=nukeL; L.intensity=16; L.position.set(p.x,p.y+60,p.z); if(!L.parent) scene.add(L);
   return {g,parts:P,L,age:0,done:false};
 }
 const hotC=new THREE.Color(0xff8a30), warmC=new THREE.Color(0xc0704a), topC=new THREE.Color(0xeee6d8), midC=new THREE.Color(0xb6a896), lowC=new THREE.Color(0x7a6d60), tmpC=new THREE.Color();
@@ -572,7 +575,7 @@ function animNukeCloud(C,dt){
   C.age+=dt; const t=C.age, e=x=>1-Math.exp(-t/x);
   const H=40+330*e(4.2), R=24+135*e(5), r=12+40*e(4.5), stemR=12+26*e(4), surgeR=40+300*e(2.2);
   const heat=Math.exp(-t/4.5), fade=t<28?1:Math.max(0,1-(t-28)/10), roll=t*.42, cool=clamp((t-2)/12,0,1);
-  C.L.intensity=16*Math.exp(-t/2.5); C.L.position.y=H*.8;
+  C.L.intensity=16*Math.exp(-t/2.5); C.L.position.y=C.g.position.y+H*.8;
   for(const Q of C.parts){ const m=Q.m, mat=m.material; let x=0,y=0,z=0,sz=10,op=.9,h=0,vy=0;
     if(Q.k==='ball'){ y=12+70*e(1.4); sz=70+240*e(.5); op=Math.max(0,1-t/2.2); }
     else if(Q.k==='ball2'){ y=16+110*e(1.8); sz=50+160*e(.8); op=Math.max(0,.95-t/5.5); }
@@ -593,7 +596,7 @@ function animNukeCloud(C,dt){
       const lit=clamp(.5+vy*.5,0,1); tmpC.copy(lowC).lerp(midC,lit).lerp(topC,Math.max(0,lit-.45)*1.6*cool+lit*.25);
       const hh=clamp(h,0,1); if(hh>0) tmpC.lerp(warmC,Math.min(1,hh*1.4)).lerp(hotC,Math.max(0,hh-.4)*1.5); mat.color.copy(tmpC); }
   }
-  if(t>40){ scene.remove(C.g); C.parts.forEach(Q=>Q.m.material.dispose()); C.done=true; }
+  if(t>40){ scene.remove(C.g); C.parts.forEach(Q=>Q.m.material.dispose()); C.L.intensity=0; C.done=true; }
 }
 function makeFatMan(){
   const g=new THREE.Group(), m=new THREE.MeshLambertMaterial({color:0x5c5f3a});

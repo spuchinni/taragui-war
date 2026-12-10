@@ -412,5 +412,5 @@
   // hélices
   const _cu=cullUpdate, t0={v:performance.now()};
   cullUpdate=function(){ _cu.apply(this,arguments); const now2=performance.now(), dt=Math.min(.1,(now2-t0.v)/1000); t0.v=now2;
-    for(let i=SPIN.length-1;i>=0;i--){ const S=SPIN[i]; let o=S.bl, live=false; while(o){ if(o===scene){ live=true; break; } o=o.parent; } if(!live){ S.dead=(S.dead||0)+dt; if(S.dead>3) SPIN.splice(i,1); continue; } S.dead=0; S.bl.rotation.z+=S.w*dt; } };
+    for(let i=SPIN.length-1;i>=0;i--){ const S=SPIN[i]; let o=S.bl, live=false, top=null; while(o){ if(o===scene){ live=true; break; } top=o; o=o.parent; } if(!live&&top&&top.userData&&top.userData._pre) continue; if(!live){ S.dead=(S.dead||0)+dt; if(S.dead>3) SPIN.splice(i,1); continue; } S.dead=0; S.bl.rotation.z+=S.w*dt; } };
 })();

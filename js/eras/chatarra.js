@@ -97,7 +97,7 @@ float fb(vec3 p){ return vn(p)*.55+vn(p*2.13)*.28+vn(p*4.7)*.17; }`).replace('#i
         for(let i=0;i<4;i++) puff(new THREE.Vector3(C.x+rand(-1,1),heightAt(C.x,C.z)+rand(.5,1.5),C.z+rand(-1,1)),0xff8a30,rand(2,3),.6,1,1,true); }
       if(C.id<9e5&&!C._flat&&!C._pose) continue;
       const p=C._pose||(C._pose=C.id>=9e5?poseOf(C):{dy:-.1,rx:0,rz:0});
-      let k=1, jy=0; if(C._jump&&!C._flat){ const J=C._jump; J.t+=dt; k=Math.min(1,J.t/J.T); jy=Math.max(0,J.vy*J.t-4.9*J.t*J.t); if(k<1){ C.x+=J.dx*dt/J.T; C.z+=J.dz*dt/J.T; } else C._jump=null; }
+      let k=1, jy=0; if(C._jump&&!C._flat){ const J=C._jump; J.t+=dt; k=Math.min(1,J.t/J.T); jy=Math.max(0,J.vy*J.t-4.9*J.t*J.t); if(k<1){ C.x+=J.dx*dt/J.T; C.z+=J.dz*dt/J.T; if(J.sp) C.h+=J.sp*dt; } else C._jump=null; }
       C.g.rotation.order='YXZ'; C.g.position.set(C.x,heightAt(C.x,C.z)+(C._flat?Math.min(p.dy,.05)*.4:p.dy*k+jy),C.z);
       C.g.rotation.set(C._flat?0:p.rx*k,C.h,C._flat?(Math.abs(p.rz)>2?Math.PI:0):p.rz*k); C.g.scale.y=C._flat?.38:1; }
     return r; };

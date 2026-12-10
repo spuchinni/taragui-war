@@ -202,6 +202,8 @@ function buildOSM(key){
   const KD=kx.getImageData(0,0,knx,knz).data;
   const kindAt=(x,z)=>{ const i=((EX-x)/KR)|0, j=((EZ-z)/KR)|0; if(i<0||j<0||i>=knx||j>=knz) return null; const r=KD[(j*knx+i)*4]; return r%12===0&&r?OSM_AREAS[r/12-1]:null; };
   const roadAt=(x,z)=>{ const i=((EX-x)/KR)|0, j=((EZ-z)/KR)|0; if(i<0||j<0||i>=knx||j>=knz) return 0; return KD[(j*knx+i)*4+1]; };
+  W._roadAt=roadAt;   // buildProps (04-mundo.js) no pone postes ni cercos sobre la calzada (255 = calle de autos, 128 = peatonal)
+  const carRoad=(X,Z,m)=>[[0,0],[m,0],[-m,0],[0,m],[0,-m]].some(([a,b])=>roadAt(X+a,Z+b)>200);
   // ---- segmentos de calles: autos, civiles, postes y caminos de la IA ----
   const inPlay=(x,z,m=0)=>Math.abs(x)<bx+m&&Math.abs(z)<bz+m;
   streetSegs=[]; for(const L of roads){ if(!OSM_CAR.has(L.t)||L.t===9||L.t===17||L.t===18||L.tun) continue; for(let i=0;i<L.pts.length-1;i++){ const [a,b]=[L.pts[i],L.pts[i+1]]; if(!inPlay(a[0],a[1],40)&&!inPlay(b[0],b[1],40)) continue; streetSegs.push({ax:a[0],az:a[1],bx:b[0],bz:b[1],w:L.w}); } }
@@ -305,15 +307,16 @@ function buildOSM(key){
   osmHitoMs=[]; if(C.hitos) C.hitos({R,rr,pick,hg,D,roads,areas,poi:n=>{ const p=D.pois.find(q=>q[0]&&q[0].includes(n)); return p?{x:osmW(D,p[1]),z:osmZ(p[2])}:null; }});
   finalizeBuildings(); houseMeshes.push(...osmHitoMs); osmHitoMs=[]; // los hitos frenan los proyectiles (finalizeBuildings rehace houseMeshes)
   // ---- árboles ----
-  const list=[], tOk=(X,Z,m)=>!roadAt(X,Z)&&!wetAt(X,Z)&&!gridQuery(X,Z,4).some(b=>b.ob&&obPush(X,Z,m,b))&&!W.zones.some(Zn=>Math.hypot(X-Zn.x,Z-Zn.z)<Zn.r-3)&&!deckNear(X,Z,3.5);
+  const list=[], tOk=(X,Z,m)=>!roadAt(X,Z)&&!carRoad(X,Z,1.6)&&!wetAt(X,Z)&&!gridQuery(X,Z,4).some(b=>b.ob&&obPush(X,Z,m,b))&&!W.zones.some(Zn=>Math.hypot(X-Zn.x,Z-Zn.z)<Zn.r-3)&&!deckNear(X,Z,3.5);
   const sp=C.sp||{calle:['timbo'],parque:['timbo'],bosque:['timbo']}, inT=(X,Z)=>Math.abs(X)<EX-4&&Math.abs(Z)<EZ-4;
   for(let i=0;i<D.arboles.length;i+=2){ const X=osmW(D,D.arboles[i]), Z=osmZ(D.arboles[i+1]); if(inT(X,Z)&&tOk(X,Z,1)) list.push({x:X,z:Z,sp:pick(sp.calle),s:rr(.7,1)}); }
   for(const A of areas){ const dens=A.k==='bosque'?1/70:A.k==='monte'?1/110:A.k==='parque'||A.k==='plaza'?1/150:A.k==='cementerio'||A.k==='golf'?1/500:A.k==='banado'?1/260:0; if(!dens) continue;
     const xs2=A.pts.map(p=>p[0]), zs2=A.pts.map(p=>p[1]), x0=Math.max(-EX,Math.min(...xs2)), x1=Math.min(EX,Math.max(...xs2)), z0=Math.max(-EZ,Math.min(...zs2)), z1=Math.min(EZ,Math.max(...zs2));
     const n=Math.min(2500,Math.round(A.A*dens)), pool=A.k==='bosque'?sp.bosque:A.k==='monte'?(sp.monte||['espinillo']):A.k==='banado'?['junco','espinillo']:sp.parque;
     for(let k=0,m=0;k<n*6&&m<n;k++){ const X=rr(x0,x1), Z=rr(z0,z1); if(!inPoly(X,Z,A.pts)||!inT(X,Z)||!tOk(X,Z,1.5)) continue; list.push({x:X,z:Z,sp:pick(pool),s:rr(.75,1.15)}); m++; } }
+  // carRoad: los árboles de vereda caían en medio de la calle transversal en las esquinas (pedido de Sebastián, 09/12/2026)
   if(C.calleArb) for(const L of roads){ if(!OSM_FRONT.has(L.t)||L.br) continue; for(let i=0;i<L.pts.length-1;i++){ const A=L.pts[i], B=L.pts[i+1], dx=B[0]-A[0], dz=B[1]-A[1], Ls=Math.hypot(dx,dz); if(Ls<4||(!inPlay(A[0],A[1],120)&&!inPlay(B[0],B[1],120))) continue; const ux=dx/Ls, uz=dz/Ls;
-    for(let s0=rr(3,10); s0<Ls; s0+=rr(9,15)){ if(R()>C.calleArb) continue; const sd=R()<.5?1:-1, o=L.w/2+1.2, X=A[0]+ux*s0-uz*sd*o, Z=A[1]+uz*s0+ux*sd*o; if(inT(X,Z)&&!gridQuery(X,Z,3).some(b=>b.ob&&obPush(X,Z,1,b))&&!wetAt(X,Z)&&!deckNear(X,Z,3.5)) list.push({x:X,z:Z,sp:pick(sp.calle),s:rr(.55,.85)}); } } }
+    for(let s0=rr(3,10); s0<Ls; s0+=rr(9,15)){ if(R()>C.calleArb) continue; const sd=R()<.5?1:-1, o=L.w/2+1.2, X=A[0]+ux*s0-uz*sd*o, Z=A[1]+uz*s0+ux*sd*o; if(inT(X,Z)&&!carRoad(X,Z,1.6)&&!gridQuery(X,Z,3).some(b=>b.ob&&obPush(X,Z,1,b))&&!wetAt(X,Z)&&!deckNear(X,Z,3.5)) list.push({x:X,z:Z,sp:pick(sp.calle),s:rr(.55,.85)}); } } }
   if(C.extra) C.extra({R,rr,pick,hg,list,roads,areas,kindAt,roadAt,wetAt,tOk});
   // tope de árboles (los montes enormes, como en Salto Grande, se ralean al azar)
   const TOPE=C.maxArb||4500; while(list.length>TOPE) list.splice((R()*list.length)|0,1);

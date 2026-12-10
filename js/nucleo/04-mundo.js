@@ -292,10 +292,14 @@ function buildProps(){
   props=[]; propGrid=new Map(); propIM={}; grassCells=new Map(); grassIM=null;
   const posts=[], fences=[], cars=[];
   // a lo largo de las calles: postes de luz cada ~24 m, autos estacionados y tramos de cerco
+  // con el ancho de la calle (S.w, mapas reales) los postes van a la vereda y no en medio de las avenidas anchas; W._roadAt (osm-mapas.js) descarta los que
+  // caen sobre otra calzada, como la transversal en las esquinas (pedido de Sebastián, 09/12/2026: faroles en medio de la calle en el mapa del centro)
+  const onRoad=(x,z,m)=>!!W._roadAt&&[[0,0],[m,0],[-m,0],[0,m],[0,-m]].some(([a,b])=>W._roadAt(x+a,z+b)>200);
   for(const S of streetSegs){ const dx=S.bx-S.ax, dz=S.bz-S.az, L=Math.hypot(dx,dz); if(L<2) continue; const ux=dx/L, uz=dz/L, nx=-uz, nz=ux, a=Math.atan2(ux,uz);
-    for(let d=rand(0,24); d<L; d+=24/W.propK){ const sd=Math.random()<.5?1:-1, x=S.ax+ux*d+nx*sd*6, z=S.az+uz*d+nz*sd*6; if(freeSpot(x,z,.6)) posts.push({x,z}); }
-    for(let d=rand(5,40); d<L; d+=rand(26,60)/W.propK){ const sd=Math.random()<.5?1:-1, x=S.ax+ux*d+nx*sd*4.2, z=S.az+uz*d+nz*sd*4.2; if(freeSpot(x,z,2.6)&&distSegs(x,z,streetSegs)>3.4) cars.push({x,z,a:a+(Math.random()<.5?0:Math.PI)}); }
-    if(Math.random()<.35*W.propK){ const sd=Math.random()<.5?1:-1, d0=rand(0,Math.max(1,L-12)); for(let d=d0; d<Math.min(L,d0+rand(8,20)); d+=2.4){ const x=S.ax+ux*d+nx*sd*8, z=S.az+uz*d+nz*sd*8; if(freeSpot(x,z,1.3)) fences.push({x,z,a}); } } }
+    const oP=S.w?Math.max(6,S.w/2+1.3):6, oC=S.w>10?S.w/2-1.2:4.2, oF=S.w?Math.max(8,S.w/2+3):8;
+    for(let d=rand(0,24); d<L; d+=24/W.propK){ const sd=Math.random()<.5?1:-1, x=S.ax+ux*d+nx*sd*oP, z=S.az+uz*d+nz*sd*oP; if(freeSpot(x,z,.6)&&!onRoad(x,z,.6)) posts.push({x,z}); }
+    for(let d=rand(5,40); d<L; d+=rand(26,60)/W.propK){ const sd=Math.random()<.5?1:-1, x=S.ax+ux*d+nx*sd*oC, z=S.az+uz*d+nz*sd*oC; if(freeSpot(x,z,2.6)&&distSegs(x,z,streetSegs)>3.4) cars.push({x,z,a:a+(Math.random()<.5?0:Math.PI)}); }
+    if(Math.random()<.35*W.propK){ const sd=Math.random()<.5?1:-1, d0=rand(0,Math.max(1,L-12)); for(let d=d0; d<Math.min(L,d0+rand(8,20)); d+=2.4){ const x=S.ax+ux*d+nx*sd*oF, z=S.az+uz*d+nz*sd*oF; if(freeSpot(x,z,1.3)&&!onRoad(x,z,1)) fences.push({x,z,a}); } } }
   for(const o of W.extraCars||[]) if(freeSpot(o.x,o.z,2.2)) cars.push(o);
   // sin calles (campo): alambrados y postes en líneas sueltas
   if(!streetSegs.length) for(let k=0;k<14;k++){ const x0=rand(-W.bx*.8,W.bx*.8), z0=rand(-W.bz*.8,W.bz*.8), a=rand(0,Math.PI);

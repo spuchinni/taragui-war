@@ -157,27 +157,39 @@
     for(const s of dirs){ const st=lw(-s*280,0,0), en=lw(s*300,0,0), rd=en.clone().sub(st).setY(0).normalize(); const sc=rd.dot(end.clone().sub(en).setY(0).normalize()); if(!best||sc>best.sc) best={st,rd,sc}; }
     const pts=[], ts=[]; let t=0, v=0, p=best.st.clone(); p.y=A.y0+o.gy; const dt=.05;
     while(v<o.vLift){ v+=o.acc*dt; p.addScaledVector(best.rd,v*dt); t+=dt; pts.push(p.clone()); ts.push(t); }
-    const lift=p.clone(), tc=4, c1=lift.clone().addScaledVector(best.rd,o.vLift*tc); c1.y=lift.y+o.climb0;            // subida derecho
-    for(let k=1;k<=Math.ceil(tc/dt);k++){ const f=k/Math.ceil(tc/dt), q=lift.clone().lerp(c1,f); q.y=lift.y+o.climb0*f*f; pts.push(q); t+=dt; ts.push(t); }
+    // subida derecho acelerando de vLift a la velocidad de la curva (antes la velocidad saltaba de golpe de ~47 a ~120 m/s al terminar la subida)
+    const lift=p.clone(), tc=o.tc||4, t0=t, Ls=Math.min(300,Math.max(180,lift.distanceTo(end)*.25)), P3=end.clone().addScaledVector(endDir,-Ls);   // termina con un tramo recto: se nivela antes de la pasada
+    const curve=vc=>{ const c1=lift.clone().addScaledVector(best.rd,(o.vLift+vc)/2*tc); c1.y=lift.y+o.climb0;
+      const P0=c1, d=P0.distanceTo(P3), cl=Math.max(d*.45,Math.min(420,d*.8)), P1=P0.clone().addScaledVector(best.rd,cl), P2=P3.clone().addScaledVector(endDir,-cl); P1.y=P0.y+(P3.y-P0.y)*.55; P2.y=P3.y-(P3.y-P0.y)*.05;   // brazos largos: virajes abiertos; sube parejo
+      const bz=f=>{ const a=1-f; return P0.clone().multiplyScalar(a*a*a).addScaledVector(P1,3*a*a*f).addScaledVector(P2,3*a*f*f).addScaledVector(P3,f*f*f); };
+      let len=0, prev=P0; const N=120, S=[0]; for(let k=1;k<=N;k++){ const q=bz(k/N); len+=q.distanceTo(prev); prev=q; S.push(len); } return {c1,bz,len:len,N,S,lenT:len+Ls}; };
+    let vc=o.v, C=curve(vc); if(o.minT){ const left=o.minT-t0-tc; if(left>0){ vc=Math.max(o.vMin,Math.min(o.v,C.lenT/left)); C=curve(vc); } }
+    const nC=Math.ceil(tc/dt), acc=(vc-o.vLift)/tc, Lc=(o.vLift+vc)/2*tc;
+    for(let k=1;k<=nC;k++){ const tt=k/nC*tc, f=(o.vLift*tt+.5*acc*tt*tt)/Lc, q=lift.clone().lerp(C.c1,f); q.y=lift.y+o.climb0*f*f; pts.push(q); t+=dt; ts.push(t); }
     // curva (Bézier cúbica) hasta la entrada, a velocidad de crucero
-    const P0=c1, P3=end.clone(), d=P0.distanceTo(P3), P1=P0.clone().addScaledVector(best.rd,d*.35), P2=P3.clone().addScaledVector(endDir,-d*.35); P1.y=P0.y+(P3.y-P0.y)*.4; P2.y=P3.y;
-    const bz=f=>{ const a=1-f; return P0.clone().multiplyScalar(a*a*a).addScaledVector(P1,3*a*a*f).addScaledVector(P2,3*a*f*f).addScaledVector(P3,f*f*f); };
-    let len=0, prev=P0; const N=120, S=[0]; for(let k=1;k<=N;k++){ const q=bz(k/N); len+=q.distanceTo(prev); prev=q; S.push(len); }
-    let vc=o.v; if(o.minT){ const left=o.minT-t; if(left>0) vc=Math.max(o.vMin,Math.min(o.v,len/left)); }
-    const tb=len/vc; for(let k=1;k<=Math.ceil(tb/dt);k++){ const want=len*k/Math.ceil(tb/dt); let j=1; while(j<N&&S[j]<want) j++; const f=(j-1+(want-S[j-1])/Math.max(1e-6,S[j]-S[j-1]))/N; pts.push(bz(Math.min(1,f))); t+=dt; ts.push(t); }
+    const {bz,len,N,S}=C, tb=len/vc; for(let k=1;k<=Math.ceil(tb/dt);k++){ const want=len*k/Math.ceil(tb/dt); let j=1; while(j<N&&S[j]<want) j++; const f=(j-1+(want-S[j-1])/Math.max(1e-6,S[j]-S[j-1]))/N; pts.push(bz(Math.min(1,f))); t+=dt; ts.push(t); }
+    { const Pe=pts[pts.length-1].clone(), n=Math.ceil(Ls/vc/dt); for(let k=1;k<=n;k++){ pts.push(Pe.clone().addScaledVector(endDir,Ls*k/n)); t+=dt; ts.push(t); } }
     return {pts,ts,T:t}; }
   function pathAt(F,t){ const {pts,ts}=F.path; if(t>=F.path.T) return {p:pts[pts.length-1],q:pts[pts.length-1].clone().add(F.endDir),i:pts.length-1}; let i=Math.max(0,Math.min(pts.length-2,Math.floor(t/.05)));
     const p=pts[i].clone().lerp(pts[i+1],Math.max(0,Math.min(1,(t-ts[i])/(.05)))); return {p,q:pts[Math.min(pts.length-1,i+3)],i}; }
-  function orient(g,p,q,prevYaw,dt,pitchUp){ g.position.copy(p); const d=q.clone().sub(p); if(d.lengthSq()<1e-4) return prevYaw;
-    const yaw=Math.atan2(d.x,d.z), pitch=Math.atan2(d.y,Math.hypot(d.x,d.z))+(pitchUp||0); const yr=prevYaw==null?0:((yaw-prevYaw+Math.PI*3)%(Math.PI*2)-Math.PI)/Math.max(dt,1e-3);
-    g.rotation.order='YXZ'; g.rotation.set(-pitch,yaw,Math.max(-.7,Math.min(.7,-yr*.9))); return yaw; }
+  // orientación (09/12/2026, pedido de Sebastián: "las maniobras son muy irreales"): antes el alabeo era -yr*.9 cuadro a cuadro (giraba casi plano,
+  // derrapando, y temblaba). Ahora el ladeo es el de un viraje coordinado, atan(v·ω/g) hasta 50° (40° el B-29), suavizado, sin ladeo rodando por la pista, y la
+  // trompa sube un poco al rotar para despegar y en la subida.
+  function orient(g,p,q,prevYaw,dt,pitchUp,maxB){ const S=g.userData._or||(g.userData._or={yr:0,roll:0,v:0,pp:null,pi:0}), h=Math.max(dt,1e-3);
+    if(S.pp){ const vv=S.pp.distanceTo(p)/h; if(vv<400) S.v+=(vv-S.v)*Math.min(1,h*4); } S.pp=(S.pp||new THREE.Vector3()).copy(p); g.position.copy(p);
+    const d=q.clone().sub(p); if(d.lengthSq()<1e-4) return prevYaw;
+    const yaw=Math.atan2(d.x,d.z), path=Math.atan2(d.y,Math.hypot(d.x,d.z)), yr=prevYaw==null?0:((yaw-prevYaw+Math.PI*3)%(Math.PI*2)-Math.PI)/h;
+    S.yr+=(yr-S.yr)*Math.min(1,h*4); const air=path>.004||S.v>45;
+    const mb=maxB||.96, bank=air?Math.max(-mb,Math.min(mb,Math.atan(S.v*S.yr/9.8))):0; S.roll+=(-bank-S.roll)*Math.min(1,h*3);
+    const aoa=air?Math.min(.1,.04+Math.max(0,path)*.6):0; S.pi+=(aoa-S.pi)*Math.min(1,h*2);
+    g.rotation.order='YXZ'; g.rotation.set(-(path+S.pi+(pitchUp||0)),yaw,S.roll); return yaw; }
 
   const FERRY=[];
   function launchStrike(by,point){ ensure(); const A=AERO[by.team]; if(!A) return; const mk=planeMaker(by.team); if(!mk) return;
     const dir=V3(point.x-by.pos.x,0,point.z-by.pos.z); if(dir.lengthSq()<1) dir.set(0,0,1); dir.normalize();
     const end=point.clone().addScaledVector(dir,-420); end.y=heightAt(point.x,point.z)+65;
     const g=mk(); scene.add(g); const bb=new THREE.Box3().setFromObject(g);
-    const F={by,point:point.clone(),dir,g,t0:now,endDir:dir,yaw:null,done:false,P:null,path:flightPath(A,end,dir,{gy:-bb.min.y+.05,acc:13,vLift:52,climb0:22,v:105,vMin:70,minT:AIR_DELAY+.4})};
+    const F={by,point:point.clone(),dir,g,t0:now,endDir:dir,yaw:null,done:false,P:null,path:flightPath(A,end,dir,{gy:-bb.min.y+.05,acc:16,vLift:45,climb0:24,tc:3,v:130,vMin:70,minT:AIR_DELAY+.4})};
     F.T=F.path.T; FERRY.push(F); }
   const _cs=callAirstrike;
   callAirstrike=function(by,point){ const ok=_cs.apply(this,arguments); try{ if(ok&&by&&by.pos) launchStrike(by,point); }catch(e){ console.warn('aeródromo',e); } return ok; };
@@ -187,7 +199,7 @@
         if(F&&!F.done){ F.P=P; P._ferry=F; P._hold=true; P._start=P.g.position.clone(); P.g.visible=false; } else if(F){ F.P=P; scene.remove(F.g); FERRY.splice(FERRY.indexOf(F),1); } } }catch(e){ console.warn('aeródromo',e); }
     return r; };
   function stepFerry(dt){ for(let i=FERRY.length-1;i>=0;i--){ const F=FERRY[i], t=now-F.t0, a=pathAt(F,t);
-      F.yaw=orient(F.g,a.p,a.q,F.yaw,dt,0);
+      F.yaw=orient(F.g,a.p,a.q,F.yaw,dt,0,.87);   // cazas y bombarderos de apoyo: hasta 50°
       if(t>=F.T){ F.done=true; if(F.P){ const P=F.P; P._hold=false; P.g.visible=true; P.g.position.copy(P._start); scene.remove(F.g); FERRY.splice(i,1); }
         else if(t>F.T+30){ scene.remove(F.g); FERRY.splice(i,1); } } } }
   const _ua=updateArty;
@@ -199,14 +211,17 @@
   // ---------- nuke: el B-29 sale del aeródromo ----------
   const _cn=callNuke;
   callNuke=function(by){ const ok=_cn.apply(this,arguments);
-    try{ ensure(); const N=nuke, A=ok&&by&&AERO[by.team]; if(N&&N.plane&&A){ const PL=N.plane, start=PL.g.position.clone(), bb=new THREE.Box3().setFromObject(PL.g);
-        const path=flightPath(A,start,PL.dir.clone(),{gy:-(bb.min.y-PL.g.position.y)+1.6,acc:4.2,vLift:58,climb0:30,v:110,vMin:110});
+    try{ ensure(); const N=nuke, A=ok&&by&&AERO[by.team]; if(N&&N.plane&&A){ const PL=N.plane, bb=new THREE.Box3().setFromObject(PL.g);
+        // más ágil (09/12/2026, pedido de Sebastián: "la nuke se pone muy lenta"): de pedirla a la detonación eran ~33 s (carreteo de 14 s a 4,2 m/s²);
+        // ahora carretea a 8 m/s² hasta 46 m/s (~6 s), sube 5 s, vuela a 150 m/s hasta la ruta y la ruta arranca 4 s más cerca del blanco (~24 s en total; la subida se reparte, sin trepar a 50 m/s)
+        const SH=4; PL.g.position.addScaledVector(PL.dir,PL.v*SH); N.t-=SH; const start=PL.g.position.clone();
+        const path=flightPath(A,start,PL.dir.clone(),{gy:-(bb.min.y-PL.g.position.y)+1.6,acc:8,vLift:46,climb0:55,tc:5,v:150,vMin:150});
         N.ferry={t0:now,path,T:path.T,endDir:PL.dir.clone(),yaw:null,start}; N.t+=path.T; } }catch(e){ console.warn('aeródromo nuke',e); }
     return ok; };
   const _un=updateNuke;
   updateNuke=function(dt){ const N=nuke, F=N&&N.ferry, PL=N&&N.plane; if(F&&PL&&!F.done) PL.g.position.copy(F.start); const r=_un.apply(this,arguments);
-    try{ if(F&&PL&&nuke===N&&!F.done){ const t=now-F.t0, a=pathAt(F,t); F.yaw=orient(PL.g,a.p,a.q,F.yaw,dt); if(PL.snd) PL.snd.set(PL.g.position);
-        if(t>=F.T){ F.done=true; PL.g.position.copy(F.start); PL.g.rotation.set(0,0,0); PL.g.lookAt(F.start.clone().add(PL.dir)); } } }catch(e){ console.warn('nuke ferry',e); }
+    try{ if(F&&PL&&nuke===N&&!F.done){ const t=now-F.t0, a=pathAt(F,t); F.yaw=orient(PL.g,a.p,a.q,F.yaw,dt,0,.7);   // el B-29 cargado: hasta 40° if(PL.snd) PL.snd.set(PL.g.position);
+        if(t>=F.T){ F.done=true; PL.g.position.copy(F.start); PL.g.rotation.set(0,0,0); PL.g.lookAt(F.start.clone().add(PL.dir)); delete PL.g.userData._or; } } }catch(e){ console.warn('nuke ferry',e); }
     return r; };
 
   // ---------- limpiar ----------

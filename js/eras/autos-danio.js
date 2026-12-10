@@ -203,7 +203,7 @@
     // cubiertas quemadas: queda en las llantas
     if(age>8&&age<24){ const k=clamp1((age-8)/14); if(!F.tk||k-F.tk>.08){ F.tk=k; tireShrink(D,k); C._sink=Math.max(C._sink||0,D.wr*.42*k); } }
     // tanque de nafta
-    if(F.boom&&age>F.boomT){ F.boom=false; const p=world(C,0,.6,-D.L/2+.8); for(let i=0;i<6;i++) puff(p.clone().add(_v.set(rand(-1,1),rand(0,1),rand(-1,1))),R0()<.5?0xff7a1a:0xffc04a,rand(2.5,4),.7,2.5,1,true);
+    if(F.boom&&age>F.boomT){ F.boom=false; const big=F.boomT<1, p=world(C,0,.6,-D.L/2+.8); for(let i=0;i<(big?14:6);i++) puff(p.clone().add(_v.set(rand(-1.5,1.5),rand(0,1.5),rand(-1.5,1.5))),R0()<.5?0xff7a1a:0xffc04a,rand(2.5,4)*(big?1.5:1),.7,2.5,1,true);
       if(typeof sfx==='function') sfx('expl',p,.55,{rate:1.3}); debris(p,8,matOf(0x2a2420),5,.5); C._hop={t:0}; }
     if(age>150){ F.done=true; FIRES.delete(C); if(D.body&&D.body.material&&D.body.material.emissive) D.body.material.emissive.setRGB(0,0,0); } }
 
@@ -214,13 +214,18 @@
       C._tilt={rx:(w.includes(0)?.035:-.035),rz:(R()<.5?.03:-.03)}; C._sink=.05; if(R()<.45) ignite(C,'eng',2+R()*6); }
     else if(cause==='ap'){ glassBreak(C,'ap'); const b=C._blast; if(b){ const dir=_w.set(C.x-b.x,0,C.z-b.z).normalize().clone(); hole(C,_v.set(b.x,C.g.position.y+.75,b.z).clone(),dir,true);
         const [lx,lz]=local(C,b.x,b.z), l=Math.hypot(lx,lz)||1; dent(C,lx/l*D.W*.5,.75,lz/l*D.L*.4,-lx/l,-lz/l,.12,.55); }
-      C._rock={t:0,a:.06*(R()<.5?1:-1)}; if(R()<.35) ignite(C,'eng',1.5+R()*3.5); }
+      // cañonazo perforante (pedido de Sebastián, 09/12/2026: con alto calibre tienen que volar por los aires o explotar)
+      if(R()<.55){ fuelBoom(C,D,R,.15); launch(C,D,R,5+R()*3); } else { launch(C,D,R,3.5+R()*2.5); ignite(C,'eng',.8+R()*1.5); } }
     else { glassBreak(C,'he'); blastDeform(C,C._blast&&C._blast.x,C._blast&&C._blast.z); const p=world(C,0,1,0), mat=matOf(u._col!=null?u._col:0x777777);
       debris(p,10,mat,6,.6); for(let i=0;i<5;i++) puff(p.clone().add(_v.set(rand(-1.2,1.2),rand(0,1),rand(-1.2,1.2))),R()<.5?0xff7a1a:0xffb03a,rand(2.2,3.6),.6,2.4,1,true);
-      ignite(C,'he',0);
-      if(!C._pose&&!C.local&&R()<.4){ const h=D.H||1.45, w=D.W||1.8, side=R()<.55, b=C._blast, away=b?Math.atan2(C.x-b.x,C.z-b.z):R()*6.28;
-        C._pose=side?{dy:w*.48,rx:0,rz:1.5*(R()<.5?1:-1)}:{dy:h*.86,rx:(R()-.5)*.1,rz:Math.PI};
-        C._jump={t:0,vy:3+R()*4,T:.9,dx:Math.sin(away)*(1+R()*2),dz:Math.cos(away)*(1+R()*2)}; } } }
+      // explosivo: siempre explota (revienta el tanque de nafta en el acto) y casi siempre sale volando
+      fuelBoom(C,D,R,0); if(R()<.85) launch(C,D,R,6.5+R()*4.5); } }
+  // revienta el tanque de nafta: bola de fuego enseguida (antes era el 30 % a los 10–18 s)
+  function fuelBoom(C,D,R,delay){ ignite(C,'he',0); const F=D.fire; if(F){ F.boom=true; F.boomT=delay; } }
+  // lo levanta la onda o el impacto: sube según vy, gira en el aire y cae volcado o de costado (también los estacionados, `local`)
+  function launch(C,D,R,vy){ if(C._pose) return; const h=D.H||1.45, w=D.W||1.8, side=R()<.5, b=C._blast, away=b?Math.atan2(C.x-b.x,C.z-b.z):R()*6.28, T=Math.max(.9,2*vy/9.8), d=(vy*.45)*(.7+R()*.6);
+    C._pose=side?{dy:w*.48,rx:0,rz:1.5*(R()<.5?1:-1)}:{dy:h*.86,rx:(R()-.5)*.1,rz:Math.PI};
+    C._jump={t:0,vy,T,dx:Math.sin(away)*d,dz:Math.cos(away)*d,sp:(R()-.5)*(vy>6?5:2.5)}; }
 
   // ---------- reemplazos del núcleo ----------
   const _vw=vWreckLook;
@@ -265,9 +270,13 @@
   knockProp=function(P,dx,dz){ if(!P||P.kind!=='car'||P.fallen||P.crushed||P._wr) return _kp.apply(this,arguments);
     try{ P._wr=1; P.crushed=true; P.gone=true; setPropMatrix(P);
       const ti=VTYPES[0]&&VTYPES[0].k==='sedan'?0:SHAPES[0], g=carMesh(ti<<4); scene.add(g); (g.userData.riders||[]).forEach(r=>r.g.visible=false);
-      const u=g.userData, old=CAR_COL[0], nc=new THREE.Color(P.col), oc2=new THREE.Color(old); u._col=P.col;
-      g.children.forEach(o=>{ const CA=o.isMesh&&o.material&&o.material.vertexColors&&o.geometry.attributes.color; if(!CA) return;
-        for(let i=0;i<CA.count;i++) if(Math.abs(CA.getX(i)-oc2.r)<.02&&Math.abs(CA.getY(i)-oc2.g)<.02&&Math.abs(CA.getZ(i)-oc2.b)<.02) CA.setXYZ(i,nc.r,nc.g,nc.b); CA.needsUpdate=true; });
+      // repintar con el color del auto estacionado. Antes buscaba CAR_COL[0] (rojo del núcleo), pero el sedán de vehiculos3.js usa su propia
+      // paleta (rojo 0xd8262a): no coincidía nada y todo auto estacionado roto quedaba rojo. Ahora la pintura = el color del vértice más alto (techo).
+      const u=g.userData, nc=new THREE.Color(P.col); u._col=P.col;
+      g.children.forEach(o=>{ const CA=o.isMesh&&o.material&&o.material.vertexColors&&o.geometry.attributes.color; if(CA){ const PA=o.geometry.attributes.position; let bi=0, by=-1e9;
+          for(let i=0;i<PA.count;i++){ const y=PA.getY(i); if(y>by){ by=y; bi=i; } } const r0=CA.getX(bi), g0=CA.getY(bi), b0=CA.getZ(bi);
+          for(let i=0;i<CA.count;i++) if(Math.abs(CA.getX(i)-r0)<.02&&Math.abs(CA.getY(i)-g0)<.02&&Math.abs(CA.getZ(i)-b0)<.02) CA.setXYZ(i,nc.r,nc.g,nc.b); CA.needsUpdate=true; }
+        else if(o.isMesh&&u.mats&&u.mats.includes(o.material)&&o.material.color) o.material.color.copy(nc); });
       const C={id:800000+P.i,g,x:P.x,z:P.z,h:P.a||0,state:3,local:1,len:u.len,V:u.V}; LW.push(C);
       let tk=null, bd=1e9; for(const t of tanks){ if(t.dead||!t.pos) continue; const d=Math.hypot(t.pos.x-P.x,t.pos.z-P.z); if(d<bd){ bd=d; tk=t; } }
       const cause=P._byTank&&tk&&bd<(tk.R||3)+4?'crush':shotKind==='mg'?'mg':(shotKind&&shotKind!=='he'&&shotKind!=='hesh')?'ap':'he';
@@ -281,7 +290,9 @@
   updateTraffic=function(dt){ const r=_ut.apply(this,arguments);
     try{
       const step=C=>{ const u=C.g&&C.g.userData; if(!u||isCart(u.V)) return; if(C.state<3){ C._seenLive=1; return; }
-        if(C.local){ C.g.position.set(C.x,heightAt(C.x,C.z),C.z); C.g.rotation.y=C.h; }
+        if(C.local){ let jy=0, k=1; const p=C._pose;            // los estacionados no pasan por chatarra.js: vuelo y vuelco acá
+          if(C._jump){ const J=C._jump; J.t+=dt; k=Math.min(1,J.t/J.T); jy=Math.max(0,J.vy*J.t-4.9*J.t*J.t); if(k<1){ C.x+=J.dx*dt/J.T; C.z+=J.dz*dt/J.T; if(J.sp) C.h+=J.sp*dt; } else C._jump=null; }
+          C.g.position.set(C.x,heightAt(C.x,C.z)+(p?p.dy*k:0)+jy,C.z); C.g.rotation.order='YXZ'; C.g.rotation.set(p?p.rx*k:0,C.h,p?p.rz*k:0); }
         // aplastado progresivo: cualquier auto destruido que quede debajo de un tanque
         for(const t of tanks){ if(t.dead||!t.pos||Math.abs(t.speed||0)<.15) continue; const M=t.T&&t.T.m||{}; if(Math.hypot(t.pos.x-C.x,t.pos.z-C.z)>(M.L||6.5)/2+(C.len||4.6)/2+.5) continue;
           if(crushStep(C,t)){ C._pose=null; C._jump=null; C._tilt=null; } }

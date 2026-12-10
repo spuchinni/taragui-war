@@ -23,7 +23,7 @@ function clearBattle(){
   if(builtKey){buildWorld(builtKey);}
   tickets=[400,400]; tickT=0; resetZones(); player=null; hitDirs.length=0; smolder.length=0; smokes.length=0; pings.length=0; a10s.forEach(A=>{scene.remove(A.g); if(A.snd) A.snd.stop();}); a10s.length=0; { const o=document.getElementById('oob'); if(o) o.style.opacity=0; }
   infantry.slice().forEach(removeInf); infantry.length=0; clearCivLife(); clearRefuerzos();
-  if(nuke){ if(nuke.plane){ scene.remove(nuke.plane.g); if(nuke.plane.snd) nuke.plane.snd.stop(); } if(nuke.bomb) scene.remove(nuke.bomb.m); if(nuke.cloud&&!nuke.cloud.done){ scene.remove(nuke.cloud.g); nuke.cloud.parts.forEach(P=>P.m.material.dispose()); } } nuke=null;
+  if(nuke){ if(nuke.plane){ scene.remove(nuke.plane.g); if(nuke.plane.snd) nuke.plane.snd.stop(); } if(nuke.bomb) scene.remove(nuke.bomb.m); if(nuke.cloud&&!nuke.cloud.done){ scene.remove(nuke.cloud.g); nuke.cloud.parts.forEach(P=>P.m.material.dispose()); } } nuke=null; if(typeof nukeL!=='undefined') nukeL.intensity=0;
   if(camera.far!==1000){ camera.far=1000; camera.updateProjectionMatrix(); }
   nukeView=null; { const b=document.getElementById('nukeSum'); if(b) b.style.display='none'; }
 }
