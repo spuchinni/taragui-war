@@ -35,7 +35,8 @@ window.boom=p=>{ try{ explode(p,'ground',1.3); try{ groundHit(p,{kind:'he',sc:1.
   window.LOG=[]; window.REC=null; const sf=sfx; sfx=function(n,pos,v=1,o={}){ if(REC!=null){ const d=pos?pos.distanceTo(camera.position):0; LOG.push({t:REC,n,v:v*(o.near||!pos?1:Math.min(1,25/Math.max(25,d))),r:o.rate||1}); } return sf.apply(this,arguments); };
   const _dr=drive; drive=function(t,th,st,dt){ if(t.cine){ th=t.cine.th; st=t.cine.st; } return _dr.call(this,t,th,st,dt); };
   window.RENDER=renderer.render.bind(renderer); renderer.render=()=>{};
-  window.setMap=(map,wx)=>{ startBattle(true,map); const g=document.getElementById('briefGo'); if(g) g.click(); for(const t of [...tanks]) removeTank(t);
+  window.CINE_OBJ=[]; window.setMap=(map,wx)=>{ CINE_OBJ.splice(0).forEach(o=>scene.remove(o)); startBattle(true,map);   // lo que agrega una toma a mano (el B-29 del puente) no se va con la partida: antes aparecía de lejos en las tomas de la bomba
+    const g=document.getElementById('briefGo'); if(g) g.click(); for(const t of [...tanks]) removeTank(t);
     if(typeof infantry!=='undefined') for(const P of [...infantry]) try{ removeInf(P); }catch(e){}
     applyWeather(wx||'dia'); { const M=new Set(zones.map(Z=>Z.mat)); worldGroup.children.forEach(o=>{ if(M.has(o.material)||(o.geometry&&o.geometry.type==='CylinderGeometry'&&zones.some(Z=>Math.abs(o.position.x-Z.x)<.01&&Math.abs(o.position.z-Z.z)<.01))) o.visible=false; }); } aerial=false; window.CAM=null; spectatorCam=()=>{ if(CAM) CAM(); return true; };
     renderer.setPixelRatio(1); renderer.setSize(RW,RH,false); camera.aspect=16/9; camera.updateProjectionMatrix(); return builtKey; };
@@ -49,11 +50,12 @@ window.boom=p=>{ try{ explode(p,'ground',1.3); try{ groundHit(p,{kind:'he',sc:1.
   const ok=await p.evaluate(`(()=>{ window.ON_T=null; window.CAM_U=0; window.CAM_T=0; const r=${T.setup}; for(let i=0;i<(window.WARM??20);i++){ window.REC=null; frame(1/30); } window.WARM=null; return r; })()`);
   if(!ok){ console.log('toma',T.id,'falló'); continue; }
   fs.rmSync(`${D}/frames2/${T.id}`,{recursive:true,force:true}); fs.mkdirSync(`${D}/frames2/${T.id}`,{recursive:true});
-  const idx=MODE==='preview'?[0,Math.floor(n/2),n-1]:null;
+  const idx=process.env.CUAD?process.env.CUAD.split(',').map(Number):MODE==='preview'?[0,Math.floor(n/2),n-1]:null;   // CUAD=40,42 saca solo esos cuadros
   await p.evaluate(()=>{ LOG.length=0; });
   for(let f=0;f<n;f++){
    const tt=f/FPS;
    await p.evaluate(([u,tt])=>{ REC=tt; CAM_U=u; CAM_T=tt; if(window.ON_T) ON_T(tt); frame(1/30); },[f/(n-1),tt]);
+   if(process.env.DBG3){ const r=await p.evaluate(()=>{ CAM(); camera.updateMatrixWorld(); const out=[]; scene.traverse(o=>{ if(o.type!=='Group'||o.children.length<40) return; let v=true; for(let q=o;q;q=q.parent) if(!q.visible) v=false; if(!v) return; const w=new THREE.Vector3(); o.getWorldPosition(w); if(w.y<20) return; const s=w.clone().project(camera); if(Math.abs(s.x)<1.1&&Math.abs(s.y)<1.1&&s.z<1) out.push({n:o.children.length,y:w.y|0,d:w.distanceTo(camera.position)|0,sx:+s.x.toFixed(2),sy:+s.y.toFixed(2),np:!!(nuke&&nuke.plane&&nuke.plane.g===o),pre:!!o.userData._pre,par:o.parent&&o.parent.type}); }); return out; }); if(r.length) console.log(T.id,f,JSON.stringify(r)); }
    if(!idx||idx.includes(f)){ const d=await p.evaluate(()=>shot()); fs.writeFileSync(`${D}/frames2/${T.id}/${String(f).padStart(4,'0')}.jpg`,Buffer.from(d.split(',')[1],'base64')); }
   }
   if(process.env.DBG2) console.log(T.id, await p.evaluate(()=>JSON.stringify(scene.children.filter(o=>o.position.y>50&&o.type==='Group').map(o=>({y:o.position.y|0,x:o.position.x|0,z:o.position.z|0,n:o.children.length,np:!!(nuke&&nuke.plane&&nuke.plane.g===o),pl:planes.some(P=>P.g===o)})))));
@@ -61,6 +63,6 @@ window.boom=p=>{ try{ explode(p,'ground',1.3); try{ groundHit(p,{kind:'he',sc:1.
   const L=await p.evaluate(()=>{ REC=null; return LOG.splice(0); }); snd.push({id:T.id,log:L});
   console.log('toma',T.id,k,n,'cuadros, sonidos',L.length);
  }
- if(MODE==='full'){ const F=D+'/sonido2.json', old=fs.existsSync(F)?JSON.parse(fs.readFileSync(F)):[]; const m=new Map(old.map(s=>[s.id,s])); snd.forEach(s=>m.set(s.id,s)); fs.writeFileSync(F,JSON.stringify([...m.values()])); }
+ if(MODE==='full'||process.env.SND){ const F=D+'/sonido2.json', old=fs.existsSync(F)?JSON.parse(fs.readFileSync(F)):[]; const m=new Map(old.map(s=>[s.id,s])); snd.forEach(s=>m.set(s.id,s)); fs.writeFileSync(F,JSON.stringify([...m.values()])); }
  console.log(errs.slice(0,8).join('\n')||'sin errores'); await b.close();
 })();

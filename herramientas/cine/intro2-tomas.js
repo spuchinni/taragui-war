@@ -89,7 +89,7 @@ module.exports=[
    CAM=()=>{ const u=CAM_U; fov(46); camera.position.set(C.x+1,C.y+1.6,C.z+4-u*2); camera.lookAt(C.x,C.y+1.3,C.z-10); }; return true; })()`},
  // el B-29 llega bajo sobre el Paraná y pasa por arriba de un pilón del Puente General Belgrano (pedido de Sebastián: más largo lo del avión)
  {id:'approach',map:'puente',wx:'tarde',ed:[29.33,31.9],setup:`(()=>{ const A=osmGeo(osmData('puente'),...BELGRANO.p[0]); const y0=(W.deckAt&&W.deckAt(A.x,A.z+2))||42;
-   const g=makeB29(); scene.add(g); const v=110, alt=150, dir=V3(1,0,0); const start=V3(A.x-v*2.2,alt,A.z+18); g.position.copy(start); g.lookAt(start.clone().add(dir));
+   const g=makeB29(); scene.add(g); CINE_OBJ.push(g); const v=110, alt=150, dir=V3(1,0,0); const start=V3(A.x-v*2.2,alt,A.z+18); g.position.copy(start); g.lookAt(start.clone().add(dir));
    ON_T=s=>{ g.position.copy(start).addScaledVector(dir,v*s); if(!g._s){ g._s=1; sfx('flyover',null,1.1,{near:true,rate:.75}); } };
    const C=V3(A.x+26,y0+3,A.z-22);
    CAM=()=>{ const u=CAM_U; fov(54); camera.position.copy(C); const tg=V3(A.x,y0+38,A.z).lerp(g.position,.55+u*.25); camera.lookAt(tg); }; return true; })()`},
