@@ -256,59 +256,64 @@
       wheels(b,[[-1.35,-.82],[1.35,-.82],[-1.35,.82],[1.35,.82]],.34,.24);
       { const db=Bag(), dg=new THREE.Group(); driver(db,.05,.72,-.38,0x1b2a44,0x1a1a1c); db.meshes(dg); g.add(dg); g.userData.drv=dg; }
       for(const sd of [-1,1]){ const m=new THREE.Mesh(new THREE.PlaneGeometry(4.45,.62),plotM); m.position.set(0,.68,sd*.868); if(sd<0) m.rotation.y=Math.PI; g.add(m); } });
-    // autoelevador: copia del "Forklift low poly" de Ricardo Sanchez (Sketchfab, CC BY), hecho por código. Medidas de uno de 2,5 t (tipo Toyota 8FD):
-    // cuerpo amarillo con contrapeso redondeado atrás, techo protector de caño gris oscuro con listones y baliza, mástil de dos canales con cilindros, cadenas,
-    // carro con respaldo de reja y uñas largas; ruedas de adelante grandes con llanta, asiento negro, volante inclinado, escalón y faros. Adelante = +x.
-    const fork=mover((b,g)=>{ const FY=mat('adaForkY',0xd6a41c), FG=mat('adaForkG',0x303337), FD=mat('adaForkD',0x1a1b1d), rim=mat('adaForkRim',0x585c61),
-        amb=mat('adaForkAmb',0xff8a1a), lamp=mat('adaFaro',0xf2f0e0), red=mat('adaFaroR',0x9a1a14);
+    // autoelevador (10/12/2026, pedido de Sebastián: "buscá un autoelevador en Sketchfab y hacelo idéntico"): copia del "Forklift Truck" de louir-muir
+    // (Sketchfab, CC BY), hecho por código. Uno de 2,5 t a gas: cuerpo amarillo redondeado con el contrapeso grande atrás, capó redondo bajo el asiento negro,
+    // garrafa roja acostada atrás con dos cinchas negras, techo protector negro (patas de adelante inclinadas) con dos faros y baliza, mástil, carro y uñas negras,
+    // cubiertas macizas negras con llanta negra. Adelante = +x. Mantiene g.userData.drv / mi / fk (los usa stepFork).
+    const fork=mover((b,g)=>{ const FY=mat('adaForkY2',0xf0b51e), FB=mat('adaForkB',0x18191b), FD=mat('adaForkD2',0x2a2c2f), rim=mat('adaForkRim2',0x111214),
+        amb=mat('adaForkAmb',0xff8a1a), lamp=mat('adaFaro',0xf2f0e0), redL=mat('adaFaroR',0x9a1a14), gas=mat('adaForkGas',0xc8201a), brass=mat('adaForkBr',0xb8962e);
       const tube=(x0,y0,z0,x1,y1,z1,r,m)=>{ const a=new THREE.Vector3(x0,y0,z0), c=new THREE.Vector3(x1,y1,z1), d=c.clone().sub(a), L=d.length();
         const geo=new THREE.BoxGeometry(r,L,r); geo.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()))); geo.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); b.add(geo,m); };
-      // chasis y cuerpo
-      b.box(2.05,.32,.98,-.15,.4,0,FD);                                   // bastidor bajo
-      b.box(1.25,.55,1.1,.05,.78,0,FY);                                   // costados del cuerpo
-      b.box(.95,.1,1.0,-.05,1.08,0,FG);                                   // capot gris del motor
-      b.box(.22,.42,1.06,.6,1.0,0,FY); b.box(.24,.08,1.08,.6,1.24,0,FG);  // tablero (frente del puesto) con tapa
-      for(const sd of [-1,1]){ b.box(.42,.06,.2,.35,.42,sd*.6,FG); b.box(.6,.05,.08,-.1,.86,sd*.56,FD); }   // escalón y moldura
-      // contrapeso: caja + media luna atrás, con zócalo oscuro y luces
-      b.box(.45,.72,1.12,-.75,.82,0,FY);
-      { const cg=new THREE.CylinderGeometry(.56,.56,.72,20,1,false,Math.PI,Math.PI); cg.scale(.62,1,1); cg.translate(-.97,.82,0); b.add(cg,FY); }
-      { const cg=new THREE.CylinderGeometry(.57,.57,.14,20,1,false,Math.PI,Math.PI); cg.scale(.64,1,1); cg.translate(-.98,.43,0); b.add(cg,FD); }
-      b.box(.46,.14,1.13,-.75,.43,0,FD); b.box(.5,.05,1.14,-.78,1.2,0,FY);
-      for(const sd of [-1,1]){ b.box(.08,.1,.14,-1.25,1.0,sd*.3,red); b.box(.08,.08,.1,-1.25,.86,sd*.3,amb); }
-      // ruedas: adelante grandes con llanta y buje, atrás chicas
-      for(const sd of [-1,1]){ b.cyl(.33,.33,.26,.6,.33,sd*.49,rubber,16,Math.PI/2); b.cyl(.2,.2,.27,.6,.33,sd*.49,rim,12,Math.PI/2); b.cyl(.08,.08,.3,.6,.33,sd*.49,FD,8,Math.PI/2);
-        b.cyl(.27,.27,.2,-.95,.27,sd*.44,rubber,14,Math.PI/2); b.cyl(.15,.15,.21,-.95,.27,sd*.44,rim,10,Math.PI/2);
-        b.box(.75,.06,.3,.6,.7,sd*.49,FD); }                            // guardabarros de adelante
-      // puesto: asiento, volante, palancas
-      b.box(.46,.12,.48,-.3,1.18,0,FD); b.box(.1,.5,.48,-.52,1.45,0,FD); b.box(.06,.08,.5,-.3,1.27,0,FD);
-      tube(.5,1.25,0,.3,1.6,0,.07,FD);
-      { const tg=new THREE.TorusGeometry(.16,.022,6,16); tg.rotateY(Math.PI/2); tg.rotateZ(-.55); tg.translate(.28,1.63,0); b.add(tg,FD); }
-      for(const z of [.18,.26,.34]) tube(.6,1.25,z,.5,1.55,z,.025,FD);
-      for(const z of [.18,.26,.34]) b.cyl(.03,.03,.05,.5,1.57,z,red,6);
-      { const db=Bag(), dg=new THREE.Group(); driver(db,-.28,1.24,0,0x1b2a44,0x151515); db.meshes(dg); g.add(dg); g.userData.drv=dg; }
-      // techo protector: patas de adelante inclinadas, de atrás rectas, marco con listones y baliza
-      const TY=2.12;
-      for(const sd of [-1,1]){ tube(.62,1.2,sd*.5,.7,TY,sd*.52,.08,FG); tube(-.72,1.22,sd*.5,-.72,TY,sd*.52,.08,FG); }
-      for(const sd of [-1,1]) b.box(1.55,.07,.07,-.01,TY,sd*.52,FG);
-      for(const x of [-.72,.72]) b.box(.07,.07,1.1,x,TY,0,FG);
-      for(let k=0;k<6;k++) b.box(.04,.04,1.0,-.55+k*.22,TY+.03,0,FG);
-      b.box(.2,.15,.16,.72,TY-.14,.5,FD); b.box(.02,.1,.1,.83,TY-.14,.5,lamp);       // faro de trabajo
-      b.cyl(.06,.07,.12,-.72,TY+.1,-.48,amb,10);                                      // baliza
-      b.box(.02,.08,.12,.66,1.32,-.53,lamp); b.box(.02,.08,.12,.66,1.32,.53,lamp);
-      // mástil: dos canales de afuera + dos de adentro, travesaños, cilindros de inclinación y de elevación
+      // perfil de costado (x, y) extruido a lo ancho (z), con los cantos redondeados
+      const prof=(pts,w,m,bev=.04)=>{ const sh=new THREE.Shape(); pts.forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y)); sh.closePath();
+        const geo=new THREE.ExtrudeGeometry(sh,{depth:w-2*bev,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:3,curveSegments:8}); geo.translate(0,0,-(w-2*bev)/2); geo.computeVertexNormals(); b.add(geo,m); };
+      const arc=(cx,cy,r,a0,a1,n)=>{ const o=[]; for(let i=0;i<=n;i++){ const a=a0+(a1-a0)*i/n; o.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]); } return o; };
+      b.box(2.0,.26,.96,-.2,.36,0,FB);                                                                         // bastidor bajo
+      prof([[.62,.5],[.64,1.02],[.5,1.1],[-.5,1.1],[-.5,.5]],1.12,FY);                                          // cuerpo
+      prof([[-.45,.42],[-.45,1.3],...arc(-.98,.86,.46,Math.PI/2,Math.PI*1.18,8),[-1.3,.5],[-1.2,.42]],1.16,FY,.06);   // contrapeso redondeado
+      b.box(.52,.12,1.17,-.95,.46,0,FB);                                                                        // zócalo negro del contrapeso
+      prof([[.42,1.08],...arc(.12,1.08,.3,0,Math.PI/2,6),[-.5,1.38],[-.56,1.08]],.98,FY,.05);                   // capó redondo bajo el asiento
+      b.box(.24,.3,1.02,.56,1.2,0,FY); b.box(.26,.05,1.04,.56,1.36,0,FB);                                       // tablero
+      for(const sd of [-1,1]){ b.box(.34,.05,.22,.34,.5,sd*.6,FB); b.box(.04,.05,.6,.12,1.05,sd*.57,FB);        // escalón y moldura
+        b.box(.06,.1,.14,-1.33,1.05,sd*.34,redL); b.box(.06,.07,.1,-1.33,.92,sd*.34,amb); }
+      // ruedas: adelante macizas grandes, atrás chicas, llantas negras
+      for(const sd of [-1,1]){ b.cyl(.33,.33,.28,.6,.33,sd*.5,rubber,18,Math.PI/2); b.cyl(.19,.19,.29,.6,.33,sd*.5,rim,12,Math.PI/2); b.cyl(.07,.07,.31,.6,.33,sd*.5,FD,8,Math.PI/2);
+        b.cyl(.26,.26,.2,-.95,.26,sd*.45,rubber,16,Math.PI/2); b.cyl(.14,.14,.21,-.95,.26,sd*.45,rim,10,Math.PI/2);
+        b.box(.78,.05,.32,.6,.72,sd*.5,FY); }                                                                   // guardabarros de adelante (amarillos)
+      // puesto: asiento negro con respaldo alto, volante, palancas
+      b.box(.48,.13,.5,-.28,1.46,0,FB); { const g2=new THREE.BoxGeometry(.12,.55,.5); g2.rotateZ(-.15); g2.translate(-.53,1.74,0); b.add(g2,FB); }
+      for(const sd of [-1,1]) b.box(.32,.05,.06,-.3,1.6,sd*.27,FB);                                              // apoyabrazos
+      tube(.52,1.35,0,.32,1.68,0,.07,FB);
+      { const tg=new THREE.TorusGeometry(.16,.024,6,18); tg.rotateY(Math.PI/2); tg.rotateZ(-.55); tg.translate(.3,1.71,0); b.add(tg,FB); }
+      for(const z of [.2,.28,.36]){ tube(.6,1.36,z,.52,1.62,z,.025,FB); b.cyl(.03,.03,.05,.52,1.64,z,redL,6); }
+      { const db=Bag(), dg=new THREE.Group(); driver(db,-.28,1.52,0,0x1b2a44,0x151515); db.meshes(dg); g.add(dg); g.userData.drv=dg; }
+      // garrafa de gas roja acostada atrás, sobre su soporte con dos cinchas
+      b.cyl(.17,.17,.78,-.98,1.62,0,gas,16,Math.PI/2); for(const sd of [-1,1]){ const e=new THREE.SphereGeometry(.17,12,6,0,Math.PI*2,0,Math.PI/2); e.rotateX(sd*Math.PI/2); e.translate(-.98,1.62,sd*.39); b.add(e,gas); }
+      for(const z of [-.2,.2]){ const tg=new THREE.TorusGeometry(.18,.02,6,16); tg.translate(-.98,1.62,z); b.add(tg,FB); }
+      b.box(.08,.25,.8,-.84,1.42,0,FB); b.box(.36,.05,.8,-.98,1.44,0,FB); b.cyl(.04,.04,.12,-.98,1.62,.52,brass,8,Math.PI/2);
+      // techo protector negro: patas de atrás rectas, de adelante inclinadas, marco con listones, dos faros y baliza
+      const TY=2.18;
+      for(const sd of [-1,1]){ tube(.6,1.05,sd*.5,.72,TY,sd*.52,.075,FB); tube(-.74,1.3,sd*.5,-.74,TY,sd*.52,.075,FB); }
+      for(const sd of [-1,1]) b.box(1.58,.075,.075,-.01,TY,sd*.52,FB);
+      for(const x of [-.74,.72]) b.box(.075,.075,1.1,x,TY,0,FB);
+      for(let k=0;k<6;k++) b.box(1.42,.035,.04,0,TY+.02,-.4+k*.16,FB);
+      for(const sd of [-1,1]){ b.box(.14,.14,.16,.78,TY+.05,sd*.44,FB); b.box(.02,.11,.13,.86,TY+.05,sd*.44,lamp); }   // faros de trabajo arriba adelante
+      b.cyl(.06,.07,.12,-.74,TY+.1,-.46,amb,10);                                                                // baliza
+      b.box(.02,.08,.12,.67,1.25,-.53,lamp); b.box(.02,.08,.12,.67,1.25,.53,lamp);
+      // mástil negro de dos canales con cilindros de inclinación y de elevación
       const MX=1.0, MH=2.12;
-      const mi=new THREE.Group(), mb=Bag(); for(const sd of [-1,1]) mb.box(.08,MH+.06,.09,MX+.07,.15+MH/2,sd*.25,FG); mb.box(.1,.08,.6,MX+.07,MH+.14,0,FG); mb.meshes(mi); g.add(mi); g.userData.mi=mi;
-      for(const sd of [-1,1]){ b.box(.1,MH,.13,MX,.12+MH/2,sd*.36,FG);
-        tube(.55,.82,sd*.45,MX-.06,1.05,sd*.42,.08,rim);                            // cilindro de inclinación
-        b.cyl(.045,.045,1.6,MX-.12,.95,sd*.2,rim,8); b.cyl(.03,.03,.5,MX-.12,1.95,sd*.2,steel,6); }
-      for(const y of [.22,1.15,MH+.1]) b.box(.1,.1,.82,MX,y,0,FG);
-      // carro con respaldo de reja y uñas (sube con fk)
+      const mi=new THREE.Group(), mb=Bag(); for(const sd of [-1,1]) mb.box(.08,MH+.06,.09,MX+.07,.15+MH/2,sd*.25,FB); mb.box(.1,.08,.6,MX+.07,MH+.14,0,FB); mb.meshes(mi); g.add(mi); g.userData.mi=mi;
+      for(const sd of [-1,1]){ b.box(.1,MH,.13,MX,.12+MH/2,sd*.36,FB);
+        tube(.55,.85,sd*.45,MX-.06,1.05,sd*.42,.08,FD);
+        b.cyl(.045,.045,1.6,MX-.12,.95,sd*.2,FD,8); b.cyl(.03,.03,.5,MX-.12,1.95,sd*.2,steel,6); }
+      for(const y of [.22,1.15,MH+.1]) b.box(.1,.1,.82,MX,y,0,FB);
+      // carro con respaldo de reja y uñas negras (sube con fk)
       const fk=new THREE.Group(), fb=Bag(); const CX=MX+.17;
-      fb.box(.07,.12,1.06,CX,.22,0,FG); fb.box(.07,.12,1.06,CX,.6,0,FG); for(const z of [-.5,.5]) fb.box(.07,.5,.06,CX,.41,z,FG);
-      fb.box(.05,.05,1.08,CX,1.25,0,FG); for(let k=0;k<7;k++){ const z=-.48+k*.16; fb.box(.04,.6,.04,CX,.95,z,FG); }
-      fb.box(.05,.04,1.06,CX,.95,0,FG); for(const z of [-.52,.52]) fb.box(.06,.68,.06,CX,.95,z,FG);
-      for(const z of [-.3,.3]){ fb.box(.05,.52,.12,CX+.06,.38,z,FD); fb.box(1.1,.05,.12,CX+.6,.14,z,FD);
-        { const tg=new THREE.BoxGeometry(.12,.045,.12); tg.rotateZ(.25); tg.translate(CX+1.14,.13,z); fb.add(tg,FD); } }
+      fb.box(.07,.12,1.06,CX,.22,0,FB); fb.box(.07,.12,1.06,CX,.6,0,FB); for(const z of [-.5,.5]) fb.box(.07,.5,.06,CX,.41,z,FB);
+      fb.box(.05,.05,1.08,CX,1.25,0,FB); for(let k=0;k<9;k++){ const z=-.48+k*.12; fb.box(.04,.6,.035,CX,.95,z,FB); }
+      fb.box(.05,.04,1.06,CX,.95,0,FB); for(const z of [-.52,.52]) fb.box(.06,.68,.06,CX,.95,z,FB);
+      for(const z of [-.3,.3]){ fb.box(.05,.52,.12,CX+.06,.38,z,FB); fb.box(1.1,.05,.12,CX+.6,.14,z,FB);
+        { const tg=new THREE.BoxGeometry(.12,.045,.12); tg.rotateZ(.25); tg.translate(CX+1.14,.13,z); fb.add(tg,FB); } }
       for(const sd of [-1,1]) for(let y=.3;y<2.1;y+=.12) b.box(.03,.05,.04,MX+.02,y,sd*.12,FD);   // cadenas
       fb.meshes(fk); g.add(fk); g.userData.fk=fk; });
     // ====== chasis y acoplado cargando en la playa (27/11/2026, pedido de Sebastián con la foto de "Chasis y acoplado" de agroentregas.com.ar) ======
@@ -324,24 +329,8 @@
       const gb=(w,h,d,x,y,z,m,ry,rx,rz)=>{ const g=new THREE.BoxGeometry(w,h,d); if(rz) g.rotateZ(rz); if(rx) g.rotateX(rx); if(ry) g.rotateY(ry); g.translate(x,y,z); b.add(g,m); };
       const tyre=(x,z,dual)=>{ for(const dz of dual?[-.17,.17]:[0]){ const zz=z+dz*Math.sign(z); b.cyl(.52,.52,.3,x,.52,zz,rubber,16,Math.PI/2); b.cyl(.3,.3,.31,x,.52,zz,dg,12,Math.PI/2); }
         b.cyl(.12,.12,.34,x,.52,z+(dual?.17:0)*Math.sign(z)+.02*Math.sign(z),chrome,8,Math.PI/2); };
-      // --- cabina (Constellation corta, techo alto) ---
-      b.box(2.15,1.85,2.48,-1.22,2.28,0,wt);                                  // caja de la cabina (1,35 → 3,2 m)
-      b.box(2.2,.16,2.5,-1.2,3.28,0,wt); b.box(1.5,.28,2.2,-1.45,3.48,0,wt);   // techo y deflector
-      for(const sd of [-1,1]) b.cyl(.14,.14,1.85,-.12,2.28,sd*1.12,wt,10);   // esquinas redondeadas del frente
-      gb(.09,.95,2.24,-.1,2.62,0,glass,0,0,.12);                               // parabrisas (apenas tumbado)
-      b.box(.1,.06,2.3,.0,3.15,0,blk2);                                       // visera
-      b.box(.08,.55,2.3,-.02,1.68,0,blk2);                                    // franja negra con la parrilla
-      for(let k=0;k<4;k++) b.box(.04,.035,2.0,.03,1.48+k*.12,0,dg);
-      b.cyl(.2,.2,.06,.04,1.9,0,chrome,18,0,Math.PI/2); b.cyl(.15,.15,.07,.05,1.9,0,mat('ctVW',0x1f3f7a),16,0,Math.PI/2);   // escudo redondo
-      b.box(.12,.3,2.46,-.06,2.15,0,wt);                                      // frente blanco entre la parrilla y el parabrisas
-      b.box(.38,.42,2.52,.05,.82,0,dg); b.box(.3,.12,2.0,.1,.58,0,blk2);       // paragolpes gris oscuro
-      for(const z of [-.95,.95]){ b.box(.06,.2,.4,.25,.98,z,lamp); b.box(.06,.08,.18,.25,.8,z*1.08,amb); }
-      for(const sd of [-1,1]){ const z=sd*1.245;
-        b.box(.95,.62,.04,-.62,2.66,z,glass); b.box(.5,.5,.04,-1.75,2.7,z,glass);     // ventanilla de la puerta y la de atrás
-        b.box(.04,1.55,.03,-1.15,2.12,z+sd*.01,mat('ctJunta',0xb8bab9));            // junta de la puerta
-        b.box(.5,.05,.3,-.75,.62,sd*1.3,blk2); b.box(.5,.05,.3,-.75,1.0,sd*1.3,blk2); // escalones
-        b.box(.06,.06,.5,.12,2.75,sd*1.38,blk2); b.box(.08,.45,.2,.16,2.6,sd*1.6,blk2); // espejos
-        b.box(1.2,.12,.42,-1.2,1.12,sd*1.08,blk2); }                                  // guardabarros de adelante
+      // --- cabina: la europea de techo alto del semi de la Ruta 12 (ruta-ada.js; 10/12/2026, pedido de Sebastián: "mejorá el camión del predio con este modelo"), en azul ADA ---
+      if(window.rutaADA){ const RK=window.rutaADA.Kit((g,m)=>b.add(g,m),new THREE.Matrix4().makeRotationY(Math.PI/2)); window.rutaADA.cab(RK,{zF:0,col:0x1f4fa8,W:2.48}); }
       // --- chasis: largueros, tanque, caja de baterías y ejes ---
       for(const sd of [-1,1]) b.box(10.4,.28,.12,-5.25,.95,sd*.45,blk2);
       b.cyl(.32,.32,1.3,-3.2,.85,-1.0,mat('ctTank',0xbfc3c6),16,0,Math.PI/2); b.box(.7,.5,.5,-3.2,.85,1.0,blk2);
@@ -381,7 +370,7 @@
       { const db=Bag(), dgp=new THREE.Group(); driver(db,-.85,1.75,-.55,0x5a6b82,0x2a2a2c); db.meshes(dgp); TRK.drv=dgp; } });
     truckG.add(TRK.drv);
     // logo de ADA en las puertas
-    if(window.adaTex) for(const sd of [-1,1]){ const m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.45),window.adaTex()); m.position.set(-.62,1.92,sd*1.262); if(sd<0) m.rotation.y=Math.PI; truckG.add(m); }
+    if(window.adaTex) for(const sd of [-1,1]){ const m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.45),window.adaTex()); m.position.set(-.8,1.72,sd*1.262); if(sd<0) m.rotation.y=Math.PI; truckG.add(m); }
     // --- pallets cargados (cajas y bolsas con film): 7 pilas de 2 frente al portón; el autoelevador los lleva uno por uno al acoplado ---
     const SLX=k=>-4.25+k*1.13, SUPZ=fz+2.2;
     const cajaT=tex(128,128,(x,w,h)=>{ x.fillStyle='#b58a58'; x.fillRect(0,0,w,h); x.strokeStyle='rgba(70,45,20,.6)'; x.lineWidth=2; for(let i=0;i<=w;i+=42){ x.beginPath(); x.moveTo(i,0); x.lineTo(i,h); x.stroke(); } for(let j=0;j<=h;j+=32){ x.beginPath(); x.moveTo(0,j); x.lineTo(w,j); x.stroke(); }

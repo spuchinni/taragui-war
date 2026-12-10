@@ -67,7 +67,7 @@ const OSM_CFG={
   aeropuerto:{label:'Ruta 12, aeropuerto',desc:'El Aeropuerto Piragine Niveyro con su pista, el Corsódromo Nolo Alías y la Ruta 12 hasta el galpón de ADA Logística y el Golf Club. Mucho campo abierto: combate a larga distancia.',
     bx:2000,bz:1150,sky:0xbcc6c8,fog:[350,1300],urban:1,ground:'#7f8a4c',pisos:[1,1,1,2],fill:{p:.85,row2:.5,fr:[7,13],dp:[9,15],gap:[1,4]},pitch:.15,rural:.15,
     sp:{calle:['lapacho','timbo','ceibo','pindo'],parque:['lapacho','jacaranda','pindo','timbo'],bosque:['timbo','algarrobo','espinillo'],monte:['espinillo','algarrobo']},calleArb:.2,
-    hitos:o=>{ osmAeropuerto(o,{x:1021,z:-491}); osmADA(o); },   // super-aero.js, ada.js
+    hitos:o=>{ osmAeropuerto(o,{x:1021,z:-491}); osmADA(o); if(window.osmObraRuta) osmObraRuta(o); },   // super-aero.js, ada.js, ruta-ada.js
     zones:[{id:'A',x:1025,z:-525,r:24,label:'Terminal del aeropuerto'},{id:'B',x:334,z:-164,r:26,label:'Corsódromo'},{id:'C',x:-509,z:23,r:24,label:'Depósito de ADA'}],
     spawns:{0:[{label:'Base oeste, pista',x:1800,z:300},{label:'Base sudoeste, cabecera de pista',x:1700,z:-800}],
             1:[{label:'Base noreste, Ruta 12',x:-1500,z:1000},{label:'Base sudeste, Golf Club',x:-1700,z:-900}]}},
@@ -206,7 +206,7 @@ function buildOSM(key){
   const carRoad=(X,Z,m)=>[[0,0],[m,0],[-m,0],[0,m],[0,-m]].some(([a,b])=>roadAt(X+a,Z+b)>200);
   // ---- segmentos de calles: autos, civiles, postes y caminos de la IA ----
   const inPlay=(x,z,m=0)=>Math.abs(x)<bx+m&&Math.abs(z)<bz+m;
-  streetSegs=[]; for(const L of roads){ if(!OSM_CAR.has(L.t)||L.t===9||L.t===17||L.t===18||L.tun) continue; for(let i=0;i<L.pts.length-1;i++){ const [a,b]=[L.pts[i],L.pts[i+1]]; if(!inPlay(a[0],a[1],40)&&!inPlay(b[0],b[1],40)) continue; streetSegs.push({ax:a[0],az:a[1],bx:b[0],bz:b[1],w:L.w}); } }
+  streetSegs=[]; for(const L of roads){ if(!OSM_CAR.has(L.t)||L.t===9||L.t===17||L.t===18||L.tun) continue; for(let i=0;i<L.pts.length-1;i++){ const [a,b]=[L.pts[i],L.pts[i+1]]; if(!inPlay(a[0],a[1],40)&&!inPlay(b[0],b[1],40)) continue; streetSegs.push({ax:a[0],az:a[1],bx:b[0],bz:b[1],w:L.w,t:L.t}); } }
   W.propK=C.propK||(C.urban?.45:.7); // postes y autos estacionados (menos en los mapas grandes; casi nada en la montaña)
   // ---- suelo pintado ----
   const TS=2048, TX=EX>=EZ?TS:Math.round(TS*EX/EZ), TZ=EZ>=EX?TS:Math.round(TS*EZ/EX), cv=document.createElement('canvas'); cv.width=TX; cv.height=TZ; const x=cv.getContext('2d');
