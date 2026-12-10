@@ -69,6 +69,57 @@
     K.box(1.4,1.6,.12,0,2.0,zF-2.36,dk); K.cyl(.1,.1,1.3,-.55,1.9,zF-2.42,M(0x2a2d31),8);
   }
 
+
+  // ================= ploteo de ADA (10/12/2026, fotos de la Fiat Strada que pasó Sebastián: "ese es el ploteo de ADA"; todas las unidades son blancas) =================
+  // Blanco, faja azul abajo con una línea roja encima, el logo azul (letras ADA + "Logística Regional del Nea") sobre el blanco, teléfono y provincias en blanco
+  // sobre el azul, "www.adalogistica.com" en azul y flechitas rojas y azules. Texturas en canvas, cacheadas.
+  const AZ='#1d4fa0', RJ='#d9242b';
+  function adaLogo(g,cx,cy,h,col,sub,sa){ const s=h/398; g.save(); g.translate(cx-683*s/2,cy-398*s/2); g.scale(s,s); g.translate(-235,-117); g.fillStyle=col;
+    g.beginPath(); g.moveTo(235,515); g.lineTo(298,117); g.lineTo(390,117); g.lineTo(448,458); g.lineTo(585,458); g.quadraticCurveTo(612,458,612,430);
+    g.lineTo(612,205); g.quadraticCurveTo(612,172,580,172); g.lineTo(548,172); g.lineTo(548,418); g.lineTo(482,418); g.lineTo(482,117); g.lineTo(605,117);
+    g.quadraticCurveTo(678,117,678,190); g.lineTo(678,440); g.quadraticCurveTo(678,515,605,515); g.lineTo(390,515); g.lineTo(342,222); g.lineTo(295,515); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(700,515); g.lineTo(765,117); g.lineTo(855,117); g.lineTo(918,515); g.lineTo(857,515); g.lineTo(808,222); g.lineTo(760,515); g.closePath(); g.fill(); g.restore();
+    g.fillStyle=col; g.textAlign='center'; g.textBaseline='top';
+    if(sub){ g.font=`${Math.round(h*.2)}px Arial,sans-serif`; g.fillText('Logística Regional del Nea',cx,cy+h*.56); }
+    if(sa){ g.font=`${Math.round(h*.13)}px Arial,sans-serif`; g.fillText('S.A.',cx+683*s/2+h*.08,cy+h*.36); } }
+  const chev=(g,x,y,h,col,dir)=>{ g.fillStyle=col; g.beginPath(); g.moveTo(x,y); g.lineTo(x+h*.45*dir,y+h/2); g.lineTo(x,y+h); g.lineTo(x+h*.22*dir,y+h); g.lineTo(x+h*.67*dir,y+h/2); g.lineTo(x+h*.22*dir,y); g.closePath(); g.fill(); };
+  const PC={}, pmat=(k,w,h,fn)=>PC[k]||(PC[k]=(()=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'); fn(g,w,h);
+    const t=new THREE.CanvasTexture(c); t.anisotropy=8; return new THREE.MeshLambertMaterial({map:t,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,alphaTest:.02}); })());
+  // costado de la camioneta (Strada doble cabina: 4,5 × 0,67 m desde la cola; ruedas en ±1,35): fl = el frente queda a la izquierda de la imagen
+  function plotStrada(fl){ return pmat('str'+fl,2048,306,(g,w,h)=>{ const px=w/4.5, X=x=>fl?(2.26-x)*px:(x+2.24)*px, Y=y=>h-(y-.33)*h/.67;
+      g.fillStyle=AZ; g.fillRect(0,Y(.66),w,Y(.36)-Y(.66)); g.fillStyle=RJ; g.fillRect(0,Y(.71),w,Y(.66)-Y(.71));
+      // la faja sube un poco hacia la cola (como la foto)
+      g.fillStyle=RJ; g.beginPath(); g.moveTo(X(-2.24),Y(.76)); g.lineTo(X(-1.6),Y(.71)); g.lineTo(X(-2.24),Y(.71)); g.fill();
+      adaLogo(g,X(.72),Y(.84),(Y(.74)-Y(.9)),AZ,true,false);
+      g.fillStyle='#fff'; g.textAlign='left'; g.textBaseline='middle'; const fs=Math.round(h*.075); g.font=`bold ${fs}px Arial,sans-serif`;
+      const tx=X(fl?1.05:.38); g.fillText('TEL. 3794 62-4903',tx,Y(.61)); g.font=`bold ${Math.round(fs*.9)}px Arial,sans-serif`;
+      g.fillText('Corrientes  /  Chaco',tx,Y(.545)); g.fillText('Formosa  /  Misiones',tx,Y(.485)); g.fillText('Santa Fé',tx+fs*3.2,Y(.425));
+      g.fillStyle=AZ; g.font=`bold ${Math.round(h*.075)}px Arial,sans-serif`; g.textAlign='center'; g.fillText('www.adalogistica.com',X(-1.55),Y(.79));
+      const d=fl?-1:1; for(const [x,y,c] of [[.95,.93,AZ],[.62,.9,RJ],[.25,.94,AZ],[-.05,.91,RJ],[-.42,.95,AZ],[-.62,.9,RJ],[-.82,.93,RJ],[-.98,.88,AZ],[1.12,.89,AZ]]) chev(g,X(x),Y(y),h*.07,c,d);
+      // huecos de las ruedas (que se vean los guardabarros negros)
+      g.globalCompositeOperation='destination-out'; for(const x of [-1.35,1.35]){ g.beginPath(); g.arc(X(x),Y(.34),.47*px,0,Math.PI*2); g.fill(); } g.globalCompositeOperation='source-over'; }); }
+  const plotHood=()=>pmat('hood',512,300,(g,w,h)=>{ adaLogo(g,w*.47,h*.38,h*.5,AZ,true,true); });
+  const plotTail=()=>pmat('tail',512,290,(g,w,h)=>{ g.fillStyle='#f4f5f3'; g.fillRect(0,0,w,h);
+      g.fillStyle=RJ; g.fillRect(0,h*.58,w,h*.08); g.fillStyle=AZ; g.fillRect(0,h*.66,w,h*.34);
+      adaLogo(g,w*.78,h*.24,h*.2,AZ,true,false); g.fillStyle=AZ; g.font=`bold ${Math.round(h*.065)}px Arial,sans-serif`; g.textAlign='left'; g.textBaseline='middle'; g.fillText('www.adalogistica.com',w*.04,h*.5);
+      g.fillStyle='#d8dbde'; g.fillRect(w*.38,h*.33,w*.22,h*.04);
+      g.fillStyle='#fff'; g.font=`bold ${Math.round(h*.075)}px Arial,sans-serif`; g.fillText('TEL. 3794 62-4903',w*.05,h*.75);
+      g.font=`bold ${Math.round(h*.06)}px Arial,sans-serif`; g.fillText('Corrientes / Chaco / Formosa / Misiones / Santa Fé',w*.05,h*.88); });
+  const plotFront=()=>pmat('front',512,128,(g,w,h)=>{ g.fillStyle=AZ; g.fillRect(0,h*.45,w,h*.55); g.fillStyle=RJ; g.fillRect(0,h*.2,w*.24,h*.25); g.fillRect(w*.76,h*.2,w*.24,h*.25);
+      g.fillStyle='#16171a'; g.beginPath(); g.moveTo(w*.22,0); g.lineTo(w*.78,0); g.lineTo(w*.72,h*.8); g.lineTo(w*.28,h*.8); g.closePath(); g.fill();
+      g.fillStyle='#2a2c30'; for(let i=1;i<6;i++) g.fillRect(w*.27,h*i*.13,w*.46,h*.03); });
+  // camiones: costado de la cabina (puerta, 2 × 1,2 m desde el piso de la cabina) y el logo arriba del parabrisas
+  function plotCab(fl){ return pmat('cab'+fl,1024,614,(g,w,h)=>{ const X=f=>fl?f*w:(1-f)*w;   // f: 0 = frente, 1 = atrás
+      g.fillStyle=AZ; g.fillRect(0,h*.66,w,h*.34); g.fillStyle=RJ; g.fillRect(0,h*.6,w,h*.06);
+      adaLogo(g,X(.42),h*.28,h*.3,AZ,true,false);
+      g.fillStyle='#fff'; g.textBaseline='middle'; g.textAlign='center'; g.font=`bold ${Math.round(h*.085)}px Arial,sans-serif`; g.fillText('TEL. 3794 62-4903',X(.42),h*.75);
+      g.font=`bold ${Math.round(h*.06)}px Arial,sans-serif`; g.fillText('Corrientes / Chaco / Formosa / Misiones / Santa Fé',X(.45),h*.88);
+      const d=fl?1:-1; for(const [f,y,c] of [[.8,.1,AZ],[.86,.2,RJ],[.92,.08,RJ],[.95,.3,AZ],[.82,.4,RJ]]) chev(g,X(f),h*y,h*.07,c,d); }); }
+  const plotRoof=()=>pmat('roof',512,200,(g,w,h)=>{ adaLogo(g,w/2,h*.4,h*.55,AZ,true,false); });
+  // calcos de la cabina europea en un grupo (adelante = +z, frente en zF)
+  function cabDecals(G,zF,W){ for(const sd of [-1,1]){ const m=new THREE.Mesh(new THREE.PlaneGeometry(2.0,1.2),plotCab(sd>0)); m.position.set(sd*(W/2+.012),1.75,zF-1.25); m.rotation.y=sd*Math.PI/2; G.add(m); }
+    { const m=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.74),plotRoof()); m.position.set(0,3.52,zF-.36); m.rotation.x=-.22; G.add(m); } return G; }
+
   // ================= tractor 4x2 (chasis, tanques, quinta rueda, ejes) =================
   function tractor(K,o){ const zF=o.zF, K5=o.k5, blk=M(0x151618), dk=M(0x2c2f33), alu=M(0xc4c8cc), red=LB(0xd0241c), amb=LB(0xffa22a);
     cab(K,{zF,col:o.col,W:2.48});
@@ -142,16 +193,16 @@
   const VSEMI={k:'semiada',c5:1,n:'Semi de ADA',W:2.55,wr:.53,wz:[],v:[10,14]};
   VTYPES.push(VSEMI); const I_SEMI=VTYPES.length-1;
   function buildSemiADA(ci){ const g=new THREE.Group(), tr=new THREE.Group(), keep=[];
-    tractor(Kit(toGroup(g)),{zF:ZF,k5:K5,col:0x1f4fa8});
+    tractor(Kit(toGroup(g)),{zF:ZF,k5:K5,col:0xf2f3f1});
     trailer(Kit(toGroup(tr)),keep); keep.forEach(m=>tr.add(m)); tr.position.z=K5; g.add(tr);
     // logo de ADA en las puertas
-    const dk=[]; if(window.adaTex) for(const sd of [-1,1]){ const m=new THREE.Mesh(new THREE.PlaneGeometry(.95,.475),window.adaTex()); m.position.set(sd*1.262,1.72,ZF-.8); m.rotation.y=sd*Math.PI/2; g.add(m); dk.push(m); }
+    const dg=cabDecals(new THREE.Group(),ZF,2.48); g.add(dg); const dk=[dg];
     const ud={riders:[],V:VSEMI,len:ZF-(K5+TR),trailer:tr,ada:1};
     const r=rider(g,1.55,ZF-1.15,.62); r.g.position.x=-.55; ud.riders.push(r);
     g.userData=ud; bakeVehicle(g,new Set([tr,...dk,r.g])); const bodyT=ud.m;
     tr.userData={}; bakeVehicle(tr,new Set(keep)); ud.mats=[bodyT,tr.userData.m]; ud.m=bodyT;
     // la ventana de la puerta (para abandonar el vehículo): igual que los demás
-    const door=new THREE.Mesh(new THREE.BoxGeometry(.06,.9,1.0),M(0x1f4fa8)); door.position.set(1.26,1.75,ZF-.82); door.visible=false; g.add(door); ud.door=door; ud.mats.push(door.material);
+    const door=new THREE.Mesh(new THREE.BoxGeometry(.06,.9,1.0),M(0xf2f3f1)); door.position.set(1.26,1.75,ZF-.82); door.visible=false; g.add(door); ud.door=door; ud.mats.push(door.material);
     g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); return g; }
   const _cm=carMesh;
   carMesh=function(ci){ const V=VTYPES[ci>>4]; if(V&&V.c5) return buildSemiADA(ci); return _cm.apply(this,arguments); };
@@ -379,6 +430,6 @@
   let hooked=false;
   function hookObra(){ if(hooked||typeof frame!=='function') return; hooked=true; const _f=frame; frame=function(dt){ const r=_f.apply(this,arguments); try{ obraTick(dt); }catch(e){} return r; }; }
 
-  window.rutaADA={cab,Kit,M,trailer,tractor,grader,roller,excavator,loader,buildSemiADA,lonaMat,I_SEMI};
+  window.rutaADA={cab,cabDecals,plotStrada,plotHood,plotTail,plotFront,adaLogo,Kit,M,trailer,tractor,grader,roller,excavator,loader,buildSemiADA,lonaMat,I_SEMI};
   window.osmObraRuta=osmObraRuta;
 })();

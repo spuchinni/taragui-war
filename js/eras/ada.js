@@ -239,23 +239,37 @@
     const driver=(b,x,y,z,shirt,pants)=>{ b.box(.42,.55,.36,x,y+.3,z,mat('adaCam'+shirt.toString(16),shirt)); b.box(.4,.18,.5,x+.2,y,z,mat('adaPan'+pants.toString(16),pants));
       { const g=new THREE.SphereGeometry(.12,10,8); g.translate(x+.02,y+.72,z); b.add(g,mat('adaPiel',0xb98a64)); } { const g=new THREE.SphereGeometry(.125,10,6,0,Math.PI*2,0,Math.PI/2); g.translate(x,y+.76,z); b.add(g,mat('adaPelo',0x1d1a18)); }
       for(const dz of [-.2,.2]) b.box(.4,.1,.1,x+.25,y+.38,z+dz,mat('adaCam'+shirt.toString(16),shirt)); };
-    const plotT=tex(512,128,(x,w,h)=>{ x.fillStyle='#f4f5f6'; x.fillRect(0,0,w,h);
-      x.fillStyle='#d23a2a'; x.beginPath(); x.moveTo(0,h*.6); x.lineTo(w,h*.46); x.lineTo(w,h*.54); x.lineTo(0,h*.68); x.fill();
-      x.fillStyle='#1f3fa8'; x.beginPath(); x.moveTo(0,h*.68); x.lineTo(w,h*.54); x.lineTo(w,h); x.lineTo(0,h); x.fill();
-      x.fillStyle='#1f3fa8'; x.font='bold 34px Arial,sans-serif'; x.fillText('ADA',w*.6,h*.33); x.font='bold 13px Arial,sans-serif'; x.fillText('TEL. 3794 62-4903',w*.6,h*.46);
-      x.fillStyle='#ffffff'; x.font='bold 12px Arial,sans-serif'; x.fillText('Corrientes / Chaco · Formosa / Misiones · Santa Fe',w*.5,h*.86); x.fillText('www.adalogistica.com',w*.06,h*.88); });
-    const plotM=new THREE.MeshLambertMaterial({map:plotT,polygonOffset:true,polygonOffsetFactor:-2});
-    const strada=mover((b,g)=>{ const wm=mat('adaStrada',0xf2f3f4);
-      const sh=new THREE.Shape(); [[2.24,.33],[2.26,.76],[1.3,.97],[-2.2,1.0],[-2.24,.33]].forEach(([px,py],i)=>i?sh.lineTo(px,py):sh.moveTo(px,py)); sh.closePath();
+    // Fiat Strada doble cabina de ADA (10/12/2026, 6 fotos de Sebastián): blanca, cubre caja negro, barra antivuelco y barras de techo negras, espejos blancos,
+    // guardabarros y zócalos negros, llantas de aleación; ploteo de ADA (rutaADA.plotStrada/plotHood/plotTail/plotFront de ruta-ada.js). Sin marcas del fabricante.
+    const strada=mover((b,g)=>{ const wm=mat('adaStrada',0xf2f3f4), gry=mat('adaStrGr',0x9ea3a8);
+      const sh=new THREE.Shape(); [[2.24,.36],[2.27,.62],[2.22,.76],[1.3,.97],[-2.2,1.0],[-2.25,.92],[-2.25,.36]].forEach(([px,py],i)=>i?sh.lineTo(px,py):sh.moveTo(px,py)); sh.closePath();
       { const e=new THREE.ExtrudeGeometry(sh,{depth:1.73,bevelEnabled:false}); e.translate(0,0,-.865); b.add(e,wm); }
-      const gh=new THREE.Shape(); [[1.25,.97],[.45,1.5],[-.62,1.52],[-.72,.98]].forEach(([px,py],i)=>i?gh.lineTo(px,py):gh.moveTo(px,py)); gh.closePath();
+      const gh=new THREE.Shape(); [[1.25,.97],[.5,1.48],[-.6,1.5],[-.72,.98]].forEach(([px,py],i)=>i?gh.lineTo(px,py):gh.moveTo(px,py)); gh.closePath();
       { const e=new THREE.ExtrudeGeometry(gh,{depth:1.58,bevelEnabled:false}); e.translate(0,0,-.79); b.add(e,glass); }
-      b.box(1.1,.07,1.6,-.08,1.535,0,wm); b.box(.08,.55,1.6,-.7,1.25,0,wm);
-      b.box(1.45,.03,1.5,-1.45,1.005,0,blk); b.box(4.5,.14,1.76,0,.4,0,blk); b.box(.06,.25,1.1,2.25,.58,0,blk);
-      for(const z of [-.6,.6]){ b.box(.05,.1,.32,2.26,.74,z,mat('adaFaro',0xf2f0e0)); b.box(.05,.22,.1,-2.24,.78,z,mat('adaFaroR',0x9a1a14)); }
-      wheels(b,[[-1.35,-.82],[1.35,-.82],[-1.35,.82],[1.35,.82]],.34,.24);
+      b.box(1.12,.07,1.6,-.06,1.515,0,wm); b.box(.08,.55,1.6,-.68,1.23,0,wm);                       // techo y luneta
+      for(const sd of [-1,1]){ b.box(.06,.5,.02,.24,1.22,sd*.795,blk); b.box(1.0,.04,.05,-.08,1.56,sd*.62,blk);   // parante B y barras de techo
+        b.box(.06,.04,.05,.38,1.55,sd*.62,blk); b.box(.06,.04,.05,-.55,1.55,sd*.62,blk);
+        b.box(.18,.12,.08,1.15,1.08,sd*.93,wm); b.box(.08,.06,.08,1.2,1.02,sd*.88,blk);              // espejos blancos
+        for(const x of [.62,-.36]) b.box(.18,.04,.02,x,.82,sd*.872,gry);                              // manijas
+        b.box(3.0,.1,.03,0,.42,sd*.873,blk); }                                                        // zócalo negro
+      // guardabarros negros en arco y paragolpes
+      for(const x of [-1.35,1.35]) for(const sd of [-1,1]){ const ag=new THREE.CylinderGeometry(.44,.44,.1,16,1,true,-Math.PI/2*1.1,Math.PI*1.1); ag.rotateX(Math.PI/2); ag.translate(x,.34,sd*.87); b.add(ag,blk); }
+      b.box(.22,.22,1.8,2.2,.42,0,blk); b.box(.22,.2,1.8,-2.27,.44,0,blk); b.box(.1,.05,1.5,-2.33,.53,0,blk);
+      b.box(1.45,.04,1.6,-1.45,1.02,0,blk);                                                          // cubre caja
+      { const cg=new THREE.CylinderGeometry(.06,.06,1.6,10); cg.rotateX(Math.PI/2); cg.translate(-2.17,1.02,0); b.add(cg,blk); }
+      for(const sd of [-1,1]){ b.box(.06,.42,.06,-.82,1.2,sd*.74,blk); }                              // barra antivuelco
+      b.box(.06,.06,1.54,-.82,1.4,0,blk); b.box(.06,.06,1.54,-.82,1.18,0,blk);
+      b.cyl(.012,.008,.4,-.02,1.75,0,blk,5);                                                          // antena
+      for(const z of [-.62,.62]){ b.box(.05,.1,.34,2.24,.7,z,mat('adaFaro',0xf2f0e0)); b.box(.05,.24,.12,-2.26,.8,z,mat('adaFaroR',0x9a1a14)); }
+      // ruedas con llanta de aleación
+      for(const [x,z] of [[-1.35,-.8],[1.35,-.8],[-1.35,.8],[1.35,.8]]){ b.cyl(.34,.34,.23,x,.34,z,rubber,16,Math.PI/2); b.cyl(.22,.22,.24,x,.34,z,mat('adaAlu',0xb6babd),14,Math.PI/2);
+        for(let k=0;k<5;k++){ const a=k/5*Math.PI*2, sg=new THREE.BoxGeometry(.05,.17,.02); sg.rotateZ(a); sg.translate(x+Math.cos(a+Math.PI/2)*.1,.34+Math.sin(a+Math.PI/2)*.1,z+Math.sign(z)*.122); b.add(sg,mat('adaAluD',0x6f7377)); } }
       { const db=Bag(), dg=new THREE.Group(); driver(db,.05,.72,-.38,0x1b2a44,0x1a1a1c); db.meshes(dg); g.add(dg); g.userData.drv=dg; }
-      for(const sd of [-1,1]){ const m=new THREE.Mesh(new THREE.PlaneGeometry(4.45,.62),plotM); m.position.set(0,.68,sd*.868); if(sd<0) m.rotation.y=Math.PI; g.add(m); } });
+      const RA=window.rutaADA; if(RA){
+        for(const sd of [-1,1]){ const m=new THREE.Mesh(new THREE.PlaneGeometry(4.5,.67),RA.plotStrada(sd<0)); m.position.set(.01,.665,sd*.869); if(sd<0) m.rotation.y=Math.PI; g.add(m); }
+        { const pg=new THREE.PlaneGeometry(1.5,.88); pg.rotateX(-Math.PI/2); pg.rotateY(Math.PI/2); pg.rotateZ(-.214); const m=new THREE.Mesh(pg,RA.plotHood()); m.position.set(1.77,.878,0); g.add(m); }
+        { const pg=new THREE.PlaneGeometry(1.12,.58); pg.rotateY(-Math.PI/2); const m=new THREE.Mesh(pg,RA.plotTail()); m.position.set(-2.256,.75,0); g.add(m); }
+        { const pg=new THREE.PlaneGeometry(1.74,.3); pg.rotateY(Math.PI/2); const m=new THREE.Mesh(pg,RA.plotFront()); m.position.set(2.275,.5,0); g.add(m); } } });
     // autoelevador (10/12/2026, pedido de Sebastián: "este es el más parecido al que tenemos"): copia del "Forklift Truck Red" de luxe3dworld
     // (Sketchfab), hecho por código. Uno grande a gas (~3,5 t): cuerpo rojo, contrapeso alto con la boca oscura atrás y las luces, capó gris oscuro bajo el
     // asiento negro, garrafa plateada acostada sobre un soporte amarillo, techo protector negro de marco grueso con listones, guardabarros rojos sobre las
@@ -337,7 +351,7 @@
       const tyre=(x,z,dual)=>{ for(const dz of dual?[-.17,.17]:[0]){ const zz=z+dz*Math.sign(z); b.cyl(.52,.52,.3,x,.52,zz,rubber,16,Math.PI/2); b.cyl(.3,.3,.31,x,.52,zz,dg,12,Math.PI/2); }
         b.cyl(.12,.12,.34,x,.52,z+(dual?.17:0)*Math.sign(z)+.02*Math.sign(z),chrome,8,Math.PI/2); };
       // --- cabina: la europea de techo alto del semi de la Ruta 12 (ruta-ada.js; 10/12/2026, pedido de Sebastián: "mejorá el camión del predio con este modelo"), en azul ADA ---
-      if(window.rutaADA){ const RK=window.rutaADA.Kit((g,m)=>b.add(g,m),new THREE.Matrix4().makeRotationY(Math.PI/2)); window.rutaADA.cab(RK,{zF:0,col:0x1f4fa8,W:2.48}); }
+      if(window.rutaADA){ const RK=window.rutaADA.Kit((g,m)=>b.add(g,m),new THREE.Matrix4().makeRotationY(Math.PI/2)); window.rutaADA.cab(RK,{zF:0,col:0xf2f3f1,W:2.48}); }
       // --- chasis: largueros, tanque, caja de baterías y ejes ---
       for(const sd of [-1,1]) b.box(10.4,.28,.12,-5.25,.95,sd*.45,blk2);
       b.cyl(.32,.32,1.3,-3.2,.85,-1.0,mat('ctTank',0xbfc3c6),16,0,Math.PI/2); b.box(.7,.5,.5,-3.2,.85,1.0,blk2);
@@ -377,7 +391,7 @@
       { const db=Bag(), dgp=new THREE.Group(); driver(db,-.85,1.75,-.55,0x5a6b82,0x2a2a2c); db.meshes(dgp); TRK.drv=dgp; } });
     truckG.add(TRK.drv);
     // logo de ADA en las puertas
-    if(window.adaTex) for(const sd of [-1,1]){ const m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.45),window.adaTex()); m.position.set(-.8,1.72,sd*1.262); if(sd<0) m.rotation.y=Math.PI; truckG.add(m); }
+    if(window.rutaADA){ const dg=new THREE.Group(); dg.rotation.y=Math.PI/2; window.rutaADA.cabDecals(dg,0,2.48); truckG.add(dg); }   // ploteo de ADA en la cabina (blanca)
     // --- pallets cargados (cajas y bolsas con film): 7 pilas de 2 frente al portón; el autoelevador los lleva uno por uno al acoplado ---
     const SLX=k=>-4.25+k*1.13, SUPZ=fz+2.2;
     const cajaT=tex(128,128,(x,w,h)=>{ x.fillStyle='#b58a58'; x.fillRect(0,0,w,h); x.strokeStyle='rgba(70,45,20,.6)'; x.lineWidth=2; for(let i=0;i<=w;i+=42){ x.beginPath(); x.moveTo(i,0); x.lineTo(i,h); x.stroke(); } for(let j=0;j<=h;j+=32){ x.beginPath(); x.moveTo(0,j); x.lineTo(w,j); x.stroke(); }
