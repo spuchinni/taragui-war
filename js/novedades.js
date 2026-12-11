@@ -6,6 +6,9 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-11b',fecha:'11/12/2026',
+     es:['🎄 <b>Navidad en el garaje</b> (hasta el 6 de enero): de regalo, el árbol con luces, la guirnalda del galpón y los regalos. Con desafíos se ganan el muñeco de nieve, el hombre de jengibre, el duende, los bastones de caramelo, el reno, el trencito que da vueltas alrededor del árbol, el trineo y Papá Noel con su bolsa. Mirá tu avance en el botón «🎄 Navidad» del garaje; lo que ganes queda para las próximas fiestas.'],
+     en:['🎄 <b>Christmas in the garage</b> (until January 6): the lit tree, the hangar string lights and the presents are a gift. Challenges unlock the snowman, the gingerbread man, the elf, the candy canes, the reindeer, the toy train circling the tree, the sleigh and Santa with his sack. Check your progress with the «🎄 Christmas» button in the garage; whatever you earn stays for next year.']},
     {id:'2026-12-11a',fecha:'11/12/2026',
      es:['🛣 <b>Calles de verdad en los mapas de Corrientes</b>: asfalto con bacheo y grietas, cordón y vereda de hormigón en los barrios (cortados en las esquinas) y calles parejas, sin ondas ni escalones en los cruces.',
          '🇦🇷 <b>Ruta Nacional 12</b>: dos carriles de 3,65 m con banquinas pavimentadas, líneas de borde blancas, doble línea amarilla, banquina de tierra, delineadores y carteles (RN 12, máxima 80 y aeropuerto).',
