@@ -152,11 +152,20 @@ function buildOSM(key){
   const dW=hasW?dist(1):null, dL=hasW?dist(0):null;
   // calles talladas en el relieve: el ancho de la calle queda a la altura de su eje (en la montaña, caminos de cornisa transitables)
   const BH=new Float32Array(nx*nz); for(let j=0;j<nz;j++) for(let i=0;i<nx;i++) BH[j*nx+i]=baseH(-EX+i*RG,-EZ+j*RG);
-  if(C.aplanar!==0) for(const r of D.calles){ if(r[2]&3||[11,12,13,14,16].includes(r[0])) continue; const w=r[1]/10, m=w/2+(C.talud||5); for(let q=5;q<r.length-2;q+=2){
-      const ae=r[q]/10, an=r[q+1]/10, be=r[q+2]/10, bn=r[q+3]/10, ha=baseH(ae,an), hb=baseH(be,bn), dx=be-ae, dn=bn-an, l=dx*dx+dn*dn; if(!l) continue;
-      const i0=Math.max(0,Math.floor((Math.min(ae,be)-m+EX)/RG)), i1=Math.min(nx-1,Math.ceil((Math.max(ae,be)+m+EX)/RG)), j0=Math.max(0,Math.floor((Math.min(an,bn)-m+EZ)/RG)), j1=Math.min(nz-1,Math.ceil((Math.max(an,bn)+m+EZ)/RG));
-      for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ const e=-EX+i*RG, n=-EZ+j*RG; let t=((e-ae)*dx+(n-an)*dn)/l; t=t<0?0:t>1?1:t; const d=Math.hypot(e-ae-dx*t,n-an-dn*t); if(d>=m) continue;
-        const hc=ha+(hb-ha)*t, f=d<w/2+1?1:1-(d-w/2-1)/(m-w/2-1), k=j*nx+i; BH[k]=BH[k]+(hc-BH[k])*f; } } }
+  // (11/12/2026, pedido de Sebastián: "las calles normalmente parejas, en nuestros mapas no son parejas"): el perfil de cada calle se
+  // muestrea cada 3 m y se suaviza a lo largo (±20 m; la Ruta 12 y las avenidas ±45 m) antes de tallarlo: antes cada tramo de OSM
+  // seguía el relieve punta a punta y las calles quedaban onduladas, con escalones donde se cruzaban. Primero las calles chicas y al
+  // final las grandes, así en los cruces manda la principal.
+  if(C.aplanar!==0){ const ord=D.calles.filter(r=>!(r[2]&3)&&![11,12,13,14,16].includes(r[0])).sort((a,b)=>b[0]-a[0]);
+    for(const r of ord){ const w=r[1]/10, big=r[0]<=2, m=w/2+(big?Math.max(8,C.talud||5):(C.talud||5)), S=[];
+      for(let q=5;q<r.length-2;q+=2){ const ae=r[q]/10, an=r[q+1]/10, be=r[q+2]/10, bn=r[q+3]/10, L=Math.hypot(be-ae,bn-an), n=Math.max(1,Math.ceil(L/3));
+        for(let k=(q===5?0:1);k<=n;k++){ const t=k/n, e=ae+(be-ae)*t, nn=an+(bn-an)*t; S.push([e,nn,baseH(e,nn)]); } }
+      if(S.length<2) continue; const rad=Math.max(1,Math.round((big?45:20)/3));
+      for(let pass=0;pass<2;pass++){ const H=S.map(p=>p[2]); for(let k=0;k<S.length;k++){ let a=0,c=0; for(let d=-rad;d<=rad;d++){ const q=k+d; if(q<0||q>=S.length) continue; a+=H[q]; c++; } S[k][2]=a/c; } }
+      for(let q=0;q<S.length-1;q++){ const [ae,an,ha]=S[q], [be,bn,hb]=S[q+1], dx=be-ae, dn=bn-an, l=dx*dx+dn*dn; if(!l) continue;
+        const i0=Math.max(0,Math.floor((Math.min(ae,be)-m+EX)/RG)), i1=Math.min(nx-1,Math.ceil((Math.max(ae,be)+m+EX)/RG)), j0=Math.max(0,Math.floor((Math.min(an,bn)-m+EZ)/RG)), j1=Math.min(nz-1,Math.ceil((Math.max(an,bn)+m+EZ)/RG));
+        for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ const e=-EX+i*RG, n=-EZ+j*RG; let t=((e-ae)*dx+(n-an)*dn)/l; t=t<0?0:t>1?1:t; const d=Math.hypot(e-ae-dx*t,n-an-dn*t); if(d>=m) continue;
+          const hc=ha+(hb-ha)*t, f=d<w/2+1.5?1:1-(d-w/2-1.5)/(m-w/2-1.5), k=j*nx+i; BH[k]=BH[k]+(hc-BH[k])*(f*f*(3-2*f)); } } } }
   for(let j=0;j<nz;j++) for(let i=0;i<nx;i++){ const k=j*nx+i, e=-EX+i*RG, n=-EZ+j*RG; let h=BH[k];
     if(hasW){ if(WM[k]) h=-Math.min(C.depth||5,.7+dW[k]*.09); else h=Math.max(h,.45+Math.min(dL[k],25)*.03); }
     HG[k]=h; }
@@ -254,6 +263,7 @@ function buildOSM(key){
     worldGroup.add(terr); worldGroup.add(lo); const S=g.boundingSphere; cullAdd(terr,S.center.x,S.center.y,S.center.z,S.radius,0,{m:lo,d:150}); }
   if(hasW){ waterMesh=new THREE.Mesh(new THREE.PlaneGeometry(EX*2+2400,EZ*2+2400),new THREE.MeshLambertMaterial({color:C.waterHex||0x4a5a50,transparent:true,opacity:.88}));
     waterMesh.rotation.x=-Math.PI/2; waterMesh.position.y=W.water; worldGroup.add(waterMesh); }
+  if(typeof osmCalzadas==='function') try{ osmCalzadas({roads,hg,roadAt,kindAt,C,key,inPlay,EX,EZ}); }catch(e){ console.warn('calzadas',e); }   // calzadas.js: asfalto, cordones, líneas y la Ruta 12
   W.mmCanvas=(()=>{ const m=document.createElement('canvas'); m.width=m.height=512; m.getContext('2d').drawImage(cv,0,0,512,512); return m; })(); W.mmEX=EX; W.mmEZ=EZ;
   // ---- puentes: tablero, barandas y pilas ----
   if(decks.length){ const dg=[], rg=[], m4=new THREE.Matrix4(), q=new THREE.Quaternion(), up=new THREE.Vector3(0,1,0), piers=[];

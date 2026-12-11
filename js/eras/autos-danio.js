@@ -112,7 +112,7 @@
   function dent(C,lx,ly,lz,dx,dz,depth,rad){ const D=prep(C); if(!D.body) return; const P=D.body.geometry.attributes.position, CA=D.body.geometry.attributes.color;
     for(let i=0;i<P.count;i++){ const x=P.getX(i), y=P.getY(i), z=P.getZ(i), d=Math.hypot(x-lx,(y-ly)*.8,z-lz); if(d>rad) continue;
       const k=(1-d/rad)**2*depth*(.7+.6*vn(x*7,y*7,z*7)); P.setXYZ(i,x+dx*k,y-k*.15,z+dz*k);
-      if(CA&&k>.03){ const s=.85; CA.setXYZ(i,CA.getX(i)*s,CA.getY(i)*s,CA.getZ(i)*s); } }
+      if(CA&&k>.03&&D.c0){ const j=i*3, s=.86; CA.setXYZ(i,Math.min(CA.getX(i),D.c0[j]*s),Math.min(CA.getY(i),D.c0[j+1]*s),Math.min(CA.getZ(i),D.c0[j+2]*s)); } }   // oscurece una sola vez (antes ×0,85 cada cuadro de empuje: quedaba negro)
     commit(D,true); }
   // aplastado progresivo bajo el tanque t (devuelve true si cambió algo)
   function crushStep(C,t){ const D=prep(C); if(!D.body) return false; const M=t.T&&t.T.m||{}, L=M.L||6.5, Wt=M.W||3.2, trw=(M.w2&&M.w2.trW)||Math.min(.62,Wt*.17), tx=Wt/2-trw/2;
@@ -129,7 +129,7 @@
         if(isBody&&D.y0[i]>D.ymin+D.H*.62&&Math.abs(x)>D.W/2-.28&&h3(Math.round(x*3),Math.round(z*2.5),7)>.8){ ny+=Math.min(c,.6)*.32; nx+=sx*c*.22; }   // chapa levantada
         P.setXYZ(i,nx,ny,nz); ch++;
         if(CA&&D.cBase){ const k=clamp1((D.y0[i]-ny)*.8), B=D.cBase, j=i*3; if(h3(Math.round(x*9),Math.round(y*9),Math.round(z*9))>.9){ const m=.35*k; CA.setXYZ(i,B[j]+(.62-B[j])*m,B[j+1]+(.62-B[j+1])*m,B[j+2]+(.6-B[j+2])*m); }
-          else { const sc=1-.32*k; CA.setXYZ(i,B[j]*sc,B[j+1]*sc,B[j+2]*sc); } } } };
+          else { const sc=1-.14*k; CA.setXYZ(i,B[j]*sc,B[j+1]*sc,B[j+2]*sc); } } } };
     apply(D.body.geometry,true); if(D.glass) apply(D.glass.geometry,false);
     // lo que no es carrocería ni vidrio (patentes, luces con textura, cartel del taxi): si queda debajo del tanque, se aplasta contra el piso
     if(!D.extra){ D.extra=[]; const skip=new Set([D.body,D.glass,D.holes,D.rims]); C.g.traverse(o=>{ if(o.isMesh&&!skip.has(o)) D.extra.push(o); }); }
@@ -156,7 +156,7 @@
     commit(D,false); }
 
   // ---------- pintura quemada (de las referencias) ----------
-  const cR1=new THREE.Color(0x6e3418), cR2=new THREE.Color(0xa9622c), cAsh=new THREE.Color(0xb8b1a6), cSoot=new THREE.Color(0x151210), cUnder=new THREE.Color(0x17130f), cRim=new THREE.Color(0x4a4744), tc=new THREE.Color(), oc=new THREE.Color();
+  const cR1=new THREE.Color(0x2e2520), cR2=new THREE.Color(0x5e3c26), cAsh=new THREE.Color(0x8f8a82), cSoot=new THREE.Color(0x141210), cUnder=new THREE.Color(0x17130f), cRim=new THREE.Color(0x4a4744), tc=new THREE.Color(), oc=new THREE.Color();
   function burntColors(D,seed){ if(!D.body||!D.c0) return null; const P=D.body.geometry.attributes.position, N=D.body.geometry.attributes.normal, out=new Float32Array(D.c0.length), wr=D.wr||.32;
     const tireSet=new Set(); for(let j=0;j<D.tires.length;j+=2) tireSet.add(D.tires[j]);
     for(let i=0;i<P.count;i++){ const x=P.getX(i), y=P.getY(i), z=P.getZ(i), t=(D.y0[i]-D.ymin)/D.H, ny=N?N.getY(i):0;
@@ -169,7 +169,7 @@
         if(ny>.55||t>.72) tc.lerp(cAsh,clamp1((r2-.38)*2.6)*.85);                                             // ceniza en techo, capot y baúl
         let wh=9; for(const w of (D.wz||[])) wh=Math.min(wh,Math.hypot(z-w,y-wr)); if(wh<wr*1.7) tc.lerp(cSoot,clamp1((wr*1.7-wh)/(wr*.8))*.85);   // pasaruedas
         if(t>.5&&t<.7) tc.lerp(cSoot,.45*clamp1(1-r2*1.4));                                                   // marcos de las ventanas
-        if(t>.2&&t<.45&&r>.62) tc.lerp(oc.multiplyScalar(.6),.75);                                           // restos de pintura abajo
+        if(t>.18&&t<.5&&r>.5) tc.lerp(oc.multiplyScalar(.55),.8);                                            // restos de pintura abajo
         tc.multiplyScalar(.82+.36*r3); }
       out[i*3]=tc.r; out[i*3+1]=tc.g; out[i*3+2]=tc.b; }
     return out; }
@@ -195,9 +195,9 @@
       if(R0()<dt*4*I) puff(world(C,0,1.6,0),0x1b1917,rand(3,4.5)*(.6+I*.5),rand(4,6),3.2,.55); }
     if(age>=62&&age<150&&near&&R0()<dt*2*(1-(age-62)/88)) puff(world(C,0,1.0,0),0x3a3632,rand(2,3),5,1.8,.35);
     // resplandor en la chapa
-    if(D.body&&D.body.material&&D.body.material.emissive){ const e=I*(.55+.45*Math.sin(now*17+C.id)*Math.sin(now*6.3)); D.body.material.emissive.setRGB(.28*e,.11*e,.02*e); }
+    if(D.body&&D.body.material&&D.body.material.emissive){ const e=I*(.55+.45*Math.sin(now*17+C.id)*Math.sin(now*6.3)); D.body.material.emissive.setRGB(.11*e,.045*e,.01*e); }
     // pintura que se quema de a poco
-    if(D.burnC&&D.c0){ const k=clamp1((age-1.5)/22); if(k-F.lastC>.04||(k>=1&&F.lastC<1)){ F.lastC=k; const CA=D.body.geometry.attributes.color, A=CA.array, cur=D.cNow||D.c0;
+    if(D.burnC&&D.c0){ const k=clamp1((age-4)/40); if(k-F.lastC>.04||(k>=1&&F.lastC<1)){ F.lastC=k; const CA=D.body.geometry.attributes.color, A=CA.array, cur=D.cNow||D.c0;
         for(let i=0;i<A.length;i++) A[i]=cur[i]+(D.burnC[i]-cur[i])*k; CA.needsUpdate=true; } }
     if(age>3&&D.glass&&D.glassSt!=='gone'){ D.glass.material=goneMat; D.glassSt='gone'; }
     // cubiertas quemadas: queda en las llantas
@@ -211,11 +211,11 @@
   function wreckFx(C,cause){ const u=C.g.userData, D=prep(C), R=hashR(C.id+13); (u.riders||[]).forEach(r=>r.g.visible=false); C.burn=0;
     if(cause==='crush'){ glassBreak(C,'crush'); if(R()<.06) ignite(C,'eng',4+R()*6); }
     else if(cause==='mg'){ const w=[(R()*(D.wz||[0,1]).length)|0]; if(R()<.4) w.push((w[0]+1)%(D.wz||[0,1]).length); tireShrink(D,.55,w);
-      C._tilt={rx:(w.includes(0)?.035:-.035),rz:(R()<.5?.03:-.03)}; C._sink=.05; if(R()<.45) ignite(C,'eng',2+R()*6); }
+      C._tilt={rx:(w.includes(0)?.035:-.035),rz:(R()<.5?.03:-.03)}; C._sink=.05; glassBreak(C,'mg'); if(R()<.2) ignite(C,'eng',4+R()*8); }
     else if(cause==='ap'){ glassBreak(C,'ap'); const b=C._blast; if(b){ const dir=_w.set(C.x-b.x,0,C.z-b.z).normalize().clone(); hole(C,_v.set(b.x,C.g.position.y+.75,b.z).clone(),dir,true);
         const [lx,lz]=local(C,b.x,b.z), l=Math.hypot(lx,lz)||1; dent(C,lx/l*D.W*.5,.75,lz/l*D.L*.4,-lx/l,-lz/l,.12,.55); }
       // cañonazo perforante (pedido de Sebastián, 09/12/2026: con alto calibre tienen que volar por los aires o explotar)
-      if(R()<.55){ fuelBoom(C,D,R,.15); launch(C,D,R,5+R()*3); } else { launch(C,D,R,3.5+R()*2.5); ignite(C,'eng',.8+R()*1.5); } }
+      const q=R(); if(q<.3){ fuelBoom(C,D,R,.15); launch(C,D,R,5+R()*3); } else if(q<.6){ launch(C,D,R,3+R()*2.5); ignite(C,'eng',1.5+R()*3); } else { C._rock={t:0,a:.12}; if(R()<.5) launch(C,D,R,2.5+R()*2); } }
     else { glassBreak(C,'he'); blastDeform(C,C._blast&&C._blast.x,C._blast&&C._blast.z); const p=world(C,0,1,0), mat=matOf(u._col!=null?u._col:0x777777);
       debris(p,10,mat,6,.6); for(let i=0;i<5;i++) puff(p.clone().add(_v.set(rand(-1.2,1.2),rand(0,1),rand(-1.2,1.2))),R()<.5?0xff7a1a:0xffb03a,rand(2.2,3.6),.6,2.4,1,true);
       // explosivo: siempre explota (revienta el tanque de nafta en el acto) y casi siempre sale volando
@@ -223,13 +223,16 @@
   // revienta el tanque de nafta: bola de fuego enseguida (antes era el 30 % a los 10–18 s)
   function fuelBoom(C,D,R,delay){ ignite(C,'he',0); const F=D.fire; if(F){ F.boom=true; F.boomT=delay; } }
   // lo levanta la onda o el impacto: sube según vy, gira en el aire y cae volcado o de costado (también los estacionados, `local`)
-  function launch(C,D,R,vy){ if(C._pose) return; const h=D.H||1.45, w=D.W||1.8, side=R()<.5, b=C._blast, away=b?Math.atan2(C.x-b.x,C.z-b.z):R()*6.28, T=Math.max(.9,2*vy/9.8), d=(vy*.45)*(.7+R()*.6);
+  function launch(C,D,R,vy){ if(C._pose) return; if(vMass(C)>6){ C._rock={t:0,a:.1}; C._hop={t:0}; return; }   // a un colectivo o un camión la onda no lo da vuelta const h=D.H||1.45, w=D.W||1.8, side=R()<.5, b=C._blast, away=b?Math.atan2(C.x-b.x,C.z-b.z):R()*6.28, T=Math.max(.9,2*vy/9.8), d=(vy*.45)*(.7+R()*.6);
     C._pose=side?{dy:w*.48,rx:0,rz:1.5*(R()<.5?1:-1)}:{dy:h*.86,rx:(R()-.5)*.1,rz:Math.PI};
     C._jump={t:0,vy,T,dx:Math.sin(away)*d,dz:Math.cos(away)*d,sp:(R()-.5)*(vy>6?5:2.5)}; }
 
   // ---------- reemplazos del núcleo ----------
   const _vw=vWreckLook;
-  vWreckLook=function(C){ const u=C.g&&C.g.userData; if(!u||isCart(u.V)||C.id>=9e5) return _vw.apply(this,arguments);
+  vWreckLook=function(C){ const u=C.g&&C.g.userData;
+    // motos: se caen y conservan la pintura (antes quedaban negras/oxidadas al primer balazo); solo el explosivo las quema
+    if(u&&u.V&&u.V.two&&u.V.k!=='bike'&&C._cause!=='he'){ (u.riders||[]).forEach(r=>r.g.visible=false); C.lay=1; C.burn=0; debris(world(C,0,.6,0),4,shardMat,2,.3); return; }
+    if(!u||isCart(u.V)||C.id>=9e5) return _vw.apply(this,arguments);
     let cause=C._cause;
     if(!cause){ if(tanks.some(t=>!t.dead&&t.pos&&Math.hypot(t.pos.x-C.x,t.pos.z-C.z)<(t.R||3)+2.6)) cause='crush'; else if(C._seenLive) cause='he'; else return _vw.apply(this,arguments); }
     try{ wreckFx(C,cause); }catch(e){ console.warn('autos-danio',e); return _vw.apply(this,arguments); } };
@@ -238,10 +241,42 @@
   wreckCar=function(C,by,occupied){ const u=C.g&&C.g.userData; if(C.state===3||!u||isCart(u.V)) return _wc.apply(this,arguments);
     C.state=3; C.v=0; vWreckLook(C); if(occupied&&by&&by.crew&&!by.inf) award(by.crew,'Civil abatido',-50,-60); };
   // los tanques: primero empujan el auto (se corre y gira, abollado en el golpe) y después se le suben
+  // ---------- vehículos pesados: no se aplastan (11/12/2026, pedido de Sebastián: "hay vehículos que el tanque los traspasa; todo lo que
+  // tenga volumen se debe poder destruir, chocar o me tiene que detener en seco dependiendo de qué sea") ----------
+  // masa en toneladas: hasta ~3 t se empujan y se aplastan (autos, camionetas, combis); los medianos (camiones, colectivos) se empujan
+  // despacio si el tanque pesa mucho más y si no lo frenan; los pesados (semis cargados, cisternas) frenan en seco. El acoplado del semi
+  // de ADA es otra caja (antes el tanque lo atravesaba: solo contaba el tractor).
+  const VMASS={camion2:9,truck:9,miltruck:8,camion30:6,volcador:14,autobomba:14,recolector:14,colectivo:13,bus:13,bus30:9,tractor:4,semi:30,cisterna:32,semiada:30,jeep:2,van:2.4,combi:2.4,ambu:2.8,amb:2.8};
+  const vMass=C=>{ const V=C.g&&C.g.userData.V||{}; return VMASS[V.k]||((C.len||4.6)>6.5?10:1.4); };
+  const _tb=new THREE.Box3(), _tv=new THREE.Vector3(), _tq=new THREE.Quaternion(), _te=new THREE.Euler();
+  function boxesOf(C){ const u=C.g.userData, V=u.V||{}, out=[{cx:C.x,cz:C.z,c:Math.cos(C.h),s:Math.sin(C.h),hw:(V.W||2.4)/2,hd:(C.len||8)/2}];
+    if(u.trailer){ const tr=u.trailer; if(!tr.userData._lb){ const q=tr.quaternion.clone(), pp=tr.position.clone(), par=tr.parent; tr.parent=null; tr.position.set(0,0,0); tr.quaternion.identity(); tr.updateMatrixWorld(true);
+        _tb.setFromObject(tr); tr.userData._lb={cx:(_tb.min.x+_tb.max.x)/2,cz:(_tb.min.z+_tb.max.z)/2,hw:(_tb.max.x-_tb.min.x)/2,hd:(_tb.max.z-_tb.min.z)/2}; tr.parent=par; tr.position.copy(pp); tr.quaternion.copy(q); tr.updateMatrixWorld(true); }
+      const L=tr.userData._lb; tr.updateMatrixWorld(true); tr.getWorldQuaternion(_tq); _te.setFromQuaternion(_tq,'YXZ'); const h=_te.y; _tv.set(L.cx,0,L.cz).applyMatrix4(tr.matrixWorld);
+      out.push({cx:_tv.x,cz:_tv.z,c:Math.cos(h),s:Math.sin(h),hw:L.hw,hd:L.hd}); }
+    return out; }
+  function heavyHit(t,C,mv,mt,dt){ const p=t.pos, fx=Math.sin(t.heading), fz=Math.cos(t.heading), dir=Math.sign(t.speed)||0, cr=t.cr||1.6; let hit=false;
+    for(const B of boxesOf(C)){ if(Math.hypot(B.cx-p.x,B.cz-p.z)>B.hd+(t.co||2)+cr+1) continue;
+      for(const k of [1,-1]){ const cx=p.x+fx*(t.co||2)*k, cz=p.z+fz*(t.co||2)*k, push=obPush(cx,cz,cr,{ob:B}); if(!push) continue; hit=true;
+        const n=Math.hypot(push.x,push.z)||1, into=-(fx*push.x+fz*push.z)/n*dir, v=Math.abs(t.speed), ratio=mv/mt;
+        if(into>.2&&ratio<.45&&v>.8){                                     // el tanque pesa mucho más: lo corre despacio (y se abolla)
+          const sh=v*dt*(1-ratio*1.6)*into; C.x-=push.x/n*sh; C.z-=push.z/n*sh; C.h+=(R0()-.5)*sh*.08; C._shv=(C._shv||0)+sh; if(C.state<2) abandonCar(C);
+          p.x+=push.x*.5; p.z+=push.z*.5; t.speed*=1-Math.min(.6,ratio*dt*6);
+          if((C._dn||0)<.45){ const [lx,lz]=local(C,cx,cz), dl=Math.hypot(lx,lz)||1, D=prep(C); C._dn=(C._dn||0)+.02; dent(C,clamp(lx,-D.W/2,D.W/2),.9,clamp(lz,-D.L/2,D.L/2),-lx/dl,-lz/dl,.08,.9); }
+          if(C.state!==3&&C._shv>4){ C._cause='crush'; C._heavy=1; wreckCar(C,t,C.state<2); } }
+        else { p.x+=push.x; p.z+=push.z; if(into>0){ const hard=v>2.5&&!C._bump; t.speed*=hard?.15:1-Math.min(.95,into*dt*12);   // frena en seco
+            if(hard){ C._bump=now; if(C.state<2) abandonCar(C); const D=prep(C), [lx,lz]=local(C,cx,cz), dl=Math.hypot(lx,lz)||1; dent(C,clamp(lx,-D.W/2,D.W/2),1,clamp(lz,-D.L/2,D.L/2),-lx/dl,-lz/dl,Math.min(.25,v*.03),1.1);
+              glassBreak(C,'ap'); C._rock={t:0,a:Math.min(.08,v*.012)}; if(typeof sfx==='function') sfx('metal',world(C,0,1,0),.9,{rate:.4}); if(t.isPlayer) try{ shake=Math.max(shake,.6); }catch(e){} } } }
+        if(C._bump&&now-C._bump>1.2) C._bump=0; } }
+    return hit; }
   const _cc=crushCars;
-  crushCars=function(t){ if(net.guest||!t||!t.pos||Math.abs(t.speed||0)<.5) return;
+  crushCars=function(t){ if(net.guest||!t||!t.pos) return;
+    const mt=typeof tankMass==='function'?tankMass(t.T):35, dtH=Math.min(.1,now-(t._chT||now)); t._chT=now;
+    for(const C of traffic){ if(!C.g) continue; const mv=vMass(C); if(mv<=3) continue; if(Math.hypot(C.x-t.pos.x,C.z-t.pos.z)>(C.len||8)/2+30) continue; heavyHit(t,C,mv,mt,dtH); }
+    if(Math.abs(t.speed||0)<.5) return;
     const M=t.T&&t.T.m||{}, L=M.L||6.5, Wt=M.W||3.2, th=t.heading, sh=Math.sin(th), ch=Math.cos(th), v=t.speed, dt=Math.min(.1,now-(t._ccT||now)); t._ccT=now;
     for(const C of traffic){ const u=C.g&&C.g.userData; if(!u) continue; if(isCart(u.V)){ if(C.state!==3&&Math.hypot(C.x-t.pos.x,C.z-t.pos.z)<t.R+1.8){ C._cause='crush'; _wc(C,t,C.state<2); } continue; }
+      if(vMass(C)>3) continue;
       const dx=C.x-t.pos.x, dz=C.z-t.pos.z; if(dx*dx+dz*dz>(L/2+4)**2) continue;
       const al=dx*sh+dz*ch, la=dx*ch-dz*sh, rel=C.h-th, e=Math.abs(Math.cos(rel))*(C.len||4.6)/2+Math.abs(Math.sin(rel))*.9, f=Math.abs(Math.sin(rel))*(C.len||4.6)/2+Math.abs(Math.cos(rel))*.9;
       if(Math.abs(la)>Wt/2+f-.15||Math.abs(al)>L/2+e-.2) continue;
@@ -254,13 +289,42 @@
           dent(C,ex,.7,ez,-lx/dl,-lz/dl,dd*3,.75); if(!C._snd){ C._snd=1; glassBreak(C,'ap'); if(typeof sfx==='function') sfx('metal',world(C,0,.8,0),.6,{rate:.5}); } }
         continue; }
       if(C.state!==3){ C._cause='crush'; wreckCar(C,t,C.state<2); } } };
-  // ametralladora sobre autos: cada bala deja su agujero (y astilla los vidrios)
+  // ametralladora sobre autos: cada bala deja su agujero (y astilla los vidrios); y los autos YA destruidos siguen recibiendo tiros
+  // (11/12/2026, pedido de Sebastián: "con la ametralladora no produce mucho daño visible y si después le disparo un cañonazo no le hace nada":
+  // el núcleo saltea los autos con state 3, así que el cañonazo lo atravesaba)
+  const R1=()=>Math.random();
+  function mgFx(C,p,dir){ const D=prep(C); hole(C,p,dir,false); C._mgN=(C._mgN||0)+1;
+    debris(p,3,shardMat,1.6,.25);
+    const [lx,lz]=local(C,p.x,p.z), ly=p.y-(C.g?C.g.position.y:heightAt(C.x,C.z));
+    // tiro bajo cerca de una rueda: la cubierta se pincha (se baja de a poco)
+    if(ly<(D.wr||.32)*2.2&&D.wz){ let wi=-1; D.wz.forEach((w,k)=>{ if(Math.abs(lz-w)<(D.wr||.32)*1.4) wi=k; }); if(wi>=0){ C._tp=C._tp||{}; C._tp[wi]=Math.min(.6,(C._tp[wi]||0)+.3); tireShrink(D,C._tp[wi],[wi]); C._sink=Math.max(C._sink||0,.02*Object.keys(C._tp).length); } }
+    // tiro en la trompa: el radiador larga vapor; cada tanto una abolladura chica donde pega
+    if(lz>D.L/2-1.3&&ly<1.1&&R1()<.5) puff(world(C,0,.9,D.L/2-.5),0xd8d8d4,rand(.8,1.4),1.6,1.2,.35);
+    if(R1()<.35) dent(C,clamp(lx,-D.W/2,D.W/2),clamp(ly,.3,1.4),clamp(lz,-D.L/2,D.L/2),dir.x*Math.cos(C.h)-dir.z*Math.sin(C.h),dir.x*Math.sin(C.h)+dir.z*Math.cos(C.h),.04,.3); }
+  function wreckOnRay(o,d,len){ const hz=d.x*d.x+d.z*d.z; if(hz<1e-6) return null; let best=null;
+    const test=C=>{ if(!C.g||C.state!==3) return; const u=C.g.userData; if(!u||isCart(u.V)) return; const r=(C.len||4.6)/2;
+      const sx=clamp(((C.x-o.x)*d.x+(C.z-o.z)*d.z)/hz,0,len), qx=o.x+d.x*sx, qz=o.z+d.z*sx, qy=o.y+d.y*sx, g=C.g.position.y;
+      if(Math.hypot(qx-C.x,qz-C.z)<Math.min(r,2.4)&&qy>g-.6&&qy<g+2.2&&(!best||sx<best.s)) best={s:sx,C}; };
+    for(const C of traffic) test(C); for(const C of LW) test(C); return best; }
+  function postHit(C,p,dir,kind,by){ const D=prep(C), R=Math.random; if(!D.body) return;
+    if(kind==='mg'){ mgFx(C,p,dir); C._wmg=(C._wmg||0)+1; if(!D.fire&&C._wmg>=16&&R()<.04) ignite(C,'eng',1); return; }
+    C._blast={x:p.x-dir.x*2,z:p.z-dir.z*2}; const he=kind==='he'||kind==='hesh';
+    if(he){ glassBreak(C,'he'); blastDeform(C,C._blast.x,C._blast.z); debris(p,8,matOf(u0(C)),6,.5);
+      for(let i=0;i<4;i++) puff(p.clone().add(_v.set(rand(-1,1),rand(0,1),rand(-1,1))),R()<.5?0xff7a1a:0xffb03a,rand(2,3.2),.6,2.2,1,true);
+      if(!D.fire) fuelBoom(C,D,R,0); if(!C._pose) launch(C,D,R,5+R()*4); else { C._hop={t:0}; C._rock={t:0,a:.15}; } }
+    else { hole(C,p,dir,true); const [lx,lz]=local(C,C._blast.x,C._blast.z), l=Math.hypot(lx,lz)||1; dent(C,lx/l*D.W*.5,.75,lz/l*D.L*.4,-lx/l,-lz/l,.14,.6);
+      debris(p,5,matOf(u0(C)),4,.3); C._rock={t:0,a:.14}; if(!C._pose&&R()<.4) launch(C,D,R,3+R()*2); if(!D.fire&&R()<.45) ignite(C,'eng',.6+R()*2); }
+    if(typeof sfx==='function') sfx('metal',p,.7,{rate:rand(.5,.7)}); }
+  const u0=C=>{ const u=C.g.userData; return u._col!=null?u._col:0x777777; };
   const _por=propsOnRay;
-  propsOnRay=function(o,d,len,by,kind){ const r=_por.apply(this,arguments);
+  propsOnRay=function(o,d,len,by,kind){ if(kind==='mg') for(const C of traffic) if(C.mgHp==null&&C.g&&C.state<3) C.mgHp=10+Math.max(0,vMass(C)-1.5)*4;   // un camión aguanta más balas
+    const r=_por.apply(this,arguments); let res=r;
     try{ if(r>=0&&kind==='mg'){ const p=_v.copy(o).addScaledVector(d,r).clone(); let best=null, bd=4;
         for(const C of traffic){ if(!C.g||isCart(C.g.userData.V)) continue; const dd=Math.hypot(C.x-p.x,C.z-p.z); if(dd<bd){ bd=dd; best=C; } }
-        if(best) hole(best,p,_w.copy(d).normalize().clone(),false); } }catch(e){}
-    return r; };
+        if(best) mgFx(best,p,_w.copy(d).normalize().clone()); }
+      const w=wreckOnRay(o,d,r>=0?r:len); if(w){ const p=o.clone().addScaledVector(d,w.s); postHit(w.C,p,d.clone().normalize(),kind,by); if(kind==='mg'||kind==='he'||kind==='hesh') res=w.s; }
+    }catch(e){ if(!window._adErr2){ window._adErr2=1; console.warn('autos-danio tiro',e); } }
+    return res; };
 
   // ---------- autos estacionados (props) → auto de verdad al romperse ----------
   const LW=[]; let shotKind=null;
@@ -295,7 +359,7 @@
           C.g.position.set(C.x,heightAt(C.x,C.z)+(p?p.dy*k:0)+jy,C.z); C.g.rotation.order='YXZ'; C.g.rotation.set(p?p.rx*k:0,C.h,p?p.rz*k:0); }
         // aplastado progresivo: cualquier auto destruido que quede debajo de un tanque
         for(const t of tanks){ if(t.dead||!t.pos||Math.abs(t.speed||0)<.15) continue; const M=t.T&&t.T.m||{}; if(Math.hypot(t.pos.x-C.x,t.pos.z-C.z)>(M.L||6.5)/2+(C.len||4.6)/2+.5) continue;
-          if(crushStep(C,t)){ C._pose=null; C._jump=null; C._tilt=null; } }
+          if(!C._heavy&&vMass(C)<=3&&crushStep(C,t)){ C._pose=null; C._jump=null; C._tilt=null; } }
         if(!C.g) return; let oy=0;
         if(C._sink) oy-=C._sink;
         if(C._hop){ C._hop.t+=dt; const tt=C._hop.t; oy+=Math.max(0,2.2*tt-4.9*tt*tt); if(tt>.6) C._hop=null; }

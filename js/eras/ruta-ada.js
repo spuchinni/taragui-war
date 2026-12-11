@@ -409,9 +409,10 @@
     for(const [lx,lz] of [[20.5,-22],[20.8,-34],[16,8]]) put(lx,lz,-Math.PI/2+.4,man(null));
     if(SB) SB.meshes(items).forEach(m=>osmHitoMs.push(m));
     // volcador estacionado (el de vehiculos4) junto a la pala
-    if(window.VEH4&&VEH4.volc!=null){ const v=carMesh((VEH4.volc<<4)|0); (v.userData.riders||[]).forEach(r=>r.g.visible=false); place(v,13.5,22,Math.PI); }
+    if(window.VEH4&&VEH4.volc!=null){ const v=carMesh((VEH4.volc<<4)|0); (v.userData.riders||[]).forEach(r=>r.g.visible=false); place(v,13.5,22,Math.PI); if(window.solidVeh) solidVeh(v,{mass:14,name:'volcador'}); }
     // --- máquinas que se mueven ---
     const gr=place(grader(),10.2,-40,0), ro=place(roller(),11.8,30,0), ex=place(excavator(),15.5,-30,0), lo=place(loader(),14.5,8,Math.PI*.95);
+    if(window.solidVeh){ solidVeh(gr,{mass:16,name:'motoniveladora'}); solidVeh(ro,{mass:12,name:'rodillo'}); solidVeh(ex,{mass:22,name:'excavadora'}); solidVeh(lo,{mass:18,name:'pala cargadora'}); }
     W._obraAnim={t:0,place,gr:{g:gr,lz:-40,d:1,ph:0},ro:{g:ro,lz:30,d:1},ex,lo:{g:lo,ph:0},th,s,at};
     hookObra();
   }
@@ -421,11 +422,11 @@
     // con un tanque cerca o tiros, paran
     const calm=!tanks.some(t=>!t.dead&&Math.hypot(t.pos.x-W._obra.x,t.pos.z-W._obra.z)<70)&&!noises.some(n=>now-n.t<4&&Math.hypot(n.x-W._obra.x,n.z-W._obra.z)<120);
     if(!calm) return; A.t+=dt;
-    const mv=(o,lx,sp,lo,hi,yaw0)=>{ o.lz+=o.d*sp*dt; if(o.lz>hi){ o.lz=hi; o.d=-1; } if(o.lz<lo){ o.lz=lo; o.d=1; } A.place(o.g,lx,o.lz,yaw0); return o.d*sp*dt; };
+    const mv=(o,lx,sp,lo,hi,yaw0)=>{ if(o.g.userData.svDead) return 0; o.lz+=o.d*sp*dt; if(o.lz>hi){ o.lz=hi; o.d=-1; } if(o.lz<lo){ o.lz=lo; o.d=1; } A.place(o.g,lx,o.lz,yaw0); return o.d*sp*dt; };
     mv(A.gr,10.2,1.6,-70,60,0);
     const dr=mv(A.ro,11.8,1.2,10,55,0); A.ro.g.userData.drum.rotation.x+=dr/.78;
-    { const u=A.ex.userData, c=(Math.sin(A.t*.45)+1)/2; u.up.rotation.y=.25+c*1.2; u.boom.rotation.x=-.15+Math.sin(A.t*.9)*.12; u.arm.rotation.x=.25+Math.sin(A.t*.9+1)*.35; u.bk.rotation.x=-.2+Math.sin(A.t*.9+2)*.6; }
-    { const u=A.lo.g.userData, c=(Math.sin(A.t*.35)+1)/2; u.arms.rotation.x=-c*.75; u.bk.rotation.x=c*.55-.1; }
+    if(!A.ex.userData.svDead){ const u=A.ex.userData, c=(Math.sin(A.t*.45)+1)/2; u.up.rotation.y=.25+c*1.2; u.boom.rotation.x=-.15+Math.sin(A.t*.9)*.12; u.arm.rotation.x=.25+Math.sin(A.t*.9+1)*.35; u.bk.rotation.x=-.2+Math.sin(A.t*.9+2)*.6; }
+    if(!A.lo.g.userData.svDead){ const u=A.lo.g.userData, c=(Math.sin(A.t*.35)+1)/2; u.arms.rotation.x=-c*.75; u.bk.rotation.x=c*.55-.1; }
   }
   let hooked=false;
   function hookObra(){ if(hooked||typeof frame!=='function') return; hooked=true; const _f=frame; frame=function(dt){ const r=_f.apply(this,arguments); try{ obraTick(dt); }catch(e){} return r; }; }

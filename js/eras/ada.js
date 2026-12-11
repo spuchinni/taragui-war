@@ -140,7 +140,7 @@
       for(let k=1;k<6;k++) B.cyl(1.8,1.8,.12,tx,b+k*.78,tz,tankD,22); }
     { const gx=-W/2-1.1, gz=-Dp/2+3.4, b=gl(gx,gz); B.box(1.5,2,3.4,gx,b+1.05,gz,white); B.box(.05,1.1,1.6,gx-.76,b+1.1,gz-.6,grey); B.box(1.55,.1,3.45,gx,b+2.08,gz,steel); B.box(1.6,.15,3.6,gx,b+.07,gz,blk); B.cyl(.08,.08,.5,gx+.3,b+2.35,gz+1.2,steel,8); }
     // vecino del oeste: lote con un mixer viejo detrás del cerco del pasillo
-    const veh=(x,z,ry,fn)=>{ const g=new THREE.Group(), b=Bag(); fn(b); b.meshes(g).forEach(m=>osmHitoMs.push(m)); g.position.set(x,gl(x,z)-.02,z); g.rotation.y=ry; G.add(g); return g; };
+    const veh=(x,z,ry,fn)=>{ const g=new THREE.Group(), b=Bag(); fn(b); b.meshes(g).forEach(m=>osmHitoMs.push(m)); g.position.set(x,gl(x,z)-.02,z); g.rotation.y=ry; G.add(g); if(window.solidVeh) solidVeh(g,{name:'vehículo de ADA'}); return g; };
     const wheels=(b,list,r,w)=>{ for(const [x,z] of list) b.cyl(r,r,w,x,r,z,rubber,12,Math.PI/2); };
     veh(-W/2-11,-Dp/2+4,.3,b=>{ const cab=mat('adaMixCab',0xd8d6cf), rus=mat('adaRust',0x8a7a5c); b.box(2.3,2.3,2.3,2.8,1.9,0,cab); b.box(6.5,.5,1.2,-.6,1,0,blk); b.box(.9,.7,2.2,4,1.1,0,rus);
       { const g=new THREE.CylinderGeometry(1.15,1.35,4.2,14); g.rotateZ(Math.PI/2-.18); g.translate(-.8,2.6,0); b.add(g,mat('adaMix',0xc8c5b8)); } b.cyl(.35,.6,.8,-3.3,3.4,0,rus,10,0,1.2);
@@ -235,7 +235,7 @@
     // columnas de luz del patio
     for(const lx of [-20,0,20]){ { const b=gl(lx,fz+yd-3); B.cyl(.12,.16,10+b,lx,(10+b)/2,fz+yd-3,steel,6); B.box(1.4,.2,.5,lx,10+b,fz+yd-3,steel); } }
     // --- vehículos que se mueven: la Fiat Strada de ADA (2024, doble cabina, con el ploteo) que a ratos da una vuelta por la playa, y el autoelevador del encargado ---
-    const mover=fn=>{ const g=new THREE.Group(), b=Bag(); fn(b,g); b.meshes(g); G.add(g); return g; };
+    const mover=fn=>{ const g=new THREE.Group(), b=Bag(); fn(b,g); b.meshes(g); G.add(g); if(window.solidVeh) solidVeh(g,{name:'vehículo de ADA'}); return g; };
     const driver=(b,x,y,z,shirt,pants)=>{ b.box(.42,.55,.36,x,y+.3,z,mat('adaCam'+shirt.toString(16),shirt)); b.box(.4,.18,.5,x+.2,y,z,mat('adaPan'+pants.toString(16),pants));
       { const g=new THREE.SphereGeometry(.12,10,8); g.translate(x+.02,y+.72,z); b.add(g,mat('adaPiel',0xb98a64)); } { const g=new THREE.SphereGeometry(.125,10,6,0,Math.PI*2,0,Math.PI/2); g.translate(x,y+.76,z); b.add(g,mat('adaPelo',0x1d1a18)); }
       for(const dz of [-.2,.2]) b.box(.4,.1,.1,x+.25,y+.38,z+dz,mat('adaCam'+shirt.toString(16),shirt)); };
@@ -434,7 +434,7 @@
   function B2post(G,x,z,m,b=0){ for(const dx of [-1.8,1.8]){ const p=new THREE.Mesh(new THREE.BoxGeometry(.12,2.4,.12),m); p.position.set(x+dx,b+1.2,z-.08); G.add(p); osmHitoMs.push(p); } }
   function W2set(cx,cz,th,at,fz,yd){ const [fx,fzz]=at(-18,fz+yd*.55); W._ada={x:cx,z:cz,th,front:{x:fx,z:fzz}}; }
   // un paso de los vehículos que se mueven (Strada y autoelevador): siguen su recorrido, giran hacia donde van (o marcha atrás) y esperan entre vuelta y vuelta
-  function stepV(v,dt,gl,onEnd){
+  function stepV(v,dt,gl,onEnd){ if(v.g.userData.svDead) return;
     if(v.st==='idle'){ v.wait-=dt; if(v.wait<=0){ v.st='go'; v.i=0; } return; }
     const P=v.path[v.i], dx=P[0]-v.x, dz=P[1]-v.z, d=Math.hypot(dx,dz), rev=!!P[2];
     if(d<.25){ v.i++; if(v.i>=v.path.length){ v.st='idle'; onEnd(v); } return; }
@@ -442,7 +442,7 @@
     const k=Math.max(.25,Math.cos(dh)), st=Math.min(d,v.sp*k*dt); v.x+=dx/d*st; v.z+=dz/d*st;
     v.g.position.set(v.x,gl(v.x,v.z),v.z); v.g.rotation.y=-v.h; }
   // un paso del autoelevador que carga el acoplado: va de las pilas del portón al acoplado y vuelve; espera a las uñas cuando hace falta
-  function stepFork(A,dt){ const F=A.fork, fk=F.g.userData.fk, mi=F.g.userData.mi;
+  function stepFork(A,dt){ if(A.fork.g.userData.svDead) return; const F=A.fork, fk=F.g.userData.fk, mi=F.g.userData.mi;
     if(fk){ fk.position.y+=Math.sign(F.fy-fk.position.y)*Math.min(Math.abs(F.fy-fk.position.y),dt*.7); if(mi) mi.position.y=Math.max(0,fk.position.y-.9); }
     if(A.panic||!F.g.userData.drv.visible) return;
     if(F.dwell>0){ F.dwell-=dt; return; }

@@ -6,6 +6,15 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-11a',fecha:'11/12/2026',
+     es:['🛣 <b>Calles de verdad en los mapas de Corrientes</b>: asfalto con bacheo y grietas, cordón y vereda de hormigón en los barrios (cortados en las esquinas) y calles parejas, sin ondas ni escalones en los cruces.',
+         '🇦🇷 <b>Ruta Nacional 12</b>: dos carriles de 3,65 m con banquinas pavimentadas, líneas de borde blancas, doble línea amarilla, banquina de tierra, delineadores y carteles (RN 12, máxima 80 y aeropuerto).',
+         '🚗 <b>Vehículos civiles</b>: ya no cambian de color al chocarlos o balearlos; solo se queman si se prenden fuego, y entonces quedan oscuros y oxidados. La ametralladora deja agujeros, pincha cubiertas y hace largar vapor al radiador, y un cañonazo a un auto ya destruido lo sigue rompiendo.',
+         '🧱 <b>Nada se atraviesa</b>: autos y motos se aplastan, los camiones y colectivos frenan al tanque (si pesa mucho más, los corre despacio) y el acoplado del semi de ADA, las máquinas de la obra y los vehículos del predio de ADA chocan y se pueden destruir.'],
+     en:['🛣 <b>Real streets on the Corrientes maps</b>: asphalt with patches and cracks, concrete curbs and sidewalks in the neighbourhoods (cut at the corners) and level streets, with no waves or steps at junctions.',
+         '🇦🇷 <b>National Route 12</b>: two 3.65 m lanes with paved shoulders, white edge lines, double yellow centre line, dirt verge, delineators and signs (RN 12, 80 limit and airport).',
+         '🚗 <b>Civilian vehicles</b>: they no longer change colour when rammed or shot; they only burn if they catch fire, and then turn dark and rusty. The machine gun leaves holes, punctures tyres and makes the radiator steam, and a shell on an already wrecked car keeps tearing it apart.',
+         '🧱 <b>Nothing is see-through anymore</b>: cars and motorbikes get crushed, trucks and buses stop the tank (a much heavier tank pushes them slowly), and the ADA semi-trailer, the roadworks machines and the vehicles at the ADA yard collide and can be destroyed.']},
     {id:'2026-12-09f',fecha:'09/12/2026',
      es:['🚛 <b>Rescate en la Guerra Fría</b>: si te destruyen el motor en un mapa de la Guerra Fría, ahora también podés pedir rescate (H). Sale de tu base el vehículo de rescate, te engancha y te remolca al taller: el <b>Bergepanzer 2</b> sobre el Leopard 1 (Alemania, Brasil y Latinoamérica) el <b>VT-55A</b> sobre el T-55 (la URSS) o el <b>M88A1</b> de EE. UU. (los demás).'],
      en:['🚛 <b>Recovery in the Cold War</b>: if your engine gets destroyed on a Cold War map, you can now call for recovery (H) too. The recovery vehicle leaves your base, hooks you up and tows you to the workshop: the <b>Bergepanzer 2</b> on the Leopard 1 chassis (Germany, Brazil and Latin America) the <b>VT-55A</b> on the T-55 chassis (USSR) or the US <b>M88A1</b> (everyone else).']},
