@@ -126,7 +126,7 @@
       if(Math.abs(_q.x)<500&&_q.z>-160&&_q.z<200) h=Math.max(h,A.y0); }
     return h; }
   window.planeGround=planeGround;
-  window.AV2={panel,wingHalf,wingTop,rod,glassM,rig};
+  window.AV2={panel,wingHalf,wingTop,rod,glassM,rig,insignia,pilot};
   // pivote = punto de contacto de las ruedas principales (y, z); th = ángulo de la cola baja (rad). El cuerpo se arma en `body` y se inclina
   // sobre ese punto: las ruedas principales y la de cola tocan el suelo a la vez. En el aire vuelve a 0 y el tren retráctil se guarda.
   function rig(g,body,{gy,gz,th,down,up,props,fuse}){

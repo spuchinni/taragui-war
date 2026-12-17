@@ -96,7 +96,7 @@
     C(.22,.22,.1,0,-.05,.85,MAT.dk,e,Math.PI/2); B(.5,.25,.2,0,.42,-.85,MAT.steel,e); B(.6,.2,1.3,0,-.38,0,L(0x2c2e2c),e); return e; }
 
   // ---------------- armado ----------------
-  function clear(){ if(V.root&&V.root.parent) V.root.parent.remove(V.root); V.root=null; V.bays=[]; V.people=[]; V.sparks=[]; V.conv=null; }
+  function clear(){ if(V.root&&V.root.parent) V.root.parent.remove(V.root); V.root=null; V.bays=[]; V.people=[]; V.sparks=[]; V.conv=null; V.range=null; V.road=null; }
   function build(){ if(!V.sc||!V.want) return; const {nat,era}=V.want; V.nat=nat; V.era=era; V.want=null; clear(); V.root=new THREE.Group(); V.sc.add(V.root);
     const keys=candidates(nat,era); if(!keys.length) return; const kk=()=>pick(keys);
     // --- 1) puente grúa: torre colgada ---
@@ -136,9 +136,85 @@
     { for(const [x,z,ry,mate] of [[-46.5,-19.2,.6,1],[-45.2,-20.8,-2.4,0]]){ const P=person('crew',nat); if(!P) continue; P.g.position.set(x,0,z); P.g.rotation.y=ry; P.mode='sit'; P.look=mate?-.4:.5; if(mate) hold(P,'mate');
         B(.55,.42,.4,x-Math.sin(ry)*.1,.21,z-Math.cos(ry)*.1,MAT.crate); }
       const termo=C(.06,.06,.32,-45.9,.16,-19.9,L(0x8a1c1c)); }
+    // --- 5) afuera: polígono de tiro (derecha) y camino con columnas (izquierda) ---
+    try{ buildRange(turreted.length?turreted:keys); }catch(e){ console.warn('hangar-vida polígono',e); }
+    try{ buildRoad(keys,era); }catch(e){ console.warn('hangar-vida camino',e); }
     // --- 4) convoy de rescate (se arma en cada vuelta) ---
     V.conv={T:0,phase:'wait',wait:12};
   }
+
+  // ================= afuera de los portones (17/12/2026, pedido de Sebastián: "de un lado un campo de pruebas de tiro y del otro que pasen
+  // tanques y armamento que van a pruebas o a la batalla") =================
+  // Portón de la derecha (x > 60): polígono de tiro. Dos tanques en su posición de sacos tiran por turno a blancos de madera a 150–300 m y a
+  // un tanque viejo de blanco; fogonazo, humo, retroceso del tubo y polvo donde pega. Torre de control del polígono, bandera roja, cajones.
+  // Portón de la izquierda (x < −60): el camino por donde llega el camión; pasan columnas de tanques, un camión remolcando un antitanque y
+  // una columna de infantería que marcha por la banquina.
+  const F=(c,o)=>new THREE.MeshBasicMaterial(Object.assign({color:c,transparent:true,depthWrite:false},o||{}));
+  function targetTex(){ const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'); x.fillStyle='#d8cfb4'; x.fillRect(0,0,128,128);
+    for(const [r,col] of [[56,'#d8cfb4'],[44,'#1c1c1c'],[34,'#d8cfb4'],[22,'#1c1c1c'],[10,'#b8241c']]){ x.fillStyle=col; x.beginPath(); x.arc(64,64,r,0,7); x.fill(); }
+    x.fillStyle='rgba(40,30,20,.6)'; for(let i=0;i<14;i++){ x.beginPath(); x.arc(30+Math.random()*68,30+Math.random()*68,2+Math.random()*2,0,7); x.fill(); } return new THREE.CanvasTexture(c); }
+  function buildRange(keys){ const R=new THREE.Group(); V.root.add(R); const RG={R,sh:[],fx:[],tg:[],t:0,next:4,turn:0}; V.range=RG;
+    const dirt=L(0x8f8466), berm=L(0x7c6848), wood=MAT.wood;
+    { const g=new THREE.Mesh(new THREE.PlaneGeometry(360,110),dirt); g.rotation.x=-Math.PI/2; g.position.set(310,.02,0); g.receiveShadow=true; R.add(g); }
+    for(const [z,w] of [[-38,6],[38,6]]){ const g=new THREE.Mesh(new THREE.PlaneGeometry(340,w),L(0x8a8f6a)); g.rotation.x=-Math.PI/2; g.position.set(310,.03,z); R.add(g); }   // pasto a los costados
+    { const b=new THREE.Mesh(new THREE.SphereGeometry(1,28,8,0,Math.PI*2,0,Math.PI/2),berm); b.scale.set(14,11,60); b.position.set(465,0,0); R.add(b); }   // terraplén de atrás
+    // blancos: paneles con círculos sobre postes y un tanque viejo
+    const tm=new THREE.MeshLambertMaterial({map:targetTex()});
+    for(const [x,z] of [[180,-18],[210,14],[260,-6],[300,22],[330,-24]]){ const g=new THREE.Group(); g.position.set(x,0,z); R.add(g);
+      B(.18,2.6,.18,0,1.3,-1.4,wood,g); B(.18,2.6,.18,0,1.3,1.4,wood,g); const p=new THREE.Mesh(new THREE.PlaneGeometry(3.2,2.6),tm); p.position.set(-.1,1.9,0); p.rotation.y=-Math.PI/2; g.add(p);
+      const bk=new THREE.Mesh(new THREE.PlaneGeometry(3.2,2.6),wood); bk.position.set(0,1.9,0); bk.rotation.y=Math.PI/2; g.add(bk);
+      for(let i=0;i<4;i++) B(1.1,.35,.6,1.0,.18+(i>2?.35:0),-1.2+(i%3)*1.2,L(0xb7a57c),g);   // sacos al pie
+      RG.tg.push({g,x,z,y:1.9,sh:0}); }
+    { const g=new THREE.Group(); g.position.set(245,0,30); g.rotation.y=.6; R.add(g); const hm=L(0x3a3630);    // tanque viejo de blanco, quemado
+      B(6,1.1,3,0,.9,0,hm,g); B(5.6,.7,3.4,0,.45,0,L(0x262420),g); const t=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.3,.8,10),hm); t.position.set(0,1.85,.4); g.add(t); C(.08,.08,3,0,1.9,2.2,hm,g,Math.PI/2.3);
+      RG.tg.push({g,x:245,z:30,y:1.6,sh:0}); }
+    // torre del polígono, bandera roja, cartel, cajones
+    { const g=new THREE.Group(); g.position.set(112,0,38); R.add(g); for(const sx of [-1,1]) for(const sz of [-1,1]) C(.12,.12,6,sx*1.4,3,sz*1.4,wood,g);
+      B(3.6,.15,3.6,0,6,0,wood,g); B(3.4,1.9,3.4,0,7.05,0,L(0xd8d2c2),g); B(3.1,.8,.05,0,7.4,-1.72,L(0x2a3540),g); B(4,.15,4,0,8.1,0,L(0x6e4a32),g);
+      for(let i=0;i<7;i++){ B(1.0,.06,.3,.0,.4+i*.8,2.2+i*.0,wood,g); } C(.04,.04,4,1.8,10,1.8,MAT.dk,g); const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.0),F(0xc81c1c,{transparent:false,side:THREE.DoubleSide})); fl.position.set(2.6,11.4,1.8); g.add(fl); RG.flag=fl; }
+    for(const [x,z] of [[100,-34],[98,30],[120,-30]]) for(let i=0;i<3;i++) B(1.1,.5,.6,x+(i%2)*.4,.25+(i>1?.5:0),z+i*.7,MAT.crate);
+    // tiradores: dos tanques de la nación en sus posiciones de sacos, mirando el polígono
+    for(const z of [18,-22]){ const t=tank(pick(keys)); if(!t) continue; t.root.position.set(100,0,z); t.root.rotation.y=Math.PI/2; R.add(t.root);
+      for(let i=0;i<9;i++){ const a=(i/8-.5)*2.4; B(1.1,.4,.55,100+Math.cos(a)*4.6+1.5,.2+(i%2)*.38,z+Math.sin(a)*4.6,L(0xb7a57c)); }
+      const b0=t.barrel?t.barrel.position.z:0; RG.sh.push({t,b0,rec:0,aim:RG.tg[(RG.sh.length*2)%RG.tg.length]}); } }
+  function fx(pos,col,size,life,grow,rise,op){ const m=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),F(col,{opacity:op||.8})); m.position.copy(pos); m.scale.setScalar(size); V.range.R.add(m); V.range.fx.push({m,t:0,life,size,grow,rise,op:op||.8}); }
+  function stepRange(dt){ const RG=V.range; if(!RG) return; RG.t+=dt; if(RG.flag) RG.flag.rotation.y=Math.sin(RG.t*2.3)*.25;
+    for(const S of RG.sh){ const t=S.t; if(!t.turret) continue; const T=S.aim, dx=T.x-t.root.position.x, dz=T.z-t.root.position.z;
+      const want=Math.atan2(-dz,dx); t.turret.rotation.y+=(want-t.turret.rotation.y)*Math.min(1,dt*1.5); if(t.gunPivot) t.gunPivot.rotation.x=-.012;
+      if(t.barrel){ S.rec=Math.max(0,S.rec-dt*1.2); t.barrel.position.z=S.b0-S.rec*.55; } }
+    RG.next-=dt; if(RG.next<=0&&RG.sh.length){ RG.next=5+Math.random()*6; const S=RG.sh[RG.turn++%RG.sh.length], t=S.t;
+      const mz=new THREE.Vector3(); (t.muzzle||t.barrel||t.root).getWorldPosition(mz); mz.sub(V.root.position);
+      fx(mz,0xffc65a,.9,.12,6,0,.95); fx(mz,0xb8b2a6,1.2,2.6,2.6,1.2,.55); fx(new THREE.Vector3(mz.x,.6,mz.z),0xc8b48c,1.5,1.8,3.5,.4,.45);   // fogonazo, humo y polvo del soplo
+      S.rec=1; const T=S.aim, d=Math.hypot(T.x-mz.x,T.z-mz.z);
+      RG.pend=(RG.pend||[]).concat([{t:d/850,T}]); S.aim=RG.tg[Math.floor(Math.random()*RG.tg.length)];
+      try{ if(typeof sfx==='function') sfx('cannon',null,.1,{rate:.85}); }catch(e){} }
+    if(RG.pend) RG.pend=RG.pend.filter(P=>{ P.t-=dt; if(P.t>0) return true; const T=P.T, p=new THREE.Vector3(T.x+(Math.random()-.5)*4,.8,T.z+(Math.random()-.5)*4);
+      fx(p,0x8a7656,1.4,2.2,4.5,1.0,.7); fx(p.clone().setY(1.5),0x5a4a38,.8,1.2,3,2.2,.6); T.sh=.5; return false; });
+    for(const T of RG.tg){ if(T.sh>0){ T.sh-=dt; T.g.rotation.z=Math.sin(T.sh*60)*T.sh*.08; } }
+    RG.fx=RG.fx.filter(E=>{ E.t+=dt; const k=E.t/E.life; if(k>=1){ E.m.parent&&E.m.parent.remove(E.m); E.m.geometry.dispose(); E.m.material.dispose(); return false; }
+      E.m.scale.setScalar(E.size*(1+E.grow*k)); E.m.position.y+=E.rise*dt; E.m.material.opacity=E.op*(1-k); return true; }); }
+  // ---- el camino de la izquierda ----
+  function buildRoad(keys,era){ const R=new THREE.Group(); V.root.add(R); const RD={R,units:[],inf:[],s:-330,dir:1,wait:3,si:0,sdir:1,swait:12};  V.road=RD;
+    { const g=new THREE.Mesh(new THREE.PlaneGeometry(11,900),L(era>=5?0x4a4a48:0x7a6a50)); g.rotation.x=-Math.PI/2; g.position.set(-104,.02,0); g.receiveShadow=true; R.add(g);
+      for(const sx of [-1,1]){ const b=new THREE.Mesh(new THREE.PlaneGeometry(2,900),L(0x8a8460)); b.rotation.x=-Math.PI/2; b.position.set(-104+sx*6.5,.025,0); R.add(b); } }
+    for(let z=-420;z<=420;z+=32){ C(.12,.16,7.5,-113,3.75,z,L(0x5a4630),R); B(1.6,.1,.1,-113,7.1,z,L(0x5a4630),R); }      // postes del telégrafo
+    { const s=new THREE.Group(); s.position.set(-96,0,-14); R.add(s); C(.06,.06,2.2,0,1.1,0,MAT.dk,s); const c=document.createElement('canvas'); c.width=256; c.height=128; const x=c.getContext('2d');
+      x.fillStyle='#2d3a2a'; x.fillRect(0,0,256,128); x.fillStyle='#e8e2c8'; x.font='bold 30px Arial'; x.textAlign='center'; x.fillText('← POLÍGONO',128,50); x.fillText('FRENTE →',128,98);
+      const p=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.9),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)})); p.position.set(0,2.3,0); p.rotation.y=Math.PI/2; s.add(p); }
+    // la columna: tanques, el camión con el antitanque enganchado y otro tanque atrás
+    const add=(o,len)=>{ R.add(o); RD.units.push({o,len}); };
+    for(let i=0;i<2;i++){ const t=tank(pick(keys)); if(t) add(t.root,((VEH[t.key]||{}).m||{}).L||6.5); }
+    try{ const ti=era>=5?(window.VEH4&&VEH4.camion):(window.VEH30&&VEH30.I_CAM); if(ti!=null&&typeof carMesh==='function'){ const tr=carMesh((ti<<4)|2); add(tr,8);
+        const gk=(GUN_ERA[era]||GUN_ERA[3]||{})[V.nat]||(GUN_ERA[3]||{}).us; if(gk&&VEH[gk]){ const g=tank(gk); if(g){ R.add(g.root); RD.units.push({o:g.root,len:5,gun:1}); } } } }catch(e){ console.warn('hangar-vida camino',e); }
+    { const t=tank(pick(keys)); if(t) add(t.root,((VEH[t.key]||{}).m||{}).L||6.5); }
+    // infantería que marcha por la banquina
+    for(let i=0;i<8;i++){ const P=person('rifle',V.nat); if(!P) continue; if(P.p.wep) P.p.wep.visible=true; R.add(P.g); P.road=1; RD.inf.push(P); } }
+  function stepRoad(dt){ const RD=V.road; if(!RD) return; const hide=document.body.classList.contains('llega'); RD.R.visible=!hide; if(hide) return;
+    if(RD.wait>0){ RD.wait-=dt; } else { RD.s+=RD.dir*5.5*dt; if(Math.abs(RD.s)>420){ RD.wait=14+Math.random()*20; RD.dir=-RD.dir; RD.s=-RD.dir*420; } }
+    let off=0; for(const U of RD.units){ off+=U.len/2+(U.gun?1.2:5); const z=RD.s-RD.dir*off; U.o.position.set(-104+RD.dir*2.4,0,z); U.o.rotation.y=RD.dir>0?0:Math.PI; U.o.visible=RD.wait<=0||Math.abs(z)<400; off+=U.len/2; }
+    if(RD.swait>0) RD.swait-=dt; else { RD.si+=RD.sdir*1.35*dt; if(Math.abs(RD.si)>420){ RD.swait=10+Math.random()*25; RD.sdir=-RD.sdir; RD.si=-RD.sdir*420; } }
+    RD.inf.forEach((P,i)=>{ const z=RD.si-RD.sdir*i*1.6; P.g.position.set(-104-RD.sdir*6.2+(i%2)*.7,0,z); P.g.rotation.y=RD.sdir>0?0:Math.PI; P.mode='walk'; P.carry=null; pose(P,dt,RD.swait>0?0:1.35);
+      if(P.p.armR){ P.p.armR.rotation.x=-.5; } }); }
   // recorrido del convoy: del portón de la derecha a la fosa de atrás
   const PATH=new THREE.CatmullRomCurve3([[96,-3],[72,-3],[58,-3],[50,-6.5],[46,-14],[40,-18.6],[34,-19],[22,-19]].map(([x,z])=>new THREE.Vector3(x,0,z)));
   const PLEN=PATH.getLength(), at=s=>PATH.getPointAt(Math.max(0,Math.min(1,s/PLEN))), tan=s=>PATH.getTangentAt(Math.max(0,Math.min(1,s/PLEN)));
@@ -185,8 +261,8 @@
       if(B1.eng){ B1.eng.rotation.z=Math.sin(V.t*.6+B1.ph)*.03; } }
     for(const S of V.sparks) stepSparks(S,dt);
     const C=V.conv||{}, own=new Set([C.guide,...(C.mechs||[])]);
-    for(const P of V.people){ if(own.has(P)||P.pairOf) continue; if(P.route) stepWalker(P,dt); else pose(P,dt,0); }
-    stepConv(dt); }
+    for(const P of V.people){ if(own.has(P)||P.pairOf||P.road) continue; if(P.route) stepWalker(P,dt); else pose(P,dt,0); }
+    stepConv(dt); try{ stepRange(dt); stepRoad(dt); }catch(e){ console.warn('hangar-vida afuera',e); } }
 
   // ---------------- ganchos ----------------
   { const _bs=baseScene; baseScene=function(){ const sc=_bs.apply(this,arguments); V.sc=sc; V.root=null; if(V.nat) V.want={nat:V.nat,era:V.era}; return sc; }; }

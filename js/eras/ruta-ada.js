@@ -396,8 +396,10 @@
     const mound=(r,h)=>K=>{ const g=new THREE.SphereGeometry(r,14,8,0,Math.PI*2,0,Math.PI/2); g.scale(1,h/r,1.4); K.add(g,dirt); };
     put(18,-2,.3,mound(3.2,2.0)); put(22,-30,0,mound(1.6,.9)); put(22,-42,.5,mound(1.4,.8));
     // obrador (contenedor) con cartel
-    put(24,38,Math.PI/2,K=>{ K.box(6.0,2.6,2.4,0,1.4,0,M(0xe8e4da)); K.box(6.1,.1,2.5,0,2.75,0,M(0xb8b4aa)); K.box(.9,2.0,.05,1.5,1.1,1.21,M(0x6a6e72)); K.box(1.2,.8,.05,-1.4,1.7,1.21,GLS());
-      for(const x of [-2.6,2.6]) K.box(.2,.15,2.4,x,.08,0,blk); });
+    // obrador: grupo propio con choque (17/12/2026: los tanques lo atravesaban)
+    { const og=new THREE.Group(), K2=Kit(toGroup(og)); K2.box(6.0,2.6,2.4,0,1.4,0,M(0xe8e4da)); K2.box(6.1,.1,2.5,0,2.75,0,M(0xb8b4aa)); K2.box(.9,2.0,.05,1.5,1.1,1.21,M(0x6a6e72)); K2.box(1.2,.8,.05,-1.4,1.7,1.21,GLS());
+      for(const x of [-2.6,2.6]) K2.box(.2,.15,2.4,x,.08,0,blk); for(let i=0;i<5;i++) K2.box(.04,2.3,.02,-2.4+i*1.2,1.35,1.215,M(0xc8c4ba));
+      place(og,24,38,Math.PI/2); if(window.solidVeh) solidVeh(og,{mass:60,name:'obrador'}); }
     // banderilleros (PARE / SIGA) y peones con pala
     const man=(paddle)=>K=>{ const vest=M(0xd8f21c), pants=M(0x2a3242), skin=M(0xb98a64), hel=M(0xf2f2ee);
       for(const x of [-.12,.12]) K.box(.15,.85,.18,x,.43,0,pants); K.box(.48,.6,.28,0,1.17,0,vest); K.box(.5,.06,.3,0,1.1,0,M(0xc8c8c0)); K.cyl(.11,.11,.22,0,1.6,0,skin,10); K.cyl(.13,.15,.12,0,1.75,0,hel,10);
@@ -409,7 +411,7 @@
     for(const [lx,lz] of [[20.5,-22],[20.8,-34],[16,8]]) put(lx,lz,-Math.PI/2+.4,man(null));
     if(SB) SB.meshes(items).forEach(m=>osmHitoMs.push(m));
     // volcador estacionado (el de vehiculos4) junto a la pala
-    if(window.VEH4&&VEH4.volc!=null){ const v=carMesh((VEH4.volc<<4)|0); (v.userData.riders||[]).forEach(r=>r.g.visible=false); place(v,13.5,22,Math.PI); if(window.solidVeh) solidVeh(v,{mass:14,name:'volcador'}); }
+    if(window.VEH4&&VEH4.volc!=null){ const v=carMesh((VEH4.volc<<4)|0); (v.userData.riders||[]).forEach(r=>r.g.visible=false); place(v,17.2,22,Math.PI); if(window.solidVeh) solidVeh(v,{mass:14,name:'volcador'}); }
     // --- máquinas que se mueven ---
     const R=window.rutaADA||{}, gr=place((R.grader||grader)(),10.2,-40,0), ro=place((R.roller||roller)(),11.8,30,0), ex=place((R.excavator||excavator)(),15.5,-30,0), lo=place((R.loader||loader)(),14.5,8,Math.PI*.95);
     if(window.solidVeh){ solidVeh(gr,{mass:16,name:'motoniveladora'}); solidVeh(ro,{mass:12,name:'rodillo'}); solidVeh(ex,{mass:22,name:'excavadora'}); solidVeh(lo,{mass:18,name:'pala cargadora'}); }

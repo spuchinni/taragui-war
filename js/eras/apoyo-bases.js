@@ -214,7 +214,7 @@
     const lw=(x,z,y=0)=>new THREE.Vector3(x,y,z).applyMatrix4(grp.matrixWorld); grp.updateMatrixWorld(true);
     return {team,grp,y0,ra,cx,cz,lw,apz,hang}; }
   function planeMaker(team){ const era=W.era||5, nat=natOf(team), axis=['de','it','jp'].includes(nat), SP=window.SUPPORT_PLANE||{};
-    return era>=5?window.makeA10:(SP[nat]||(axis?SP.de:SP.us)); }
+    return era>=5?((window.SUPPORT_PLANE5||{})[nat]||window.makeA10):(SP[nat]||(axis?SP.de:SP.us)); }
 
   // ---------- vuelos desde el aeródromo ----------
   // ruta: carreteo acelerando por la pista, despegue y subida, curva hasta el punto de entrada (posición y rumbo dados)
@@ -224,8 +224,8 @@
     // salida del hangar (17/12/2026, pedido de Sebastián: "que los aviones salgan del hangar, que se vea completa la animación"): se abren los portones,
     // rueda derecho hasta la pista, gira 90° y arranca el carreteo desde ahí (el hangar del lado que deja más pista por delante)
     if(o.hang&&A.hang&&A.hang.length){ const s=best.s; H=A.hang.slice().sort((a,b)=>s*(a.x-b.x))[0]; const y=A.y0+o.gy, r=8, zT=-r, push=q=>{ pts.push(q); ts.push(t); t+=dt; };
-      for(let k=0;k<Math.round(o.doorT/dt);k++) push(lw(H.x,H.z).setY(y));                                  // esperando que abran
-      let z=H.z, vv=0; while(z<zT){ vv=Math.min(7,vv+1.6*dt); z=Math.min(zT,z+vv*dt); push(lw(H.x,z).setY(y)); }   // sale rodando
+      const z0=o.z0!=null?o.z0:H.z; for(let k=0;k<Math.round(o.doorT/dt);k++) push(lw(H.x,z0).setY(y));              // esperando que abran (o.z0: arranca delante del hangar)
+      let z=z0, vv=0; while(z<zT){ vv=Math.min(7,vv+1.6*dt); z=Math.min(zT,z+vv*dt); push(lw(H.x,z).setY(y)); }   // sale rodando
       tOut=t; const L=Math.PI/2*r; for(let d=vv*dt;d<L;d+=vv*dt){ const a=d/r; push(lw(H.x+s*(r-r*Math.cos(a)),zT+r*Math.sin(a)).setY(y)); }   // gira a la pista
       p=lw(H.x+s*r,0); p.y=y; v=vv; best.rd=lw(s,0).sub(lw(0,0)).setY(0).normalize(); }
     const tRoll=t;
@@ -306,12 +306,19 @@
         // más ágil (09/12/2026, pedido de Sebastián: "la nuke se pone muy lenta"): de pedirla a la detonación eran ~33 s (carreteo de 14 s a 4,2 m/s²);
         // ahora carretea a 8 m/s² hasta 46 m/s (~6 s), sube 5 s, vuela a 150 m/s hasta la ruta y la ruta arranca 4 s más cerca del blanco (~24 s en total; la subida se reparte, sin trepar a 50 m/s)
         const SH=4; PL.g.position.addScaledVector(PL.dir,PL.v*SH); N.t-=SH; const start=PL.g.position.clone();
-        const path=flightPath(A,start,PL.dir.clone(),{gy:-(bb.min.y-PL.g.position.y)+(PL.g.userData.b29v3?0:1.6),acc:8,vLift:46,climb0:55,tc:5,v:150,vMin:150});
-        N.ferry={t0:now,path,T:path.T,endDir:PL.dir.clone(),yaw:null,start}; N.t+=path.T; } }catch(e){ console.warn('aeródromo nuke',e); }
+        // sale del hangar (17/12/2026, pedido de Sebastián: "sale de cualquier lado y no de un hangar"): si entra por el portón (hasta 28 m de envergadura,
+        // el Vulcan y el Canberra) arranca adentro con los portones abriéndose; el B-29 y el Tu-4 (43 m) esperan en la plataforma delante del hangar
+        let span=43; { const g0=PL.g, q=g0.quaternion.clone(); g0.quaternion.identity(); g0.updateMatrixWorld(true); const b2=new THREE.Box3().setFromObject(g0); span=b2.max.x-b2.min.x; g0.quaternion.copy(q); g0.updateMatrixWorld(true); }
+        const inside=span<=28, mouth=A.hang&&A.hang.length?A.hang[0].mouth:-45;
+        const path=flightPath(A,start,PL.dir.clone(),{gy:-(bb.min.y-PL.g.position.y)+(PL.g.userData.b29v3?0:1.6),acc:8,vLift:46,climb0:55,tc:5,v:150,vMin:150,hang:1,doorT:inside?2.6:1.2,z0:inside?null:mouth+16});
+        if(path.H&&inside) path.H.want=1;
+        N.ferry={t0:now,path,T:path.T,endDir:PL.dir.clone(),yaw:path.H?A.ra:null,start,H:inside?path.H:null}; N.t+=path.T;
+        if(path.pts.length){ PL.g.position.copy(path.pts[0]); PL.g.rotation.set(0,A.ra,0); } } }catch(e){ console.warn('aeródromo nuke',e); }
     return ok; };
   const _un=updateNuke;
   updateNuke=function(dt){ const N=nuke, F=N&&N.ferry, PL=N&&N.plane; if(F&&PL&&!F.done) PL.g.position.copy(F.start); const r=_un.apply(this,arguments);
     try{ if(F&&PL&&nuke===N&&!F.done){ const t=now-F.t0, a=pathAt(F,t); F.yaw=orient(PL.g,a.p,a.q,F.yaw,dt,0,.7);   // el B-29 cargado: hasta 40° if(PL.snd) PL.snd.set(PL.g.position);
+        if(F.H&&!F._shut&&t>F.path.tOut+8){ F._shut=1; if(!FERRY.some(o=>o.H===F.H&&now-o.t0<o.path.tOut+8)) F.H.want=0; }
         if(t>=F.T){ F.done=true; PL.g.position.copy(F.start); PL.g.rotation.set(0,0,0); PL.g.lookAt(F.start.clone().add(PL.dir)); delete PL.g.userData._or; } } }catch(e){ console.warn('nuke ferry',e); }
     return r; };
 
