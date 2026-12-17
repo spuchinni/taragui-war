@@ -100,10 +100,10 @@
     ray.set(_v.copy(wp).addScaledVector(dir,-1.6),dir); ray.far=4; const ts=[D.body]; if(D.glass) ts.push(D.glass);
     const h=ray.intersectObjects(ts,false)[0]; if(!h) return false;
     if(h.object===D.glass){ glassBreak(C,'mg'); return true; }
-    if(!D.holes){ D.holes=new THREE.InstancedMesh(holeGeo,holeMat,40); D.holes.count=0; D.rims=new THREE.InstancedMesh(ringGeo,rimMatH,40); D.rims.count=0; g.add(D.holes); g.add(D.rims); }
-    if(D.nh>=40) return true; const inv=_m.copy(g.matrixWorld).invert(), nw=h.face.normal.clone().transformDirection(h.object.matrixWorld), nl=nw.clone().transformDirection(inv);
+    if(!D.holes){ D.holes=new THREE.InstancedMesh(holeGeo,holeMat,80); D.holes.count=0; D.rims=new THREE.InstancedMesh(ringGeo,rimMatH,80); D.rims.count=0; g.add(D.holes); g.add(D.rims); }
+    if(D.nh>=80) return true; const inv=_m.copy(g.matrixWorld).invert(), nw=h.face.normal.clone().transformDirection(h.object.matrixWorld), nl=nw.clone().transformDirection(inv);
     const pl=h.point.clone().addScaledVector(nw,.008).applyMatrix4(inv); _q.setFromUnitVectors(Z,nl);
-    const r=big?rand(.09,.13):rand(.025,.04); _m.compose(pl,_q,_s.set(r,r,r)); D.holes.setMatrixAt(D.nh,_m);
+    const r=big?rand(.15,.22):rand(.045,.065);   // más grandes: de lejos no se veían (11/12/2026) _m.compose(pl,_q,_s.set(r,r,r)); D.holes.setMatrixAt(D.nh,_m);
     _m.compose(pl.addScaledVector(nl,-.003),_q,_s.set(r*(big?1.25:1.05),r*(big?1.25:1.05),r)); D.rims.setMatrixAt(D.nh,_m); D.nh++;
     D.holes.count=D.rims.count=D.nh; D.holes.instanceMatrix.needsUpdate=D.rims.instanceMatrix.needsUpdate=true; return true; }
 
@@ -223,7 +223,8 @@
   // revienta el tanque de nafta: bola de fuego enseguida (antes era el 30 % a los 10–18 s)
   function fuelBoom(C,D,R,delay){ ignite(C,'he',0); const F=D.fire; if(F){ F.boom=true; F.boomT=delay; } }
   // lo levanta la onda o el impacto: sube según vy, gira en el aire y cae volcado o de costado (también los estacionados, `local`)
-  function launch(C,D,R,vy){ if(C._pose) return; if(vMass(C)>6){ C._rock={t:0,a:.1}; C._hop={t:0}; return; }   // a un colectivo o un camión la onda no lo da vuelta const h=D.H||1.45, w=D.W||1.8, side=R()<.5, b=C._blast, away=b?Math.atan2(C.x-b.x,C.z-b.z):R()*6.28, T=Math.max(.9,2*vy/9.8), d=(vy*.45)*(.7+R()*.6);
+  function launch(C,D,R,vy){ if(C._pose) return; if(vMass(C)>6){ C._rock={t:0,a:.1}; C._hop={t:0}; return; }   // a un colectivo o un camión la onda no lo da vuelta
+    const h=D.H||1.45, w=D.W||1.8, side=R()<.5, b=C._blast, away=b?Math.atan2(C.x-b.x,C.z-b.z):R()*6.28, T=Math.max(.9,2*vy/9.8), d=(vy*.45)*(.7+R()*.6);
     C._pose=side?{dy:w*.48,rx:0,rz:1.5*(R()<.5?1:-1)}:{dy:h*.86,rx:(R()-.5)*.1,rz:Math.PI};
     C._jump={t:0,vy,T,dx:Math.sin(away)*d,dz:Math.cos(away)*d,sp:(R()-.5)*(vy>6?5:2.5)}; }
 
@@ -260,8 +261,8 @@
       for(const k of [1,-1]){ const cx=p.x+fx*(t.co||2)*k, cz=p.z+fz*(t.co||2)*k, push=obPush(cx,cz,cr,{ob:B}); if(!push) continue; hit=true;
         const n=Math.hypot(push.x,push.z)||1, into=-(fx*push.x+fz*push.z)/n*dir, v=Math.abs(t.speed), ratio=mv/mt;
         if(into>.2&&ratio<.45&&v>.8){                                     // el tanque pesa mucho más: lo corre despacio (y se abolla)
-          const sh=v*dt*(1-ratio*1.6)*into; C.x-=push.x/n*sh; C.z-=push.z/n*sh; C.h+=(R0()-.5)*sh*.08; C._shv=(C._shv||0)+sh; if(C.state<2) abandonCar(C);
-          p.x+=push.x*.5; p.z+=push.z*.5; t.speed*=1-Math.min(.6,ratio*dt*6);
+          const sh=n*(1-ratio); C.x-=push.x*(1-ratio); C.z-=push.z*(1-ratio); C.h+=(R0()-.5)*sh*.08; C._shv=(C._shv||0)+sh; if(C.state<2) abandonCar(C);
+          p.x+=push.x*ratio; p.z+=push.z*ratio;   // choque resuelto entero: antes el tanque se metía adentro y lo atravesaba t.speed*=1-Math.min(.6,ratio*dt*6);
           if((C._dn||0)<.45){ const [lx,lz]=local(C,cx,cz), dl=Math.hypot(lx,lz)||1, D=prep(C); C._dn=(C._dn||0)+.02; dent(C,clamp(lx,-D.W/2,D.W/2),.9,clamp(lz,-D.L/2,D.L/2),-lx/dl,-lz/dl,.08,.9); }
           if(C.state!==3&&C._shv>4){ C._cause='crush'; C._heavy=1; wreckCar(C,t,C.state<2); } }
         else { p.x+=push.x; p.z+=push.z; if(into>0){ const hard=v>2.5&&!C._bump; t.speed*=hard?.15:1-Math.min(.95,into*dt*12);   // frena en seco
@@ -300,7 +301,7 @@
     if(ly<(D.wr||.32)*2.2&&D.wz){ let wi=-1; D.wz.forEach((w,k)=>{ if(Math.abs(lz-w)<(D.wr||.32)*1.4) wi=k; }); if(wi>=0){ C._tp=C._tp||{}; C._tp[wi]=Math.min(.6,(C._tp[wi]||0)+.3); tireShrink(D,C._tp[wi],[wi]); C._sink=Math.max(C._sink||0,.02*Object.keys(C._tp).length); } }
     // tiro en la trompa: el radiador larga vapor; cada tanto una abolladura chica donde pega
     if(lz>D.L/2-1.3&&ly<1.1&&R1()<.5) puff(world(C,0,.9,D.L/2-.5),0xd8d8d4,rand(.8,1.4),1.6,1.2,.35);
-    if(R1()<.35) dent(C,clamp(lx,-D.W/2,D.W/2),clamp(ly,.3,1.4),clamp(lz,-D.L/2,D.L/2),dir.x*Math.cos(C.h)-dir.z*Math.sin(C.h),dir.x*Math.sin(C.h)+dir.z*Math.cos(C.h),.04,.3); }
+    if(R1()<.7) dent(C,clamp(lx,-D.W/2,D.W/2),clamp(ly,.3,1.4),clamp(lz,-D.L/2,D.L/2),dir.x*Math.cos(C.h)-dir.z*Math.sin(C.h),dir.x*Math.sin(C.h)+dir.z*Math.cos(C.h),.06,.35); }
   function wreckOnRay(o,d,len){ const hz=d.x*d.x+d.z*d.z; if(hz<1e-6) return null; let best=null;
     const test=C=>{ if(!C.g||C.state!==3) return; const u=C.g.userData; if(!u||isCart(u.V)) return; const r=(C.len||4.6)/2;
       const sx=clamp(((C.x-o.x)*d.x+(C.z-o.z)*d.z)/hz,0,len), qx=o.x+d.x*sx, qz=o.z+d.z*sx, qy=o.y+d.y*sx, g=C.g.position.y;
@@ -313,7 +314,9 @@
       for(let i=0;i<4;i++) puff(p.clone().add(_v.set(rand(-1,1),rand(0,1),rand(-1,1))),R()<.5?0xff7a1a:0xffb03a,rand(2,3.2),.6,2.2,1,true);
       if(!D.fire) fuelBoom(C,D,R,0); if(!C._pose) launch(C,D,R,5+R()*4); else { C._hop={t:0}; C._rock={t:0,a:.15}; } }
     else { hole(C,p,dir,true); const [lx,lz]=local(C,C._blast.x,C._blast.z), l=Math.hypot(lx,lz)||1; dent(C,lx/l*D.W*.5,.75,lz/l*D.L*.4,-lx/l,-lz/l,.14,.6);
-      debris(p,5,matOf(u0(C)),4,.3); C._rock={t:0,a:.14}; if(!C._pose&&R()<.4) launch(C,D,R,3+R()*2); if(!D.fire&&R()<.45) ignite(C,'eng',.6+R()*2); }
+      dent(C,lx/l*D.W*.5,.95,lz/l*D.L*.4,-lx/l,-lz/l,.1,.8); glassBreak(C,'ap'); debris(p,8,matOf(u0(C)),5,.45); C._rock={t:0,a:.18}; C._hop={t:0};
+      // cañonazo a un auto ya roto (antes casi no se notaba): 35 % revienta el tanque y vuela, si no salta y se prende
+      const q=R(); if(q<.35){ if(!D.fire) fuelBoom(C,D,R,.1); if(!C._pose) launch(C,D,R,5+R()*3); } else { if(!C._pose&&R()<.5) launch(C,D,R,3+R()*2.5); if(!D.fire) ignite(C,'eng',.4+R()*1.5); } }
     if(typeof sfx==='function') sfx('metal',p,.7,{rate:rand(.5,.7)}); }
   const u0=C=>{ const u=C.g.userData; return u._col!=null?u._col:0x777777; };
   const _por=propsOnRay;

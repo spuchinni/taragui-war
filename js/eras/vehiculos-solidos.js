@@ -65,7 +65,7 @@
         t.speed*=1-Math.min(.3,dt*1.2); return; }
       // mediano o pesado: frena; si el tanque pesa más del doble lo corre despacio
       const ratio=E.mass/mt;
-      if(into>.2&&ratio<.5&&v>.8){ const sh=v*dt*(1-ratio*1.6)*into; shove(E,-push.x/n*sh,-push.z/n*sh); p.x+=push.x*.5; p.z+=push.z*.5; t.speed*=1-Math.min(.6,ratio*dt*6);
+      if(into>.2&&ratio<.5&&v>.8){ shove(E,-push.x*(1-ratio),-push.z*(1-ratio)); p.x+=push.x*ratio; p.z+=push.z*ratio; t.speed*=1-Math.min(.6,ratio*dt*6);   // el choque se resuelve entero (antes el tanque solo retrocedía la mitad y se iba metiendo hasta atravesarlo)
         E.g.userData.svDead=1; if(!E._rk){ E._rk=1; damage(E,E.hp0*.3,t,null,'shell'); } continue; }
       p.x+=push.x; p.z+=push.z;
       if(into>0){ const hard=v>2.5&&(!E._bump||now-E._bump>1.2); t.speed*=hard?.15:1-Math.min(.95,into*dt*12);

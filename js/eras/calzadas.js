@@ -45,6 +45,12 @@
       if(uv) for(const q of [a1,b1,a2,a2,b1,b2]) b.u.push(q[0]/14,q[2]/14); };
     const urbanAt=(x,z)=>{ if(C.urban) return true; const k=kindAt(x,z); return k==='barrio'||k==='comercio'; };
     const delin=[], signs=[]; let km=0;
+    // cruces de verdad = vértices que comparten dos o más calles (11/12/2026: antes "hay calle al costado" cortaba las líneas y el cordón
+    // también junto a la otra mano de una autovía, y la Ruta 12 de la rotonda quedaba como un manchón de asfalto sin líneas)
+    const JN=new Map(), jk=(x,z)=>Math.round(x/8)*100003+Math.round(z/8), jAdd=(x,z,i)=>{ for(const dx of [-8,0,8]) for(const dz of [-8,0,8]){ const k=jk(x+dx,z+dz); let s=JN.get(k); if(!s) JN.set(k,s=[]); s.push([x,z,i]); } };
+    { const VK=new Map(); roads.forEach((L,i)=>{ if(L.tun||!L.pts||(L.t>8&&L.t!==15)) return; for(const q of L.pts){ const k=Math.round(q[0]*2)+','+Math.round(q[1]*2); let s=VK.get(k); if(!s) VK.set(k,s=new Set()); s.add(i); } });
+      for(const [k,s] of VK) if(s.size>1){ const [x,z]=k.split(',').map(v=>v/2); jAdd(x,z,-1); } }
+    const nearJ=(x,z,r)=>{ const s=JN.get(jk(x,z)); if(!s) return false; for(const q of s) if(Math.hypot(q[0]-x,q[1]-z)<r) return true; return false; };
     for(const L of roads){
       const t=L.t; if(L.tun||L.br||L.dirt||L.pts.length<2) continue; if(!(t<=8||t===15)) continue;
       const ruta=t<=1&&L.w>=10, dual=t<=1&&!ruta, ave=t>=2&&t<=4&&L.w>=8, svc=t===8, hw=ruta?6:Math.max(2,L.w/2-(svc?.2:.3)), cls=ruta||dual?2:ave||t<=4?1:0;
@@ -53,7 +59,9 @@
       const at=s=>polyAt(pts,cum,Math.max(0,Math.min(Lt,s)));
       const smp=ss.map(s=>{ const p=at(s), a=at(s-1.2), b=at(s+1.2); let dx=b[0]-a[0], dz=b[1]-a[1]; const l=Math.hypot(dx,dz)||1; dx/=l; dz/=l;
         const nx=-dz, nz=dx, side=d=>{ const X=p[0]+nx*d, Z=p[1]+nz*d; return roadAt(X,Z)>200&&!(W.deckAt&&W.deckAt(X,Z)!==null); };
-        return {s,x:p[0],z:p[1],nx,nz,jl:side(hw+2.6)||side(hw+5),jr:side(-hw-2.6)||side(-hw-5),in:inPlay(p[0],p[1],80),urb:curbs&&urbanAt(p[0],p[1])}; });
+        const nj=nearJ(p[0],p[1],hw+9), rl=side(hw+2.6)||side(hw+5), rr=side(-hw-2.6)||side(-hw-5);
+        // jl/jr = cruce de ese lado; ml/mr = calle pegada sin cruce (la otra mano de una autovía: cantero en vez de nada)
+        return {s,x:p[0],z:p[1],nx,nz,jl:rl&&nj,jr:rr&&nj,ml:rl&&!nj,mr:rr&&!nj,in:inPlay(p[0],p[1],80),urb:curbs&&urbanAt(p[0],p[1])}; });
       const off=(q,d,dy)=>{ const X=q.x+q.nx*d, Z=q.z+q.nz*d; return [X,Y(X,Z)+(dy||0),Z]; };
       if(ruta) km+=Lt;
       for(let i=0;i<smp.length-1;i++){ const a=smp[i], b=smp[i+1]; if(!a.in&&!b.in) continue; const S=sec((a.x+b.x)/2,(a.z+b.z)/2); S.x+=a.x; S.z+=a.z; S.n++;
@@ -64,6 +72,13 @@
           if(!(a.jl&&b.jl)) quad(S.curb,off(a,hw+1.8,lift*.4),off(a,hw,lift*.6),off(b,hw+1.8,lift*.4),off(b,hw,lift*.6),[.52,.47,.4]);
           if(!(a.jr&&b.jr)) quad(S.curb,off(a,-hw,lift*.6),off(a,-hw-1.8,lift*.4),off(b,-hw,lift*.6),off(b,-hw-1.8,lift*.4),[.52,.47,.4]);
         } else quad(S.asf[cls],off(a,hw,lift),off(a,-hw,lift),off(b,hw,lift),off(b,-hw,lift),[1,1,1],1);
+        // autovía: cantero central de hormigón con cordón del lado de la otra mano (no en los cruces)
+        if(dual) for(const sd of [1,-1]){ if(!(sd>0?a.ml&&b.ml:a.mr&&b.mr)) continue; const e=hw*sd, k=sd, h=.16, cc=[.78,.77,.73];
+          quad(S.curb,off(a,e,lift),off(a,e,lift+h),off(b,e,lift),off(b,e,lift+h),cc);
+          quad(S.curb,off(a,e,lift+h),off(a,e+1.2*k,lift+h),off(b,e,lift+h),off(b,e+1.2*k,lift+h),[.42,.5,.3]); }   // pasto del cantero
+        // calles fuera del barrio: banquina de tierra y ripio que marca el borde (antes el asfalto se fundía con el campo)
+        if(!ruta&&!dual&&!(a.urb&&b.urb)&&t<=7) for(const sd of [1,-1]){ if((sd>0?a.jl||b.jl||a.ml||b.ml:a.jr||b.jr||a.mr||b.mr)) continue; const e=hw*sd;
+          quad(S.curb,off(a,e,lift*.7),off(a,e+1.1*sd,lift*.35),off(b,e,lift*.7),off(b,e+1.1*sd,lift*.35),[.5,.45,.37]); }
         // cordón y vereda (cortados en las esquinas)
         if(a.urb&&b.urb) for(const sd of [1,-1]){ if((sd>0?a.jl||b.jl:a.jr||b.jr)) continue; const e=hw*sd, k=sd, h=.14, cw=.18, vw=1.6, cc=[.74,.73,.7], vc=[.66,.65,.62];
           quad(S.curb,off(a,e,lift),off(a,e,lift+h),off(b,e,lift),off(b,e,lift+h),cc);                       // cara del cordón
@@ -83,6 +98,7 @@
       else if(dual){ line(hw-.35,.15,WH,0,q=>q.jl); line(-hw+.35,.15,WH,0,q=>q.jr); line(0,.12,WH,1,q=>q.jl||q.jr);   // una mano de una autovía: 2 carriles, bordes continuos
         for(let s=20;s<Lt;s+=40){ const q=smp[Math.min(smp.length-1,Math.round(s/2))]; if(q.in&&!q.jl) delin.push(off(q,hw+1.1,0)); } }
       else if(ave) line(0,.12,WH,1,q=>q.jl||q.jr);
+      if(!ruta&&!dual&&t<=4) { line(hw-.25,.12,WH,0,q=>q.jl||q.urb); line(-hw+.25,.12,WH,0,q=>q.jr||q.urb); }
     }
     if(W._aero&&km){ // "AEROPUERTO" en la ruta, del lado de la terminal, en el punto más cercano
       let best=null, bd=1e9; for(const L of roads){ if(L.t>1||L.br||L.tun) continue; for(const p of L.pts){ const d=Math.hypot(p[0]-W._aero.x,p[1]-W._aero.z); if(d<bd){ bd=d; best=p; } } }
