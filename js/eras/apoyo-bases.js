@@ -139,20 +139,68 @@
     else { const pt=pspTex().clone(); pt.needsUpdate=true; pt.repeat.set(60,3); const m=new THREE.MeshLambertMaterial({map:pt}); const g=new THREE.PlaneGeometry(600,30); g.rotateX(-Math.PI/2); add(g,m,0,.03,0);
       const mk2=new THREE.MeshLambertMaterial({color:0xd8d0b0}); for(let k=-300;k<=300;k+=40) for(const sz of [-1,1]) add(new THREE.ConeGeometry(.35,.7,4),mk2,k,.35,sz*17); }
     const apz=82; { const a=new THREE.PlaneGeometry(220,52); a.rotateX(-Math.PI/2); add(a,era>=4?concrete:new THREE.MeshLambertMaterial({color:0x7d7458}),0,.025,apz); }
-    // hangares del otro lado de la pista, con la boca hacia la pista
-    const hang=[]; for(const hx of [-70,40]){ const h=new THREE.Group(); h.position.set(hx,0,-62); grp.add(h); const R2=13, Lh=34;
-      const arc=new THREE.Mesh(new THREE.CylinderGeometry(R2,R2,Lh,18,1,true,-Math.PI/2,Math.PI),new THREE.MeshLambertMaterial({color:era>=4?0x7c8278:0x6d6a52,side:THREE.DoubleSide})); arc.rotation.x=Math.PI/2; h.add(arc); arc.castShadow=true;
-      const back=new THREE.Mesh(new THREE.CircleGeometry(R2,18,0,Math.PI),steel); back.position.z=-Lh/2; back.rotation.y=Math.PI; h.add(back);
-      // adentro oscuro (al fondo) y dos portones corredizos en la boca (17/12/2026: el avión sale del hangar)
-      const fr=new THREE.Mesh(new THREE.CircleGeometry(R2*.96,18,0,Math.PI),dark); fr.position.z=-Lh/2+.4; h.add(fr);
-      const flo=new THREE.Mesh(new THREE.PlaneGeometry(R2*2-.4,Lh-.6).rotateX(-Math.PI/2),dark); flo.position.y=.03; h.add(flo);
-      const dm=new THREE.MeshLambertMaterial({color:era>=4?0x6c7268:0x5e5b46,side:THREE.DoubleSide}), doors=[];
-      for(const sd of [-1,1]){ const dg=new THREE.Group(); dg.position.set(0,0,Lh/2+.15); h.add(dg);
-        const pn=new THREE.Mesh(new THREE.CircleGeometry(R2,10,sd<0?Math.PI/2:0,Math.PI/2),dm); dg.add(pn);
-        for(let k=1;k<4;k++){ const rib=new THREE.Mesh(new THREE.BoxGeometry(.12,R2*Math.sqrt(1-(k/4)**2)*.98,.12),dark); rib.position.set(sd*R2*k/4,R2*Math.sqrt(1-(k/4)**2)*.49,.08); dg.add(rib); }
-        doors.push({g:dg,sd}); }
-      hang.push({x:hx,z:-62,mouth:-62+Lh/2,doors,open:0,want:0,R:R2});
-      const ap2=new THREE.PlaneGeometry(30,26); ap2.rotateX(-Math.PI/2); const m2=new THREE.Mesh(ap2,era>=4?concrete:new THREE.MeshLambertMaterial({color:0x7d7458})); m2.position.set(0,.02,Lh/2+13); h.add(m2); }
+    // hangares del otro lado de la pista, con la boca hacia la pista. 17/12/2026, 2.ª versión (pedido de Sebastián: "el hangar está incompleto";
+    // la chapa curva estaba girada para abajo y quedaba enterrada): hangar tipo J de la RAF copiado de "j type hanger" de ElectricLeo en Sketchfab
+    // (solo para mirar; por código): techo en arco rebajado de chapa acanalada con costillas, paredes laterales de ladrillo/hormigón con pilastras
+    // y ventanas altas, fondo con ventanales, dintel reticulado sobre la boca, frontón de chapa y 3 hojas corredizas por lado que se apilan afuera,
+    // sobre rieles y brazos que salen de la boca.
+    const HT=(()=>{ const mk=(w,h,f)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; f(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; return t; };
+      const roofC=era>=4?[118,124,116]:[104,108,86];
+      const corr=mk(64,64,(x,w,h)=>{ for(let i=0;i<w;i++){ const v=.78+.22*Math.sin(i/w*Math.PI*2*4); x.fillStyle=`rgb(${roofC.map(c=>c*v|0)})`; x.fillRect(i,0,1,h); }
+        for(let k=0;k<40;k++){ x.fillStyle=`rgba(${Math.random()<.5?60:150},${Math.random()<.5?50:110},30,.12)`; x.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*3,4+Math.random()*20); } });
+      const brick=mk(128,128,(x,w,h)=>{ if(era>=4){ x.fillStyle='#9a978e'; x.fillRect(0,0,w,h); x.strokeStyle='rgba(60,60,58,.35)'; for(let y=0;y<h;y+=32){ x.beginPath(); x.moveTo(0,y); x.lineTo(w,y); x.stroke(); } for(let i=0;i<300;i++){ x.fillStyle=`rgba(40,40,40,${Math.random()*.08})`; x.fillRect(Math.random()*w,Math.random()*h,3,3); } return; }
+        x.fillStyle='#6b5a4a'; x.fillRect(0,0,w,h); for(let r=0;r<16;r++) for(let c=0;c<5;c++){ const g=150+Math.random()*40|0; x.fillStyle=`rgb(${g},${g*.55|0},${g*.42|0})`; x.fillRect(c*26+(r%2)*13-13,r*8+1,24,6); } });
+      const brickS=brick.clone(); brickS.needsUpdate=true; brick.repeat.set(5,1.4); brickS.repeat.set(1/6.8,1/5); return {corr,brick,brickS}; })();
+    const HM={roof:new THREE.MeshLambertMaterial({map:HT.corr,side:THREE.DoubleSide}), wall:new THREE.MeshLambertMaterial({map:HT.brick}), wallS:new THREE.MeshLambertMaterial({map:HT.brickS}), frame:new THREE.MeshLambertMaterial({color:era>=4?0x50544e:0x3f4234}),
+      door:new THREE.MeshLambertMaterial({map:HT.corr,color:era>=4?0xd8dcd4:0xc8c4a8,side:THREE.DoubleSide}), inner:new THREE.MeshLambertMaterial({color:0x34332e,side:THREE.BackSide}), win:new THREE.MeshLambertMaterial({color:0x5f7a86,emissive:0x0c1418}),
+      floor:new THREE.MeshLambertMaterial({color:0x4a4a46}), lamp:new THREE.MeshBasicMaterial({color:0xfff2c8}), sign:new THREE.MeshLambertMaterial({color:0xe8e4d8})};
+    const hang=[]; for(const hx of [-70,40]){ const h=new THREE.Group(); h.position.set(hx,0,-62); grp.add(h);
+      const HW=15, WH=7, RISE=6, Lh=34, Z0=-Lh/2, Z1=Lh/2, DH=9, arcY=x=>WH+RISE*Math.sqrt(Math.max(0,1-(x/HW)**2));
+      const box=(w,hh,d,m,x,y,z,ry=0)=>{ const o=new THREE.Mesh(new THREE.BoxGeometry(w,hh,d),m); o.position.set(x,y,z); o.rotation.y=ry; o.castShadow=true; o.receiveShadow=true; h.add(o); return o; };
+      // techo en arco (x = 15 cos t, y = 7 + 6 sen t) con la chapa acanalada a lo largo de la curva
+      { const N=24, pos=[], uv=[], idx=[]; for(let i=0;i<=N;i++){ const t=i/N*Math.PI, x=HW*1.01*Math.cos(t), y=WH+RISE*1.01*Math.sin(t); for(const [z,v] of [[Z0-.6,0],[Z1+.6,1]]){ pos.push(x,y,z); uv.push(i/N*9,v*(Lh/6)); } }
+        for(let i=0;i<N;i++){ const a=i*2; idx.push(a,a+1,a+2, a+1,a+3,a+2); }
+        const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals();
+        const rf=new THREE.Mesh(g,HM.roof); rf.castShadow=true; h.add(rf); const inn=new THREE.Mesh(g,HM.inner); inn.scale.set(.985,.985,.99); inn.position.y=.08; h.add(inn);
+        // costillas del arco por afuera
+        for(let k=0;k<=8;k++){ const z=Z0+k*Lh/8, pts=[]; for(let i=0;i<=16;i++){ const t=i/16*Math.PI; pts.push(new THREE.Vector3(HW*1.03*Math.cos(t),WH+RISE*1.03*Math.sin(t),z)); }
+          const r=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.14,4),HM.frame); h.add(r); }
+        // lucernarios a lo largo del lomo
+        for(const s of [-1,1]){ const t=Math.PI/2+s*.32, x=HW*1.035*Math.cos(t), y=WH+RISE*1.035*Math.sin(t); for(let k=0;k<4;k++){ const sl=box(2.2,.06,4.2,HM.win,x,y,Z0+4.2+k*8.5); sl.rotation.z=-s*.42; } } }
+      // paredes laterales de ladrillo con pilastras y ventanas altas
+      for(const s of [-1,1]){ const wl=box(.5,WH,Lh,HM.wall,s*HW,WH/2,0); wl.material=HM.wall;
+        for(let k=0;k<=8;k++) box(.9,WH+.2,.7,HM.wall,s*(HW+.35),WH/2,Z0+k*Lh/8);
+        for(let k=0;k<8;k++) box(.08,1.3,3.0,HM.win,s*(HW+.27),WH-1.6,Z0+(k+.5)*Lh/8);
+        box(.7,.35,Lh+.6,HM.frame,s*(HW+.1),WH+.1,0); }                                                                          // canaleta
+      // fondo: pared baja de ladrillo + frontón de chapa con ventanales
+      { const sh=new THREE.Shape(); sh.moveTo(-HW,0); sh.lineTo(HW,0); for(let i=0;i<=20;i++){ const t=i/20*Math.PI, x=HW*Math.cos(t); sh.lineTo(x,arcY(x)); } sh.closePath();
+        const bw=new THREE.Mesh(new THREE.ShapeGeometry(sh),HM.wallS); bw.position.z=Z0-.25; bw.rotation.y=Math.PI; h.add(bw); const bi=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshLambertMaterial({color:0x3a3934})); bi.position.z=Z0+.05; h.add(bi);
+        for(let k=-3;k<=3;k++) box(2.6,2.2,.08,HM.win,k*3.6,WH+1.6,Z0-.32); box(1.6,2.4,.1,HM.frame,-9,1.2,Z0-.32); }
+      // boca: dintel reticulado y frontón de chapa sobre la puerta
+      { const LW=HW+4.5; box(LW*2,.9,.6,HM.frame,0,DH+.45,Z1+.2); box(LW*2,.18,.5,HM.frame,0,DH-.05,Z1+.2);
+        for(let k=-8;k<=8;k++){ const d=box(.12,.95,.12,HM.frame,k*LW/8.6,DH+.45,Z1+.5); d.rotation.z=(k%2?1:-1)*.7; }
+        const sh=new THREE.Shape(), xs=HW*Math.sqrt(1-((DH+.9-WH)/RISE)**2); sh.moveTo(-xs,DH+.9); sh.lineTo(xs,DH+.9); for(let i=0;i<=20;i++){ const x=xs-2*xs*i/20; sh.lineTo(x,arcY(x)); } sh.closePath();
+        const gb=new THREE.Mesh(new THREE.ShapeGeometry(sh),HM.door); gb.position.z=Z1+.15; h.add(gb); const gi=gb.clone(); gi.rotation.y=Math.PI; gi.position.z=Z1+.1; h.add(gi);
+        box(6,.9,.1,HM.sign,0,DH+2.1,Z1+.22);
+        for(const s of [-1,1]){ box(.5,DH,.6,HM.wall,s*(HW-.1),DH/2,Z1); for(const y of [.12,DH-.1]) box(LW-HW+.6,.16,.16,HM.frame,s*(HW+(LW-HW)/2),y,Z1+.9);   // rieles que salen de la boca
+          box(.22,DH,.22,HM.frame,s*LW,DH/2,Z1+.9); rod2(s); } }
+      function rod2(s){ const LW=HW+4.5, o=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,Math.hypot(LW-HW,DH),5),HM.frame); o.position.set(s*(HW+(LW-HW)/2),DH/2,Z1+.9); o.rotation.z=s*Math.atan2(LW-HW,DH); h.add(o); }
+      // adentro: piso, lámparas, banco, tambores, escalera
+      { const flo=new THREE.Mesh(new THREE.PlaneGeometry(HW*2-.6,Lh-.4).rotateX(-Math.PI/2),HM.floor); flo.position.y=.04; flo.receiveShadow=true; h.add(flo);
+        for(let k=0;k<4;k++) for(const x of [-6,6]){ const l=new THREE.Mesh(new THREE.ConeGeometry(.5,.4,10,1,true),HM.frame); l.position.set(x,WH+RISE-1.6,Z0+5+k*8); h.add(l); const b=new THREE.Mesh(new THREE.SphereGeometry(.18,8,6),HM.lamp); b.position.set(x,WH+RISE-1.8,Z0+5+k*8); h.add(b); }
+        box(4,1,1,new THREE.MeshLambertMaterial({color:0x5a4430}),-HW+1.2,.5,Z0+3,Math.PI/2);
+        for(let k=0;k<5;k++){ const d=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.9,10),new THREE.MeshLambertMaterial({color:[0x3c4a2c,0x7a2a1c,0x3c4a2c][k%3]})); d.position.set(HW-1+(k%2)*.7,.45,Z0+2+k*.7); h.add(d); }
+        const ld=box(.6,4,.12,HM.frame,HW-1.2,2,Z0+10); ld.rotation.x=.2; }
+      // 3 hojas corredizas por lado (cada una corre distinto y quedan apiladas afuera, sobre los brazos)
+      const doors=[];
+      for(const sd of [-1,1]) for(let i=0;i<3;i++){ const dg=new THREE.Group(), w=HW/3, x0=sd*(w*i+w/2); dg.position.set(0,0,Z1+.55+i*.28); h.add(dg);
+        const lf=new THREE.Mesh(new THREE.BoxGeometry(w+.1,DH-.25,.12),HM.door); lf.position.set(x0,(DH-.25)/2+.1,0); lf.castShadow=true; dg.add(lf);
+        for(const y of [.3,DH/2,DH-.55]){ const b=new THREE.Mesh(new THREE.BoxGeometry(w+.12,.18,.16),HM.frame); b.position.set(x0,y,0); dg.add(b); }
+        for(const xx of [-w/2,w/2]){ const b=new THREE.Mesh(new THREE.BoxGeometry(.16,DH-.25,.16),HM.frame); b.position.set(x0+xx,(DH-.25)/2+.1,0); dg.add(b); }
+        const wn=new THREE.Mesh(new THREE.BoxGeometry(w*.6,.9,.14),HM.win); wn.position.set(x0,DH-1.6,0); dg.add(wn);
+        doors.push({g:dg,sd:sd*(HW-w*i)/(HW*1.02)}); }
+      hang.push({x:hx,z:-62,mouth:-62+Z1,doors,open:0,want:0,R:HW});
+      const ap2=new THREE.PlaneGeometry(38,26); ap2.rotateX(-Math.PI/2); const m2=new THREE.Mesh(ap2,era>=4?concrete:new THREE.MeshLambertMaterial({color:0x7d7458})); m2.position.set(0,.02,Z1+13); h.add(m2); }
     // torre de control, manga de viento, tanques de combustible
     { const tw=new THREE.Group(); tw.position.set(140,0,apz+18); grp.add(tw); const b1=new THREE.Mesh(new THREE.BoxGeometry(5,9,5),wall); b1.position.y=4.5; tw.add(b1); b1.castShadow=true;
       const cab=new THREE.Mesh(new THREE.BoxGeometry(6.4,2.6,6.4),glass); cab.position.y=10.3; tw.add(cab); const roof=new THREE.Mesh(new THREE.BoxGeometry(7.4,.4,7.4),dark); roof.position.y=11.8; tw.add(roof);
