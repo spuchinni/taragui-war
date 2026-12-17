@@ -57,6 +57,9 @@
   function tools(p,x,y,z0,mat){ const h=cyl(p,.022,.022,1.25,x,y,z0,6,_wd); h.rotation.x=Math.PI/2; box(p,.06,.04,.3,x,y,z0-.75,darkMat);
     const s=cyl(p,.02,.02,1.0,x+(x>0?-.1:.1),y,z0-.2,6,_wd); s.rotation.x=Math.PI/2; box(p,.16,.03,.24,x+(x>0?-.1:.1),y,z0-.82,darkMat); }
 
+  // banda de goma de la rueda: aro en el borde (17/12/2026: antes era un disco negro que tapaba toda la cara y las ruedas se veían negras)
+  const _rr=new Map(); function rubRing(w,r,dx){ const k=Math.round(r*100); let g=_rr.get(k); if(!g){ g=new THREE.TorusGeometry(r*.9,r*.1,6,20); g.rotateX(Math.PI/2); _rr.set(k,g); }
+    const m=new THREE.Mesh(g,_rub); m.position.y=dx; m.castShadow=true; w.add(m); return m; }
   // ---- barras de torsión: ruedas dobles con brazos, rodillos, motriz y tensora ----
   function tbGear(root,lkL,lkR,mat,o){ const {tx,tw,hb,wy,wR,WZ,SZ,SY,SR,IZ,IY,IR,RZ,RY,RR}=o, fr=SZ>IZ;
     const zF=Math.max(SZ,IZ), zB=Math.min(SZ,IZ), F=fr?[SZ,SY,SR]:[IZ,IY,IR], B=fr?[IZ,IY,IR]:[SZ,SY,SR];
@@ -68,13 +71,13 @@
     for(const s of [-1,1]){ const x=s*tx;
       trackLoop(root,prof,tw,x,s>0?lkR:lkL,sideTrkMat,.06);
       for(let k=0;k<24;k++){ const z=WZ[WZ.length-1]-.25+k*(WZ[0]-WZ[WZ.length-1]+.5)/23; box(root,.06,.05,.06,x,.085,z,darkMat); }   // dientes guía
-      for(const z of WZ){ const w=dWheel(root,x,wy,z,wR,mat,{rim:.8,holes:o.holes||0}); for(const dx of [-tw*.24,tw*.24]) cyl(w,wR*.88,wR*.88,.06,0,dx,0,16,_rub);
+      for(const z of WZ){ const w=dWheel(root,x,wy,z,wR,mat,{rim:.8,holes:o.holes||0}); for(const dx of [-tw*.24,tw*.24]) rubRing(w,wR,dx);
         cyl(w,wR*.3,wR*.3,tw+.04,0,0,0,10,mat); cyl(w,wR*.13,wR*.13,tw+.1,0,0,0,6,darkMat);
         const a=box(root,.1,.1,.52,s*(hb+.06),wy+.14,z+(fr?.22:-.22),mat); a.rotation.x=fr?-.42:.42;                          // brazo de la barra de torsión
         if(o.shock&&z!==WZ[2]&&z!==WZ[3]){ const sh=cyl(root,.04,.04,.5,s*(hb+.12),wy+.36,z+(fr?.1:-.1),6,darkMat); sh.rotation.x=fr?.7:-.7; } }
       for(const z of RZ){ const r=dWheel(root,x,RY,z,RR,mat,{rim:.7}); r.scale.y=.9; box(root,.1,.1,.08,s*(hb+.08),RY,z,darkMat); }
       const sp=sprocketT(root,x,SY,SZ,SR,o.teeth||13,mat); { const h=cyl(root,.17,.21,.2,s*(hb+.08),SY,SZ,12,mat); h.rotation.z=Math.PI/2; }
-      { const w=dWheel(root,x,IY,IZ,IR,mat,{rim:.8,holes:6}); for(const dx of [-tw*.24,tw*.24]) cyl(w,IR*.9,IR*.9,.05,0,dx,0,14,_rub); cyl(w,IR*.3,IR*.3,tw+.04,0,0,0,10,mat);
+      { const w=dWheel(root,x,IY,IZ,IR,mat,{rim:.8,holes:6}); for(const dx of [-tw*.24,tw*.24]) rubRing(w,IR,dx); cyl(w,IR*.3,IR*.3,tw+.04,0,0,0,10,mat);
         const a=box(root,.08,.09,.42,s*(hb+.05),IY+.04,IZ+(IZ<0?.22:-.22),darkMat); a.rotation.x=IZ<0?.3:-.3; }
       if(o.comp){ const [cz,cy,cr]=o.comp, w=dWheel(root,x,cy,cz,cr,mat,{rim:.75}); cyl(w,cr*.3,cr*.3,tw,0,0,0,8,mat);
         const a=box(root,.07,.07,Math.abs(cz-IZ)+.05,s*(hb+.05),(cy+IY)/2,(cz+IZ)/2,darkMat); a.rotation.x=Math.atan2(IY-cy,IZ-cz)*(IZ>cz?-1:1); }
@@ -129,8 +132,8 @@
     box(p,.06,.05,.12,x,y+.29,z-r*.5,darkMat); }
   function liftEyes(p,pts){ for(const [x,y,z] of pts){ const r=new THREE.Mesh(_tgEye,darkMat); r.position.set(x,y,z); r.rotation.y=Math.PI/2; p.add(r); } }
   function antenna(t,p,x,y,z,h=2.0){ cyl(p,.045,.055,.07,x,y,z,8,darkMat); t.ant=cyl(p,.01,.01,h,x,y+h/2,z,4,darkMat); }
-  function mbrake(G,M,n){ for(let i=0;i<n;i++){ const b=cyl(G.barrel,M.gr*2.1,M.gr*2.1,.13,0,0,M.gl-.03-i*.2,12,darkMat); b.rotation.x=Math.PI/2; }
-    const c=cyl(G.barrel,M.gr*1.3,M.gr*1.3,n*.2,0,0,M.gl+.02-n*.1,10,darkMat); c.rotation.x=Math.PI/2; }
+  function mbrake(G,M,n,mt){ mt=mt||darkMat; for(let i=0;i<n;i++){ const b=cyl(G.barrel,M.gr*2.1,M.gr*2.1,.13,0,0,M.gl-.03-i*.2,12,mt); b.rotation.x=Math.PI/2; }
+    const c=cyl(G.barrel,M.gr*1.3,M.gr*1.3,n*.2,0,0,M.gl+.02-n*.1,10,mt); c.rotation.x=Math.PI/2; }
   function finish(t,M,I,tur,G,deck,o){ const th=M.th;
     t.turret=tur; t.gunPivot=G.gp; t.barrel=G.barrel; t.muzzle=G.muzzle; t.coax=G.coax; t.barrelMesh=G.bm;
     collider(tur,M.tw,th,M.tl,0,th/2,0,t,'turret');
@@ -253,8 +256,8 @@
     for(const sx of [-1,1]){ const x=sx*(sw+fw)/2, w=fw-sw+.02;
       box(root,w,.035,zF-zr-.4,x,fy,(zF+zr+.4)/2-.05,mat); const f=box(root,w,.035,.42,x,fy-.1,zF+.17,mat); f.rotation.x=.5;
       const r=box(root,w,.035,.32,x,fy-.08,zr+.27,mat); r.rotation.x=-.5; box(root,.03,.08,zF-zr-.4,sx*fw,fy-.03,(zF+zr+.4)/2-.05,mat);
-      for(const z of [.7,-.15,-1.0,-1.85]) rbox(root,w-.06,.34,.7,x,fy+.19,z,mat,.03);                                          // cajones
-      box(root,w-.04,.02,.6,x,fy+.37,.7,darkMat);
+      for(const z of [.62,-.2,-1.05,-1.9]) rbox(root,w-.08,.24,.66,x,fy+.135,z,mat,.03);                                          // cajones
+      for(const z of [.62,-.2,-1.05,-1.9]) box(root,w-.12,.02,.04,x,fy+.26,z+.2,darkMat);
       root.userData.mat=mat; headlight(root,sx*(sw+.18),fy+.02,zF-.1); shackle(root,sx*.6,.66,3.05); }
     for(const sx of [1,-1]){ hatch(root,sx*.55,deck,zG-.38,.62,.55,mat); periscope(root,sx*.55,deck+.1,zG-.05,mat); }
     { const p=gp(.5,.02), r=new THREE.Mesh(new THREE.SphereGeometry(.13,12,8),mat); r.scale.z=.6; r.position.set(-.6,p.y,p.z); root.add(r);
@@ -283,8 +286,8 @@
     { const r=cyl(G.gp,.26,.26,1.2,0,0,-.06,18,mat); r.rotation.z=Math.PI/2; }
     rbox(G.gp,1.24,.62,.2,0,-.02,.15,mat,.09); rbox(G.gp,.36,.34,.24,0,0,.3,mat,.08);
     { const c=cyl(G.gp,.024,.024,.2,-.38,-.04,.36,6,darkMat); c.rotation.x=Math.PI/2; } box(G.gp,.1,.08,.06,.38,.1,.27,darkMat);
-    { const s=cyl(G.barrel,M.gr*1.35,M.gr*1.4,.7,0,0,.55,10,darkMat); s.rotation.x=Math.PI/2; }
-    mbrake(G,M,2);
+    G.bm.material=mat; { const s=cyl(G.barrel,M.gr*1.35,M.gr*1.4,.7,0,0,.55,10,mat); s.rotation.x=Math.PI/2; }
+    mbrake(G,M,2,mat);
     finish(t,M,I,tur,G,deck,{gy,cup:1,drvZ:zG-.35,glL:1.0});
   }
 

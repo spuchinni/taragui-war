@@ -306,7 +306,7 @@
         // más ágil (09/12/2026, pedido de Sebastián: "la nuke se pone muy lenta"): de pedirla a la detonación eran ~33 s (carreteo de 14 s a 4,2 m/s²);
         // ahora carretea a 8 m/s² hasta 46 m/s (~6 s), sube 5 s, vuela a 150 m/s hasta la ruta y la ruta arranca 4 s más cerca del blanco (~24 s en total; la subida se reparte, sin trepar a 50 m/s)
         const SH=4; PL.g.position.addScaledVector(PL.dir,PL.v*SH); N.t-=SH; const start=PL.g.position.clone();
-        const path=flightPath(A,start,PL.dir.clone(),{gy:-(bb.min.y-PL.g.position.y)+1.6,acc:8,vLift:46,climb0:55,tc:5,v:150,vMin:150});
+        const path=flightPath(A,start,PL.dir.clone(),{gy:-(bb.min.y-PL.g.position.y)+(PL.g.userData.b29v3?0:1.6),acc:8,vLift:46,climb0:55,tc:5,v:150,vMin:150});
         N.ferry={t0:now,path,T:path.T,endDir:PL.dir.clone(),yaw:null,start}; N.t+=path.T; } }catch(e){ console.warn('aeródromo nuke',e); }
     return ok; };
   const _un=updateNuke;
