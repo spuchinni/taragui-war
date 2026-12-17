@@ -11,7 +11,7 @@
    Los bots atacan los objetivos o vuelven a defender. Solo el anfitrión decide; los invitados ven el estado (mensaje 'x'). `asaltoInfo()` en la consola. */
 (()=>{
   const OBJ_HP={taller:420,radio:260,muni:320}, OBJ_LBL={taller:'Taller de campaña',radio:'Radio',muni:'Depósito de munición'}, TK_OBJ=60;
-  const ON=()=>typeof W!=='undefined'&&W&&W.era===3&&window.ASALTO_ON!==false;
+  const ON=()=>typeof W!=='undefined'&&W&&window.ASALTO_ON!==false&&!(typeof tut!=='undefined'&&tut&&(tut.range||tut.tam));   // todas las épocas y mapas (17/12/2026; antes solo la 2ª Guerra)
   const A={open:[false,false],obj:[[],[]],key:null,def:[[],[]],defT:0,msgT:0};
   window.ASALTO=A;
   const own=team=>team===0?1:-1;

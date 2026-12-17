@@ -110,12 +110,15 @@
     // carpas, galpón, depósito de combustible, cajones, red de camuflaje
     for(let i=0;i<3;i++){ const x=-14+i*5.2, z=-22; if(free(B,x,z,3.4)) tent(K,x,z,0); }
     // objetivos que se pueden destruir cuando la base queda expuesta (asalto.js): cada uno en sus propias mallas
-    const obj={}, objK=(k,x,z,r,f)=>{ if(!free(B,x,z,r)) return; const OK=new Kit(B); f(OK); const c=Math.cos(B.a), s=Math.sin(B.a); obj[k]={K:OK,x:B.x+x*c+z*s,z:B.z-x*s+z*c,r,lx:x,lz:z}; };
-    objK('taller',14,-21,6,OK=>{ nissen(OK,B,14,-21,Math.PI/2); gantry(OK,B,14,-13); });
+    const obj={}, objK=(k,x0,z0,r,f0)=>{   // si el lugar no está libre (casas, agua en los mapas reales) prueba otros dentro de la base y,
+      // si no hay ninguno, lo pone igual: sin los tres objetivos la base no se podía destruir (17/12/2026, Posadas–Encarnación)
+      const C=[[x0,z0],[-x0,z0],[x0*.6,z0*.6],[-x0*.6,z0*.6],[x0,z0+8],[-x0,z0+8],[x0*.4,z0-6],[0,z0*.5],[x0*.5,-6],[-x0*.5,-6]];
+      const q=C.find(([x,z])=>free(B,x,z,r))||C[0], x=q[0], z=q[1]; const OK=new Kit(B); f0(OK,x,z); const c=Math.cos(B.a), s=Math.sin(B.a); obj[k]={K:OK,x:B.x+x*c+z*s,z:B.z-x*s+z*c,r,lx:x,lz:z}; };
+    objK('taller',14,-21,6,(OK,x,z)=>{ nissen(OK,B,x,z,Math.PI/2); gantry(OK,B,x,z+8); });
     if(free(B,-24,-8,3)) drums(K,-24,-8,9,1); if(free(B,-21,-14,2.5)) drums(K,-21,-14,6,0);
-    objK('muni',21,-8,3,OK=>{ ammoDump(OK,B,21,-8); });
+    objK('muni',21,-8,3,(OK,x,z)=>{ ammoDump(OK,B,x,z); });
     if(free(B,-1,-12,6)) camoNet(K,-1,-12,0);
-    objK('radio',-5,-28,1.6,OK=>{ radio(OK,-5,-28.5); radioHut(OK,B,-8,-27.5); });
+    objK('radio',-5,-28,1.6,(OK,x,z)=>{ radio(OK,x,z-.5); radioHut(OK,B,x-3,z+.5); });
     if(free(B,9,-12,1)){ K.box(1.6,1.0,.9,mats.drum,9,.5,-12); K.cyl(.07,.6,mats.steel,9.5,1.25,-12,6); }                               // grupo electrógeno
     // nidos de ametralladora a los costados de la salida
     for(const s of [-1,1]){ const r=s*68*Math.PI/180, x=Math.sin(r)*(R-2), z=Math.cos(r)*(R-2); if(free(B,x,z,2)) mgNest(K,x,z,r,modern); }

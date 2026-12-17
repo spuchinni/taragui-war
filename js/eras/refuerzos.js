@@ -151,7 +151,7 @@ function updateAA(t,dt){
   const o=t.muzzle.getWorldPosition(new THREE.Vector3()), end=lead.clone().add(new THREE.Vector3(rand(-1,1),rand(-1,1),rand(-1,1)).multiplyScalar(4+bd*.02));
   tracer(o,end,0xffd27a); puff(o,0xffb050,.8,.08,0,1,true); if(!sfx('mgshot',o,.5,{rate:t.key==='aa_al'?.55:.8,maxD:900})) boom(distVol(o,.06),.05,1500);
   if(t.T.pen>30) puff(end,0x2a2622,rand(2.5,3.5),1.8,.3,.8);                                      // 40 mm: nubecitas negras
-  if(Math.random()<clamp(.2-bd/4500,.04,.18)) wplaneHit(best.P,t.T.pen>30?24:10,t); }
+  if(Math.random()<clamp(.2-bd/4500,.04,.18)) wplaneHit(best.P,t.T.pen>30?24:10,t,Math.random()<.6?end:null); }
 { const _ai=updateAI; updateAI=function(t,dt){ if(t.T.aa&&t.aaBusy) return; return _ai(t,dt); }; }
 
 // ---- Refugiados: civiles y vehículos que salen de los pueblos hacia los costados del mapa ----

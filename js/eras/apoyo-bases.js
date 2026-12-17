@@ -32,8 +32,10 @@
   function buildBattery(team){ const b=mainBase(team); if(!b||typeof gunPiece!=='function') return null; M();
     const B=b.B, nat=natOf(team), grp=new THREE.Group(); scene.add(grp); const guns=[];
     const CAND=[]; for(const zz of [-50,-44,-58,-24,-66,-16]) for(const sh of [0,18,-18,36,-36,55,-55]) CAND.push([zz,sh]);
-    for(const [zz,sh] of CAND){ guns.length=0; let ok=true; const pos=[];
-      for(let i=0;i<4;i++){ const lx=(i-1.5)*10+sh, p=toW(B,lx,zz); if(!inPlay(p.x,p.z,6)||(W.deckNear&&W.deckNear(p.x,p.z,8))||(typeof freeSpot==='function'&&!freeSpot(p.x,p.z,3))){ ok=false; break; } pos.push({lx,p}); }
+    // pendiente del pozo (17/12/2026: en el Paso Cristo Redentor las piezas y los sacos quedaban en el aire en la ladera)
+    const slope=(x,z)=>{ let lo=1e9, hi=-1e9; for(let a=0;a<6.28;a+=.785){ const h=gAt(x+Math.sin(a)*4.5,z+Math.cos(a)*4.5); lo=Math.min(lo,h); hi=Math.max(hi,h); } return hi-lo; };
+    for(const pass of [1.2,2.5,1e9]) { if(guns.length) break; for(const [zz,sh] of CAND){ guns.length=0; let ok=true; const pos=[];
+      for(let i=0;i<4;i++){ const lx=(i-1.5)*10+sh, p=toW(B,lx,zz); if(!inPlay(p.x,p.z,6)||(W.deckNear&&W.deckNear(p.x,p.z,8))||(typeof freeSpot==='function'&&!freeSpot(p.x,p.z,3))||slope(p.x,p.z)>pass){ ok=false; break; } pos.push({lx,p}); }
       if(!ok) continue;
       for(const {lx,p} of pos){ const g=gunPiece(nat,guns.length), y=gAt(p.x,p.z); g.position.set(p.x,y,p.z); g.rotation.y=B.a; grp.add(g);
         // pozo de sacos terreros abierto adelante, cajones y vainas
@@ -44,9 +46,16 @@
           const c2=c.clone(); c2.position.y=.63; pit.add(c2); }
         for(let k=0;k<5;k++){ const v=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.45,6),mats.shell); v.rotation.z=Math.PI/2; v.rotation.y=Math.random()*3; v.position.set(rand(-1.5,1.5),.06,rand(-2.6,-1.6)); pit.add(v); }
         try{ for(const [x,z] of [[-1.3,-1.4],[1.2,-1.8],[.4,-2.6]]){ const pm=personMesh({team,kind:'crew'}).g; pm.position.set(x,0,z); pm.rotation.y=Math.PI+rand(-.5,.5); g.add(pm); } }catch(e){}
+        // cada saco, cajón, vaina y artillero apoyado en el suelo de verdad (no a la altura del centro de la pieza)
+        pit.updateMatrixWorld(true); g.updateMatrixWorld(true); const wv=new THREE.Vector3();
+        for(const ch of pit.children){ ch.getWorldPosition(wv); ch.position.y+=gAt(wv.x,wv.z)-y; }
+        for(const ch of g.children) if(ch.userData&&ch.userData.person!==undefined||ch.type==='Group'&&ch!==g.userData.pv){ ch.getWorldPosition(wv); const d=gAt(wv.x,wv.z)-y; if(Math.abs(d)<3) ch.position.y+=d; }
+        // la pieza se inclina con la ladera (ruedas y mástil apoyados)
+        { const c=Math.cos(B.a), s=Math.sin(B.a), hf=gAt(p.x+s*2,p.z+c*2), hb=gAt(p.x-s*2,p.z-c*2), hl=gAt(p.x+c*1.2,p.z-s*1.2), hr=gAt(p.x-c*1.2,p.z+s*1.2);
+          g.rotation.order='YXZ'; g.rotation.x=-Math.atan2(hf-hb,4)*.9; g.rotation.z=Math.atan2(hl-hr,2.4)*.9; g.position.y=y-.05; }
         const c=Math.cos(B.a), s=Math.sin(B.a); pierObs.push({ob:{cx:p.x,cz:p.z,c,s,hw:1.3,hd:2.4},top:y+1.6,base:1,_bat:1});
         guns.push({g,pit,alive:true,lastT:-9,rec:0,yaw:B.a,el:.62,tYaw:B.a,tEl:.62,x:p.x,z:p.z,y}); }
-      break; }
+      break; } }
     if(!guns.length){ scene.remove(grp); return null; }
     cullAdd(grp,B.x,gAt(B.x,B.z)+2,B.z,60,1300);
     return {team,grp,guns,B,nat,cx:guns.reduce((a,g)=>a+g.x,0)/guns.length,cz:guns.reduce((a,g)=>a+g.z,0)/guns.length}; }
@@ -131,10 +140,18 @@
       const mk2=new THREE.MeshLambertMaterial({color:0xd8d0b0}); for(let k=-300;k<=300;k+=40) for(const sz of [-1,1]) add(new THREE.ConeGeometry(.35,.7,4),mk2,k,.35,sz*17); }
     const apz=82; { const a=new THREE.PlaneGeometry(220,52); a.rotateX(-Math.PI/2); add(a,era>=4?concrete:new THREE.MeshLambertMaterial({color:0x7d7458}),0,.025,apz); }
     // hangares del otro lado de la pista, con la boca hacia la pista
-    for(const hx of [-70,40]){ const h=new THREE.Group(); h.position.set(hx,0,-62); grp.add(h); const R2=13, Lh=34;
+    const hang=[]; for(const hx of [-70,40]){ const h=new THREE.Group(); h.position.set(hx,0,-62); grp.add(h); const R2=13, Lh=34;
       const arc=new THREE.Mesh(new THREE.CylinderGeometry(R2,R2,Lh,18,1,true,-Math.PI/2,Math.PI),new THREE.MeshLambertMaterial({color:era>=4?0x7c8278:0x6d6a52,side:THREE.DoubleSide})); arc.rotation.x=Math.PI/2; h.add(arc); arc.castShadow=true;
       const back=new THREE.Mesh(new THREE.CircleGeometry(R2,18,0,Math.PI),steel); back.position.z=-Lh/2; back.rotation.y=Math.PI; h.add(back);
-      const fr=new THREE.Mesh(new THREE.CircleGeometry(R2*.82,18,0,Math.PI),dark); fr.position.z=Lh/2-.3; h.add(fr);
+      // adentro oscuro (al fondo) y dos portones corredizos en la boca (17/12/2026: el avión sale del hangar)
+      const fr=new THREE.Mesh(new THREE.CircleGeometry(R2*.96,18,0,Math.PI),dark); fr.position.z=-Lh/2+.4; h.add(fr);
+      const flo=new THREE.Mesh(new THREE.PlaneGeometry(R2*2-.4,Lh-.6).rotateX(-Math.PI/2),dark); flo.position.y=.03; h.add(flo);
+      const dm=new THREE.MeshLambertMaterial({color:era>=4?0x6c7268:0x5e5b46,side:THREE.DoubleSide}), doors=[];
+      for(const sd of [-1,1]){ const dg=new THREE.Group(); dg.position.set(0,0,Lh/2+.15); h.add(dg);
+        const pn=new THREE.Mesh(new THREE.CircleGeometry(R2,10,sd<0?Math.PI/2:0,Math.PI/2),dm); dg.add(pn);
+        for(let k=1;k<4;k++){ const rib=new THREE.Mesh(new THREE.BoxGeometry(.12,R2*Math.sqrt(1-(k/4)**2)*.98,.12),dark); rib.position.set(sd*R2*k/4,R2*Math.sqrt(1-(k/4)**2)*.49,.08); dg.add(rib); }
+        doors.push({g:dg,sd}); }
+      hang.push({x:hx,z:-62,mouth:-62+Lh/2,doors,open:0,want:0,R:R2});
       const ap2=new THREE.PlaneGeometry(30,26); ap2.rotateX(-Math.PI/2); const m2=new THREE.Mesh(ap2,era>=4?concrete:new THREE.MeshLambertMaterial({color:0x7d7458})); m2.position.set(0,.02,Lh/2+13); h.add(m2); }
     // torre de control, manga de viento, tanques de combustible
     { const tw=new THREE.Group(); tw.position.set(140,0,apz+18); grp.add(tw); const b1=new THREE.Mesh(new THREE.BoxGeometry(5,9,5),wall); b1.position.y=4.5; tw.add(b1); b1.castShadow=true;
@@ -147,15 +164,23 @@
     const parked=[]; const mk=planeMaker(team); if(mk) for(let i=0;i<3;i++){ try{ const p=mk(); const bb=new THREE.Box3().setFromObject(p); p.position.set(-30+i*30,-bb.min.y+.05,apz+4); p.rotation.y=Math.PI; grp.add(p); parked.push(p); }catch(e){} }
     cullAdd(grp,cx,y0+5,cz,560,2600);
     const lw=(x,z,y=0)=>new THREE.Vector3(x,y,z).applyMatrix4(grp.matrixWorld); grp.updateMatrixWorld(true);
-    return {team,grp,y0,ra,cx,cz,lw,apz}; }
+    return {team,grp,y0,ra,cx,cz,lw,apz,hang}; }
   function planeMaker(team){ const era=W.era||5, nat=natOf(team), axis=['de','it','jp'].includes(nat), SP=window.SUPPORT_PLANE||{};
     return era>=5?window.makeA10:(SP[nat]||(axis?SP.de:SP.us)); }
 
   // ---------- vuelos desde el aeródromo ----------
   // ruta: carreteo acelerando por la pista, despegue y subida, curva hasta el punto de entrada (posición y rumbo dados)
   function flightPath(A,end,endDir,o){ const lw=A.lw, dirs=[1,-1]; let best=null;
-    for(const s of dirs){ const st=lw(-s*280,0,0), en=lw(s*300,0,0), rd=en.clone().sub(st).setY(0).normalize(); const sc=rd.dot(end.clone().sub(en).setY(0).normalize()); if(!best||sc>best.sc) best={st,rd,sc}; }
-    const pts=[], ts=[]; let t=0, v=0, p=best.st.clone(); p.y=A.y0+o.gy; const dt=.05;
+    for(const s of dirs){ const st=lw(-s*280,0,0), en=lw(s*300,0,0), rd=en.clone().sub(st).setY(0).normalize(); const sc=rd.dot(end.clone().sub(en).setY(0).normalize()); if(!best||sc>best.sc) best={st,rd,sc,s}; }
+    const pts=[], ts=[]; let t=0, v=0, p=best.st.clone(); p.y=A.y0+o.gy; const dt=.05; let H=null, tOut=0;
+    // salida del hangar (17/12/2026, pedido de Sebastián: "que los aviones salgan del hangar, que se vea completa la animación"): se abren los portones,
+    // rueda derecho hasta la pista, gira 90° y arranca el carreteo desde ahí (el hangar del lado que deja más pista por delante)
+    if(o.hang&&A.hang&&A.hang.length){ const s=best.s; H=A.hang.slice().sort((a,b)=>s*(a.x-b.x))[0]; const y=A.y0+o.gy, r=8, zT=-r, push=q=>{ pts.push(q); ts.push(t); t+=dt; };
+      for(let k=0;k<Math.round(o.doorT/dt);k++) push(lw(H.x,H.z).setY(y));                                  // esperando que abran
+      let z=H.z, vv=0; while(z<zT){ vv=Math.min(7,vv+1.6*dt); z=Math.min(zT,z+vv*dt); push(lw(H.x,z).setY(y)); }   // sale rodando
+      tOut=t; const L=Math.PI/2*r; for(let d=vv*dt;d<L;d+=vv*dt){ const a=d/r; push(lw(H.x+s*(r-r*Math.cos(a)),zT+r*Math.sin(a)).setY(y)); }   // gira a la pista
+      p=lw(H.x+s*r,0); p.y=y; v=vv; best.rd=lw(s,0).sub(lw(0,0)).setY(0).normalize(); }
+    const tRoll=t;
     while(v<o.vLift){ v+=o.acc*dt; p.addScaledVector(best.rd,v*dt); t+=dt; pts.push(p.clone()); ts.push(t); }
     // subida derecho acelerando de vLift a la velocidad de la curva (antes la velocidad saltaba de golpe de ~47 a ~120 m/s al terminar la subida)
     const lift=p.clone(), tc=o.tc||4, t0=t, Ls=Math.min(300,Math.max(180,lift.distanceTo(end)*.25)), P3=end.clone().addScaledVector(endDir,-Ls);   // termina con un tramo recto: se nivela antes de la pasada
@@ -169,7 +194,7 @@
     // curva (Bézier cúbica) hasta la entrada, a velocidad de crucero
     const {bz,len,N,S}=C, tb=len/vc; for(let k=1;k<=Math.ceil(tb/dt);k++){ const want=len*k/Math.ceil(tb/dt); let j=1; while(j<N&&S[j]<want) j++; const f=(j-1+(want-S[j-1])/Math.max(1e-6,S[j]-S[j-1]))/N; pts.push(bz(Math.min(1,f))); t+=dt; ts.push(t); }
     { const Pe=pts[pts.length-1].clone(), n=Math.ceil(Ls/vc/dt); for(let k=1;k<=n;k++){ pts.push(Pe.clone().addScaledVector(endDir,Ls*k/n)); t+=dt; ts.push(t); } }
-    return {pts,ts,T:t}; }
+    return {pts,ts,T:t,H,tOut,tRoll,tLift:t0}; }
   function pathAt(F,t){ const {pts,ts}=F.path; if(t>=F.path.T) return {p:pts[pts.length-1],q:pts[pts.length-1].clone().add(F.endDir),i:pts.length-1}; let i=Math.max(0,Math.min(pts.length-2,Math.floor(t/.05)));
     const p=pts[i].clone().lerp(pts[i+1],Math.max(0,Math.min(1,(t-ts[i])/(.05)))); return {p,q:pts[Math.min(pts.length-1,i+3)],i}; }
   // orientación (09/12/2026, pedido de Sebastián: "las maniobras son muy irreales"): antes el alabeo era -yr*.9 cuadro a cuadro (giraba casi plano,
@@ -189,8 +214,22 @@
     const dir=V3(point.x-by.pos.x,0,point.z-by.pos.z); if(dir.lengthSq()<1) dir.set(0,0,1); dir.normalize();
     const end=point.clone().addScaledVector(dir,-420); end.y=heightAt(point.x,point.z)+65;
     const g=mk(); scene.add(g); const bb=new THREE.Box3().setFromObject(g);
-    const F={by,point:point.clone(),dir,g,t0:now,endDir:dir,yaw:null,done:false,P:null,path:flightPath(A,end,dir,{gy:-bb.min.y+.05,acc:16,vLift:45,climb0:24,tc:3,v:130,vMin:70,minT:AIR_DELAY+.4})};
-    F.T=F.path.T; FERRY.push(F); }
+    const F={by,point:point.clone(),dir,g,t0:now,endDir:dir,yaw:null,done:false,P:null,path:flightPath(A,end,dir,{gy:-bb.min.y+.05,acc:16,vLift:45,climb0:24,tc:3,v:130,vMin:70,minT:AIR_DELAY+.4,hang:1,doorT:2.6})};
+    F.T=F.path.T; F.A=A; FERRY.push(F);
+    const H=F.path.H; if(H){ H.want=1; F.H=H; g.position.copy(F.path.pts[0]); g.rotation.set(0,A.ra,0); F.yaw=A.ra; }
+    // la animación entera para tu bando (antes empezaba cuando el avión ya estaba en el aire): portones, salida, carreteo, despegue y llegada
+    // (apoyos.js envuelve callAirstrike por fuera de este archivo y marca by._airCine después: se mira en el primer cuadro, stepFerry)
+  }
+  function hangarCine(F){ const A=F.A, H=F.path.H, PT=F.path, gh=heightAt(F.point.x,F.point.z); let last=null, lp=null;
+    APCINE.start({dur:PT.T+4.6,title:window.LANG==='en'?'✈ Air support takes off':'✈ Despega el apoyo aéreo',upd:(k,t,c)=>{ const pp=F.g.position;
+      if(t<PT.tOut+1){ const cp=A.lw(H.x+27,H.mouth+24); cp.y=A.y0+5.5; c.position.copy(cp); c.lookAt(pp.clone().setY(pp.y+1.5)); last=cp; }
+      else if(t<PT.tLift+2.5){ const fw=new THREE.Vector3(Math.sin(F.yaw||0),0,Math.cos(F.yaw||0));
+        if(!lp){ lp=pp.clone().addScaledVector(fw,95).add(A.lw(0,34).sub(A.lw(0,0))); lp.y=A.y0+3; } c.position.copy(lp); c.lookAt(pp); last=lp; }
+      else if(t<PT.T){ const fw=new THREE.Vector3(Math.sin(F.yaw||0),0,Math.cos(F.yaw||0)), sd=new THREE.Vector3(-fw.z,0,fw.x);
+        const want=pp.clone().addScaledVector(fw,-34).addScaledVector(sd,14).setY(pp.y+6), f=Math.min(1,(t-PT.tLift-2.5)/1.5), e=f*f*(3-2*f);
+        const p=last&&f<1?last.clone().lerp(want,e):want; c.position.copy(p); c.lookAt(pp.clone().addScaledVector(fw,20)); if(f>=1) last=null; }
+      else { const w=F.point.clone().addScaledVector(F.dir,-110).addScaledVector(new THREE.Vector3(-F.dir.z,0,F.dir.x),55); w.y=gh+30;
+        if(!last) last=c.position.clone(); const f=Math.min(1,(t-PT.T)/1.4), e=f*f*(3-2*f); c.position.copy(last.clone().lerp(w,e)); c.lookAt(new THREE.Vector3(F.point.x,gh+4,F.point.z)); } } }); }
   const _cs=callAirstrike;
   callAirstrike=function(by,point){ const ok=_cs.apply(this,arguments); try{ if(ok&&by&&by.pos) launchStrike(by,point); }catch(e){ console.warn('aeródromo',e); } return ok; };
   const _ap=airPass;
@@ -198,7 +237,11 @@
     try{ if(planes.length>n){ const P=planes[planes.length-1], F=FERRY.find(f=>!f.P&&f.by===by&&f.point.distanceTo(point)<1);
         if(F&&!F.done){ F.P=P; P._ferry=F; P._hold=true; P._start=P.g.position.clone(); P.g.visible=false; } else if(F){ F.P=P; scene.remove(F.g); FERRY.splice(FERRY.indexOf(F),1); } } }catch(e){ console.warn('aeródromo',e); }
     return r; };
-  function stepFerry(dt){ for(let i=FERRY.length-1;i>=0;i--){ const F=FERRY[i], t=now-F.t0, a=pathAt(F,t);
+  function stepDoors(dt){ for(const tm of [0,1]){ const A=AERO[tm]; if(!A||!A.hang) continue; for(const H of A.hang){ if(Math.abs(H.open-H.want)<1e-3) continue;
+      H.open+=Math.sign(H.want-H.open)*Math.min(Math.abs(H.want-H.open),dt/2.4); const e=H.open*H.open*(3-2*H.open); for(const D of H.doors) D.g.position.x=D.sd*e*H.R*1.02; } } }
+  function stepFerry(dt){ stepDoors(dt); for(let i=FERRY.length-1;i>=0;i--){ const F=FERRY[i], t=now-F.t0, a=pathAt(F,t);
+      if(!F._cq){ F._cq=1; const by=F.by; try{ if(F.H&&by&&by._airCine===1&&window.APCINE&&APCINE.ok(1)&&!APCINE.on){ by._airCine=0; hangarCine(F); } }catch(e){ console.warn('aeródromo cine',e); } }
+      if(F.H&&t>F.path.tOut+8&&!F._shut){ F._shut=1; if(!FERRY.some(o=>o!==F&&o.H===F.H&&now-o.t0<o.path.tOut+8)) F.H.want=0; }
       F.yaw=orient(F.g,a.p,a.q,F.yaw,dt,0,.87);   // cazas y bombarderos de apoyo: hasta 50°
       if(t>=F.T){ F.done=true; if(F.P){ const P=F.P; P._hold=false; P.g.visible=true; P.g.position.copy(P._start); scene.remove(F.g); FERRY.splice(i,1); }
         else if(t>F.T+30){ scene.remove(F.g); FERRY.splice(i,1); } } } }

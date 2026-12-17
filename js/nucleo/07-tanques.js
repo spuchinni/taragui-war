@@ -265,7 +265,7 @@ function drive0(t,throttle,steer,dt){
   t.braking=slow&&hard&&Math.abs(t.speed)>.5;
   { const d=want-t.speed, dAcc=slow?clamp(d/dt,-dec,dec):clamp(d/dt,-3.5*pw,3.5*pw); // aceleración buscada (como en llano)
     let req=dAcc-gA; // lo que tiene que hacer el motor (o los frenos) además de la gravedad
-    const cap=Math.min(slow?Math.max(dec,BR):dirT&&Math.sign(req)===dirT?G*Math.sin(cl)*Math.abs(throttle):BR,G*MU*Math.cos(a)*(WX.snow?.7:1)); // empuje del motor / frenos, y agarre de la oruga
+    const cap=Math.min(slow?Math.max(dec,BR):dirT&&Math.sign(req)===dirT?G*Math.sin(cl)*Math.abs(throttle):BR,G*(slow?MUB:MU)*Math.cos(a)*(WX.snow?.7:1)*(WX.mud&&slow?.85:1)); // empuje del motor / frenos, y agarre de la oruga
     t.slip=Math.abs(req)>cap&&Math.abs(a)>.12; req=clamp(req,-cap,cap); t.speed+=(req+gA)*dt;
     if(!dirT&&!t.slip&&Math.abs(t.speed)<.2) t.speed=0; }
   const gk=T.gears?.35+.65*t.crewM.filter(m=>m.alive&&m.seat.startsWith('gear')).length/2:1;
@@ -319,9 +319,12 @@ const climbOf=T=>T.climb||CLIMB_ERA[T.era||5]||.55;
 // Frenos (m/s²): la 1ª Guerra frenaba con embragues y bandas (malo), la 2ª Guerra con bandas o discos mecánicos, la Guerra Fría con
 // discos hidráulicos (~0,5 g). Los pesados frenan peor (más masa con frenos parecidos). VEH[k].brake lo pisa.
 // Rueda libre: la oruga tiene mucha resistencia (y el freno motor), así que sin acelerar se para sola en unos metros.
-const BRAKE_ERA={1:2.6,2:3,3:3.6,4:4.4,5:5.2}, BRAKE_CLS={ligero:1.15,medio:1,pesado:.8,cazatanques:.9,'antiaéreo':1};
-const brakeOf=T=>T.brake||(BRAKE_ERA[T.era||5]||5)*(BRAKE_CLS[T.cls]||1)*(T.wheeled||T.m&&T.m.wheeled?1.1:1);
-const coastOf=T=>T.coast||((T.era||5)<=1?2.2:(T.era||5)<=3?1.9:1.6)*(WX.mud?1.4:1)*(T.wheeled||T.m&&T.m.wheeled?.6:1);
+// 17/12/2026 (pedido de Sebastián: "no frenan nada, usemos la dinámica de WT"): como en War Thunder la oruga frena casi al límite de
+// agarre (0,7–0,9 g: de 40 km/h a 0 en ~1,5 s y pocos metros, con cabeceo) y soltar el acelerador frena fuerte (freno motor + oruga);
+// las ruedas frenan algo menos y ruedan más. El agarre al frenar (MUB) es mayor que el de tracción en pendiente.
+const BRAKE_ERA={1:5,2:5.8,3:6.8,4:7.6,5:8.2}, BRAKE_CLS={ligero:1.05,medio:1,pesado:.9,cazatanques:.95,'antiaéreo':1}, MUB=.88;
+const brakeOf=T=>T.brake||(BRAKE_ERA[T.era||5]||8)*(BRAKE_CLS[T.cls]||1)*(T.wheeled||T.m&&T.m.wheeled?.92:1);
+const coastOf=T=>T.coast||((T.era||5)<=1?3.4:(T.era||5)<=3?3:2.7)*(WX.mud?1.3:1)*(T.wheeled||T.m&&T.m.wheeled?.55:1);
 let lastTh=false;
 const thermalOn=()=>state==='play'&&player&&!player.dead&&player.thermal;
 // Elige la munición según lo que se apunta mientras dura la recarga; una vez cargada, queda.

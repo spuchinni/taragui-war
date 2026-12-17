@@ -139,6 +139,7 @@ I18N.add({
 "Girar a la derecha": "Turn right",
 "Mira del artillero (entra y sale)": "Gunner sight (toggle)",
 "Ametralladora": "Machine gun",
+"Binoculares del comandante": "Commander's binoculars",
 "Munición 1": "Ammo 1",
 "Munición 2": "Ammo 2",
 "Munición 3": "Ammo 3",

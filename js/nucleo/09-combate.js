@@ -40,7 +40,7 @@ function updateShells(dt){
       ray.far=Infinity;
       hits=hits.filter(x=>{const tr=treeOf(x); if(!tr) return true; if(!tr.fallen){ if(typeof snapTree==='function') snapTree(tr,dir.x,dir.z,x.point); else knockTree(tr,dir.x,dir.z); if(typeof matHit==='function') matHit(x.point,{mat:'wood',kind:s.A.kind,leaves:1}); else debris(x.point,4,dirtMat,3,.6);} return false;});
       if(hits.length){ const hit=hits[0];
-        if(hit.object.userData.wplane){ explode(hit.point,'metal'); if(!s.fx) wplaneHit(hit.object.userData.wplane,s.owner&&s.owner.T&&s.owner.T.auto?(s.owner.T.pen>45?20:9):s.A.kind==='ke'?40:70,s.owner); done=true; break; }
+        if(hit.object.userData.wplane){ explode(hit.point,'metal'); if(!s.fx) wplaneHit(hit.object.userData.wplane,s.owner&&s.owner.T&&s.owner.T.auto?(s.owner.T.pen>45?20:9):s.A.kind==='ke'?40:70,s.owner,hit.point); done=true; break; }
         if(hit.object.userData.plane){ explode(hit.point,'metal'); if(!s.fx) planeHit(hit.object.userData.plane,999,s.owner,hit.point,s.A);   /* un cañonazo destruye un avión de línea (pedido de Sebastián) */ done=true; break; }
         if(s.fx){ const tk=hit.object.userData.tank; explode(hit.point,tk?'metal':'ground'); { const fb=bldOf(hit); if(fb) markBuilding(hit,fb,rand(.6,1.2),'big'); } if(tk) clang(distVol(hit.point,.25)); else boom(distVol(hit.point,.25),.5,500); done=true; break; }
         if(s.rocket){ blast(hit.point,.25); noise(hit.point,80); }
@@ -393,7 +393,7 @@ function fireMG(t){
   for(let s=3;s<dist;s+=3){const p=o.clone().addScaledVector(d,s); if(p.y<heightAt(p.x,p.z)){dist=s;hit=null; if(typeof matHit==='function') matHit(p,{kind:'mg'}); else debris(p,2,dirtMat,2,.5);break;}}
   const end=o.clone().addScaledVector(d,dist);
   if(t.mgN++%3===0) tracer(o,end,t.team===0?0xffd080:0xff9a70);
-  if(hit&&hit.object.userData.wplane){ debris(hit.point,2,sparkMat,2,.5); wplaneHit(hit.object.userData.wplane,3,t); hit=null; }
+  if(hit&&hit.object.userData.wplane){ debris(hit.point,2,sparkMat,2,.5); wplaneHit(hit.object.userData.wplane,3,t,hit.point); hit=null; }
   if(hit&&hit.object.userData.plane){ debris(hit.point,2,sparkMat,2,.5); planeHit(hit.object.userData.plane,2,t,hit.point,null); hit=null; }
   if(hit){ const tr=treeOf(hit); if(tr){ tr.hp-=1; if(typeof matHit==='function') matHit(hit.point,{mat:'wood',kind:'mg',leaves:1}); else debris(hit.point,2,leafMat,2,.5); if(tr.hp<=0) knockTree(tr,d.x,d.z); }
     else if(hit.object.userData.tank){ if(!net.guest) hitTank(t,hit,d,mgPen(mgCal(t)),'mg'); } else { const b=bldOf(hit); if(typeof matHit==='function') matHit(hit.point,{mat:b?bldMat(b):'ground',kind:'mg',b,n:b?hitNormal(hit,b):null}); else debris(hit.point,2,dirtMat,2,.5); if(b){ if(Math.random()<.6) markBuilding(hit,b,rand(.14,.24)*(mgCal(t)>=12?1.6:1),'mg'); if(Math.random()<.15) damageBuilding(b,mgCal(t)>=12?8:2.5); } } }

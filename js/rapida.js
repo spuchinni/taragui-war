@@ -15,7 +15,7 @@
   const PICK=[{n:'us',k:'m4a1',es:'Confiable y fácil de manejar. Buen cañón para todo.',en:'Reliable and easy to drive. A good all-round gun.'},
               {n:'ru',k:'t34',es:'Rápido, con blindaje inclinado que hace rebotar los tiros.',en:'Fast, with sloped armor that makes shots bounce.'},
               {n:'de',k:'pz4h',es:'Cañón largo y preciso: perfora de lejos.',en:'Long, accurate gun: penetrates from far away.'}];
-  const QUICK_R=200, QUICK_LEN=300;
+  const QUICK_R=200, QUICK_LEN=900;   // 15 min en los dos modos (17/12/2026, pedido de Sebastián: "5 minutos es muy poco")
 
   // ---- estilos ----
   const st=document.createElement('style'); st.textContent=`
@@ -109,10 +109,10 @@
   const Q={on:false,t0:null};
   const _sb=startBattle; startBattle=function(spectator,forceMap,special){
     const first=window.coach&&(window.coach.closeNext);   // la primera batalla tiene su propio reloj de 2 minutos (arranque.js)
-    Q.on=modo()==='rapida'&&!spectator&&!special&&!first&&!(typeof net!=='undefined'&&net.guest); Q.t0=null;
+    Q.on=!spectator&&!special&&!first&&!(typeof net!=='undefined'&&net.guest); Q.close=modo()==='rapida'; Q.t0=null;
     const r=_sb.apply(this,arguments); if(tut||curSpecial) Q.on=false; return r; };
   const _sc=spawnCrew; spawnCrew=function(crew,key,sp){
-    if(Q.on&&sp&&typeof zones!=='undefined'&&zones&&zones.length){ let Z=zones[0]; for(const z of zones) if(Math.hypot(z.x,z.z)<Math.hypot(Z.x,Z.z)) Z=z;
+    if(Q.on&&Q.close&&sp&&typeof zones!=='undefined'&&zones&&zones.length){ let Z=zones[0]; for(const z of zones) if(Math.hypot(z.x,z.z)<Math.hypot(Z.x,Z.z)) Z=z;
       const dx=sp.x-Z.x, dz=sp.z-Z.z, d=Math.hypot(dx,dz); if(d>QUICK_R){ const k=QUICK_R/d; sp={...sp,x:Z.x+dx*k,z:Z.z+dz*k}; } }
     return _sc.call(this,crew,key,sp); };
   const clock=document.createElement('div'); clock.id='quickClock'; clock.setAttribute('data-notr',''); document.body.appendChild(clock);
@@ -122,15 +122,20 @@
     if(!on){ clock.style.display='none'; return; }
     if(Q.t0==null) Q.t0=now;
     const left=QUICK_LEN-(now-Q.t0);
-    if(left<=0&&state==='play'){ Q.on=false; clock.style.display='none'; finish(tickets[0]>=tickets[1]?0:1); return; }
+    if(left<=0&&state==='play'){ Q.on=false; clock.style.display='none';
+      // como War Thunder: gana el que tiene más tickets; si están iguales, el que tiene más puntos; si no, empate
+      const t0=Math.ceil(tickets[0]), t1=Math.ceil(tickets[1]), z0=(zones||[]).filter(Z=>Z.owner===1).length, z1=(zones||[]).filter(Z=>Z.owner===-1).length;
+      finish(t0!==t1?(t0>t1?0:1):z0!==z1?(z0>z1?0:1):-1); return; }
     clock.textContent='⏱ '+mmss(left); clock.style.color=left<=30?'#ffd24a':'#fff'; clock.style.display='block'; })();
-  const _fin=finish; finish=function(){ Q.on=false; clock.style.display='none'; return _fin.apply(this,arguments); };
+  const _fin=finish; finish=function(w){ Q.on=false; clock.style.display='none'; const r=_fin.apply(this,arguments);
+    if(w===-1){ try{ banner(EN()?'Draw':'Empate',EN()?'Same tickets and points when time ran out':'Mismos tickets y puntos al terminar el tiempo',99); }catch(e){} } return r; };
+  { const _s=summary; summary=function(w){ const r=_s.apply(this,arguments); if(w===-1){ const t=document.querySelector('.wtsRes'); if(t){ t.textContent=EN()?'Draw':'Empate'; t.className='wtsRes'; } } return r; }; }
 
   // botón en el hangar: Rápida (5 min) / Grande
   const _rh=renderHangar; renderHangar=function(){ const r=_rh.apply(this,arguments);
     const go=document.querySelector('.hgGo'), md=go&&go.querySelector('.hgModes');
     if(md&&playMode==='battle'){ const L=EN(), q=modo()==='rapida';
-      md.insertAdjacentHTML('beforebegin',`<button class="hgMapB hgModeB" id="hgModeB" data-notr title="${L?'Battle length':'Duración de la batalla'}">${q?(L?'⏱ Quick battle: <b>5 min, close bases</b>':'⏱ Batalla rápida: <b>5 min, bases cerca</b>'):(L?'🗺 Big battle: <b>full map, 12–15 min</b>':'🗺 Batalla grande: <b>mapa entero, 12–15 min</b>')}</button>`);
+      md.insertAdjacentHTML('beforebegin',`<button class="hgMapB hgModeB" id="hgModeB" data-notr title="${L?'Battle length':'Duración de la batalla'}">${q?(L?'⏱ Quick battle: <b>15 min, close bases</b>':'⏱ Batalla rápida: <b>15 min, bases cerca</b>'):(L?'🗺 Big battle: <b>full map, 15 min</b>':'🗺 Batalla grande: <b>mapa entero, 15 min</b>')}</button>`);
       document.getElementById('hgModeB').onclick=()=>{ LS('tw2_modo',q?'grande':'rapida'); mainMenu(); }; }
     // naciones cerradas (PROG.lockN): 🔒 y cuántas victorias faltan
     if(PROG&&PROG.lockN){ const L=EN(), has=n=>(PROG.openN||[]).includes(n)||Object.keys(VEH).some(k=>VEH[k].nation===n&&owned(k));

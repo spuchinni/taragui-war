@@ -113,25 +113,45 @@
     ar:{col:0x55583c,wR:.7,wheel:'spoke',trail:'split',sh:[1.8,1.1,'flat'],bl:2.3,br:.07,brake:0,recup:'under',name:'Schneider 105 mm'},
     ar2:{col:0x55583c,wR:.6,wheel:'tyre',trail:'split',sh:[1.8,.95,'notch'],bl:3.1,br:.05,brake:1,recup:'under',name:'Bofors 75 mm'},
     gen:{col:0x55603f,wR:.62,wheel:'steel',trail:'split',sh:[2.0,1.1,'flat'],bl:3.0,br:.08,brake:0,recup:'under',name:''} };
-  function gunPiece(nat,i){ const S=GUNS[nat==='ar'&&i%2?'ar2':nat]||GUNS.gen, g=new THREE.Group(), m=new THREE.MeshLambertMaterial({color:S.col}), d=new THREE.MeshLambertMaterial({color:0x2a2822}),
+  // Según la época (17/12/2026, pedido de Sebastián: "según la época la artillería iba cambiando"): época 1–2 cañones de campaña de la
+  // 1ª Guerra (ruedas de rayos de madera, mástil único de cajón, sin freno de boca); época 3 los de arriba; época 4–5 la Guerra Fría
+  // (gomas, frenos de boca, tubos largos de 155 mm, la D-30 soviética con sus 3 patas y la L118 sin escudo).
+  const GUNS_OLD={
+    de:{col:0x5e6250,wR:.68,wheel:'spoke',trail:'box',sh:[1.8,1.05,'flat'],bl:2.7,br:.048,brake:0,recup:'under',name:'7,7 cm FK 16'},
+    ru:{col:0x56603e,wR:.68,wheel:'spoke',trail:'box',sh:[1.8,1.05,'flat'],bl:3.0,br:.046,brake:0,recup:'under',name:'76 mm M1902'},
+    us:{col:0x5a5c44,wR:.68,wheel:'spoke',trail:'box',sh:[1.7,1.0,'flat'],bl:2.7,br:.046,brake:0,recup:'under',name:'75 mm M1897'},
+    uk:{col:0x5c5a42,wR:.72,wheel:'spoke',trail:'box',sh:[1.75,1.0,'flat'],bl:2.35,br:.05,brake:0,recup:'over',name:'QF 18 libras'},
+    ar:{col:0x5a5c40,wR:.7,wheel:'spoke',trail:'box',sh:[1.7,1.0,'flat'],bl:2.2,br:.046,brake:0,recup:'under',name:'Krupp 75 mm mod. 1909'},
+    gen:{col:0x5e5f48,wR:.68,wheel:'spoke',trail:'box',sh:[1.7,1.0,'flat'],bl:2.7,br:.046,brake:0,recup:'under',name:'Canon de 75 mle 1897'} };
+  const GUNS_CW={
+    de:{col:0x4b5640,wR:.62,wheel:'tyre',trail:'split',sh:[2.0,.75,'flat'],bl:5.8,br:.1,brake:1,recup:'over',name:'FH-70 155 mm'},
+    ru:{col:0x4a5a3a,wR:.6,wheel:'tyre',trail:'tri',sh:[1.9,.9,'notch'],bl:4.7,br:.085,brake:1,recup:'over',name:'D-30 122 mm'},
+    us:{col:0x4c5236,wR:.6,wheel:'tyre',trail:'split',sh:[2.1,.9,'flat'],bl:3.9,br:.1,brake:0,recup:'under2',name:'M114 155 mm'},
+    uk:{col:0x4e5436,wR:.6,wheel:'tyre',trail:'box',sh:[0,0,'flat'],bl:3.2,br:.064,brake:1,recup:'under',name:'L118 105 mm'},
+    ar:{col:0x55583c,wR:.42,wheel:'tyre',trail:'split',sh:[1.3,.6,'flat'],bl:1.7,br:.07,brake:1,recup:'under',name:'OTO Melara mod. 56 105 mm'},
+    ar2:{col:0x55583c,wR:.6,wheel:'tyre',trail:'split',sh:[2.0,.8,'flat'],bl:5.1,br:.1,brake:1,recup:'over',name:'CITEFA mod. 77 155 mm'},
+    gen:{col:0x4e5a3c,wR:.58,wheel:'tyre',trail:'split',sh:[1.9,1.0,'flat'],bl:2.6,br:.072,brake:0,recup:'under2',name:'M101 105 mm'} };
+  const gunSet=()=>{ const e=typeof W!=='undefined'&&W?(W.era||(W.osm?5:3)):3; return e<=2?GUNS_OLD:e>=4?GUNS_CW:GUNS; };
+  function gunPiece(nat,i){ const GS=gunSet(), S=GS[nat==='ar'&&i%2&&GS.ar2?'ar2':nat]||GS.gen, g=new THREE.Group(), m=new THREE.MeshLambertMaterial({color:S.col}), d=new THREE.MeshLambertMaterial({color:0x2a2822}),
       rub=new THREE.MeshLambertMaterial({color:0x1a1a1a}), wood=new THREE.MeshLambertMaterial({color:0x6a5236});
     const add=(geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{ const o=new THREE.Mesh(geo,mat); o.position.set(x,y,z); o.rotation.set(rx,ry,rz); g.add(o); return o; };
     const R=S.wR, ax=R+.02;
     if(S.plat) add(new THREE.CylinderGeometry(1.25,1.25,.1,20),m,0,.05,0);                                                  // plataforma de tiro del 25 libras
-    for(const s of [-1,1]){ const x=s*(S.sh[0]/2-.1);
+    const TW=S.sh[0]||1.8; for(const s of [-1,1]){ const x=s*(TW/2-.1);
       if(S.wheel==='spoke'){ add(new THREE.TorusGeometry(R-.05,.06,5,18),wood,x,ax,0,0,Math.PI/2); for(let k=0;k<12;k++) add(new THREE.BoxGeometry(.04,R*2-.15,.05),wood,x,ax,0,k/12*Math.PI,0,0);
         add(new THREE.TorusGeometry(R-.01,.03,4,18),d,x,ax,0,0,Math.PI/2); }
       else { add(new THREE.CylinderGeometry(R,R,S.wheel==='tyre'?.26:.14,16),S.wheel==='tyre'?rub:d,x,ax,0,0,0,Math.PI/2); add(new THREE.CylinderGeometry(R*.62,R*.62,S.wheel==='tyre'?.28:.16,12),m,x,ax,0,0,0,Math.PI/2); }
       add(new THREE.CylinderGeometry(.09,.09,.32,8),d,x,ax,0,0,0,Math.PI/2); }
-    add(new THREE.BoxGeometry(S.sh[0]-.3,.16,.22),m,0,ax,0);                                                                    // eje
-    if(S.trail==='box'){ add(new THREE.BoxGeometry(.32,.22,3.3),m,0,.4,-1.8,-.14); add(new THREE.BoxGeometry(.5,.1,.35),d,0,.08,-3.4); }
+    add(new THREE.BoxGeometry(TW-.3,.16,.22),m,0,ax,0);                                                                    // eje
+    if(S.trail==='tri') for(const a of [Math.PI,Math.PI/3,-Math.PI/3]){ const l=add(new THREE.BoxGeometry(.16,.16,2.6),m,Math.sin(a)*1.35,.18,Math.cos(a)*1.35-.2,0,a,0); add(new THREE.BoxGeometry(.3,.08,.3),d,Math.sin(a)*2.55,.04,Math.cos(a)*2.55-.2); }
+    else if(S.trail==='box'){ add(new THREE.BoxGeometry(.32,.22,3.3),m,0,.4,-1.8,-.14); add(new THREE.BoxGeometry(.5,.1,.35),d,0,.08,-3.4); }
     else for(const s of [-1,1]){ add(new THREE.BoxGeometry(.16,.18,3.4),m,s*.42,.4,-1.75,-.14,-s*.2); add(new THREE.BoxGeometry(.28,.3,.12),d,s*.78,.1,-3.35,0,-s*.2); }   // mástiles abiertos con las palas
     add(new THREE.BoxGeometry(.9,.36,1.0),m,0,ax+.25,0);                                                                        // afuste superior
     // escudo
     const sw=S.sh[0], shH=S.sh[1], sy=ax+.2+shH/2;
-    if(S.sh[2]==='curve'){ const c=add(new THREE.CylinderGeometry(sw*.6,sw*.6,shH,16,1,true,-.7,1.4),m,0,sy,-.55); c.material=m.clone(); c.material.side=THREE.DoubleSide; }
+    if(!sw){} else if(S.sh[2]==='curve'){ const c=add(new THREE.CylinderGeometry(sw*.6,sw*.6,shH,16,1,true,-.7,1.4),m,0,sy,-.55); c.material=m.clone(); c.material.side=THREE.DoubleSide; }
     else { add(new THREE.BoxGeometry(sw,shH,.06),m,0,sy,.42); if(S.sh[2]==='notch') for(const s of [-1,1]) add(new THREE.BoxGeometry(sw*.28,.3,.06),m,s*sw*.36,sy+shH/2+.12,.4,0,0,-s*.5); }
-    add(new THREE.BoxGeometry(sw*.9,.3,.06),m,0,ax-.05,.5);                                                                     // faldón bajo el eje
+    if(sw) add(new THREE.BoxGeometry(sw*.9,.3,.06),m,0,ax-.05,.5);                                                                     // faldón bajo el eje
     // tubo, cuna y recuperador en un pivote que sube
     const pv=new THREE.Group(); pv.position.set(0,ax+.42,.1); pv.rotation.x=-.62; g.add(pv);
     const br=new THREE.Mesh(new THREE.CylinderGeometry(S.br,S.br*1.25,S.bl,10),m); br.rotation.x=Math.PI/2; br.position.z=S.bl/2-.15; pv.add(br);
@@ -196,6 +216,7 @@
   let CIN={arty:[0,0],air:[0,0]};
   // en pruebas los apoyos se piden desde el menú de Esc (juego en pausa): la animación se programa igual y arranca al volver al combate
   const cineOk=q=>player&&!player.dead&&(!tut||tut.prb)&&(state==='play'||(q&&tut&&tut.prb&&state==='paused'))&&!(typeof TUT1!=='undefined'&&TUT1&&TUT1.stg<2&&PROG&&PROG.stats&&PROG.stats.battles<1);
+  window.APCINE={start:o=>cineStart(o),ok:q=>cineOk(q),get on(){ return CI.on; }};   // apoyo-bases.js: la salida del avión desde el hangar
   const _ca=callArtillery; callArtillery=function(by,point){ const ok=_ca.apply(this,arguments);
     try{ if(ok&&by){ if(by.isPlayer){ rb.style.display='none'; radio(point,artyDelay()); }
         const tm=by.team?1:0; if((!CIN.arty[tm]||(tut&&tut.prb))&&cineOk(1)){ CIN.arty[tm]=1; const enemy=player.team!==by.team, D=artyDelay(), pt=point.clone();
