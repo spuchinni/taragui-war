@@ -148,7 +148,7 @@
     return true; }
   // engancha el render del garaje: mientras llega el camión, la cámara es la de la animación
   { const _r=hgRender; hgRender=function(dt){ if(L.on&&hg&&hg.obj){ const ok=step(Math.min(dt,.1)); if(L.on&&ok){
-        if(baseScene.flag) baseScene.flag.rotation.y=Math.sin(performance.now()*.0011)*.25;
+        if(baseScene.flag&&!baseScene.flag.userData.still) baseScene.flag.rotation.y=Math.sin(performance.now()*.0011)*.25;
         const sm=renderer.shadowMap.enabled; renderer.shadowMap.enabled=true; renderer.render(hg.sc,hg.cam); renderer.shadowMap.enabled=sm; return true; } }
       return _r.apply(this,arguments); }; }
   // saltear: clic, toque o Esc en el garaje

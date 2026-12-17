@@ -100,10 +100,11 @@
     bolsa(k,-1.6,1.7,0xd82a2a,.8); bolsa(k,1.9,1.35,0x2e9c43,-.7); bolsa(k,2.1,.5,0xf2b51b,-1.2);
     regalo(k,-2.1,.9,.4,.32,.36,0xd82a2a,0xf2c21b,1.1); return g; }
   // ---- guirnalda de luces en la boca del galpón ----
-  function luces(){ const g=new THREE.Group(), k=K(g), cx=-6, cz=-23.85, R=9.15, pts=[];
-    for(let i=0;i<=40;i++){ const a=i/40*Math.PI, sag=Math.abs(Math.sin(i*Math.PI/4))*.15; pts.push([cx+Math.cos(a)*(R-sag),Math.sin(a)*(R-sag),cz]); }
-    k.tube(pts,.02,P(0x1f3a1f,5),160); const n=72, im=new THREE.InstancedMesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xffffff}),n), m4=new THREE.Matrix4(), cols=[0xff4a3a,0x4ad05a,0xffcf3a,0x3a9cff,0xfff0d0];
-    for(let i=0;i<n;i++){ const a=(i+.5)/n*Math.PI, r=R-.12; m4.makeTranslation(cx+Math.cos(a)*r,Math.sin(a)*r-.08,cz+.05); im.setMatrixAt(i,m4); im.setColorAt(i,new THREE.Color(cols[i%5])); }
+  // guirnalda de luces en guirnaldas colgadas de la pared del fondo del hangar (hangar.js), sobre la bandera y los cuadros
+  function luces(){ const g=new THREE.Group(), k=K(g), x0=-30, x1=30, sw=6, cz=-35.35, y0=9.25, f=(x)=>{ const u=((x-x0)%sw)/sw; return y0-Math.sin(u*Math.PI)*.9; }, pts=[];
+    for(let x=x0;x<=x1+1e-6;x+=.25) pts.push([x,f(x),cz]);
+    k.tube(pts,.02,P(0x1f3a1f,5),480); const n=150, im=new THREE.InstancedMesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xffffff}),n), m4=new THREE.Matrix4(), cols=[0xff4a3a,0x4ad05a,0xffcf3a,0x3a9cff,0xfff0d0];
+    for(let i=0;i<n;i++){ const x=x0+(i+.5)/n*(x1-x0); m4.makeTranslation(x,f(x)-.1,cz+.06); im.setMatrixAt(i,m4); im.setColorAt(i,new THREE.Color(cols[i%5])); }
     g.add(im); g.userData.lights=im; g.userData.lcol=cols; return g; }
   // ---- Papá Noel saludando ----
   function noel(){ const g=new THREE.Group(), k=K(g), red=P(0xc81e24,25), fur=P(0xf6f4ef,5), blk=P(0x1b1b1d,40), skin=P(0xf2c3a0,15), gold=P(0xf2b320,90);
