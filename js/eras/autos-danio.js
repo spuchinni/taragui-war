@@ -115,20 +115,27 @@
       if(CA&&k>.03&&D.c0){ const j=i*3, s=.86; CA.setXYZ(i,Math.min(CA.getX(i),D.c0[j]*s),Math.min(CA.getY(i),D.c0[j+1]*s),Math.min(CA.getZ(i),D.c0[j+2]*s)); } }   // oscurece una sola vez (antes ×0,85 cada cuadro de empuje: quedaba negro)
     commit(D,true); }
   // aplastado progresivo bajo el tanque t (devuelve true si cambió algo)
+  const _pe=new THREE.Euler(), _pm=new THREE.Matrix4(), _pi=new THREE.Matrix4(), _pv=new THREE.Vector3();
   function crushStep(C,t){ const D=prep(C); if(!D.body) return false; const M=t.T&&t.T.m||{}, L=M.L||6.5, Wt=M.W||3.2, trw=(M.w2&&M.w2.trW)||Math.min(.62,Wt*.17), tx=Wt/2-trw/2;
     const [px,pz]=local(C,t.pos.x,t.pos.z), a=t.heading-C.h, sa=Math.sin(a), ca=Math.cos(a), Lh=L/2, eng=D.L/2-1.15;
     if(D.body&&D.body.geometry.attributes.color&&!D.cBase) D.cBase=new Float32Array(D.body.geometry.attributes.color.array);
-    let ch=0; const FO=.95; const apply=(geo,isBody)=>{ const P=geo.attributes.position, CA=isBody?geo.attributes.color:null, Y0=isBody?D.y0:D.gy0;
-      for(let i=0;i<P.count;i++){ const x=P.getX(i), y=P.getY(i), z=P.getZ(i), rx=x-px, rz=z-pz, al=rx*sa+rz*ca; if(al>Lh+FO||al<-Lh-FO) continue;
+    // pose (volcado o de costado, 17/12/2026, pedido de Sebastián: "si está volteado debería ser aplastado como está"; antes el aplastado
+    // lo devolvía a la posición normal): se trabaja con cada vértice ya girado según la pose (alturas sobre el suelo) y se vuelve atrás
+    const pz0=C._pose, posed=pz0&&(Math.abs(pz0.rz||0)>.3||Math.abs(pz0.rx||0)>.3);
+    if(posed){ _pe.set(pz0.rx||0,0,pz0.rz||0,'YXZ'); _pm.makeRotationFromEuler(_pe); _pi.copy(_pm).invert(); }
+    let ch=0; const FO=.95; const apply=(geo,isBody)=>{ const P=geo.attributes.position, CA=isBody?geo.attributes.color:null, Y0=posed?null:isBody?D.y0:D.gy0;
+      for(let i=0;i<P.count;i++){ let x=P.getX(i), y=P.getY(i), z=P.getZ(i); const zl=z; if(posed){ _pv.set(x,y,z).applyMatrix4(_pm); x=_pv.x; y=_pv.y+(pz0.dy||0); z=_pv.z; }
+        const rx=x-px, rz=z-pz, al=rx*sa+rz*ca; if(al>Lh+FO||al<-Lh-FO) continue;
         const la=rx*ca-rz*sa, ala=Math.abs(la); if(ala>Wt/2+FO) continue; const ol=Math.max(0,ala-Wt/2,al-Lh,-Lh-al);
         const ramp=Math.max(0,al-(Lh-1.05),-(al+(Lh-.8)))*.85;                                      // la oruga sube en las puntas
-        const onTrk=Math.abs(ala-tx)<trw/2+.12, front=z>eng?.16:z<-D.L/2+.7?.06:0;
-        let yT=(onTrk?.3+front:.52+front*.5)+ramp+(vn(x*5,y*3,z*5)-.5)*.07; if(ol>0&&Y0) yT+=(Y0[i]-yT)*Math.pow(ol/FO,.8); if(y<=yT) continue;
+        const onTrk=Math.abs(ala-tx)<trw/2+.12, front=posed?0:zl>eng?.16:zl<-D.L/2+.7?.06:0;
+        let yT=(onTrk?.3+front:.52+front*.5)+ramp+(vn(x*5,y*3,z*5)-.5)*.07; if(ol>0) yT+=((Y0?Y0[i]:y)-yT)*Math.pow(ol/FO,.8); if(y<=yT) continue;
         const c=y-yT, n1=vn(x*6+1,y*6,z*6)-.5, n2=vn(x*9,y*9+3,z*9)-.5, sx=x>=0?1:-1;
         let ny=yT+Math.min(c,.5)*.05+Math.abs(n2)*Math.min(c,.35)*.22, nx=x+sx*c*.16*(.6+n1), nz=z+n2*c*.07;
-        if(isBody&&D.y0[i]>D.ymin+D.H*.62&&Math.abs(x)>D.W/2-.28&&h3(Math.round(x*3),Math.round(z*2.5),7)>.8){ ny+=Math.min(c,.6)*.32; nx+=sx*c*.22; }   // chapa levantada
+        if(isBody&&!posed&&D.y0[i]>D.ymin+D.H*.62&&Math.abs(x)>D.W/2-.28&&h3(Math.round(x*3),Math.round(z*2.5),7)>.8){ ny+=Math.min(c,.6)*.32; nx+=sx*c*.22; }   // chapa levantada
+        if(posed){ _pv.set(nx,ny-(pz0.dy||0),nz).applyMatrix4(_pi); nx=_pv.x; ny=_pv.y; nz=_pv.z; }
         P.setXYZ(i,nx,ny,nz); ch++;
-        if(CA&&D.cBase){ const k=clamp1((D.y0[i]-ny)*.8), B=D.cBase, j=i*3; if(h3(Math.round(x*9),Math.round(y*9),Math.round(z*9))>.9){ const m=.35*k; CA.setXYZ(i,B[j]+(.62-B[j])*m,B[j+1]+(.62-B[j+1])*m,B[j+2]+(.6-B[j+2])*m); }
+        if(CA&&D.cBase){ const k=clamp1((posed?Math.hypot(P.getX(i)-nx,P.getY(i)-ny,P.getZ(i)-nz)*2:D.y0[i]-ny)*.8), B=D.cBase, j=i*3; if(h3(Math.round(x*9),Math.round(y*9),Math.round(z*9))>.9){ const m=.35*k; CA.setXYZ(i,B[j]+(.62-B[j])*m,B[j+1]+(.62-B[j+1])*m,B[j+2]+(.6-B[j+2])*m); }
           else { const sc=1-.14*k; CA.setXYZ(i,B[j]*sc,B[j+1]*sc,B[j+2]*sc); } } } };
     apply(D.body.geometry,true); if(D.glass) apply(D.glass.geometry,false);
     // lo que no es carrocería ni vidrio (patentes, luces con textura, cartel del taxi): si queda debajo del tanque, se aplasta contra el piso
@@ -352,6 +359,28 @@
     }catch(e){ console.warn('autos-danio prop',e); }
   };
 
+  // ---------- vuelco al chocar un auto que quedó de costado (17/12/2026, pedido de Sebastián: "si está de costado y lo choco debería darse
+  // vuelta dependiendo de dónde lo choco") ----------
+  // Empujado de costado (contra el techo o contra el piso) rueda 90° sobre el canto de abajo: queda sobre las ruedas o patas arriba según el
+  // lado. Empujado de punta, o ya volcado o sobre las ruedas, se aplasta como está.
+  function rollCheck(C,t){ const p=C._pose; if(!p||Math.abs(Math.abs(p.rz||0)-1.5)>.35||Math.abs(t.speed||0)<1) return false; if(C._rollT&&now-C._rollT<1.2) return false;
+    const a=t.heading-C.h, sg=Math.sign(t.speed), dx=Math.sin(a)*sg, dz=Math.cos(a)*sg;
+    const M=t.T&&t.T.m||{}, L=M.L||6.5, ax=Math.sin(t.heading)*sg, az=Math.cos(t.heading)*sg, ahead=(C.x-t.pos.x)*ax+(C.z-t.pos.z)*az;
+    if(ahead<L*.3) return false;                    // ya lo tiene abajo: se aplasta
+    const Wt=M.W||3.2, lat=Math.abs((C.x-t.pos.x)*az-(C.z-t.pos.z)*ax); if(ahead>L/2+1.5||lat>Wt/2+1.6) return false;   // todavía no lo toca
+    if(Math.abs(dx)<.45) return false;              // de punta: se aplasta como está
+    const D=prep(C), s=Math.sign(dx), w=D.W||1.8, h=D.H||1.45, to=(p.rz||0)-s*Math.PI/2, up=Math.abs(to)<.6;
+    const P1=up?{dy:0,rx:0,rz:0}:{dy:h*.86,rx:p.rx||0,rz:to>0?Math.PI:-Math.PI};
+    const d=(w*.48+h*.43)*.9, c=Math.cos(C.h), sn=Math.sin(C.h);
+    C._roll={t:0,T:.75,p0:{dy:p.dy,rx:p.rx||0,rz:p.rz},p1:P1,x0:C.x,z0:C.z,x1:C.x+s*d*c,z1:C.z-s*d*sn,bump:Math.max(0,Math.hypot(w*.5,h*.45)-Math.max(p.dy,P1.dy))};
+    C._rollT=now; C._jump=null; C._tilt=null; t.speed*=.7;
+    if(typeof sfx==='function') sfx('metal',world(C,0,.8,0),.8,{rate:.45}); debris(world(C,0,.6,0),4,shardMat,2,.3); return true; }
+  function rollStep(C,dt){ const r=C._roll; if(!r) return; r.t+=dt; const k=Math.min(1,r.t/r.T), e=k*k*(3-2*k);
+    C._pose={dy:r.p0.dy+(r.p1.dy-r.p0.dy)*e+r.bump*Math.sin(Math.PI*e),rx:r.p0.rx+(r.p1.rx-r.p0.rx)*e,rz:r.p0.rz+(r.p1.rz-r.p0.rz)*e};
+    C.x=r.x0+(r.x1-r.x0)*e; C.z=r.z0+(r.z1-r.z0)*e;
+    if(k>=1){ C._roll=null; C._pose=Math.abs(r.p1.rz)<.1?{dy:0,rx:0,rz:0}:r.p1; C._hop={t:0}; if(typeof sfx==='function') sfx('metal',world(C,0,.5,0),.7,{rate:.38}); }
+    if(C.g){ const p=C._pose; C.g.position.set(C.x,heightAt(C.x,C.z)+p.dy,C.z); C.g.rotation.order='YXZ'; C.g.rotation.set(p.rx,C.h,p.rz); } }
+
   // ---------- cada cuadro ----------
   const _ut=updateTraffic;
   updateTraffic=function(dt){ const r=_ut.apply(this,arguments);
@@ -362,7 +391,10 @@
           C.g.position.set(C.x,heightAt(C.x,C.z)+(p?p.dy*k:0)+jy,C.z); C.g.rotation.order='YXZ'; C.g.rotation.set(p?p.rx*k:0,C.h,p?p.rz*k:0); }
         // aplastado progresivo: cualquier auto destruido que quede debajo de un tanque
         for(const t of tanks){ if(t.dead||!t.pos||Math.abs(t.speed||0)<.15) continue; const M=t.T&&t.T.m||{}; if(Math.hypot(t.pos.x-C.x,t.pos.z-C.z)>(M.L||6.5)/2+(C.len||4.6)/2+.5) continue;
-          if(!C._heavy&&vMass(C)<=3&&crushStep(C,t)){ C._pose=null; C._jump=null; C._tilt=null; } }
+          if(C._roll||C._heavy||vMass(C)>3) continue;
+          if(rollCheck(C,t)) continue;
+          if(crushStep(C,t)){ C._jump=null; C._tilt=null; } }
+        rollStep(C,dt);
         if(!C.g) return; let oy=0;
         if(C._sink) oy-=C._sink;
         if(C._hop){ C._hop.t+=dt; const tt=C._hop.t; oy+=Math.max(0,2.2*tt-4.9*tt*tt); if(tt>.6) C._hop=null; }
