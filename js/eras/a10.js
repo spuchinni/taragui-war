@@ -229,11 +229,12 @@
     const wp=new THREE.Vector3(); let last=0;
     fuse.onBeforeRender=()=>{ const now=performance.now(), dt=Math.min(.1,(now-last)/1000); last=now;
       for(const f of fans) f.rotation.z+=dt*(g.userData.gearDown?9:26);
-      if(g.userData.gearLock||typeof heightAt!=='function') return; g.getWorldPosition(wp); let gh=0; try{ gh=heightAt(wp.x,wp.z)||0; }catch(e){}
+      if(g.userData.gearLock||typeof heightAt!=='function') return; g.getWorldPosition(wp); let gh=0; try{ gh=window.planeGround?window.planeGround(wp.x,wp.z):(heightAt(wp.x,wp.z)||0); }catch(e){}
       const dn=wp.y-gh<15; if(dn!==g.userData.gearDown) setGear(dn); };
     g.traverse(o=>{ if(o.isMesh&&!o.material.transparent) o.castShadow=true; });
     g.userData.a10=1; return g; }
 
   window.makeA10=build;
+  window.AVK={prm,sep,surf,decalOn,NACA,lathe,cylZ,L};                                   // ayudas para aviones2.js
   window.A10_INFO=()=>{ const g=build(); let n=0, tri=0; g.traverse(o=>{ if(o.isMesh){ n++; const G=o.geometry; tri+=(G.index?G.index.count:G.attributes.position.count)/3; } }); return {mallas:n,triangulos:Math.round(tri)}; };
 })();

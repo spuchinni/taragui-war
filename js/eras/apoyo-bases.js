@@ -161,7 +161,7 @@
       const sock=new THREE.Mesh(new THREE.ConeGeometry(.6,3.2,10,1,true),new THREE.MeshLambertMaterial({color:0xff7a1a,side:THREE.DoubleSide})); sock.rotation.z=Math.PI/2+.25; sock.position.set(1.7,5.6,0); ws.add(sock); }
     { const fm=new THREE.MeshLambertMaterial({color:0x8a8e86}); for(let i=0;i<3;i++){ const f=add(new THREE.CylinderGeometry(2,2,6,14),fm,-190+i*6,1.9,apz+30,0,true); f.rotation.z=Math.PI/2; } }
     // aviones estacionados del bando, con la trompa hacia la pista
-    const parked=[]; const mk=planeMaker(team); if(mk) for(let i=0;i<3;i++){ try{ const p=mk(); const bb=new THREE.Box3().setFromObject(p); p.position.set(-30+i*30,-bb.min.y+.05,apz+4); p.rotation.y=Math.PI; grp.add(p); parked.push(p); }catch(e){} }
+    const parked=[]; const mk=planeMaker(team); if(mk) for(let i=0;i<3;i++){ try{ const p=mk(); p.userData.parked=1; const bb=new THREE.Box3().setFromObject(p); p.position.set(-30+i*30,-bb.min.y+.05,apz+4); p.rotation.y=Math.PI; grp.add(p); parked.push(p); }catch(e){} }
     cullAdd(grp,cx,y0+5,cz,560,2600);
     const lw=(x,z,y=0)=>new THREE.Vector3(x,y,z).applyMatrix4(grp.matrixWorld); grp.updateMatrixWorld(true);
     return {team,grp,y0,ra,cx,cz,lw,apz,hang}; }
