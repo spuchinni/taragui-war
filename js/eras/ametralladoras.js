@@ -41,14 +41,23 @@ function opPose(P,M){ const b=M.base.position, f=P.g.position, yaw=M.base.rotati
 // en las casillas de abajo). Una caja por cada ametralladora del tanque: la coaxial (la de siempre, #mgN) y una por montaje
 // de `t.mgs`, con las cintas que le quedan y la cinta puesta.
 { const _uab=updateAmmoBar;
+  // 17/12/2026 (pedido de Sebastián: "mirá cómo quedó la cinta, muy cargada"): una caja por calibre y no una por montaje
+  // ("MG ×2", "12,7"), con las cintas sumadas y la de la que tiene menos puesta.
   updateAmmoBar=function(t){ const r=_uab.apply(this,arguments); const box=document.querySelector('#ammobar .wt-wpn'); if(!box||!t) return r;
-    const L=(t.mgs||[]).filter(M=>M&&M.muz); let ex=box.querySelectorAll('.w.mgx');
-    if(ex.length!==L.length||box._t!==t){ ex.forEach(e=>e.remove()); box._t=t;
-      L.forEach((M,i)=>{ const s=document.createElement('span'); s.className='w mgx'; s.innerHTML=`<small style="font-size:10px;opacity:.7">${M.cal>=11?'12,7':'MG'}</small><svg viewBox="0 0 40 10"><rect x="0" y="4" width="24" height="2"/><rect x="22" y="2" width="16" height="6"/></svg><b>-</b><i class="bar"><i></i></i>`; box.appendChild(s); });
+    const L=(t.mgs||[]).filter(M=>M&&M.muz), G=[]; for(const hv of [0,1]){ const g=L.filter(M=>(M.cal>=11?1:0)===hv); if(g.length) G.push({hv,g}); }
+    let ex=box.querySelectorAll('.w.mgx'); const sig=G.map(x=>x.hv+':'+x.g.length).join(',');
+    if(ex.length!==G.length||box._t!==t||box._sig!==sig){ ex.forEach(e=>e.remove()); box._t=t; box._sig=sig;
+      G.forEach(({hv,g})=>{ const s=document.createElement('span'); s.className='w mgx'; s.innerHTML=`<small style="font-size:10px;opacity:.7">${hv?'12,7':'MG'}${g.length>1?' ×'+g.length:''}</small><svg viewBox="0 0 40 10"><rect x="0" y="4" width="24" height="2"/><rect x="22" y="2" width="16" height="6"/></svg><b>-</b><i class="bar"><i></i></i>`; box.appendChild(s); });
       ex=box.querySelectorAll('.w.mgx'); }
-    L.forEach((M,i)=>{ const s=ex[i]; if(!s) return; const b=s.querySelector('b'), v=String(M.belts??'∞'); if(b.textContent!==v) b.textContent=v;
-      const w=(M.rel>0?0:Math.round((M.belt??250)/250*100))+'%', bar=s.querySelector('.bar i'); if(bar._w!==w){ bar._w=w; bar.style.width=w; } });
+    G.forEach(({g},i)=>{ const s=ex[i]; if(!s) return; const b=s.querySelector('b'); if(!b) return; const inf=g.some(M=>M.belts==null), v=inf?'∞':String(g.reduce((a,M)=>a+(M.belts||0),0)); if(b.textContent!==v) b.textContent=v;
+      const f=Math.min(...g.map(M=>M.rel>0?0:(M.belt??250)/250)), w=Math.round(f*100)+'%', bar=s.querySelector('.bar i'); if(bar&&bar._w!==w){ bar._w=w; bar.style.width=w; } });
     return r; }; }
+// Ametralladoras de más (17/12/2026): `mgMount` anota en `shTurMG.t`, que queda apuntando al último tanque armado. Si después se armaba otro
+// vehículo cuyo constructor no lo cambia (semiorugas de los refuerzos, rescate, antiaéreos…), sus ametralladoras se sumaban al tanque anterior
+// (muchas veces el del jugador) y la barra se llenaba de cajas. Al terminar cada tanque se suelta y se dejan solo las de su propio modelo.
+{ const _mk=makeTank; makeTank=function(){ const t=_mk.apply(this,arguments); try{ if(typeof shTurMG!=='undefined') shTurMG.t=null;
+      if(t&&t.mgs&&t.root){ t.mgs=t.mgs.filter(M=>{ let o=M&&M.muz; while(o){ if(o===t.root) return true; o=o.parent; } return false; }); } }catch(e){ console.warn('ametralladoras:',e); }
+    return t; }; }
 
 // ---- Tripulantes expuestos vulnerables (pedido de Sebastián): el tirador de la ametralladora de pivote mientras asoma y la tripulación
 // de las torres abiertas reciben balas (de la infantería y de las ametralladoras), esquirlas y explosiones. Decide solo el anfitrión.
