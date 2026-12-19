@@ -72,15 +72,17 @@ let hcBy=null;
 { const _ht=hitTank; hitTank=function(by){ hcBy=by; try{ return _ht.apply(this,arguments); } finally{ hcBy=null; } }; }
 // cámara de muerte (pedido de Sebastián): cuando te destruyen, el mismo recuadro en grande y en el centro con el tiro que te mató
 // (se guarda el último impacto de cañón que recibiste; si `destroy` llega enseguida, se muestra ese tiro y quién lo hizo).
-const HCK={hit:null};
+const HCK={hit:null,pend:null};
+function hcKill(t,K,by){ hitcamShow(t,K.hit,K.dir,t.rack?'Estiba de munición':'Destruido'); HC.kill=true; HC.dur=6.5; hcBox.classList.add('kill');
+  const B=K.by||by, nm=B&&B.name?B.name:'', lb=B&&B.T?B.T.label:'';
+  hcBox.querySelector('b').textContent=`💀 ${window.LANG==='en'?'Destroyed by':'Te destruyó'} ${nm}${lb?' · '+lb:''}`; }
 { const _hm=hitMark; hitMark=function(hit,pen,res,dir,A){ _hm.apply(this,arguments); const t=hit.object.userData.tank;
     if(hcBy&&hcBy.isPlayer&&t&&t.team!==hcBy.team) hitcamShow(t,hit,dir,res);
-    if(t&&t.isPlayer&&hcBy&&!hcBy.isPlayer&&t.team!==hcBy.team&&dir) HCK.hit={hit:{point:hit.point.clone(),face:hit.face,object:hit.object},dir:dir.clone(),res,by:hcBy,at:now}; }; }
+    if(t&&t.isPlayer&&hcBy&&!hcBy.isPlayer&&t.team!==hcBy.team&&dir){ HCK.hit={hit:{point:hit.point.clone(),face:hit.face,object:hit.object},dir:dir.clone(),res,by:hcBy,at:now};
+      // hitTank marca el impacto después de destruir: si este mismo tiro te mató, la cámara de muerte sale recién acá (19/12/2026)
+      const P=HCK.pend; if(t.dead&&P&&P.t===t&&now-P.at<1){ HCK.pend=null; hcKill(t,HCK.hit,P.by); HCK.hit=null; } } }; }
 { const _ds=destroy; destroy=function(t,by){ const mine=!!(t&&t.isPlayer&&!t.dead), r=_ds.apply(this,arguments);
-    try{ const K=HCK.hit; if(mine&&K&&now-K.at<8&&t.root){ HCK.hit=null;
-        hitcamShow(t,K.hit,K.dir,t.rack?'Estiba de munición':'Destruido'); HC.kill=true; HC.dur=6.5; hcBox.classList.add('kill');
-        const B=K.by||by, nm=B&&B.name?B.name:'', lb=B&&B.T?B.T.label:'';
-        hcBox.querySelector('b').textContent=`💀 ${window.LANG==='en'?'Destroyed by':'Te destruyó'} ${nm}${lb?' · '+lb:''}`; } }catch(e){ console.warn('cámara de muerte',e); }
+    try{ const K=HCK.hit; if(mine&&t.root){ if(K&&now-K.at<8){ HCK.hit=null; hcKill(t,K,by); } else HCK.pend={t,by,at:now}; } }catch(e){ console.warn('cámara de muerte',e); }
     return r; }; }
 { const _ua=updateArty; updateArty=function(dt){ _ua(dt); hitcamUpd(dt); }; }
-{ const _cb=clearBattle; clearBattle=function(){ HC.on=false; HC.kill=false; HC.dur=5.4; hcBox.classList.remove('on','kill'); hcClear(); return _cb.apply(this,arguments); }; }
+{ const _cb=clearBattle; clearBattle=function(){ HCK.hit=HCK.pend=null; HC.on=false; HC.kill=false; HC.dur=5.4; hcBox.classList.remove('on','kill'); hcClear(); return _cb.apply(this,arguments); }; }
