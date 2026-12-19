@@ -64,7 +64,8 @@ Object.assign(WW1_CFG,{
     bx:175,bz:155,sky:0xb0b4b4,fog:[110,390],ground:['#6f6c66','#65625c','#7b776f','#5c5954'],grass:.15,craters:300,crR:[1,3],front:58,noTrench:1,noRoads:1,churn:.3,deadTrees:20,
     village:{x:0,z:0,n:0,r:4,...W2_BER},woods:[{x:-112,z:-10,r:26,n:110,dead:.5,sp:['roble','alamo']}],
     city:{x0:-358,x1:602,z0:-358,z1:362,bw:46,bd:46,street:14,lot:15.3,h:[11,20],ruin:.5,col:.45,open:.08,...W2_BER,
-      lm:[{x:42,z:236,w:96,d:62,h:21,wall:0xb3a98e,roof:0x5a5e5a,pad:10,extra:y=>{ const m=_lmM(0xb3a98e), d=_lmM(0x4f5a54);
+      lm:[{x:42,z:236,w:96,d:62,h:21,wall:0xb3a98e,roof:0x5a5e5a,pad:16,hp:1e9,parts:window.reichstag?[[0,0,.05,.05,.05]]:undefined,extra:y=>{ if(window.reichstag){ reichstag(42,y,236); return; }   // reichstag.js (19/12/2026)
+             const m=_lmM(0xb3a98e), d=_lmM(0x4f5a54);
              for(const [dx,dz] of [[-42,-25],[42,-25],[-42,25],[42,25]]) box(worldGroup,12,9,12,42+dx,y+25,236+dz,m);                        // torres de las esquinas
              cyl(worldGroup,14,14,6,42,y+24,236,20,m); const dm=new THREE.Mesh(new THREE.SphereGeometry(13.5,16,8,0,Math.PI*2,0,Math.PI/2),d); dm.position.set(42,y+27,236); worldGroup.add(dm); }},  // cúpula
           {x:-168,z:-84,w:62,d:11,h:15,wall:0xc2b89e,roof:0xc2b89e,pad:4,hp:1e9,parts:window.puertaBrandeburgo?[[0,0,.05,.05,.05]]:[-27.5,-16.5,-5.5,5.5,16.5,27.5].map(dx=>[dx,0,3,10,15]),

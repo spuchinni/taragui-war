@@ -33,14 +33,16 @@
       x.fillStyle='#120f0c'; x.beginPath(); for(let i=0;i<=24;i++){ const a=i/24*Math.PI, r=1+(Math.random()-.5)*.16, X=64+Math.cos(a)*56*r, Y=126-Math.sin(a)*112*r; i?x.lineTo(X,Y):x.moveTo(X,Y); } x.closePath(); x.fill();
       x.strokeStyle='rgba(90,80,70,.8)'; x.lineWidth=5; x.stroke();
       for(let i=0;i<14;i++){ x.strokeStyle='rgba(20,16,12,.7)'; x.lineWidth=1.5; x.beginPath(); const a=Math.random()*Math.PI, X=64+Math.cos(a)*54, Y=126-Math.sin(a)*108; x.moveTo(X,Y); x.lineTo(X+Math.cos(a)*(8+Math.random()*14),Y-Math.sin(a)*(8+Math.random()*14)); x.stroke(); }
-      const t=new THREE.CanvasTexture(c); m=new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.3,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,side:THREE.DoubleSide}); return m; }; })();
+      const t=new THREE.CanvasTexture(c); m=new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.3,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}); return m; }; })();
   function hole(at,nx,nz,tw){ if((window._holes||[]).some(h=>Math.hypot(h.position.x-at.x,h.position.z-at.z)<3)) return;   // ya hay uno ahí (cajas pegadas del mismo edificio)
     const w=Math.max(3.6,(tw||3.4)+.8), m=new THREE.Mesh(new THREE.PlaneGeometry(w,3.4),holeM()); const g=heightAt(at.x,at.z);
-    m.position.set(at.x-nx*.15,g+1.65,at.z-nz*.15); m.rotation.y=Math.atan2(-nx,-nz); scene.add(m); (window._holes||(window._holes=[])).push(m);
+    m.position.set(at.x-nx*.15,g+1.65,at.z-nz*.15); m.rotation.y=Math.atan2(nx,nz); scene.add(m); (window._holes||(window._holes=[])).push(m);   // mira hacia afuera: desde adentro no tapa el boquete
+    if(window.bldHoleAt) try{ bldHoleAt(at,nx,nz,w); }catch(e){ console.warn('interior',e); }
     puff(new THREE.Vector3(at.x,g+1.5,at.z),0x9e958a,rand(5,8),rand(3,4),1,.7);
     if(typeof ruChunks==='function') ruChunks(new THREE.Vector3(at.x,g+1.4,at.z),nx,nz,14,0x8a8070,1.4);
     for(let n=0;n<3;n++) debris(new THREE.Vector3(at.x+rand(-1.5,1.5),g+2.8,at.z+rand(-1.5,1.5)),2,dirtMat,4,1.2); }
   function breach(t,b,fx,fz){ if(b.breach) return; b.breach=true; const p=t.pos.clone().add(new THREE.Vector3(fx*(t.co+t.cr),0,fz*(t.co+t.cr)));
+    if(window.bldInterior) try{ bldInterior(b,p,fx,fz); }catch(e){ console.warn('interior',e); }
     hole(p,-fx,-fz,t.T.m&&t.T.m.W); t.speed*=.55; t._fIn=b;
     if(!sfx('expl',p,.8,{rate:.7})) boom(distVol(p,.6),1,300); if(t.isPlayer){ shake=Math.max(shake,.8); hitMsg('¡Rompiste la planta baja!','var(--warn)'); } }
   window.bldBreach=breach;
