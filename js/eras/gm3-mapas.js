@@ -67,8 +67,9 @@ Object.assign(WW1_CFG,{
       lm:[{x:42,z:236,w:96,d:62,h:21,wall:0xb3a98e,roof:0x5a5e5a,pad:10,extra:y=>{ const m=_lmM(0xb3a98e), d=_lmM(0x4f5a54);
              for(const [dx,dz] of [[-42,-25],[42,-25],[-42,25],[42,25]]) box(worldGroup,12,9,12,42+dx,y+25,236+dz,m);                        // torres de las esquinas
              cyl(worldGroup,14,14,6,42,y+24,236,20,m); const dm=new THREE.Mesh(new THREE.SphereGeometry(13.5,16,8,0,Math.PI*2,0,Math.PI/2),d); dm.position.set(42,y+27,236); worldGroup.add(dm); }},  // cúpula
-          {x:-168,z:-84,w:62,d:11,h:15,wall:0xc2b89e,roof:0xc2b89e,pad:4,parts:[-27.5,-16.5,-5.5,5.5,16.5,27.5].map(dx=>[dx,0,3,10,15]),
-           extra:y=>{ const m=_lmM(0xc2b89e); box(worldGroup,63,4.6,11.5,-168,y+17.3,-84,m); box(worldGroup,10,3.5,4,-168,y+21.3,-84,_lmM(0x4a5a50)); }},   // Puerta de Brandeburgo
+          {x:-168,z:-84,w:62,d:11,h:15,wall:0xc2b89e,roof:0xc2b89e,pad:4,hp:1e9,parts:window.puertaBrandeburgo?[[0,0,.05,.05,.05]]:[-27.5,-16.5,-5.5,5.5,16.5,27.5].map(dx=>[dx,0,3,10,15]),
+           extra:y=>{ if(window.puertaBrandeburgo){ puertaBrandeburgo(-168,y,-84); return; }   // brandeburgo.js (19/12/2026): columnas, friso, ático y cuadriga
+             const m=_lmM(0xc2b89e); box(worldGroup,63,4.6,11.5,-168,y+17.3,-84,m); box(worldGroup,10,3.5,4,-168,y+21.3,-84,_lmM(0x4a5a50)); }},   // Puerta de Brandeburgo
           {x:-462,z:-160,w:66,d:66,h:39,wall:0x8a8780,roof:0x77746e,pad:8,extra:y=>{ const m=_lmM(0x8a8780); for(const [dx,dz] of [[-27,-27],[27,-27],[-27,27],[27,27]]){ cyl(worldGroup,8,8,6,-462+dx,y+42,-160+dz,12,m); box(worldGroup,1.2,1.2,9,-462+dx,y+46,-160+dz+4,darkMat); } }}]},   // torre antiaérea del Zoo
     zones:[{id:'A',x:-110,z:-10,r:18,label:'Tiergarten'},{id:'B',x:10,z:40,r:18,label:'Reichstag'},{id:'C',x:-40,z:-20,r:18,label:'Puerta de Brandeburgo'}]},
   okinawa:{coast:{side:'-x',f:.8,w:80,d:8},seed:1945.6,era:3,label:'Okinawa: la línea Shuri (1945)',desc:'Mayo de 1945: los marines y el ejército de EE. UU. atacan la línea Shuri bajo la lluvia. Crestas de coral llenas de cuevas y búnkeres, aldeas de tejas rojas, palmeras y pinos, y barro. Los Chi-Ha japoneses esperan enterrados en las laderas.',
