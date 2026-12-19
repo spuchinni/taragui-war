@@ -398,7 +398,7 @@ body.novato #ammobar .wt-wpn,body.novato #ammobar .ab-info,body.novato #status .
 body.novato #ammoSlots .gap,body.novato #ammoSlots .gap~.as{display:none!important}
 
 /* cámara de muerte (hitcam.js): grande y en el centro */
-#hcBox.kill{left:50%;right:auto;top:46%;transform:translate(-50%,-50%);width:min(680px,90vw);height:min(420px,58vh);border-color:#e0402a;box-shadow:0 0 0 2px rgba(224,64,42,.4),0 8px 40px rgba(0,0,0,.8)}
+#hcBox.kill{left:auto;right:16px;top:auto;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:none;width:min(460px,42vw);height:min(288px,34vh);border-color:#e0402a;box-shadow:0 0 0 2px rgba(224,64,42,.4),0 8px 40px rgba(0,0,0,.8)}
 #hcBox.kill b{font-size:18px;color:#ffd0c8}
 body.deploy #hcBox.kill{display:block}
 
@@ -449,3 +449,12 @@ body.movil #tch .tTab{left:calc(104px + env(safe-area-inset-left,0px))} body.mov
 .wtsBar #comDc,.wtsBar #opP{margin:0;font-size:14px} .wtsBar #menuB{margin-left:auto}
 @media (max-width:900px){ .wtsMain{grid-template-columns:1fr 1fr} .wchip{font-size:14px;padding:3px 8px} .wrow img.vmini{width:66px;height:38px} }
 @media (max-width:1100px){ .wchip.have{display:none} .wtsR table.sum col:nth-child(4),.wtsR table.sum tr>*:nth-child(4){display:none} }
+
+/* cámara de muerte en el mundo (killcam.js) */
+#kcTag{position:fixed;display:none;transform:translate(-50%,-100%);pointer-events:none;z-index:7;text-align:center;font-family:"Saira Condensed",sans-serif;text-shadow:0 1px 3px #000,0 0 8px #000;white-space:nowrap}
+#kcTag b{display:block;color:#ff6a55;font-size:20px;font-weight:700;letter-spacing:.3px} #kcTag span{display:block;color:#f2f4f8;font-size:15px} #kcTag i{display:block;font-style:normal;color:#f2b33a;font-size:14px}
+#kcTag:after{content:'';display:block;margin:4px auto 0;width:0;height:0;border:8px solid transparent;border-top-color:#ff6a55;filter:drop-shadow(0 1px 2px #000)}
+#kcSkip{position:fixed;display:none;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:7;color:#dde6f2;font:500 14px "Saira Condensed",sans-serif;background:rgba(10,14,18,.6);padding:4px 12px;border-radius:3px;pointer-events:none}
+body.killcam #kcSkip{display:block} body.killcam #ov,body.killcam #ammobar,body.killcam #scope{display:none}
+body.movil #kcTag b{font-size:15px} body.movil #kcTag span,body.movil #kcTag i{font-size:12px}
+body.movil #hcBox.kill{width:min(300px,40vw);height:min(188px,34vh);bottom:calc(90px + env(safe-area-inset-bottom,0px))}

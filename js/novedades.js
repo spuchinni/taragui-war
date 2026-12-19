@@ -6,6 +6,9 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-19a',fecha:'19/12/2026',
+     es:['💀 <b>Cámara de muerte como en War Thunder</b>: cuando te destruyen, la cámara gira alrededor de tu tanque, se da vuelta hacia el que te mató y vuela hasta él, que queda marcado en rojo con su nombre, su vehículo y la distancia. El tiro que te mató en rayos X sale al costado. Espacio o clic para saltearla.'],
+     en:['💀 <b>War Thunder style kill cam</b>: when you are destroyed, the camera circles your tank, turns towards whoever killed you and flies to them, highlighted in red with their name, vehicle and distance. The X-ray of the killing shot shows at the side. Space or click to skip.']},
     {id:'2026-12-11b',fecha:'11/12/2026',
      es:['🎄 <b>Navidad en el garaje</b> (hasta el 6 de enero): de regalo, el árbol con luces, la guirnalda del galpón y los regalos. Con desafíos se ganan el muñeco de nieve, el hombre de jengibre, el duende, los bastones de caramelo, el reno, el trencito que da vueltas alrededor del árbol, el trineo y Papá Noel con su bolsa. Mirá tu avance en el botón «🎄 Navidad» del garaje; lo que ganes queda para las próximas fiestas.'],
      en:['🎄 <b>Christmas in the garage</b> (until January 6): the lit tree, the hangar string lights and the presents are a gift. Challenges unlock the snowman, the gingerbread man, the elf, the candy canes, the reindeer, the toy train circling the tree, the sleigh and Santa with his sack. Check your progress with the «🎄 Christmas» button in the garage; whatever you earn stays for next year.']},

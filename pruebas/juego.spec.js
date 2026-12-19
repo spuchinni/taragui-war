@@ -93,3 +93,23 @@ for (const id of ['plaza', 'timbu', 'magda']) {
     sinErrores(errores);
   });
 }
+
+// Cámara de muerte en el mundo (killcam.js): te destruye un tanque enemigo, la cámara vuela hasta él con el cartel y Espacio la saltea.
+test('cámara de muerte: va hasta el que te destruyó', async ({ page }) => {
+  const errores = await abrir(page);
+  await page.click('#playB');
+  await page.locator('#tkPick .c').first().click();
+  await page.waitForFunction(() => state === 'play' && player && !player.dead, null, { timeout: 90_000 });
+  await page.waitForTimeout(2000);
+  await page.evaluate(() => {   // el entrenamiento esconde tanques fuera del mapa: se trae uno a 170 m
+    const e = tanks.find(o => !o.dead && o.team !== player.team && !o.T.static); e._tutP = null; e.root.visible = true;
+    e.pos.set(player.pos.x + Math.sin(player.heading) * 170, 0, player.pos.z + Math.cos(player.heading) * 170);
+    e.pos.y = heightAt(e.pos.x, e.pos.z); e.root.position.copy(e.pos); killcamVer(); KILLCAM.t = 5; });
+  await page.waitForTimeout(1500);
+  const r = await page.evaluate(() => ({ on: KILLCAM.on, tag: document.getElementById('kcTag').textContent }));
+  expect(r.on, 'la cámara de muerte no arrancó').toBe(true);
+  expect(r.tag, 'no salió el cartel del que te destruyó').toContain('Te destruyó');
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => !KILLCAM.on, null, { timeout: 15_000 });
+  sinErrores(errores);
+});
