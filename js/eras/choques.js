@@ -72,7 +72,7 @@
       if(indestr){ t.speed*=-.08; return; }
       window._bldDir={x:fx*dir,z:fz*dir,k:Math.min(1,E/(before*hard/K+1)),t:now};
       ramDmg(b,dmg);
-      if(b.hp>0&&ramCap(b)<1e9&&(E>=BREACH_E*2.2||((b._ramD||0)>=ramCap(b)-1&&E>=BREACH_E))){ breach(t,b,fx*dir,fz*dir); return; }   // planta baja rota: pasa
+      if(b.hp>0&&!b.lm&&ramCap(b)<1e9&&(E>=BREACH_E*2.2||((b._ramD||0)>=ramCap(b)-1&&E>=BREACH_E))){ breach(t,b,fx*dir,fz*dir); return; }   // planta baja rota: pasa
       if(b.hp<=0){ t.speed*=clamp(1-before/(dmg+1),.2,.6); }        // lo atravesó: pierde lo que le costó
       else { t.speed*=-.06;                                            // la pared aguantó: frena en seco
         const tur=Math.abs(wrap(t.turretYaw||0))<.45;                   // el cañón para adelante contra la pared: puede doblarse
@@ -82,7 +82,7 @@
     if(!indestr&&into>.5&&Math.abs(t.speed)>.05){ const rate=M*1.2/hard;
       window._bldDir={x:fx*dir,z:fz*dir,k:.6,t:now};
       ramDmg(b,rate*dt);
-      if(ramCap(b)<1e9&&M>=30){ const k=t._pushB===b&&now-(t._pushL||0)<.3?(t._pushT||0)+dt:dt; t._pushB=b; t._pushT=k; t._pushL=now; if(k>3){ t._pushT=0; breach(t,b,fx*dir,fz*dir); return; } }
+      if(!b.lm&&ramCap(b)<1e9&&M>=30){ const k=t._pushB===b&&now-(t._pushL||0)<.3?(t._pushT||0)+dt:dt; t._pushB=b; t._pushT=k; t._pushL=now; if(k>3){ t._pushT=0; breach(t,b,fx*dir,fz*dir); return; } }
       if(Math.random()<dt*3){ puff(p.clone(),0xa89c8a,rand(2,3),rand(1,1.8),.5,.55); if(typeof ruChunks==='function') ruChunks(p,fx*dir,fz*dir,2,wallHex(b),.5); } }
   };
 

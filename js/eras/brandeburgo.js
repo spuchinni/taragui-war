@@ -27,7 +27,7 @@
       for(let i=0;i<30;i++){ const X=14+i*16.5; x.fillStyle='rgba(225,215,190,.6)'; x.fillRect(X,18,6,34); x.beginPath(); x.arc(X+3,14,4,0,7); x.fill(); x.fillStyle='rgba(70,60,46,.45)'; x.fillRect(X+6,22,3,28); }
       grime(x,w,h,.5); });
     T.stoneM=new THREE.MeshLambertMaterial({map:T.stone}); T.friezeM=new THREE.MeshLambertMaterial({map:T.frieze}); T.reliefM=new THREE.MeshLambertMaterial({map:T.relief});
-    T.cuM=new THREE.MeshLambertMaterial({color:0x3e5247}); T.darkM=new THREE.MeshLambertMaterial({color:0x2c2a26});
+    T.cuM=new THREE.MeshLambertMaterial({color:0x4f7a66}); T.darkM=new THREE.MeshLambertMaterial({color:0x2c2a26});
     return T; }; })();
   // uv según la posición (caras de arriba: x,z; costados: el eje horizontal y la altura), en metros / escala
   function wuv(g,su,sv){ g=g.index?g.toNonIndexed():g; const P=g.attributes.position, N=g.attributes.normal, uv=new Float32Array(P.count*2);
@@ -46,19 +46,52 @@
     const e=new THREE.CylinderGeometry(1.02,.82,.45,28); e.translate(x,y0+H+.22,z); B.add(e,3,1);       // equino
     B.box(2.15,.42,2.15,x,y0+H+.66,z,3,1);                                                              // ábaco
     B.box(2.0,.35,2.0,x,y0-.17,z,3,1); }                                                                // plinto
-  // caballo de la cuadriga (cobre), mirando a +z; rear = patas de adelante levantadas
-  function horse(C,x,z,y,rear,turn){ const G=new THREE.Group(); G.position.set(x,y,z); G.rotation.y=turn;
-    const add=(geo,px,py,pz,rx=0,ry=0,rz=0)=>{ const m=new THREE.Mesh(geo); m.position.set(px,py,pz); m.rotation.set(rx,ry,rz); G.add(m); };
-    const body=new THREE.SphereGeometry(1,14,10); body.scale(.55,.62,1.25); add(body,0,1.85,0,rear?-.28:-.05);
-    const neck=new THREE.CylinderGeometry(.28,.42,1.3,10); add(neck,0,2.55+(rear?.25:0),1.05,-.6);
-    const head=new THREE.BoxGeometry(.34,.42,.95); add(head,0,3.15+(rear?.35:0),1.55,-.95);
-    const mane=new THREE.BoxGeometry(.1,.45,1.1); add(mane,0,2.85+(rear?.25:0),.8,-.6);
-    for(const sx of [-.28,.28]){ const lb=new THREE.CylinderGeometry(.14,.1,1.55,8); add(lb,sx,.85,-.85,.1);   // patas de atrás
-      const lf=new THREE.CylinderGeometry(.13,.09,1.5,8); if(rear) add(lf,sx,2.0,1.35,1.35); else add(lf,sx,.85,.9,-.08); }
-    const tail=new THREE.CylinderGeometry(.08,.16,1.2,6); add(tail,0,1.55,-1.45,.5);
-    G.updateMatrixWorld(true); G.children.forEach(m=>{ const g=m.geometry.clone(); g.applyMatrix4(m.matrixWorld); C.add(g,1,1,true); }); }
+  // ---- cuadriga (2.ª versión, 19/12/2026: "no se entiende lo que hay arriba") ----
+  // pieza cilíndrica entre dos puntos
+  const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+  function seg(a,b,r1,r2,n=8){ const d=new THREE.Vector3().subVectors(b,a), L=d.length(), g=new THREE.CylinderGeometry(r2,r1,L,n); g.translate(0,L/2,0);
+    g.applyMatrix4(new THREE.Matrix4().compose(a,new THREE.Quaternion().setFromUnitVectors(V3(0,1,0),d.normalize()),V3(1,1,1))); return g; }
+  const ball=(x,y,z,sx,sy,sz)=>{ const g=new THREE.SphereGeometry(1,14,10); g.scale(sx,sy,sz); g.translate(x,y,z); return g; };
+  // caballo a escala real (~2,6 m de largo, 1,9 de cruz), mirando a +z, cascos en y=0; rear = manos levantadas
+  function horseG(rear,headTurn){ const L=[];
+    L.push(ball(0,1.55,0,.6,.66,1.2), ball(0,1.62,.92,.58,.68,.6), ball(0,1.64,-.92,.62,.66,.62));            // cuerpo, pecho, anca
+    const nb=V3(0,1.9,1.05), nt=V3(headTurn*.25,2.85,1.62); L.push(seg(nb,nt,.44,.27,10));                      // cuello arqueado
+    { const g=new THREE.BoxGeometry(.12,.3,1.25); g.rotateX(-.95); g.translate(headTurn*.12,2.5,1.25); L.push(g); }   // crin
+    const hb=V3(headTurn*.28,2.98,1.7), hm=V3(headTurn*.42,2.55,2.25); L.push(seg(hb,hm,.25,.14,10));               // cabeza
+    L.push(ball(hm.x,hm.y,hm.z,.15,.13,.15));                                                                      // hocico
+    for(const sx of [-1,1]){ const e=new THREE.ConeGeometry(.06,.22,6); e.translate(hb.x+sx*.11,hb.y+.2,hb.z-.05); L.push(e); }   // orejas
+    for(const sx of [-1,1]){ const x=sx*.3;
+      const hip=V3(x,1.45,-1.0), hock=V3(x,.62,-1.3), hh=V3(x,.02,-1.15); L.push(seg(hip,hock,.22,.12),seg(hock,hh,.09,.08),seg(hh,V3(x,0,-1.1),.1,.11));
+      const sh=V3(x*.95,1.35,1.0);
+      if(rear){ const kn=V3(x*.95,1.45,1.65), ft=V3(x*.95,.95,1.85); L.push(seg(sh,kn,.18,.11),seg(kn,ft,.09,.08),ball(ft.x,ft.y,ft.z,.1,.09,.1)); }
+      else { const kn=V3(x*.95,.62,1.12), ft=V3(x*.95,0,1.12); L.push(seg(sh,kn,.18,.1),seg(kn,ft,.09,.09),seg(ft,V3(x*.95,0,1.15),.1,.11)); } }
+    L.push(seg(V3(0,1.75,-1.45),V3(0,.95,-1.95),.12,.05));                                                         // cola
+    if(rear) for(const g of L){ g.translate(0,0,1.1); g.rotateX(-.2); g.translate(0,0,-1.1); }                       // se para sobre las patas de atrás
+    return L; }
+  function quadriga(C,y){ // 4 caballos de frente (+z), carro detrás y la Victoria con alas y el asta
+    [[-2.7,1,.1,.18],[-.9,0,.02,.05],[.9,0,-.02,-.05],[2.7,1,-.1,-.18]].forEach(([x,r,ht,yaw])=>{
+      for(const g of horseG(!!r,ht)){ g.rotateY(yaw); g.translate(x,y,.6); C.add(g,1,1,true); } });
+    for(const sx of [-1,1]){ C.add(seg(V3(sx*.5,y+1.05,-2.2),V3(sx*1.4,y+1.55,.2),.05,.05,6),1,1,true); }          // varas
+    // carro de dos ruedas con el frente curvo
+    { const g=new THREE.CylinderGeometry(1.05,1.05,1.4,18,1,true,-Math.PI*.55,Math.PI*1.1); g.translate(0,y+1.25,-2.4); C.add(g,1,1,true);
+      const f=new THREE.BoxGeometry(2.1,.12,1.4); f.translate(0,y+.6,-2.7); C.add(f,1,1,true); }
+    for(const sx of [-1,1]){ const t=new THREE.TorusGeometry(.78,.07,6,24); t.rotateY(Math.PI/2); t.translate(sx*1.15,y+.8,-2.7); C.add(t,1,1,true);
+      for(let k=0;k<8;k++){ const a=k/8*Math.PI*2; C.add(seg(V3(sx*1.15,y+.8,-2.7),V3(sx*1.15,y+.8+Math.sin(a)*.76,-2.7+Math.cos(a)*.76),.035,.035,5),1,1,true); } }
+    // Victoria: túnica larga, torso, cabeza con corona, alas abiertas, brazo con el asta y el estandarte con la corona de laurel
+    const vz=-2.6, vy=y+.66;
+    { const g=new THREE.LatheGeometry([[0,0],[.55,0],[.5,.8],[.38,1.6],[.3,2.2],[.24,2.55],[0,2.6]].map(p=>new THREE.Vector2(p[0],p[1])),14); g.translate(0,vy,vz); C.add(g,1,1,true); }
+    C.add(ball(0,vy+2.85,vz,.17,.2,.17),1,1,true);
+    for(const sx of [-1,1]){ const sh=new THREE.Shape(); sh.moveTo(0,0); sh.bezierCurveTo(.5,.4,1.1,1.4,1.0,2.4); sh.lineTo(.7,2.1); sh.lineTo(.6,1.5); sh.lineTo(.35,1.0); sh.lineTo(.15,.5); sh.lineTo(0,0);
+      const g=new THREE.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:false}); g.scale(sx,1,1); g.rotateY(sx*.5); g.translate(sx*.15,vy+1.9,vz-.25); C.add(g,1,1,true); }
+    C.add(seg(V3(.28,vy+2.35,vz),V3(.75,vy+3.1,vz+.2),.07,.06),1,1,true);                                          // brazo
+    C.add(seg(V3(.8,vy+1.2,vz+.25),V3(.8,vy+5.2,vz+.25),.045,.045,6),1,1,true);                                    // asta
+    { const t=new THREE.TorusGeometry(.42,.07,6,18); t.translate(.8,vy+4.7,vz+.25); C.add(t,1,1,true);             // corona de laurel
+      const cb=new THREE.BoxGeometry(.5,.12,.05); cb.translate(.8,vy+4.7,vz+.25); C.add(cb,1,1,true); const cv=new THREE.BoxGeometry(.12,.5,.05); cv.translate(.8,vy+4.7,vz+.25); C.add(cv,1,1,true);
+      for(const sx of [-1,1]){ const w=new THREE.BoxGeometry(.45,.08,.12); w.rotateZ(sx*.5); w.translate(.8+sx*.25,vy+5.35,vz+.25); C.add(w,1,1,true); }   // águila arriba
+      C.add(ball(.8,vy+5.3,vz+.25,.1,.14,.1),1,1,true); }
+    C.add(seg(V3(-.28,vy+2.2,vz),V3(-.7,vy+1.8,vz+.9),.06,.05),1,1,true); }                                       // brazo con las riendas
   window.puertaBrandeburgo=function(cx,y,cz){
-    const T=S(), grp=new THREE.Group(); grp.position.set(cx,y,cz); worldGroup.add(grp);
+    const T=S(), grp=new THREE.Group(); grp.position.set(cx,y,cz); grp.userData.ruF=1; worldGroup.add(grp);   // ruF: ruinas.js no la tira
     const B=bagOf(), F=bagOf(), R=bagOf(), C=bagOf(), D=bagOf();
     const WW=3.0, XS=(()=>{ const a=5.65/2+WW/2, b=a+WW+3.8, c=b+WW+3.8; return [-c,-b,-a,a,b,c]; })(), ZC=4.75, Y0=.35, CH=13.4, TOP=Y0+CH+.87;   // TOP = arriba del ábaco (~14,6 m)
     for(const x of XS){ B.box(2.6,.35,11.4,x,.17,0,4,1);                                              // basamento de cada muro (los pasos quedan al ras)
@@ -74,17 +107,8 @@
     { const g=new THREE.BoxGeometry(17,2.8,DPT-.3); g.translate(0,at+1.9+1.4,0); R.add(g,17,2.8); }   // ático central con relieves
     B.box(18,.3,DPT,0,at+1.9+2.8+.15,0,4,1);
     const qy=at+1.9+2.8+.3; B.box(12,.8,7.4,0,qy+.4,0,4,1); B.box(10,.6,6.4,0,qy+1.1,0,4,1);         // escalones de la cuadriga
-    // cuadriga: carro, Victoria con su asta y 4 caballos (oscurecida por la guerra)
-    const qb=qy+1.4;
-    { const g=new THREE.BoxGeometry(1.8,1.3,1.6); g.translate(0,qb+.65,-.9); C.add(g,1,1,true);
-      for(const sx of [-1,1]){ const w=new THREE.CylinderGeometry(.75,.75,.15,16); w.rotateZ(Math.PI/2); w.translate(sx*1,qb+.75,-1.1); C.add(w,1,1,true); }
-      const vb=new THREE.CylinderGeometry(.32,.55,2.2,10); vb.translate(0,qb+2.3,-1.1); C.add(vb,1,1,true);
-      const vh=new THREE.SphereGeometry(.28,10,8); vh.translate(0,qb+3.6,-1.1); C.add(vh,1,1,true);
-      for(const sx of [-1,1]){ const wg=new THREE.BoxGeometry(.08,1.3,.9); wg.rotateZ(sx*.4); wg.translate(sx*.55,qb+3,-1.35); C.add(wg,1,1,true); }   // alas
-      const st=new THREE.CylinderGeometry(.05,.05,3.4,6); st.translate(.55,qb+3.9,-.95); C.add(st,1,1,true);
-      const wr=new THREE.TorusGeometry(.45,.08,6,16); wr.translate(.55,qb+5.7,-.95); C.add(wr,1,1,true); }
-    [[-2.2,1,0,.08],[-.75,0,0,0],[.75,0,0,0],[2.2,1,0,-.08]].forEach(([x,r,_,t])=>horse(C,x,.9,qb-.05,!!r,t));
-    for(const g of C.L){ g.translate(0,-qb,0); g.scale(1.55,1.55,1.55); g.translate(0,qb,0); }   // la cuadriga mide ~5 m
+    // cuadriga: 4 caballos, carro y la Victoria (~6 m con el asta); cobre con verdín
+    const qb=qy+1.4; quadriga(C,qb);
     // alas laterales (Torhäuser): pórtico dórico chico a cada lado, como en 1945
     const xw=XS[5]+1.3+6.2;
     for(const sx of [-1,1]){ const x0=sx*xw; B.box(10.5,.3,15,x0,.15,0,4,1); B.box(7.2,7.2,11,x0+sx*1.2,.3+3.6,0);
@@ -95,7 +119,7 @@
     // escombros chicos al pie (abril de 1945)
     for(let i=0;i<26;i++){ const s=.3+Math.random()*.7, g=new THREE.BoxGeometry(s,s*.6,s*1.2); g.rotateY(Math.random()*3); g.rotateX(Math.random()*.6);
       const x=XS[i%6]+(Math.random()-.5)*5, z=(Math.random()<.5?-1:1)*(6.5+Math.random()*3); g.translate(x,s*.25,z); D.add(g,2,2); }
-    for(const [b,m] of [[B,T.stoneM],[F,T.friezeM],[R,T.reliefM],[C,T.cuM],[D,T.stoneM]]){ const o=b.mesh(m); if(o) grp.add(o); }
+    for(const [b,m] of [[B,T.stoneM],[F,T.friezeM],[R,T.reliefM],[C,T.cuM],[D,T.stoneM]]){ const o=b.mesh(m); if(o){ grp.add(o); if(b!==D) houseMeshes.push(o); } }   // frenan los proyectiles
     // choque: cada muro con sus dos columnas
     for(const x of XS) pierObs.push({ob:{cx:cx+x,cz,c:1,s:0,hw:1.05,hd:ZC+.95},top:y+TOP+6});
     grp.updateMatrixWorld(true); if(typeof cullAdd==='function') try{ cullAdd(grp,cx,y+12,cz,40,1500); }catch(e){}
