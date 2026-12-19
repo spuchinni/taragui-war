@@ -79,7 +79,7 @@
 
   // ---- animación: cámara propia ----
   const CI={on:false}, cam=new THREE.PerspectiveCamera(50,1,.5,4000);
-  function cineStart(o){ if(CI.on) cineEnd(); Object.assign(CI,{on:true,t0:now,dur:o.dur,upd:o.upd,end:o.end}); cb.innerHTML=`<div class="t">${o.title}</div><button class="s" id="cineSkip">${EN()?'Skip (Esc) ⏭':'Saltear (Esc) ⏭'}</button>`; cb.querySelector('#cineSkip').onclick=e=>{ e.stopPropagation(); cineEnd(); };
+  function cineStart(o){ if(CI.on) cineEnd(); Object.assign(CI,{on:true,t0:now,dur:o.dur,upd:o.upd,end:o.end}); cb.innerHTML=`${o.title?`<div class="t">${o.title}</div>`:''}<button class="s" id="cineSkip">${EN()?'Skip (Esc) ⏭':'Saltear (Esc) ⏭'}</button>`; cb.querySelector('#cineSkip').onclick=e=>{ e.stopPropagation(); cineEnd(); };
     cb.style.display='block'; document.body.classList.add('cine'); try{ releaseAll(); mouseDown=false; rightDown=false; }catch(e){}
     if(player&&!player.dead) player.immuneT=Math.max(player.immuneT||0,o.dur+1); }
   function cineEnd(){ if(!CI.on) return; CI.on=false; cb.style.display='none'; document.body.classList.remove('cine'); try{ CI.end&&CI.end(); }catch(e){} }
@@ -233,7 +233,7 @@
   function nukeCine(enemy){ const N=nuke; if(!N||!N.plane) return; const dir=N.plane.dir.clone(), sd=new THREE.Vector3(-dir.z,0,dir.x), p0=N.p.clone(); let last=null, tC=null;
     const imm=player?player.immuneT||0:0;
     const wide=()=>{ const gh=heightAt(N.p.x,N.p.z); return {pos:N.p.clone().addScaledVector(dir,-620).addScaledVector(sd,420).setY(gh+95),look:N.p.clone().setY(gh+110)}; };
-    cineStart({dur:60,title:enemy?(EN()?'⚠ Enemy nuclear strike!':'⚠ ¡Ataque nuclear enemigo!'):(EN()?'☢ The B-29 is coming in':'☢ Llega el B-29'),
+    cineStart({dur:60,title:enemy?(EN()?'⚠ Enemy nuclear strike!':'⚠ ¡Ataque nuclear enemigo!'):'',   // propio: sin cartel (antes "Llega el B-29" con cualquier nación), solo las sirenas
       upd:(k,t,c)=>{ if(nuke!==N){ CI.dur=Math.max(.01,t-.01); return; }
         let pos, look;
         if(N.phase>=1||N.hit){ if(tC==null){ tC=t; CI.dur=t+7; } const W2=wide(), f=Math.min(1,(t-tC)/1.4), s=f*f*(3-2*f);
@@ -244,7 +244,18 @@
         c.far=6000; c.position.copy(pos); c.lookAt(look); last=pos.clone(); },
       end:()=>{ CI.keep=false; } });
     CI.keep=true; if(player&&!player.dead) player.immuneT=Math.max(imm,13); }   // cineStart lo dejaba inmune 61 s: solo hasta que cae la bomba (la onda igual lo destruye)
-  const _cn=callNuke; callNuke=function(by){ const ok=_cn.apply(this,arguments);
+  // Sirenas antiaéreas (19/12/2026, pedido de Sebastián): desde que se pide la bomba hasta que estalla suena una sirena mecánica sintetizada
+  // (sube 4 s y baja 4 s, con armónicos y algo de eco), para los dos bandos; con la mira puesta se oye filtrada (extBus).
+  function nukeSiren(N){ try{ if(!AC||!extBus) return; const t0=AC.currentTime, out=AC.createGain(); out.gain.setValueAtTime(0,t0); out.gain.linearRampToValueAtTime(.22,t0+2.5);
+      const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2400; const dl=AC.createDelay(1), fb=AC.createGain(); dl.delayTime.value=.33; fb.gain.value=.32;
+      lp.connect(out); lp.connect(dl); dl.connect(fb).connect(dl); dl.connect(out); out.connect(extBus);
+      const osc=[]; for(const [m,ty,v] of [[1,'sawtooth',.5],[2,'square',.12],[1.5,'triangle',.25]]){ const o=AC.createOscillator(), g=AC.createGain(); o.type=ty; g.gain.value=v; o.connect(g).connect(lp); osc.push([o,m]); }
+      const lo=170, hi=560, per=8; for(let k=0;k<12;k++){ const a=t0+k*per; for(const [o,m] of osc){ o.frequency.setValueAtTime(lo*m,a); o.frequency.exponentialRampToValueAtTime(hi*m,a+per*.5); o.frequency.exponentialRampToValueAtTime(lo*m,a+per); } }
+      for(const [o] of osc) o.start(t0);
+      const stop=()=>{ clearInterval(iv); const t=AC.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value,t); out.gain.linearRampToValueAtTime(0,t+1.2); for(const [o] of osc) o.stop(t+1.3); };
+      const iv=setInterval(()=>{ if(nuke!==N||!N||N.phase>=1||!['play','paused','deploy','spectate'].includes(state)) stop(); },200);
+    }catch(e){ console.warn('sirena',e); } }
+  const _cn=callNuke; callNuke=function(by){ const ok=_cn.apply(this,arguments); if(ok) nukeSiren(nuke);
     try{ if(ok&&by&&cineOk(1)&&!CI.on){ const enemy=player.team!==by.team; if(state==='play') nukeCine(enemy); else supQ.push({t:now,f:()=>{ if(cineOk()&&!CI.on) nukeCine(enemy); }}); } }catch(e){ console.warn(e); }
     return ok; };
   // al salir de la batalla se corta

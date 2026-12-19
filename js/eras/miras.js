@@ -36,6 +36,8 @@ function drawGunMarks(){ if(state!=='play'||!player||player.dead||!player.barrel
 function drawMgMarks(t){   // ametralladoras: coaxial + montadas
   // solo las que giran mucho (antiaéreas, de pivote): la coaxial va con el cañón y las de rótula o fijas (copiloto, trasera de la torre)
   // casi no se mueven, no hace falta marcarlas (pedido de Sebastián)
+  // 19/12/2026 (pedido de Sebastián: "hay un indicador de más"): la cruz de la ametralladora sale solo mientras la usás y 1,5 s después
+  if(typeof down==='function'&&down('mg')) t._mgT=now; if(!(t._mgT&&now-t._mgT<1.5)) return;
   const aim=lastAim, L=(t.mgs||[]).filter(M=>M.yaw[1]-M.yaw[0]>1).map(M=>({muz:M.muz,dir:M.pg,ok:M.can&&M.err<=.07&&M.seat.some(s=>manned(t,s))}));
   for(const G2 of L){ if(!G2.muz||!G2.dir) continue; const o=G2.muz.getWorldPosition(new THREE.Vector3()), d=G2.dir.getWorldDirection(new THREE.Vector3());
     const D=aim?clamp(o.distanceTo(aim),15,900):300, s=screenOrEdge(o.addScaledVector(d,D),20); if(s.edge) continue;

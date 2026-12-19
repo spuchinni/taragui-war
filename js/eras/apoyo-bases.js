@@ -110,6 +110,30 @@
       x.fillStyle='#5d5f52'; x.fillRect(0,0,128,128); x.fillStyle='#2e3a26'; for(let j=0;j<8;j++) for(let i=0;i<4;i++){ x.beginPath(); x.arc(16+i*32+(j%2)*16,8+j*16,4.5,0,7); x.fill(); }
       x.strokeStyle='rgba(30,30,25,.6)'; for(let j=0;j<8;j++){ x.beginPath(); x.moveTo(0,j*16); x.lineTo(128,j*16); x.stroke(); }
       t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; return t; }; })();
+  // 19/12/2026, pedido de Sebastián ("medio fea la pista"): PSP a escala real (planchas de 0,38 m con agujeros, juntas trabadas), desgaste
+  // con marcas de ruedas y barro, banquinas de pasto pisado, pasto con manchas y franjas de corte, calles de rodaje y árboles al fondo.
+  const pspTex2=(()=>{ let t=null; return ()=>{ if(t) return t; const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d');
+      for(let i=0;i<8;i++){ const g=74+Math.random()*14|0; x.fillStyle=`rgb(${g},${g+3},${g-10})`; x.fillRect(i*32,0,32,256);              // una plancha por columna (u = a lo largo de la pista)
+        x.fillStyle='rgba(255,255,240,.07)'; x.fillRect(i*32+3,0,2,256); x.fillRect(i*32+27,0,2,256);                                     // nervios
+        for(let k=0;k<16;k++){ const cy=8+k*16+((i%2)?8:0), cx=i*32+16;
+          x.fillStyle='rgba(190,190,170,.18)'; x.beginPath(); x.arc(cx-.8,cy-.8,4.6,0,7); x.fill();                                         // reborde del agujero
+          x.fillStyle='#2c2e1c'; x.beginPath(); x.arc(cx,cy,3.4,0,7); x.fill();                                                          // pasto/tierra abajo
+          if(Math.random()<.35){ x.fillStyle='rgba(62,84,34,.85)'; x.fillRect(cx-1.5,cy-1.5,3,3); } }
+        x.fillStyle='rgba(20,20,14,.75)'; x.fillRect(i*32,0,1.5,256); const sj=(i%2)?128:0; x.fillRect(i*32,sj,32,1.5); }               // juntas trabadas
+      for(let i=0;i<60;i++){ x.fillStyle=`rgba(${Math.random()<.5?110:60},${Math.random()<.5?70:55},30,.10)`; x.fillRect(Math.random()*256,Math.random()*256,2+Math.random()*10,6+Math.random()*30); }   // óxido
+      t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; try{ t.anisotropy=renderer.capabilities.getMaxAnisotropy(); }catch(e){} return t; }; })();
+  const pspMat=(w,d,ang)=>{ const t=pspTex2().clone(); t.needsUpdate=true; t.repeat.set(w/3,d/3); if(ang) t.rotation=ang; return new THREE.MeshLambertMaterial({map:t}); };
+  const wearTex=(()=>{ let t=null; return ()=>{ if(t) return t; const c=document.createElement('canvas'); c.width=2048; c.height=128; const x=c.getContext('2d');
+      for(let i=0;i<220;i++){ const z=64+(Math.random()-.5)*(Math.random()<.7?40:90), L=60+Math.random()*400; x.fillStyle=`rgba(18,16,12,${.05+Math.random()*.12})`; x.fillRect(Math.random()*2048,z,L,1.5+Math.random()*2.5); }   // ruedas
+      for(let i=0;i<90;i++){ const e=Math.random()<.6, z=e?(Math.random()<.5?Math.random()*22:128-Math.random()*22):Math.random()*128, r=6+Math.random()*30;
+        const gr=x.createRadialGradient(0,0,0,0,0,r); gr.addColorStop(0,`rgba(${70+Math.random()*16|0},${60+Math.random()*12|0},42,${.14+Math.random()*.2})`); gr.addColorStop(1,'rgba(70,60,42,0)');
+        x.save(); x.translate(Math.random()*2048,z); x.scale(2.5,1); x.fillStyle=gr; x.beginPath(); x.arc(0,0,r,0,7); x.fill(); x.restore(); }   // barro
+      for(const ex of [0,2048-140]) { const gr=x.createLinearGradient(ex,0,ex+140,0); gr.addColorStop(ex?0:1,'rgba(25,22,15,0)'); gr.addColorStop(ex?1:0,'rgba(25,22,15,.35)'); x.fillStyle=gr; x.fillRect(ex,0,140,128); }   // cabeceras más gastadas
+      t=new THREE.CanvasTexture(c); return t; }; })();
+  const edgeTex=(()=>{ let t=null; return ()=>{ if(t) return t; const c=document.createElement('canvas'); c.width=1024; c.height=64; const x=c.getContext('2d');
+      for(let i=0;i<5000;i++){ const v=Math.random(), z=Math.abs(v-.5)*2, a=Math.max(0,.55-.55*z*z+(Math.random()-.5)*.25); const b=Math.random()<.5;
+        x.fillStyle=b?`rgba(105,88,58,${a})`:`rgba(60,72,38,${a*.8})`; x.fillRect(Math.random()*1024,v*64,2+Math.random()*8,1+Math.random()*3); }
+      t=new THREE.CanvasTexture(c); return t; }; })();
   function buildAirfield(team){ const R=RULE&&RULE().sup||{}; if(!R.air&&!R.nuke) return null; const b=mainBase(team); if(!b) return null;
     const B=b.B, era=W.era||(W.osm?5:3), bk={x:-Math.sin(B.a),z:-Math.cos(B.a)};                                    // hacia atrás de la base
     let t=0; for(;t<3000;t+=20){ const x=B.x+bk.x*t, z=B.z+bk.z*t; if(!inPlay(x,z,0)) break; }
@@ -128,7 +152,12 @@
       white=new THREE.MeshLambertMaterial({color:0xe6e4dc}), dark=new THREE.MeshLambertMaterial({color:0x2a2a28}), glass=new THREE.MeshLambertMaterial({color:0x6a8a96,emissive:0x111a1e}),
       wall=era>=4?concrete:new THREE.MeshLambertMaterial({color:0xa89a7a}), skirt=new THREE.MeshLambertMaterial({color:new THREE.Color(gc).multiplyScalar(.85).getHex(),side:THREE.DoubleSide});
     // terreno propio de 1000 × 360 m con faldón que baja (para que no se vea flotando donde el mapa no tiene suelo)
-    { const g=new THREE.PlaneGeometry(1000,360); g.rotateX(-Math.PI/2); add(g,L,0,-.05,20);
+    { const g=new THREE.PlaneGeometry(1000,360,125,45); g.rotateX(-Math.PI/2); const P=g.attributes.position, col=new Float32Array(P.count*3), ph=[Math.random()*9,Math.random()*9,Math.random()*9];
+      for(let i=0;i<P.count;i++){ const x=P.getX(i), z=P.getZ(i)+20;
+        let v=1+.07*Math.sin(x*.021+ph[0])*Math.sin(z*.033+ph[1])+.05*Math.sin(x*.0063+z*.011+ph[2])+(Math.random()-.5)*.06;
+        if(Math.abs(z)<60) v+=((Math.floor((z+60)/10)%2)?.035:-.035)*(1-Math.abs(z)/60);                                       // franjas de corte junto a la pista
+        col[i*3]=v*(1+(Math.random()-.5)*.04); col[i*3+1]=v; col[i*3+2]=v*.97; }
+      g.setAttribute('color',new THREE.BufferAttribute(col,3)); L.vertexColors=true; add(g,L,0,-.05,20);
       for(const [w,x,z,ry] of [[1000,0,200,0],[1000,0,-160,0],[360,500,20,Math.PI/2],[360,-500,20,Math.PI/2]]) add(new THREE.PlaneGeometry(w,40),skirt,x,-20,z,ry); }
     // pista, calle de rodaje y conexiones
     if(era>=4){ const rt=runTex().clone(); rt.needsUpdate=true; rt.repeat.set(1,6); const m=new THREE.MeshLambertMaterial({map:rt}); const g=new THREE.PlaneGeometry(600,32); g.rotateX(-Math.PI/2);
@@ -136,9 +165,16 @@
       for(const sx of [-1,1]) for(let k=0;k<8;k++) add(new THREE.BoxGeometry(18,.02,1.6),white,sx*284,.05,-12+k*3.4);                                     // umbrales
       const tw=new THREE.PlaneGeometry(520,15); tw.rotateX(-Math.PI/2); add(tw,concrete,0,.02,48);
       for(const sx of [-1,1]){ const c=new THREE.PlaneGeometry(15,34); c.rotateX(-Math.PI/2); add(c,concrete,sx*250,.02,28); } }
-    else { const pt=pspTex().clone(); pt.needsUpdate=true; pt.repeat.set(60,3); const m=new THREE.MeshLambertMaterial({map:pt}); const g=new THREE.PlaneGeometry(600,30); g.rotateX(-Math.PI/2); add(g,m,0,.03,0);
-      const mk2=new THREE.MeshLambertMaterial({color:0xd8d0b0}); for(let k=-300;k<=300;k+=40) for(const sz of [-1,1]) add(new THREE.ConeGeometry(.35,.7,4),mk2,k,.35,sz*17); }
-    const apz=82; { const a=new THREE.PlaneGeometry(220,52); a.rotateX(-Math.PI/2); add(a,era>=4?concrete:new THREE.MeshLambertMaterial({color:0x7d7458}),0,.025,apz); }
+    else { const RW=40, flat=(w,d,m,x,y,z)=>{ const g=new THREE.PlaneGeometry(w,d); g.rotateX(-Math.PI/2); return add(g,m,x,y,z); };
+      const ov=(map,op)=>new THREE.MeshLambertMaterial({map,transparent:true,depthWrite:false,opacity:op,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+      flat(620,RW+26,ov(edgeTex(),1),0,.012,0);                                                                                   // banquinas de pasto pisado
+      flat(600,RW,pspMat(600,RW),0,.03,0);                                                                                       // planchas
+      flat(600,RW,ov(wearTex(),1),0,.032,0);                                                                                     // ruedas, barro y cabeceras gastadas
+      for(const sx of [-1,1]){ flat(RW-4,.45,white,sx*296,.04,0); for(let k=0;k<6;k++) flat(10,1.2,white,sx*286,.04,-15+k*6); }   // umbral pintado
+      flat(15,36,pspMat(15,36),-110,.028,RW/2+18); flat(15,36,pspMat(15,36),110,.028,RW/2+18);                                    // calles de rodaje a la plataforma
+      const mk2=new THREE.MeshLambertMaterial({color:0xd8d0b0}), mk3=new THREE.MeshLambertMaterial({color:0xb83a2a});
+      for(let k=-300;k<=300;k+=50) for(const sz of [-1,1]){ const b=add(new THREE.BoxGeometry(.35,.5,.9),(k/50)%2?mk3:mk2,k,.25,sz*(RW/2+2.5)); b.rotation.y=.05; } }   // balizas de borde
+    const apz=82; { const a=new THREE.PlaneGeometry(220,52); a.rotateX(-Math.PI/2); add(a,era>=4?concrete:pspMat(220,52),0,.025,apz); }
     // hangares del otro lado de la pista, con la boca hacia la pista. 17/12/2026, 2.ª versión (pedido de Sebastián: "el hangar está incompleto";
     // la chapa curva estaba girada para abajo y quedaba enterrada): hangar tipo J de la RAF copiado de "j type hanger" de ElectricLeo en Sketchfab
     // (solo para mirar; por código): techo en arco rebajado de chapa acanalada con costillas, paredes laterales de ladrillo/hormigón con pilastras
@@ -200,7 +236,7 @@
         const wn=new THREE.Mesh(new THREE.BoxGeometry(w*.6,.9,.14),HM.win); wn.position.set(x0,DH-1.6,0); dg.add(wn);
         doors.push({g:dg,sd:sd*(HW-w*i)/(HW*1.02)}); }
       hang.push({x:hx,z:-62,mouth:-62+Z1,doors,open:0,want:0,R:HW});
-      const ap2=new THREE.PlaneGeometry(38,26); ap2.rotateX(-Math.PI/2); const m2=new THREE.Mesh(ap2,era>=4?concrete:new THREE.MeshLambertMaterial({color:0x7d7458})); m2.position.set(0,.02,Z1+13); h.add(m2); }
+      const ap2=new THREE.PlaneGeometry(38,26); ap2.rotateX(-Math.PI/2); const m2=new THREE.Mesh(ap2,era>=4?concrete:pspMat(38,26)); m2.position.set(0,.02,Z1+13); h.add(m2); }
     // torre de control, manga de viento, tanques de combustible
     { const tw=new THREE.Group(); tw.position.set(140,0,apz+18); grp.add(tw); const b1=new THREE.Mesh(new THREE.BoxGeometry(5,9,5),wall); b1.position.y=4.5; tw.add(b1); b1.castShadow=true;
       const cab=new THREE.Mesh(new THREE.BoxGeometry(6.4,2.6,6.4),glass); cab.position.y=10.3; tw.add(cab); const roof=new THREE.Mesh(new THREE.BoxGeometry(7.4,.4,7.4),dark); roof.position.y=11.8; tw.add(roof);
@@ -210,6 +246,16 @@
     { const fm=new THREE.MeshLambertMaterial({color:0x8a8e86}); for(let i=0;i<3;i++){ const f=add(new THREE.CylinderGeometry(2,2,6,14),fm,-190+i*6,1.9,apz+30,0,true); f.rotation.z=Math.PI/2; } }
     // aviones estacionados del bando, con la trompa hacia la pista
     const parked=[]; const mk=planeMaker(team); if(mk) for(let i=0;i<3;i++){ try{ const p=mk(); p.userData.parked=1; const bb=new THREE.Box3().setFromObject(p); p.position.set(-30+i*30,-bb.min.y+.05,apz+4); p.rotation.y=Math.PI; grp.add(p); parked.push(p); }catch(e){} }
+    if(W.dust!==0xc8b48a){ const snow=W.dust===0xd8dde0, N=150, tg=new THREE.ConeGeometry(1,1,7); tg.translate(0,.5,0);
+      const tm=new THREE.MeshLambertMaterial({color:snow?0x3c4a3a:0x2f4526}), im=new THREE.InstancedMesh(tg,tm,N), M=new THREE.Matrix4(), Q=new THREE.Quaternion(), S=new THREE.Vector3(), V=new THREE.Vector3();
+      for(let i=0;i<N;i++){ const far=i<N*.55, x=-490+Math.random()*980, z=far?-150+Math.random()*12:186+Math.random()*12, h=7+Math.random()*8, r=2.2+Math.random()*1.8;
+        V.set(x,0,z); S.set(r,h,r); M.compose(V,Q,S); im.setMatrixAt(i,M); }
+      im.castShadow=false; im.receiveShadow=true; grp.add(im);
+      const N2=90, bg=new THREE.IcosahedronGeometry(1,1); bg.translate(0,1,0); const bm=new THREE.MeshLambertMaterial({color:snow?0x55584e:0x3d5a2c,flatShading:true}), ib=new THREE.InstancedMesh(bg,bm,N2);
+      const tr=new THREE.InstancedMesh(new THREE.CylinderGeometry(.25,.35,1,5).translate(0,.5,0),new THREE.MeshLambertMaterial({color:0x4a3a2a}),N2);
+      for(let i=0;i<N2;i++){ const far=i<N2*.55, x=-490+Math.random()*980, z=far?-148+Math.random()*14:184+Math.random()*14, r=3+Math.random()*2.5, h=3+Math.random()*2;
+        V.set(x,h-.5,z); S.set(r,r*.9,r); M.compose(V,Q,S); ib.setMatrixAt(i,M); V.set(x,0,z); S.set(1,h,1); M.compose(V,Q,S); tr.setMatrixAt(i,M); }
+      grp.add(ib); grp.add(tr); }
     cullAdd(grp,cx,y0+5,cz,560,2600);
     const lw=(x,z,y=0)=>new THREE.Vector3(x,y,z).applyMatrix4(grp.matrixWorld); grp.updateMatrixWorld(true);
     return {team,grp,y0,ra,cx,cz,lw,apz,hang}; }

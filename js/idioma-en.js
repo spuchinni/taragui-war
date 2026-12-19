@@ -140,6 +140,7 @@ I18N.add({
 "Mira del artillero (entra y sale)": "Gunner sight (toggle)",
 "Ametralladora": "Machine gun",
 "Binoculares del comandante": "Commander's binoculars",
+"Girar la torre con los prismáticos": "Turn the turret while using binoculars",
 "Munición 1": "Ammo 1",
 "Munición 2": "Ammo 2",
 "Munición 3": "Ammo 3",

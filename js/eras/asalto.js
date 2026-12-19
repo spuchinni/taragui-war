@@ -128,8 +128,11 @@
   const hb=document.createElement('div'); hb.id='baseT'; document.body.appendChild(hb);
   const st=document.createElement('style'); st.textContent=`#baseT{position:fixed;left:50%;top:86px;transform:translateX(-50%);z-index:6;display:none;pointer-events:none;background:rgba(18,20,24,.82);border-radius:8px;padding:3px 12px;
       font:700 15px 'Saira Condensed',system-ui,sans-serif;color:#fff;white-space:nowrap;text-shadow:0 1px 2px #000} #baseT .e{color:#ffb39f} #baseT .a{color:#a8e08a} #baseT>div{display:flex;align-items:center;gap:6px;line-height:22px} #baseT em{font-style:normal;margin-right:6px;letter-spacing:.3px;text-transform:uppercase;font-size:13px} #baseT .o{display:inline-flex;align-items:center;gap:4px;color:#fff;margin-left:8px} #baseT .o.x{opacity:.6} #baseT i{display:inline-block;width:38px;height:5px;background:rgba(255,255,255,.18);border-radius:2px;overflow:hidden} #baseT i b{display:block;height:100%;background:currentColor} #baseT .a i b{background:#a8e08a} #baseT .e i b{background:#ff8f78}
-    body.movil #baseT{top:54px;font-size:12px}`; document.head.appendChild(st);
+    body.movil #baseT{top:54px;font-size:12px} body.menu #baseT{display:none!important}`; document.head.appendChild(st);
   let hsig='';
+  // 19/12/2026 (pedido de Sebastián: "quedó la base enemiga y ya terminó la partida"): hud() solo corre durante la partida, así que al terminar se esconde acá
+  { const _f=finish; finish=function(){ hb.style.display='none'; hsig=''; return _f.apply(this,arguments); }; }
+  { const _m=mainMenu; mainMenu=function(){ hb.style.display='none'; hsig=''; return _m.apply(this,arguments); }; }
   function hud(){ const show=['play','spectate'].includes(state)&&(A.open[0]||A.open[1]);
     if(!show){ if(hsig){ hsig=''; hb.style.display='none'; } return; }
     const L=team=>A.obj[team].map(O=>O.dead?`<span class="o x">${svgI(O.k,'#8a8f96',15)}<s>${O.label}</s></span>`:`<span class="o">${svgI(O.k,null,15)}${O.label} <i><b style="width:${Math.round(100*O.hp/O.max)}%"></b></i></span>`).join('');

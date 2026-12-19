@@ -40,8 +40,9 @@
     .homeTank b{color:#ffd24a} .homeTank button{font:700 15px 'Saira Condensed',system-ui,sans-serif;padding:4px 10px}
     body.movil .homeTank{bottom:calc(64px + env(safe-area-inset-bottom,0px));font-size:14px}
     .hgModeB{margin:0 0 6px;width:100%}
-    #quickClock{position:fixed;left:50%;top:calc(46px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:8;pointer-events:none;display:none;
-      font:800 20px 'Saira Condensed',system-ui,sans-serif;color:#fff;text-shadow:0 2px 6px #000,0 0 2px #000}`;
+    #quickClock{position:fixed;left:50%;top:calc(75px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:8;pointer-events:none;display:none;
+      font:800 20px 'Saira Condensed',system-ui,sans-serif;color:#fff;text-shadow:0 2px 6px #000,0 0 2px #000}
+    body.movil #quickClock{top:calc(46px + env(safe-area-inset-top,0px))}   /* debajo de #counts (en el celular #counts no se ve) */`;
   document.head.appendChild(st);
 
   // ---- 1) elegir el primer tanque ----
@@ -105,12 +106,15 @@
     return r; };
 
   // ---- 3) partida rápida ----
-  const modo=()=>LS('tw2_modo')||'rapida';
+  const modo=()=>LS('tw2_modo')||'azar';   // 'rapida' | 'grande' | 'azar' (19/12/2026, pedido de Sebastián: al azar entre chica y grande, por defecto)
   const Q={on:false,t0:null};
   const _sb=startBattle; startBattle=function(spectator,forceMap,special){
     const first=window.coach&&(window.coach.closeNext);   // la primera batalla tiene su propio reloj de 2 minutos (arranque.js)
-    Q.on=!spectator&&!special&&!first&&!(typeof net!=='undefined'&&net.guest); Q.close=modo()==='rapida'; Q.t0=null;
-    const r=_sb.apply(this,arguments); if(tut||curSpecial) Q.on=false; return r; };
+    Q.on=!spectator&&!special&&!first&&!(typeof net!=='undefined'&&net.guest); const m=modo(); Q.close=m==='azar'?Math.random()<.5:m==='rapida'; Q.t0=null;
+    const r=_sb.apply(this,arguments); if(tut||curSpecial) Q.on=false;
+    if(Q.on&&m==='azar') setTimeout(()=>{ try{ const L=EN(); banner(Q.close?(L?'Quick battle':'Batalla rápida'):(L?'Big battle':'Batalla grande'),
+      Q.close?(L?'Close bases':'Bases cerca'):(L?'Full map':'Mapa entero'),3); }catch(e){} },1500);
+    return r; };
   const _sc=spawnCrew; spawnCrew=function(crew,key,sp){
     if(Q.on&&Q.close&&sp&&typeof zones!=='undefined'&&zones&&zones.length){ let Z=zones[0]; for(const z of zones) if(Math.hypot(z.x,z.z)<Math.hypot(Z.x,Z.z)) Z=z;
       const dx=sp.x-Z.x, dz=sp.z-Z.z, d=Math.hypot(dx,dz); if(d>QUICK_R){ const k=QUICK_R/d; sp={...sp,x:Z.x+dx*k,z:Z.z+dz*k}; } }
@@ -126,6 +130,7 @@
       // como War Thunder: gana el que tiene más tickets; si están iguales, el que tiene más puntos; si no, empate
       const t0=Math.ceil(tickets[0]), t1=Math.ceil(tickets[1]), z0=(zones||[]).filter(Z=>Z.owner===1).length, z1=(zones||[]).filter(Z=>Z.owner===-1).length;
       finish(t0!==t1?(t0>t1?0:1):z0!==z1?(z0>z1?0:1):-1); return; }
+    { const bt=document.getElementById('baseT'), r=bt&&bt.getBoundingClientRect(); clock.style.top=r&&r.height?(r.bottom+4)+'px':''; }   // debajo de la barra de la base enemiga (asalto.js) si está
     clock.textContent='⏱ '+mmss(left); clock.style.color=left<=30?'#ffd24a':'#fff'; clock.style.display='block'; })();
   const _fin=finish; finish=function(w){ Q.on=false; clock.style.display='none'; const r=_fin.apply(this,arguments);
     if(w===-1){ try{ banner(EN()?'Draw':'Empate',EN()?'Same tickets and points when time ran out':'Mismos tickets y puntos al terminar el tiempo',99); }catch(e){} } return r; };
@@ -134,9 +139,9 @@
   // botón en el hangar: Rápida (5 min) / Grande
   const _rh=renderHangar; renderHangar=function(){ const r=_rh.apply(this,arguments);
     const go=document.querySelector('.hgGo'), md=go&&go.querySelector('.hgModes');
-    if(md&&playMode==='battle'){ const L=EN(), q=modo()==='rapida';
-      md.insertAdjacentHTML('beforebegin',`<button class="hgMapB hgModeB" id="hgModeB" data-notr title="${L?'Battle length':'Duración de la batalla'}">${q?(L?'⏱ Quick battle: <b>15 min, close bases</b>':'⏱ Batalla rápida: <b>15 min, bases cerca</b>'):(L?'🗺 Big battle: <b>full map, 15 min</b>':'🗺 Batalla grande: <b>mapa entero, 15 min</b>')}</button>`);
-      document.getElementById('hgModeB').onclick=()=>{ LS('tw2_modo',q?'grande':'rapida'); mainMenu(); }; }
+    if(md&&playMode==='battle'){ const L=EN(), m=modo(), q=m==='rapida';
+      md.insertAdjacentHTML('beforebegin',`<button class="hgMapB hgModeB" id="hgModeB" data-notr title="${L?'Battle length':'Duración de la batalla'}">${m==='azar'?(L?'🎲 Battle: <b>random, quick or big</b>':'🎲 Batalla: <b>al azar, rápida o grande</b>'):q?(L?'⏱ Quick battle: <b>15 min, close bases</b>':'⏱ Batalla rápida: <b>15 min, bases cerca</b>'):(L?'🗺 Big battle: <b>full map, 15 min</b>':'🗺 Batalla grande: <b>mapa entero, 15 min</b>')}</button>`);
+      document.getElementById('hgModeB').onclick=()=>{ LS('tw2_modo',m==='azar'?'rapida':q?'grande':'azar'); mainMenu(); }; }
     // naciones cerradas (PROG.lockN): 🔒 y cuántas victorias faltan
     if(PROG&&PROG.lockN){ const L=EN(), has=n=>(PROG.openN||[]).includes(n)||Object.keys(VEH).some(k=>VEH[k].nation===n&&owned(k));
       document.querySelectorAll('.hgN[data-n]').forEach(b=>{ if(!has(b.dataset.n)&&!b.querySelector('.lk')) b.insertAdjacentHTML('beforeend','<span class="lk" data-notr> 🔒</span>'); });

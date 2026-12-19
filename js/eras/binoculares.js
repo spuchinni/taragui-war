@@ -10,6 +10,11 @@
 (()=>{
   if(!DEF_BINDS.binoc){ DEF_BINDS.binoc='KeyK'; ACTIONS.push(['binoc','Binoculares del comandante','KeyK']); }
   if(!binds.binoc) binds.binoc='KeyK';
+  // 19/12/2026 (pedido de Sebastián: "los binoculares no deben girar la torreta; si quiero girarla, que sea apretando espacio"):
+  // con los prismáticos la torre se queda quieta; mientras se aprieta "Girar la torre con los prismáticos" (Espacio) va hacia donde mirás.
+  // Si esa tecla es la misma de la ametralladora, con los prismáticos la ametralladora no tira.
+  if(!DEF_BINDS.binocTurn){ DEF_BINDS.binocTurn='Space'; ACTIONS.push(['binocTurn','Girar la torre con los prismáticos','Space']); }
+  if(!binds.binocTurn) binds.binocTurn='Space';
   const EN=()=>window.LANG==='en', B={on:false,k:0};
   window.BINOC=B;
   const magOf=t=>{ const e=t.T.era||(W&&(W.era||(W.osm?5:3)))||3; return e<=3?6:(t.T.year||1980)>=1975?8:7; };
@@ -18,6 +23,9 @@
     if(e.code!==binds.binoc||e.repeat||state!=='play'||!player||player.dead) return;
     if(!B.on&&!cmdAlive(player)){ hitMsg('El comandante está fuera de combate: no hay prismáticos','var(--enemy)'); return; }
     B.on=!B.on; if(B.on) scopeOn=false; });
+  const turnHeld=()=>B.on&&down('binocTurn');
+  { const _aa=aimAt; aimAt=function(t){ if(B.on&&t===player&&!turnHeld()) return; return _aa.apply(this,arguments); }; }
+  { const _fm=fireMG; fireMG=function(t){ if(B.on&&t===player&&binds.binocTurn===binds.mg) return; return _fm.apply(this,arguments); }; }
   const _up=updatePlayer;
   updatePlayer=function(dt){ const r=_up.apply(this,arguments); const t=player;
     if(B.on&&(state!=='play'||!t||t.dead||scopeOn||!cmdAlive(t))) B.on=false;
@@ -54,5 +62,7 @@
     const t=player, mag=magOf(t)*(rightDown?1.25:1), brg=((Math.atan2(Math.sin(camYaw),Math.cos(camYaw))*180/Math.PI)+360)%360;
     oc.globalAlpha=a*.85; oc.fillStyle='#d8d2bc'; oc.font='600 14px "Saira Condensed",sans-serif';
     oc.fillText(`${EN()?'Binoculars':'Prismáticos'} ${mag%1?mag.toFixed(1):mag}×${mag<7?'30':mag<8?'50':'30'}  ·  ${Math.round(brg)}°  ·  ${EN()?'scale in mils':'escala en milésimas'}`,cx,H2-22);
+    const kn=typeof keyName==='function'?keyName(binds.binocTurn):binds.binocTurn; oc.fillStyle=turnHeld()?'#ffd24a':'#d8d2bc';
+    oc.fillText(turnHeld()?(EN()?'Turning the turret…':'Girando la torre…'):(EN()?`Hold ${kn} to turn the turret here`:`Mantené ${kn} para girar la torre hacia acá`),cx,H2-42);
     oc.restore(); return r; };
 })();

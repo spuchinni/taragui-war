@@ -227,7 +227,10 @@ function placeOnGround0(t,dt){
   const cl=h=>clamp(h,hc-1.4,hc+1.4);
   const hF=cl(HA(p.x+s*L,p.z+c*L)), hB=cl(HA(p.x-s*L,p.z-c*L)); hL=cl(hL); hR=cl(hR);
   const tp=clamp(Math.atan2(hF-hB,L*2),-.6,.6), tr=clamp(Math.atan2(hL-hR,Wd*2),-.55,.55);
-  t.gP=Math.atan2(HA(p.x+s*L,p.z+c*L)-HA(p.x-s*L,p.z-c*L),L*2); t.gR=Math.atan2(HA(p.x+c*Wd,p.z-s*Wd)-HA(p.x-c*Wd,p.z+s*Wd),Wd*2); // pendiente real del suelo (sin recortar), para la física de drive
+  // 19/12/2026 (pedido de Sebastián: "me quedé trabado en el puente"): sobre un tablero, un punto que cae afuera (río, vacío) no es una pendiente:
+  // antes la trompa afuera daba 80° de pendiente, la oruga patinaba y las barandas (osm-mapas.js) no lo dejaban caer: quedaba trabado sin poder ni retroceder
+  const onDeck=W.deckAt&&W.deckAt(p.x,p.z)!==null, HP=(x,z)=>{ const h=HA(x,z); return onDeck&&h<hc-2&&W.deckAt(x,z)===null?hc:h; };
+  t.gP=Math.atan2(HP(p.x+s*L,p.z+c*L)-HP(p.x-s*L,p.z-c*L),L*2); t.gR=Math.atan2(HP(p.x+c*Wd,p.z-s*Wd)-HP(p.x-c*Wd,p.z+s*Wd),Wd*2); // pendiente real del suelo (sin recortar), para la física de drive
   // ladera muy inclinada de costado: el tanque se desliza hacia abajo
   if(!t.air&&!t.dead&&dt<.5&&Math.abs(t.gR)>MU*.9){ const k=Math.sign(t.gR)*(Math.abs(t.gR)-MU*.9)*G*dt*.6; p.x-=c*k; p.z+=s*k; }
   const gy=(hF+hB+hL+hR)/4;
@@ -278,7 +281,8 @@ function drive0(t,throttle,steer,dt){
   const fx=Math.sin(t.heading), fz=Math.cos(t.heading), cr=t.cr, dir=Math.sign(t.speed)||0;
   for(let it=0;it<2;it++) for(const k of [1,-1]){
     const cx=p.x+fx*t.co*k, cz=p.z+fz*t.co*k;
-    for(const b of gridQuery(cx,cz,cr+1)){ const push=obPush(cx,cz,cr,b); if(!push) continue;
+    for(const b of gridQuery(cx,cz,cr+1)){ if(b.bld&&b.bld.breach) continue;   // planta baja rota a los golpes (choques.js): se pasa por adentro
+      const push=obPush(cx,cz,cr,b); if(!push) continue;
       p.x+=push.x; p.z+=push.z;
       const n=Math.hypot(push.x,push.z)||1, into=-(fx*push.x+fz*push.z)/n*dir;
       // embestir casas: un tanque rápido y pesado las derrumba de a poco

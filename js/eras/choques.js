@@ -25,6 +25,38 @@
   const touch=new WeakMap();    // tanque → Map(edificio → último contacto)
   const wallHex=b=>new THREE.Color(b.wall).multiplyScalar(.7).getHex();
 
+  // ---- planta baja rota (19/12/2026, pedido de Sebastián: "cuando choco un edificio alto lo debería atravesar") ----
+  // A un edificio alto un golpe muy fuerte (≥ 2,2 × BREACH_E: un tanque pesado a ~45 km/h, uno mediano a ~50) o, ya castigado hasta su tope (ramCap), uno fuerte (≥ BREACH_E)
+  // o un tanque mediano o pesado empujando 3 s seguidos le rompe la planta baja: queda en pie, los tanques pasan por adentro (07-tanques.js saltea sus
+  // cajas si b.breach) y en la pared quedan los boquetes de entrada y de salida. Los proyectiles y la IA lo siguen viendo igual.
+  const BREACH_E=1400, holeM=(()=>{ let m=null; return ()=>{ if(m) return m; const c=document.createElement('canvas'); c.width=128; c.height=128; const x=c.getContext('2d');
+      x.fillStyle='#120f0c'; x.beginPath(); for(let i=0;i<=24;i++){ const a=i/24*Math.PI, r=1+(Math.random()-.5)*.16, X=64+Math.cos(a)*56*r, Y=126-Math.sin(a)*112*r; i?x.lineTo(X,Y):x.moveTo(X,Y); } x.closePath(); x.fill();
+      x.strokeStyle='rgba(90,80,70,.8)'; x.lineWidth=5; x.stroke();
+      for(let i=0;i<14;i++){ x.strokeStyle='rgba(20,16,12,.7)'; x.lineWidth=1.5; x.beginPath(); const a=Math.random()*Math.PI, X=64+Math.cos(a)*54, Y=126-Math.sin(a)*108; x.moveTo(X,Y); x.lineTo(X+Math.cos(a)*(8+Math.random()*14),Y-Math.sin(a)*(8+Math.random()*14)); x.stroke(); }
+      const t=new THREE.CanvasTexture(c); m=new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.3,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,side:THREE.DoubleSide}); return m; }; })();
+  function hole(at,nx,nz,tw){ if((window._holes||[]).some(h=>Math.hypot(h.position.x-at.x,h.position.z-at.z)<3)) return;   // ya hay uno ahí (cajas pegadas del mismo edificio)
+    const w=Math.max(3.6,(tw||3.4)+.8), m=new THREE.Mesh(new THREE.PlaneGeometry(w,3.4),holeM()); const g=heightAt(at.x,at.z);
+    m.position.set(at.x-nx*.15,g+1.65,at.z-nz*.15); m.rotation.y=Math.atan2(-nx,-nz); scene.add(m); (window._holes||(window._holes=[])).push(m);
+    puff(new THREE.Vector3(at.x,g+1.5,at.z),0x9e958a,rand(5,8),rand(3,4),1,.7);
+    if(typeof ruChunks==='function') ruChunks(new THREE.Vector3(at.x,g+1.4,at.z),nx,nz,14,0x8a8070,1.4);
+    for(let n=0;n<3;n++) debris(new THREE.Vector3(at.x+rand(-1.5,1.5),g+2.8,at.z+rand(-1.5,1.5)),2,dirtMat,4,1.2); }
+  function breach(t,b,fx,fz){ if(b.breach) return; b.breach=true; const p=t.pos.clone().add(new THREE.Vector3(fx*(t.co+t.cr),0,fz*(t.co+t.cr)));
+    hole(p,-fx,-fz,t.T.m&&t.T.m.W); t.speed*=.55; t._fIn=b;
+    if(!sfx('expl',p,.8,{rate:.7})) boom(distVol(p,.6),1,300); if(t.isPlayer){ shake=Math.max(shake,.8); hitMsg('¡Rompiste la planta baja!','var(--warn)'); } }
+  window.bldBreach=breach;
+  { const _cb=clearBattle; clearBattle=function(){ for(const m of (window._holes||[])){ scene.remove(m); m.geometry.dispose(); } window._holes=[]; return _cb.apply(this,arguments); }; }
+  // boquetes al entrar y salir de un edificio con la planta baja rota (también los que entran después)
+  { const _d=drive0; drive0=function(t,th,st,dt){ const r=_d.apply(this,arguments); try{
+      const fx=Math.sin(t.heading), fz=Math.cos(t.heading), dir=Math.sign(t.speed)||1, k=t.co+t.cr, x=t.pos.x+fx*k*dir, z=t.pos.z+fz*k*dir;
+      let inB=null; for(const b of gridQuery(x,z,0)) if(b.bld&&b.bld.breach&&obInside(b,x,z)){ inB=b.bld; break; }
+      if(inB!==t._fIn){ if(t._fIn&&!inB) hole({x,z},fx*dir,fz*dir,t.T.m&&t.T.m.W); else if(inB&&!t._fIn&&!(t._bIn===inB&&now-t._bT<1.5)) hole({x,z},-fx*dir,-fz*dir,t.T.m&&t.T.m.W);
+        t._fIn=inB; if(inB){ t._bIn=inB; t._bT=now; } }
+      // adentro: la cámara no sale por la pared de atrás (si no, el edificio tapa el tanque)
+      t._inBld=null; if(t.isPlayer){ for(const b of gridQuery(t.pos.x,t.pos.z,0)) if(b.bld&&b.bld.breach&&obInside(b,t.pos.x,t.pos.z)){ t._inBld=b; break; } }
+    }catch(e){ console.warn('boquete',e); } return r; }; }
+  { const _cc=chaseCam; chaseCam=function(t,dt,dir){ const B=t&&t._inBld; if(!B) return _cc.apply(this,arguments);
+      const want=Math.max(10,t.T.m.L*1.9)*chaseK; let d=0; for(;d<want;d+=.5){ const X=t.pos.x-dir.x*d, Z=t.pos.z-dir.z*d; if(!obInside(B,X,Z)) break; }
+      const k0=chaseK; chaseK=Math.max(.25,(d-.6)/Math.max(10,t.T.m.L*1.9)); try{ return _cc.apply(this,arguments); } finally{ chaseK=k0; } }; }
   window.bldRam=function(t,b,into,dt,fx,fz,dir){
     if(!b||!isFinite(b.hp)||b.hp<=0) return;
     const indestr=b.max>1e6||b.hp>1e6, M=massOf(t.T), v=Math.abs(t.speed)*into, hard=indestr?1e9:hardOf(b);
@@ -40,6 +72,7 @@
       if(indestr){ t.speed*=-.08; return; }
       window._bldDir={x:fx*dir,z:fz*dir,k:Math.min(1,E/(before*hard/K+1)),t:now};
       ramDmg(b,dmg);
+      if(b.hp>0&&ramCap(b)<1e9&&(E>=BREACH_E*2.2||((b._ramD||0)>=ramCap(b)-1&&E>=BREACH_E))){ breach(t,b,fx*dir,fz*dir); return; }   // planta baja rota: pasa
       if(b.hp<=0){ t.speed*=clamp(1-before/(dmg+1),.2,.6); }        // lo atravesó: pierde lo que le costó
       else { t.speed*=-.06;                                            // la pared aguantó: frena en seco
         const tur=Math.abs(wrap(t.turretYaw||0))<.45;                   // el cañón para adelante contra la pared: puede doblarse
@@ -49,6 +82,7 @@
     if(!indestr&&into>.5&&Math.abs(t.speed)>.05){ const rate=M*1.2/hard;
       window._bldDir={x:fx*dir,z:fz*dir,k:.6,t:now};
       ramDmg(b,rate*dt);
+      if(ramCap(b)<1e9&&M>=30){ const k=t._pushB===b&&now-(t._pushL||0)<.3?(t._pushT||0)+dt:dt; t._pushB=b; t._pushT=k; t._pushL=now; if(k>3){ t._pushT=0; breach(t,b,fx*dir,fz*dir); return; } }
       if(Math.random()<dt*3){ puff(p.clone(),0xa89c8a,rand(2,3),rand(1,1.8),.5,.55); if(typeof ruChunks==='function') ruChunks(p,fx*dir,fz*dir,2,wallHex(b),.5); } }
   };
 
