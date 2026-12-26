@@ -6,6 +6,9 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-26c',fecha:'26/12/2026',
+     es:['🇦🇷 <b>TAM y TAM 2C-A2 rehechos</b>: chapa con cantos redondeados, ruedas dobles con bulones, faros, espejos, herramientas, lanzafumígenos, canasto cargado y la puerta de atrás. El TAM de serie ya no lleva faldones, como el de verdad: se ven las ruedas y la oruga completas.'],
+     en:['🇦🇷 <b>TAM and TAM 2C-A2 rebuilt</b>: armour with rounded edges, bolted double wheels, headlights, mirrors, tools, smoke launchers, a loaded turret basket and the rear door. The production TAM no longer wears side skirts, just like the real one: you can see all the wheels and the whole track.']},
     {id:'2026-12-26b',fecha:'26/12/2026',
      es:['🎬 <b>Color de cine</b>: sombras con más detalle, arena y nieve que no encandilan, pasto con verde de verdad y un tono propio para cada clima. En Alta, el fuego y las explosiones resplandecen. Se puede apagar en Ajustes.'],
      en:['🎬 <b>Film-look colour</b>: more detail in the shadows, sand and snow that no longer glare, grass in a real green and a tone of its own for each weather. On High, fire and explosions glow. You can turn it off in Settings.']},

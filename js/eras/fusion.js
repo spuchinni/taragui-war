@@ -37,6 +37,7 @@
       vo+=c; }
     const G=new THREE.BufferGeometry(); G.setAttribute('position',new THREE.BufferAttribute(pos,3)); G.setAttribute('normal',new THREE.BufferAttribute(nor,3));
     G.setAttribute('uv',new THREE.BufferAttribute(uv,2)); G.setIndex(new THREE.BufferAttribute(idx,1)); G.computeBoundingSphere(); G.computeBoundingBox(); return G; }
+  window.mergePartsTW=mergeParts;   // la usa tam3.js para juntar las piezas del cañón
   function radiusOf(o){ const g=o.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); o.getWorldScale(_s); return g.boundingSphere.radius*Math.max(_s.x,_s.y,_s.z); }
   // 1) lo fijo de una raíz (casco o torre)
   function fuseRoot(t,R,refs,vp){ R.updateMatrixWorld(true); _inv.copy(R.matrixWorld).invert(); const groups=new Map(), take=[];
