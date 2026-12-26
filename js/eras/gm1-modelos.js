@@ -69,7 +69,7 @@ function ww1Tracks(t,type){ // materiales de oruga con eslabones que se desplaza
 const sideTrkMat=new THREE.MeshStandardMaterial({color:0x2a2825,roughness:.85,metalness:.35,side:THREE.DoubleSide});
 function collider(parent,w,h,d,x,y,z,t,zone){ const c=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),darkMat); c.position.set(x,y,z); c.visible=false; c.userData={tank:t,zone}; parent.add(c); colliders.push(c); return c; }
 function slits(parent,n,x,y,z,ry,w=.18){ for(let i=0;i<n;i++){ const b=box(parent,w,.035,.03,0,0,0,darkMat); b.position.set(x+Math.cos(ry)*(i-(n-1)/2)*(w+.12),y,z-Math.sin(ry)*(i-(n-1)/2)*(w+.12)); b.rotation.y=ry; } }
-function rivetsRow(parent,x,y,z0,z1,n,mat=darkMat){ for(let i=0;i<n;i++){ const r=cyl(parent,.025,.025,.03,x,y,z0+(z1-z0)*i/(n-1),5,mat); r.rotation.z=Math.PI/2; } }
+function rivetsRow(parent,x,y,z0,z1,n,mat=darkMat){ for(let i=0;i<n;i++){ const r=cyl(parent,.025,.025,.03,x,y,z0+(z1-z0)*i/Math.max(1,n-1),5,mat); r.rotation.z=Math.PI/2; } }
 // Cruz de hierro con borde blanco (vehículos alemanes)
 const _wMat=new THREE.MeshLambertMaterial({color:0xe8e4d8}), _kMat=new THREE.MeshLambertMaterial({color:0x111111}), _rMat=new THREE.MeshLambertMaterial({color:0xa8261c});
 function ironCross(parent,x,y,z,ry,s=1){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; parent.add(g);
