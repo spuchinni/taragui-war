@@ -6,6 +6,9 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-26b',fecha:'26/12/2026',
+     es:['🎬 <b>Color de cine</b>: sombras con más detalle, arena y nieve que no encandilan, pasto con verde de verdad y un tono propio para cada clima. En Alta, el fuego y las explosiones resplandecen. Se puede apagar en Ajustes.'],
+     en:['🎬 <b>Film-look colour</b>: more detail in the shadows, sand and snow that no longer glare, grass in a real green and a tone of its own for each weather. On High, fire and explosions glow. You can turn it off in Settings.']},
     {id:'2026-12-26a',fecha:'26/12/2026',
      es:['⚙️ <b>Orugas y ruedas que se ven girar</b>: los tanques cercanos llevan eslabones de verdad que recorren la oruga, con óxido, barro y metal gastado, y las ruedas tienen barro disparejo que gira con ellas.',
          '☀️ <b>Más luz real en los tanques</b>: el acero refleja el cielo del mapa y, en calidad Alta, las sombras cercanas son mucho más nítidas (Ajustes → Calidad gráfica).'],
