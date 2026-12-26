@@ -3,7 +3,7 @@ const KIND_ES={ke:'cinética',heat:'carga hueca',hesh:'HESH',he:'explosiva'};
 const realMode=true;
 let chosenNation='ar', enemyNation='uk', chosenMap='rand';
 /* ---------- Escena ---------- */
-const renderer=new THREE.WebGLRenderer({antialias:true});
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});   // en equipos con dos placas pide la potente
 // Calidad gráfica (Ajustes): baja / media / alta
 let gfx='media'; try{ const S0=JSON.parse(localStorage.getItem('tw_settings')||'null'); if(S0&&S0.gfx) gfx=S0.gfx; }catch(e){}
 const GFX={retro:{pr:.42,sh:0,grass:.5,mir:'medio',retro:1},baja:{pr:.75,sh:0,grass:0,mir:'terreno'},media:{pr:1,sh:1024,grass:.5,mir:'medio'},alta:{pr:2,sh:2048,grass:1,mir:'todo'}};
@@ -85,8 +85,8 @@ function tankDetail(mat,root,dust){
  metalnessFactor=clamp(metalnessFactor+tdM.g*.45,0.,1.);`)
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  { vec3 vp=-vViewPosition, sx=dFdx(vp), sy=dFdy(vp); float hx=dFdx(tdH), hy=dFdy(tdH);
-   vec3 r1=cross(sy,normal), r2=cross(normal,sx); float det=dot(sx,r1); det*=float(gl_FrontFacing)*2.-1.;
-   normal=normalize(abs(det)*normal-sign(det)*(hx*r1+hy*r2)); }`); };
+   vec3 bmA=cross(sy,normal), bmB=cross(normal,sx); float det=dot(sx,bmA); det*=float(gl_FrontFacing)*2.-1.;
+   normal=normalize(abs(det)*normal-sign(det)*(hx*bmA+hy*bmB)); }`); };
   return mat; }
 sueloTex(); metalTex(); // se bajan ya, así no hay un cuadro negro hasta que llegan
 const wallTex=canvasTex(128,(x,s)=>{x.fillStyle='#ffffff';x.fillRect(0,0,s,s);speckle(x,s,s,1500,['#d8d8d8','#eeeeee','#c8c8c8'],1,3);});

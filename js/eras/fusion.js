@@ -55,8 +55,8 @@
   //    y sigue siendo la que mueven runningGear (giro y pozos): cada cuadro el hueso copia su posición, giro y escala.
   //    Materiales: el skinning necesita su propia copia (r128): la del camuflaje es por tanque y copia el brillo (inmune, térmica) cada cuadro.
   const SKC=new Map();
-  function skMat(t,m){ if(m===t.mat||m===t.mud){ const c=m.clone(); c.skinning=true; c.onBeforeCompile=m.onBeforeCompile; c.extensions=m.extensions; c.userData=m.userData; (t._skM||(t._skM=[])).push([m,c]); return c; }
-    let c=SKC.get(m); if(!c){ c=m.clone(); c.skinning=true; c.onBeforeCompile=m.onBeforeCompile; c.extensions=m.extensions; c.userData=m.userData; SKC.set(m,c); } return c; }
+  function skMat(t,m){ if(m===t.mat||m===t.mud){ const c=m.clone(); c.skinning=true; c.onBeforeCompile=m.onBeforeCompile; c.extensions=m.extensions; c.userData=m.userData; if(typeof wheelDirt==='function') wheelDirt(c,m); (t._skM||(t._skM=[])).push([m,c]); return c; }
+    let c=SKC.get(m); if(!c){ c=m.clone(); c.skinning=true; c.onBeforeCompile=m.onBeforeCompile; c.extensions=m.extensions; c.userData=m.userData; if(typeof wheelDirt==='function') wheelDirt(c,m); SKC.set(m,c); } return c; }
   function skinWheels(t){ const R=t.root, W=(t.wheels||[]).filter(w=>w.w&&w.w.parent===R&&w.w.visible); if(W.length<2) return null;
     R.updateMatrixWorld(true); _inv.copy(R.matrixWorld).invert(); const groups=new Map(), bones=[];
     W.forEach((w,bi)=>{ const b=new THREE.Bone(); b.position.copy(w.w.position); b.quaternion.copy(w.w.quaternion); b.scale.copy(w.w.scale); R.add(b); bones.push(b);
@@ -67,6 +67,10 @@
     R.updateMatrixWorld(true); const sk=new THREE.Skeleton(bones), meshes=[];
     for(const G of groups.values()){ const geo=mergeParts(G.parts), n=geo.attributes.position.count, si=new Uint16Array(n*4), sw=new Float32Array(n*4);
       for(const p of G.parts) for(let k=p.start;k<p.start+p.count;k++){ si[k*4]=p.bi; sw[k*4]=1; }
+      // aWh: posición en el plano de la rueda (eje = y local), borde = 1: la usa el barro que gira con ella (orugas-luz.js)
+      const wh=new Float32Array(n*2), P0=geo.attributes.position; for(const p of G.parts){ const o=W[p.bi].w, r=o.userData.whR||W[p.bi].r||1; _m.copy(o.matrixWorld).invert().multiply(R.matrixWorld);
+        for(let k=p.start;k<p.start+p.count;k++){ _v.fromBufferAttribute(P0,k).applyMatrix4(_m); wh[k*2]=_v.x/r; wh[k*2+1]=_v.z/r; } }
+      geo.setAttribute('aWh',new THREE.BufferAttribute(wh,2));
       geo.setAttribute('skinIndex',new THREE.BufferAttribute(si,4)); geo.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));
       const M=new THREE.SkinnedMesh(geo,skMat(t,G.mat)); M.castShadow=G.cs; M.receiveShadow=true; M.userData.skW=1; M.frustumCulled=false; R.add(M); M.bind(sk); meshes.push(M); }
     for(const w of W){ w.w.visible=false; w.w.userData.wheelReal=1; }

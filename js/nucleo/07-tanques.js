@@ -139,7 +139,7 @@ function makeTank(crew,key,x,z,heading,id){
   const T=VEH[key], M=T.m;
   const nat=(crew&&crew.nation)||T.nation;
   const cid=crew&&crew.isPlayer?(PROG&&PROG.camo&&PROG.camo[key]):(crew&&crew.cams&&crew.cams[key]), CT=(T.camo&&(!cid||cid==='base'))?vehCamo(key):camoFor(nat,cid);
-  const mat=new THREE.MeshStandardMaterial({map:CT[0],roughness:.78,metalness:.18});
+  const mat=new THREE.MeshStandardMaterial({map:CT[0],roughness:.66,metalness:.18});
   const mud=new THREE.MeshStandardMaterial({map:CT[1],roughness:.95,metalness:.05});
   const root=new THREE.Group(); tankDetail(mat,root.position,W.dust); tankDetail(mud,root.position,W.dust);
   const t={crew,key,team:crew.team,name:crew.name,isPlayer:crew.isPlayer,T,mat,hp:T.hp,dead:false,deadT:0,heading,speed:0,turretYaw:0,gunPitch:0,

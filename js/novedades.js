@@ -6,6 +6,11 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-26a',fecha:'26/12/2026',
+     es:['⚙️ <b>Orugas y ruedas que se ven girar</b>: los tanques cercanos llevan eslabones de verdad que recorren la oruga, con óxido, barro y metal gastado, y las ruedas tienen barro disparejo que gira con ellas.',
+         '☀️ <b>Más luz real en los tanques</b>: el acero refleja el cielo del mapa y, en calidad Alta, las sombras cercanas son mucho más nítidas (Ajustes → Calidad gráfica).'],
+     en:['⚙️ <b>Tracks and wheels you can see turning</b>: nearby tanks have real links running around the track, with rust, mud and worn metal, and the wheels carry uneven mud that spins with them.',
+         '☀️ <b>More realistic light on tanks</b>: the steel reflects the sky of the map and, on High quality, nearby shadows are much sharper (Settings → Graphics quality).']},
     {id:'2026-12-19a',fecha:'19/12/2026',
      es:['💀 <b>Cámara de muerte como en War Thunder</b>: cuando te destruyen, la cámara gira alrededor de tu tanque, se da vuelta hacia el que te mató y vuela hasta él, que queda marcado en rojo con su nombre, su vehículo y la distancia. El tiro que te mató en rayos X sale al costado. Espacio o clic para saltearla.'],
      en:['💀 <b>War Thunder style kill cam</b>: when you are destroyed, the camera circles your tank, turns towards whoever killed you and flies to them, highlighted in red with their name, vehicle and distance. The X-ray of the killing shot shows at the side. Space or click to skip.']},
