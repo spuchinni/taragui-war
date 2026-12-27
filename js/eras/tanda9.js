@@ -216,7 +216,7 @@
   // ---- registro ----
   const {copias}=T8, R=GF44.REFS;
   copias(k=>k==='kv1',{L:6.75,W:3.32,H:2.71,tz:.3,tw:1.9,th:.84,tl:2.4,gl:1.73,gr:.05,numZ:-.48},{deck:1.72,trW:.7,ref:'kv1b'});
-  copias(k=>k==='kv2',{L:6.76,W:3.32,H:3.3,tz:.3,tw:2.2,th:1.55,tl:2.9,gl:2.4,gr:.1,numZ:-1.1},{deck:1.7,trW:.7,kv2:1,ref:'kv2b'});
+  copias(k=>k==='kv2',{L:6.76,W:3.32,H:3.3,tz:.3,tw:2.2,th:1.55,tl:2.9,gl:2.4,gr:.1,numZ:-.92},{deck:1.7,trW:.7,kv2:1,ref:'kv2b'});
   copias((k,w)=>k==='m26'||w.ref==='m26',{L:6.33,W:3.51,H:2.78,tz:.25,tw:2.2,th:.86,tl:2.7,gl:4.08,gr:.06,numZ:.5},{deck:1.56,trW:.61,ref:'persh'});
   copias((k,w)=>w.ref==='stug',{L:5.38,W:3.1,H:2.16,tz:.8,gl:3.08,gr:.05},{deck:1.46,trW:.4,ref:'stugG'});
   copias((k,w)=>w.ref==='jpz',{L:6.87,W:3.42,H:2.72,tz:1.2,gl:4.84,gr:.066},{deck:1.87,trW:.66,ref:'jagdp'});
