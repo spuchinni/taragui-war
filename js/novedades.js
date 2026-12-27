@@ -6,6 +6,9 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-27a',fecha:'27/12/2026',
+     es:['💥 <b>Cañones rotos de verdad</b>, en todos los tanques: el tubo revienta y se abre en tiras enruladas, o se corta seco con el borde astillado; la otra mitad cae al suelo con su pintura. Si solo está dañado, queda quemado en el medio.'],
+     en:['💥 <b>Properly broken guns</b> on every tank: the barrel bursts open into curled strips, or snaps off with a jagged edge; the other half drops to the ground with its own paint. If it is only damaged, it stays scorched in the middle.']},
     {id:'2026-12-26d',fecha:'26/12/2026',
      es:['🇩🇪 <b>Leopard 2A4 rehecho</b>: torre en cuña con la mira EMES 15 metida en su hueco, los 8 lanzafumígenos por lado, faldones pesados y ondulados, ventiladores del motor, eslabones de repuesto en el glacis y el cañón L44 con su largo real.'],
      en:['🇩🇪 <b>Leopard 2A4 rebuilt</b>: wedge turret with the EMES 15 sight set into its recess, 8 smoke launchers per side, heavy and wavy side skirts, engine fans, spare track links on the glacis and the L44 gun at its true length.']},
