@@ -303,4 +303,5 @@
   copias((k,w)=>k==='is2',{L:6.77,W:3.09,H:2.73,tz:.45,tw:2.08,th:.82,tl:2.6,gl:4.98,gr:.08,numZ:.2},{deck:1.59,trW:.65,ref:'is2b'});
   copias((k,w)=>w.ref==='e8',{L:5.89,W:2.98,H:2.97,tz:.2,tw:2.06,th:.82,tl:2.4,gl:3.45,gr:.055,numZ:.45},{deck:1.93,trW:.585,ref:'e8b'});
   Object.assign(R,{p4c:pz4c,tg2b:tig2,t85b,is2b,e8b});
+  window.T8={cilX,cilZ,oruga,motriz,cupula,pasam,balle,copias};
 })();
