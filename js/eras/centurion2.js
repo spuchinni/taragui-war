@@ -13,7 +13,7 @@
   // caja de estiba: tapa con reborde, dos trabas y manija
   const caja=(p,x,y,z,w,h,d,mat,s)=>{ const g=grp(p,x,y,z); rbox(g,w,h,d,0,0,0,mat,.02); rbox(g,w+.02,.03,d+.015,0,h/2-.02,0,mat,.01); for(const k of [-.32,.32]){ rbox(g,.022,.085,.05,s*(w/2+.008),h/2-.07,d*k,_steel,.006); } const m=lift(g,s*(w/2+.004),h*.02,0,mat,Math.PI/2,.07); m.rotation.z=-s*Math.PI/2; m.rotation.y=0; m.rotation.order='ZYX'; return g; };
 
-  function gearC(root,lkL,lkR,mat,o){ const {tx,tw,hb}=o, wR=.425, wy=.445, WZ=[2.42,1.49,.45,-.49,-1.46,-2.4], N=5, IZ=3.4, IY=.93, IR=.36, SZ=-3.27, SY=.92, SR=.335, RZ=[2.62,1.5,.5,-.55,-1.55,-2.72], RY=1.17, RR=.125;
+  function gearC(root,lkL,lkR,mat,o){ const {tx,tw,hb,wR=.425,wy=.445,WZ=[2.42,1.49,.45,-.49,-1.46,-2.4],IZ=3.4,IY=.93,IR=.36,SZ=-3.27,SY=.92,SR=.335,RZ=[2.62,1.5,.5,-.55,-1.55,-2.72],RY=1.17,RR=.125,disco=0}=o, N=5;   // también la usa el Chieftain (chieftain2.js)
     const prof=[[IZ-.05,IY+IR+.05],...RZ.map(z=>[z,RY+RR+.05]),[SZ,SY+SR+.06],[SZ-SR*.75,SY+SR*.7],[SZ-SR-.06,SY],[SZ-.1,SY-SR-.02],[WZ[N]-.12,.0],[WZ[0]+.12,.0],[IZ+.1,IY-IR-.04],[IZ+IR+.05,IY],[IZ+IR*.7,IY+IR*.78]];
     for(const s of [-1,1]){ const x=s*tx, q=(s>0?-1:1)*tw*.415, face=(w,R)=>{ // cara de la rueda: disco hondo, dos escalones, corona de bulones y tapa de la maza
         ns(cyl(w,R*.79,R*.79,.012,0,q-Math.sign(q)*.012,0,24,mat)); for(const [r,t,d] of [[.79,.018,.004],[.6,.012,-.002]]) rx(add(w,geo('cew'+r+'|'+R,()=>new THREE.TorusGeometry(R*r,t,4,24)),mat,0,q+Math.sign(q)*d,0),Math.PI/2);
@@ -28,7 +28,7 @@
       for(const z of RZ){ for(const k of [-1,1]) rz(cyl(root,RR,RR,.13,x+k*tw*.22,RY,z,18,_rub),Math.PI/2); ns(rz(cyl(root,.055,.055,tw*.7,x,RY,z,10,mat),Math.PI/2)); rz(cyl(root,.055,.07,.16,s*(hb+.06),RY,z,12,mat),Math.PI/2); }
       // rueda tensora de adelante y rueda motriz de atrás: rayos y corona, abiertas entre medio
       for(const [z,y,R,mot] of [[IZ,IY,IR,0],[SZ,SY,SR,1]]){ const sp=wheel(root,x,y,z,R); sp.children[0].visible=false; for(const k of [-1,1]){ const yy=k*tw*.3; const rim=add(sp,geo('cer'+R,()=>new THREE.TorusGeometry(R*.88,.032,5,26)),mat,0,yy,0); rim.rotation.x=Math.PI/2; cyl(sp,R*.34,R*.42,.07,0,yy+k*.02,0,22,mat); ns(cyl(sp,R*.2,R*.22,.05,0,yy+k*.06,0,18,mat));
-            const n=mot?12:9; for(let i=0;i<n;i++){ const a=i/n*Math.PI*2, b=box(sp,R*.54,.03,mot?.03:.045,Math.cos(a)*R*.62,yy,Math.sin(a)*R*.62,mat); b.rotation.y=-a; }
+            const n=mot?12:9; if(disco&&!mot){ if((k>0)===(s<0)){ cyl(sp,R*.84,R*.84,.02,0,yy,0,26,mat); for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; ns(cyl(sp,R*.12,R*.12,.006,Math.cos(a)*R*.62,yy+k*.012,Math.sin(a)*R*.62,12,darkMat)); } } } else for(let i=0;i<n;i++){ const a=i/n*Math.PI*2, b=box(sp,R*.54,.03,mot?.03:.045,Math.cos(a)*R*.62,yy,Math.sin(a)*R*.62,mat); b.rotation.y=-a; }
             if(mot) for(let i=0;i<14;i++){ const a=i/14*Math.PI*2, tt=new THREE.Mesh(_tgTooth,_steel); tt.position.set(Math.cos(a)*R*.99,yy,Math.sin(a)*R*.99); tt.rotation.y=-a; tt.scale.set(.85,.16,.85); sp.add(tt); }
             if((k>0)===(s<0)) for(let i=0;i<8;i++){ const a=i/8*Math.PI*2; ns(cyl(sp,.014,.014,.02,Math.cos(a)*R*.29,yy+k*.058,Math.sin(a)*R*.29,6,_steel)); } }
           cyl(sp,R*.24,R*.24,tw*.8,0,0,0,14,mat); if(mot) rz(cyl(root,.24,.3,.2,s*(hb+.06),y,z,22,mat),Math.PI/2); else { rz(cyl(root,.09,.11,.2,s*(hb+.07),y,z,16,mat),Math.PI/2); rbox(root,.1,.18,.42,s*(hb+.03),y+.02,z-.2,mat,.04); } } } }
@@ -120,5 +120,6 @@
 
   GF44.setM('centurion',{L:7.56,W:3.39,H:3.0,tz:.34,tw:2.5,th:1.0,tl:2.9,gl:4.42,gr:.0675,numZ:-.1},{deck:1.76,trW:.61,ref:'cent2'});
   if(VEH.centurion){ VEH.centurion.elevMax=20; VEH.centurion.depr=10; }
+  window.HORST2={gearC,polyMesh,lona,grp,lift,caja,rx,rz,st,ns};
   GF44.REFS.cent2=GF44.REFS.cent=cent2;
 })();

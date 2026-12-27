@@ -6,6 +6,9 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-27l',fecha:'27/12/2026',
+     es:['🇬🇧 <b>Chieftain Mk.3 rehecho</b> con sus medidas reales: torre fundida en punta y sin mantelete, el cañón de 120 mm con su funda térmica, la caja del reflector, faldones de cuatro paños y el conductor casi acostado. El cañón sube 20° y baja 10°, como el de verdad.'],
+     en:['🇬🇧 <b>Chieftain Mk.3 rebuilt</b> with its real measurements: pointed cast turret with no mantlet, the 120 mm gun with its thermal sleeve, the searchlight box, four-piece side skirts and the driver lying almost flat. The gun elevates 20° and depresses 10°, like the real one.']},
     {id:'2026-12-27k',fecha:'27/12/2026',
      es:['⚡ <b>Mucho más liviano en plena batalla</b>: con humo, bombas y artillería a la vez el juego hace la mitad de trabajo. También se fueron los tirones al derrumbarse edificios y al pisar autos.','🇬🇧 <b>Centurion Mk.10 rehecho</b> con sus medidas reales: faldones de tres paños, torre fundida con sus cajas y canasto, reflector, ruedas de auxilio en el frente y el cañón L7 de 105 mm.'],
      en:['⚡ <b>Much lighter in the thick of battle</b>: with smoke, bombs and artillery all at once the game does half the work. The stutters when buildings collapse or cars get crushed are gone too.','🇬🇧 <b>Centurion Mk.10 rebuilt</b> with its real measurements: three-piece side skirts, cast turret with its bins and basket, searchlight, spare wheels on the glacis and the 105 mm L7 gun.']},
