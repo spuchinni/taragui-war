@@ -477,6 +477,7 @@ I18N.add({
 "Tu blindaje aguantó": "Your armor held",
 "cañón destruido": "gun destroyed",
 "cañón rozado": "gun grazed",
+"sin daño": "no damage",
 "Impacto en el cañón ·": "Hit on the gun ·",
 "Impacto ·": "Hit ·",
 "Te pegaron en el cañón ·": "Your gun was hit ·",

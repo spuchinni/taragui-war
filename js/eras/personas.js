@@ -117,7 +117,7 @@
     const warm=typeof facadeStyle==='function'&&facadeStyle()===1, cold=(typeof WX!=='undefined'&&WX&&/nieve/.test(WX.key||''))||/ardenas|stalingrado|berlin/.test(typeof builtKey==='string'?builtKey:'');
     // ---- qué ropa lleva ----
     let top, bot, shirtC=null, sleeve='long', legLow=null, foot=bootMat.color.getHex(), footG=PG.boot, kit=null, style='';
-    if(crew){ top=bot=nat==='de'&&era===3?0x1e1e22:nat==='uk'?0x5a5640:nat==='us'?0x57583f:nat==='ru'?0x3a3a2e:0x34382c; }
+    if(crew){ top=TRIP.col(nat,o.te||era,o.ab); bot=TRIP.pant(nat,o.te||era,o.ab); }
     else if(!civ){ top=bot=camo; kit=kitOf(nat,era); }
     else if(!old){ top=pick(SHIRTS); bot=female&&rnd()<.3?pick([0x1e1e22,0x7a2e3a,0xd8d0c0,0x3a4a6a]):pick(PANTS); sleeve=rnd()<.6?'short':'long'; foot=pick([0x2a2622,0x4a3626,0xeeeeee,0x1e1e22,0xd8d8d8]); footG=PG.shoe; style=female&&rnd()<.45?'dress':''; }
     else if(child){ footG=PG.shoe; foot=pick([0x2a2622,0x4a3626]); if(female){ style='girl'; top=pick([0x8a3a3a,0x3a4a6a,0xb8a888,0x6a7a5a,0xc8b0a0]); bot=top; legLow=pick([0xd8d0c0,0xb89a80]); }
@@ -186,13 +186,13 @@
         else if(r<.75) add(head,X.beret,pick([0x1e1e22,0x2a3040,0x3a2a2a]),0,.075,0,0,0,.2); }
       else if(rnd()<.22){ hat(PG.cap,pick([0x1e2a44,0xb33a3a,0xeeeeee,0x2a2a2a]),.025); hat(PG.visor,0x2a2a2a,.03,.1); }
       else if(rnd()>.08) add(head,PG.hairS,hairH,0,.002,0); }
-    else if(crew){ if(nat==='uk') add(head,X.beret,0x1a1a1e,0,.075,0,0,0,-.25); else if(nat==='de'&&era===3) add(head,X.crewCap,0x1e1e22); else add(head,PG.crewH,0x2a2622,0,.02,0); }
+    else if(crew) TRIP.viste(add,{head,torso,nat,era:o.te||era,top,PG,X,hair:hairH,ab:o.ab,dark});   // casco o gorra y uniforme de tanquista (tripulantes.js)
     else if(kit&&kit.pilotka&&rnd()<kit.pilotka){ add(head,PG.hairS,hairH,0,.002,0); add(head,X.pilotka,dark(camo,.95),0,.0,0,0,0,.12); }
     else if(NN.helm){ eraHelmet(head,NN.helm,female,hairC); if(kit&&kit.neckFlap&&rnd()<kit.neckFlap) add(head,X.neckFlap,dark(camo,1.05),0,0,-.02); }
     else { hat(Q.helm('mod'),helmetMat.color.getHex(),.004); add(head,PG.hairS,hairH,0,-.004,0,0,0,0,[.985,.9,.985]); if(female) add(head,PG.pony,hairH,0,-.02,-.12,.5); }
     // ---- ropa encima del torso ----
     const front=.122;
-    if(crew){ add(torso,PG.belt,0x2a2622,0,-.27,0); add(torso,PG.collar,top,0,.29,0); if(nat==='de'&&era===3) add(torso,X.lapel,dark(top,1.3),.05,.18,front,0,0,.35); }
+    if(crew){}
     else if(!civ){ const K=kit, tc=dark(camo,.92), web=K.pouch==='37'||K.pouch==='1908'?dark(camo,1.25):era>=3&&['us','uk'].includes(nat)?0x8a8058:0x2a2622;
       if(K.vest){ const vm=dark(camo,.72); add(torso,PG.vest,vm,0,0,0); for(const sx of [-.105,-.035,.035,.105]) add(torso,PG.pouch,dark(camo,.66),sx*(female?.85:1),-.1,.158-Math.abs(sx)*.16,0,sx*2.2,0,[.78,1,1]);
           add(torso,X.pouchS,dark(camo,.62),.1,.1,.138,0,.35,0,[1,1.2,.9]); add(torso,PG.pouch,vm,-.187,-.13,.0,0,Math.PI/2,0,[1.1,1,.9]); add(torso,PG.pouch,vm,.187,-.13,.0,0,Math.PI/2,0,[1.1,1,.9]); }

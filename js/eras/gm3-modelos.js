@@ -814,7 +814,7 @@ function usHull(root,M,I,mat,iw2,deck,gz,zf,zr,L){ const u=I.us, hw=M.W/2, ft=hw
 // en el fondo de la torre con su caja de munición; argollas de izaje. Adentro: la recámara con su guarda de retroceso (retrocede con el
 // tubo), la mira telescópica y el volante de puntería del apuntador, munición de 3 in lista en el fondo, la radio SCR-610, los asientos,
 // el matafuego y cajones; el piso de la canasta.
-const _brass=new THREE.MeshStandardMaterial({color:0xb8913c,metalness:.6,roughness:.4}), _m10In=new THREE.MeshLambertMaterial({color:0xd8d4c4}), _red=new THREE.MeshLambertMaterial({color:0xa82a20});
+const _brass=new THREE.MeshStandardMaterial({color:0xb8913c,metalness:.6,roughness:.4}), _m10In=new THREE.MeshLambertMaterial({color:0x8f8c80}), _red=new THREE.MeshLambertMaterial({color:0xa82a20});
 function m10Turret(tur,G,M,I,mat){ const hw=M.tw/2, hl=M.tl/2, th=M.th;
   // escudo del cañón en cuña (cuerpo trapezoidal con la cara de adelante inclinada) y collar
   { const g=prismGeo([[-.66,-.12],[.66,-.12],[.42,.5],[-.42,.5]],.66,.18); const m=new THREE.Mesh(g,mat); m.position.set(0,-.36,0); m.castShadow=m.receiveShadow=true; G.gp.add(m);
@@ -827,7 +827,7 @@ function m10Turret(tur,G,M,I,mat){ const hw=M.tw/2, hl=M.tl/2, th=M.th;
     for(const [z,y] of [[-.1,.2],[-.45,.2],[-.1,.6],[-.45,.62],[-.66,.42]]){ const b=cyl(tur,.04,.045,.05,sx*(hw*.86)+sx*.17,y,-hl*.8+z,8,mat); b.rotation.z=Math.PI/2; } }   // bulones
   for(const sx of [-1,1]){ const r=new THREE.Mesh(new THREE.TorusGeometry(.07,.016,5,10),darkMat); r.position.set(sx*hw*.62,th+.08,hl*.3); r.rotation.y=Math.PI/2; tur.add(r); }   // argollas de izaje
   // ---- interior ----
-  const fl=prism(tur,[[-hw*.85,hl*.5],[hw*.85,hl*.5],[hw*.85,-hl*.75],[-hw*.85,-hl*.75]],.02,0,0,.03,0,_m10In); fl.castShadow=false;   // piso de la canasta (pintado de blanco)
+  const fl=prism(tur,[[-hw*.85,hl*.5],[hw*.85,hl*.5],[hw*.85,-hl*.75],[-hw*.85,-hl*.75]],.02,0,0,.06,0,_m10In); fl.castShadow=false;   // piso de la canasta (pintado de blanco)
   { const B=G.barrel; rbox(B,.34,.3,.5,0,0,-.3,darkMat,.03);                                                            // recámara (retrocede con el tubo)
     const gd=new THREE.Group(); gd.position.z=-.62; B.add(gd); for(const sx of [-1,1]){ box(gd,.03,.03,.7,sx*.24,-.1,0,darkMat); box(gd,.03,.25,.03,sx*.24,-.0,-.34,darkMat); }   // guarda de retroceso
     box(gd,.5,.03,.03,0,.02,-.34,darkMat);
@@ -1187,10 +1187,10 @@ function mgMount(parent,x,y,z,o={}){ const t=shTurMG.t, k=(o.cal||7.62)>=11?1.45
   if(o.shield) box(pg,.42,.28,.02,0,.05,.22,o.mat||darkMat);
   const muz=new THREE.Object3D(); muz.position.set(0,.01,L+.14); pg.add(muz);
   const M={base,yg,pg,muz,post:o.post,yaw:o.yaw||[0,0],pitch:o.pitch||[-.12,.2],seat:o.seat||['commander'],cal:o.cal||7.62,belt:250,belts:o.belts??3,heat:0,lock:false,rel:0,y:0,p:0,can:false,err:9};
-  if(t&&!t.T.static){ (t.mgs=t.mgs||[]).push(M); if(o.post&&o.op!==false) M.op=mgOperator(t,yg,M); } return M; }
+  if(t&&!t.T.static){ (t.mgs=t.mgs||[]).push(M); if(typeof TRIP!=='undefined'&&TRIP.arma) TRIP.arma(M,t,o,L); if(o.post&&o.op!==false) M.op=mgOperator(t,yg,M); } return M; }
 // Tirador de una ametralladora de pivote (pedido de Sebastián): se maneja desde afuera, así que el que la tira asoma de la escotilla
 // (o está parado en la torre abierta), detrás del arma y girando con ella. En torres cerradas se ve solo mientras tira (ametralladoras.js).
-function crewFig(t,o={}){ let P; try{ P=personMesh({kind:'crew',team:t.team,nat:(t.crew&&t.crew.nation)||t.T.nation}); }catch(e){ return null; }
+function crewFig(t,o={}){ let P; try{ P=personMesh({kind:'crew',ab:o.ab,te:t.T.era||5,team:t.team,nat:(t.crew&&t.crew.nation)||t.T.nation}); }catch(e){ return null; }
   const p=P.parts; if(p.wep) p.wep.visible=false; P.g.traverse(m=>{ if(m.isMesh){ m.castShadow=true; m.userData.crewFig=1; } }); return P; }
 function mgOperator(t,yg,M){ const P=crewFig(t); if(!P) return null; const p=P.parts, b=M.base, par=b.parent;
   // parado en la escotilla (o en el piso de la torre abierta) al lado del pivote, del lado del centro de la torre, con la cintura en el techo;
