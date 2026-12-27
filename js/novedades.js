@@ -6,6 +6,9 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-27i',fecha:'27/12/2026',
+     es:['🇷🇺🇺🇾🇵🇪 <b>T-55AM, T-62M y Tiran-5Sh rehechos</b>, con sus medidas reales: casco angosto con guardabarros, torre fundida con su blindaje agregado, ruedas de estrella y tambores de combustible.','🎨 <b>Arreglado</b>: los tanques de Latinoamérica y Brasil aparecían blancos. Ahora llevan su camuflaje.'],
+     en:['🇷🇺🇺🇾🇵🇪 <b>T-55AM, T-62M and Tiran-5Sh rebuilt</b> with their real measurements: narrow hull with fenders, cast turret with its add-on armor, starfish wheels and fuel drums.','🎨 <b>Fixed</b>: Latin American and Brazilian tanks showed up white. They now wear their camouflage.']},
     {id:'2026-12-27h',fecha:'27/12/2026',
      es:['🇩🇪🇨🇱🇧🇷 <b>Leopard 1 rehecho</b>: el 1A1, el 1A5 y el 1V, con sus medidas reales. Torre fundida o con placas abulonadas, rejillas del motor, herramientas y canasto con carga.','🛡️ En «Munición» ahora dice <b>blindaje</b>, como corresponde.'],
      en:['🇩🇪🇨🇱🇧🇷 <b>Leopard 1 rebuilt</b>: the 1A1, 1A5 and 1V, with their real measurements. Cast turret or bolted-on armor, engine grilles, tools and a loaded turret basket.','🛡️ The ammo screen now names armor types more clearly.']},

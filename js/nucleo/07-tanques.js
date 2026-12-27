@@ -25,7 +25,7 @@ const CAMOS={base:{n:'Estándar de la nación',cost:0},desierto:{n:'Desierto',co
   urbano:{n:'Urbano',cols:['#8a8c8e','#5a5c5e','#2e3032'],cost:3},tarague:{n:'Selva Taragüí',cols:['#3e5a2a','#6b7a3a','#2a3a1e'],cost:4},
   tigre:{n:'Tigre',cols:['#8a7a42','#2a2a1e','#4a4a2e'],mode:'stripes',cost:5},digital:{n:'Digital',cols:['#5e6a4a','#3a4430','#8a8a6a'],mode:'pixel',cost:6},dorado:{n:'Ceremonial dorado',cols:['#b8962e','#8a6a1e','#e0c060'],cost:10}};
 const _camoC={};
-function camoFor(nat,cid){ if(!cid||cid==='base'||!CAMOS[cid]) return [camoTex[nat],mudTex[nat]]; if(!_camoC[cid]){ const C=CAMOS[cid], f=camoPaint(C.cols,C.mode); _camoC[cid]=[canvasTex(512,f),canvasTex(512,mudPaint(f))]; } return _camoC[cid]; }
+function camoFor(nat,cid){ if(!cid||cid==='base'||!CAMOS[cid]){ if(!camoTex[nat]&&NATIONS[nat]&&NATIONS[nat].camo){ const f=camoPaint(NATIONS[nat].camo); camoTex[nat]=canvasTex(512,f); mudTex[nat]=canvasTex(512,mudPaint(f)); } return [camoTex[nat],mudTex[nat]]; }   /* Latinoamérica y Brasil se suman después: sin esto sus tanques salían blancos (27/12/2026) */ if(!_camoC[cid]){ const C=CAMOS[cid], f=camoPaint(C.cols,C.mode); _camoC[cid]=[canvasTex(512,f),canvasTex(512,mudPaint(f))]; } return _camoC[cid]; }
 const _rbCache=new Map();
 function rboxGeo(w,h,d,r){ const key=[w,h,d,r].map(v=>v.toFixed(3)).join(); let g=_rbCache.get(key); if(g) return g;
   r=Math.min(r,w/2-.01,h/2-.01,d/2-.01); const sh=new THREE.Shape(), x0=-w/2+r, x1=w/2-r, y0=-h/2+r, y1=h/2-r;
