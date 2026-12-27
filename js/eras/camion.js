@@ -14,10 +14,11 @@
   // ---- el equipo: tractor M1070 (8x8, 9,1 × 2,59 m) + semirremolque M1000 (5 ejes, 40 ruedas, piso de 3,66 m de ancho) ----
   // Origen = centro del piso del semirremolque, a la altura del piso (DECK). Adelante = +x.
   // ---- logo de ADA Logística (pedido de Sebastián, 26/11/2026): calco azul con las letras de su logo redibujadas en un canvas ----
-  let ADA_TEX=null;
-  function adaTex(){ if(ADA_TEX) return ADA_TEX; const c=document.createElement('canvas'); c.width=1024; c.height=512; const g=c.getContext('2d');
+  // 26/12/2026 (Sebastián: "sacale el fondo azul, dejá solo el logo blanco"): el camión usa adaTex(1) = solo las letras blancas, sin fondo ni flechas
+  let ADA_TEX=null, ADA_W=null;
+  function adaTex(solo){ if(solo?ADA_W:ADA_TEX) return solo?ADA_W:ADA_TEX; const c=document.createElement('canvas'); c.width=solo?640:1024; c.height=512; const g=c.getContext('2d');
     const rr=(x,y,w,h,r)=>{ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); };
-    rr(6,6,1012,500,46); g.fillStyle='#1f4f9e'; g.fill(); g.lineWidth=10; g.strokeStyle='#e9eef5'; g.stroke();
+    if(!solo){ rr(6,6,1012,500,46); g.fillStyle='#1f4f9e'; g.fill(); g.lineWidth=10; g.strokeStyle='#e9eef5'; g.stroke(); }
     // letras del logo (A sin travesaño, D cuya base se une a la pata de la primera A), coordenadas del logo original 683 × 398
     g.save(); g.translate(70,52); g.scale(.78,.78); g.translate(-235,-117); g.fillStyle='#fff';
     g.beginPath(); g.moveTo(235,515); g.lineTo(298,117); g.lineTo(390,117); g.lineTo(448,458); g.lineTo(585,458); g.quadraticCurveTo(612,458,612,430);
@@ -26,10 +27,11 @@
     g.beginPath(); g.moveTo(700,515); g.lineTo(765,117); g.lineTo(855,117); g.lineTo(918,515); g.lineTo(857,515); g.lineTo(808,222); g.lineTo(760,515); g.closePath(); g.fill(); g.restore();
     g.fillStyle='#fff'; g.font='700 74px Arial,sans-serif'; g.textAlign='left'; g.fillText('LOGÍSTICA',72,468);
     // flechas >> como las de su página
-    g.fillStyle='#5aa8ff'; for(const x of [780,870]){ g.beginPath(); g.moveTo(x,150); g.lineTo(x+40,150); g.lineTo(x+110,240); g.lineTo(x+40,330); g.lineTo(x,330); g.lineTo(x+70,240); g.closePath(); g.fill(); }
+    g.fillStyle='#5aa8ff'; if(!solo) for(const x of [780,870]){ g.beginPath(); g.moveTo(x,150); g.lineTo(x+40,150); g.lineTo(x+110,240); g.lineTo(x+40,330); g.lineTo(x,330); g.lineTo(x+70,240); g.closePath(); g.fill(); }
     const t=new THREE.CanvasTexture(c); t.anisotropy=4; if(typeof renderer!=='undefined'&&renderer) t.encoding=renderer.outputEncoding===THREE.sRGBEncoding?THREE.sRGBEncoding:t.encoding;
+    if(solo) return ADA_W=new THREE.MeshLambertMaterial({map:t,transparent:true,emissive:0x3a3a3a});
     ADA_TEX=new THREE.MeshLambertMaterial({map:t,transparent:true}); return ADA_TEX; }
-  function adaDecal(p,w,x,y,z,side){ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/2),adaTex()); m.position.set(x,y,z); if(side<0) m.rotation.y=Math.PI; p.add(m); return m; }
+  function adaDecal(p,w,x,y,z,side){ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*.8),adaTex(1)); m.position.set(x,y,z); if(side<0) m.rotation.y=Math.PI; p.add(m); return m; }
   const DECK=1.05, DL=11.2, RAMP=2.5, REAR=-DL/2, TKX=DL/2+2.9;
   // ---- 26/12/2026 (pedido de Sebastián: "quiero que este camión sea el que traiga los tanques", "M1070 Heavy Equipment Transport" de SpatialNeglect en
   // Sketchfab, solo para mirar; por código): 1 eje adelante + 3 atrás, trompa angosta con guardabarros en cuña, cabina con parabrisas inclinado, cuello de
@@ -103,7 +105,7 @@
       bx(tr,.9,.06,1.3,F+3.05,.5,0,MAT.steel); bx(tr,.16,.3,1.5,F+3.75,.62,0,P);
       for(const s of [-1,1]){ pipe(tr,[[F+.3,-.3,s*.95],[F+.95,.1,s*.85]],.09,P); pipe(tr,[[F+.95,.1,s*.85],[F+1.5,.45,s*.75]],.055,MAT.steel); bx(tr,.18,.16,.4,F+1.5,.48,s*.72,P2);
         pipe(tr,[[F+.55,.0,s*.9],[F+.55,1.75,s*.9],[F+.72,1.92,s*.9],[F+1.38,1.92,s*.9],[F+1.55,1.75,s*.9],[F+1.55,.55,s*.9]],.032,P); bx(tr,.12,.12,.3,F+1.55,.55,s*.8,P2);
-        for(let i=0;i<6;i++) cy(tr,.03,.03,F+1.5+i*.4,.72,s*.69,MAT.dark,6); }
+        for(let i=0;i<6;i++) if(i!==2) cy(tr,.03,.03,F+1.5+i*.4,.72,s*.69,MAT.dark,6); }
       const sp=wheelGeo(.42,.3,MAT.rim,false); sp.position.set(F+1.02,1.2,0); sp.rotation.set(0,0,0); tr.add(sp); bx(tr,.7,.08,.36,F+1.05,.76,0,P2).rotation.z=.6; bx(tr,.5,.34,.5,F+2.2,1.08,0,P2); cy(tr,.13,.7,F+2.7,1.03,0,MAT.dark,12); }
     // rampas altas y caladas
     for(const s of [-1,1]){ const h=new THREE.Group(); h.position.set(REAR-.12,0,s*1.15); rig.add(h); const r=new THREE.Group(); h.add(r); const w=.92;
@@ -152,7 +154,7 @@
     bx(tk,.24,.32,2.45,6.52,-.32,0,P); bx(tk,.1,.16,.9,6.67,-.32,0,P2); for(const s of [-1,1]) bx(tk,.5,.2,.14,6.25,-.3,s*.44,P2); for(const s of [-1,1]){ const h=new THREE.Mesh(new THREE.TorusGeometry(.09,.03,6,12),MAT.steel); h.position.set(6.7,-.36,s*.72); tk.add(h); cy(tk,.07,.05,6.65,-.3,s*1.05,MAT.dark,12,'x'); }
     bake(tr); bake(tk);
     // logo de ADA en las puertas de la cabina y en los costados del cuello de cisne
-    for(const sd of [-1,1]){ adaDecal(tk,.98,4.24,.68,sd*1.278,sd); adaDecal(tr,.78,F+2.45,.72,sd*.688,sd); }
+    for(const sd of [-1,1]){ adaDecal(tk,.74,4.02,.68,sd*1.278,sd); adaDecal(tr,.5,F+2.3,.74,sd*.69,sd); }
     return {rig,W,ramps};
   }
   // ---- animación ----
