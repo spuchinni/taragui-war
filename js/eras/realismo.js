@@ -22,7 +22,7 @@ for(const k in VEH){ const V=VEH[k]; if(V.aa||V.support) continue;
   let a=GUN_ARC[k];
   if(!a){ if(V.static) a=[5,V.era<=2?40:25]; else if(V.era<=2) a=V.nation==='ru'?[5,25]:[6,20]; else if(V.era>=5) a=V.nation==='ru'?[5,15]:[9,20]; else a=GUN_ARC_NAT[V.nation]||[8,20]; }
   V.depr=a[0]; V.elevMax=a[1];
-  V.elevSp=(V.era>=5?20:V.static?6:ELEV_SP[V.cls]||9)*deg;
+  V.elevSp=((V.era||5)>=5?20:V.static?6:ELEV_SP[V.cls]||9)*deg;
   if(WET_STOW.includes(k)) V.wet=1; }
 const gunArcTxt=V=>V.aa?'antiaéreo':`−${V.depr??8}° / +${V.elevMax??20}°`;
 
@@ -297,9 +297,11 @@ const TRAV_DEG={pz3j:18,pz4f2:14,pz4h:14,stug3g:10,panther:18,tiger1:10,tiger2:1
   m3stuart:30,m4a1:24,m4a3e8:24,m10:10,m18:24,m24:30,m26:20,m36:10,
   matilda2:20,crusader3:25,cromwell:24,churchill7:20,firefly:24,repot:24,comet:24,valentine:20,achilles:10,nahuel:15,
   l640:12,m1340:10,sem7518:8,p40:12,hago:20,chiha:12,chihe:14,chinu:10,h39:10,s35f:10,b1f:8,m4a2fr:24,v6cn:20,t26cn:15,m3a3cn:30,m4a4cn:24};
+// Guerra Fría: esos tanques no llevan `era` (vale 5). Antes caían en las clases de la 2ª Guerra y el Leopard 2 giraba a 16°/s (27/12/2026)
+const TRAV_FRIA={ligero:25,medio:24,principal:40,'de élite':40};
 const TRAV_CLS={ligero:25,medio:18,pesado:11,cazatanques:9,principal:40};
 for(const k in VEH){ const V=VEH[k]; if(V.static||V.aa||V.support||V.era<=1) continue;
-  const d=TRAV_DEG[k]||(V.era>=5?40:V.era===2?Math.min(18,TRAV_CLS[V.cls]||16):TRAV_CLS[V.cls]||16); V.trav=d*deg; }
+  const d=TRAV_DEG[k]||((V.era||5)>=5?(TRAV_FRIA[V.cls]||24):V.era===2?Math.min(18,TRAV_CLS[V.cls]||16):TRAV_CLS[V.cls]||16); V.trav=d*deg; }
 { const _vs3=vehStatsHTML; vehStatsHTML=function(k){ const h=_vs3(k), V=VEH[k]; if(!V||V.static||V.aa||!V.trav) return h;
     return h.replace(/(<span class="vst"><i>Cañón<\/i>)/,`<span class="vst"><i>Torre</i>${Math.round(V.trav/deg)}°/s</span>$1`); }; }
 

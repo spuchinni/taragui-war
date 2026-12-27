@@ -369,6 +369,8 @@ function aimAt(t,point,dt,eY=0,eP=0){
   const ly0=Math.atan2(dir.x,dir.z), lp0=Math.asin(clamp(dir.y,-1,1)), dn=-(t.T.depr??8)*Math.PI/180, up=t.T.elev||(t.T.elevMax??20)*Math.PI/180; let ly=ly0; const lp=clamp(lp0,dn,up);
   t.gunLim=lp0<dn-.01?-1:lp0>up+.01?1:0;
   if(t.T.arc!=null){ const c0=t.T.arcC||0; ly=c0+clamp(wrap(ly-c0),-t.T.arc,t.T.arc); }
+  // estabilizador en los dos ejes (Guerra Fría): la torre compensa sola el giro del casco; sin esto, doblando andando quedaba atrasada (27/12/2026)
+  if(t.isPlayer&&t.T.stab&&(t.T.era||5)>=5&&t.T.arc==null){ const dh=wrap(t.heading-(t._aH??t.heading)); t._aH=t.heading; if(Math.abs(dh)<.15) t.turretYaw=wrap(t.turretYaw-dh); }
   t.turretYaw=stepAng(t.turretYaw,ly,t.T.trav*dt);
   const ps=t.T.aa?1.1:(t.T.elevSp||.5); t.gunPitch+=clamp(lp-t.gunPitch,-ps*dt,ps*dt);
   if(t.sponsons) sponsonAim(t); else { t.turret.rotation.y=t.turretYaw-(t.turretBase||0); t.gunPivot.rotation.x=-t.gunPitch; }

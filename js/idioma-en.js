@@ -317,7 +317,7 @@ I18N.add({
 "Daños": "Damage",
 "Cada penetración lanza esquirlas que pueden matar tripulantes o romper el motor, el cañón o la munición. La oruga rota te deja inmóvil 10 segundos y el cañón dañado no dispara por 12. Si muere el artillero o el conductor, otro toma el puesto. El tanque cae con menos de dos tripulantes o si explota la munición.": "Each penetration throws spall that can kill crew or break the engine, gun or ammo. A broken track immobilizes you for 10 seconds and a damaged gun can't fire for 12. If the gunner or driver dies, someone else takes the seat. The tank is lost with fewer than two crew or if the ammo explodes.",
 "Consejos": "Tips",
-"No te quedes quieto en campo abierto, usá edificios y lomas para cubrirte, disparar en movimiento sin estabilizador es casi tirar al aire, y los soldados antitanque pueden sorprenderte en los barrios.": "Don't stand still in the open, use buildings and hills for cover, firing on the move without a stabilizer is almost shooting at random, and anti-tank soldiers can surprise you in town.",
+"No te quedes quieto en campo abierto, usá edificios y lomas para cubrirte, sin estabilizador, frená antes de tirar de lejos: en marcha solo es confiable de cerca, y los soldados antitanque pueden sorprenderte en los barrios.": "Don't stand still in the open, use buildings and hills for cover, without a stabilizer, stop before long shots: firing on the move is only reliable up close, and anti-tank soldiers can surprise you in town.",
 "Hacer el tutorial": "Do the tutorial",
 "armas en las barbetas, sin torre": "sponson guns, no turret",
 "cañón sin torre": "casemate gun",

@@ -2,6 +2,11 @@
 const shells=[]; const ray=new THREE.Raycaster();
 const shellGeo=new THREE.SphereGeometry(.18,6,6), shellMat=new THREE.MeshBasicMaterial({color:0xffe2a0});
 const SHELL_MAT={ke:new THREE.MeshBasicMaterial({color:0xfff6dc}),heat:new THREE.MeshBasicMaterial({color:0xffa040}),hesh:new THREE.MeshBasicMaterial({color:0xffd060}),he:new THREE.MeshBasicMaterial({color:0xffd060})};
+// Dispersión (rad) según la velocidad v (m/s). 27/12/2026 (pedido de Sebastián: "en movimiento es muy impreciso ya"): el jugador sin estabilizador tenía
+// .0035 por m/s y a 40 km/h acertaba 8 % a 100 m. Los bots siguen con los valores de antes, para no cambiar la dificultad.
+function tiroDisp(t,v){ const T=t.T, bk=(t.mod.barrel??100)<60?1+(60-t.mod.barrel)/15:1;
+  const k=t.isPlayer?(T.stab?((T.era||5)>=5?.0002:.0003):T.aa?.0007:.0014):(T.stab?.0003:T.aa?.0007:.0035);   // antiaéreos: montaje con motor, corrige a mano mientras anda
+  return (.0012+v*k)*bk; }
 function fireGun(t,F){
   if(!F&&(t.reloadT>0||t.dead||!canFire(t))) return false;
   t.firedT=now;
@@ -12,8 +17,8 @@ function fireGun(t,F){
   else { t.reloadT=t.reloadMax*reloadFactor(t); t.recoil=1; t.immuneT=0; const ky=t.turretYaw||0; t.sPv=(t.sPv||0)+Math.cos(ky)*.9; t.sRv=(t.sRv||0)-Math.sin(ky)*.7; }
   t.root.updateMatrixWorld(true);
   const A=ammoOf(t), mp=F?F.mp:t.muzzle.getWorldPosition(new THREE.Vector3()), dir=F?F.dir:t.barrel.getWorldDirection(new THREE.Vector3());
-  if(!F){ const bk=(t.mod.barrel??100)<60?1+(60-t.mod.barrel)/15:1, spread=(.0012+Math.abs(t.speed)*(t.T.stab?.0003:t.T.aa?.0007:.0035))*bk;   // antiaéreos: el apuntador va en un montaje con motor y corrige a mano mientras anda (antes .0035: en marcha tiraba a cualquier lado)
-  dir.x+=rand(-1,1)*spread; dir.y+=rand(-1,1)*spread; dir.z+=rand(-1,1)*spread; dir.normalize(); }
+  if(!F){ const e=tiroDisp(t,Math.abs(t.speed)), r=t.isPlayer?()=>Math.random()+Math.random()-1:()=>rand(-1,1);   // el jugador: la mayoría de los tiros cae cerca del centro
+  dir.x+=r()*e; dir.y+=r()*e; dir.z+=r()*e; dir.normalize(); }
   const m=new THREE.Mesh(shellGeo,SHELL_MAT[A.kind]); m.position.copy(mp); scene.add(m);
   shells.push({p:mp.clone(),v:dir.clone().multiplyScalar(A.v),owner:t,m,travel:0,life:4,A,fx:net.guest}); noise(mp,120); if(tut&&t===player) tut.shots=(tut.shots||0)+1;
   if(net.on) netShot(t,mp,dir,F);
