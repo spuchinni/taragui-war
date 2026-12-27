@@ -23,6 +23,7 @@ function hitcamShow(t,hit,dir,res){
   const c=t.root.clone(true); c.traverse(o=>o.layers.set(0)); /* la copia con todo el detalle aunque el tanque esté lejos (rendimiento.js) */ { let i=0; t.root.traverse(o=>{ o.userData=ud[i++]; }); } c.position.set(0,0,0); g.add(c); let ne=0;
   // casco en rayos X: transparente con los bordes marcados
   c.traverse(o=>{ if(o.userData.wr) o.visible=true; if(!o.isMesh) return; if(o.userData.col||o.userData.skW||o.userData.skP){ o.visible=false; return; }   // ruedas: en la copia van las de verdad, no la malla articulada (fusion.js) o.userData.hcOrig=o.material; o.material=hcGhost; o.castShadow=false;
+    if(window.mallaEntera) o.geometry=mallaEntera(o.geometry);   // de lejos el tanque usa la lista liviana (tanques-livianos.js)
     const gm=o.geometry; if(!gm.boundingSphere) gm.computeBoundingSphere(); if(ne<90&&gm.boundingSphere.radius>.18&&!o.userData.mark){ const e=new THREE.LineSegments(o.userData.merged?(gm.userData.hcE||(gm.userData.hcE=new THREE.EdgesGeometry(gm,32))):new THREE.EdgesGeometry(gm,32),hcEdge); o.add(e); HC.edges.push(e); ne++; } });
   // módulos y tripulantes por dentro, con el color según el daño
   const q=t.root.quaternion, P=compPos(t), st=v=>v<=0?'dead':v<100?'dmg':'ok';

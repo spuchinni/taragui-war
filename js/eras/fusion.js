@@ -49,7 +49,7 @@
       G.parts.push({g:o.geometry,m:new THREE.Matrix4().multiplyMatrices(_inv,o.matrixWorld),r,o}); }
     let made=0;
     for(const G of groups.values()){ if(G.parts.length<2) continue;
-      const geo=mergeParts(G.parts), M=new THREE.Mesh(geo,G.mat); M.castShadow=G.cs; M.receiveShadow=G.rs; M.userData.merged=1; if(G.det) M.userData.lodDet=1; R.add(M); made++;
+      const geo=mergeParts(G.parts), M=new THREE.Mesh(geo,G.mat); M.castShadow=G.cs; M.receiveShadow=G.rs; M.userData.merged=1; geo.userData.partes=G.parts.map(p=>p.start); if(G.det) M.userData.lodDet=1; R.add(M); made++;
       for(const p of G.parts){ p.o.parent&&p.o.parent.remove(p.o); if(p.r>=.06&&p.r<=.9){ _sph.copy(p.g.boundingSphere).applyMatrix4(p.m); vp.push({R,g:p.g,mat:G.mat,m:p.m,mesh:M,start:p.start,count:p.count,c:_sph.center.clone(),r:p.r}); } } }
     return made; }
   // 2) ruedas: todas en una malla articulada por material (un hueso por rueda, como en War Thunder). La rueda de verdad queda invisible
@@ -71,7 +71,7 @@
       // aWh: posición en el plano de la rueda (eje = y local), borde = 1: la usa el barro que gira con ella (orugas-luz.js)
       const wh=new Float32Array(n*2), P0=geo.attributes.position; for(const p of G.parts){ const o=W[p.bi].w, r=o.userData.whR||W[p.bi].r||1; _m.copy(o.matrixWorld).invert().multiply(R.matrixWorld);
         for(let k=p.start;k<p.start+p.count;k++){ _v.fromBufferAttribute(P0,k).applyMatrix4(_m); wh[k*2]=_v.x/r; wh[k*2+1]=_v.z/r; } }
-      geo.setAttribute('aWh',new THREE.BufferAttribute(wh,2));
+      geo.userData.partes=G.parts.map(p=>p.start); geo.setAttribute('aWh',new THREE.BufferAttribute(wh,2));
       geo.setAttribute('skinIndex',new THREE.BufferAttribute(si,4)); geo.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));
       const M=new THREE.SkinnedMesh(geo,skMat(t,G.mat)); M.castShadow=G.cs; M.receiveShadow=true; M.userData.skW=1; M.frustumCulled=false; R.add(M); M.bind(sk); meshes.push(M); }
     for(const w of W){ w.w.visible=false; w.w.userData.wheelReal=1; }
