@@ -40,18 +40,15 @@
   const purple=new THREE.MeshBasicMaterial({color:0x8a3cff});
   const rollM=new THREE.MeshLambertMaterial({color:0x5c6a7e});
 
-  const D=DET.abr, _hull=D.hull, _tur=D.tur;
-  D.hull=function(root,M,I,mat,iw2,deck,gz,zf,zr,L){ _hull.apply(this,arguments); if(!I.jug) return;
-    const hw=M.W/2;
-    for(const sx of [-1,1]){ const l=rbox(root,.24,.14,.06,sx*(hw-.35),deck-.02,zr-.05,darkMat,.02); box(l,.18,.08,.02,0,0,-.035,purple); }   // luces violetas del juguete
+  // lo que tiene de más el del juguete; lo llama abrams2.js (27/12/2026: antes envolvía DET.abr)
+  window.ABR_JUG=function(root,tur,G,M,I,mat,{deck,zr,q}){ const hw=M.W/2, iw2=2.14, th=M.th;
+    for(const sx of [-1,1]){ const l=rbox(root,.24,.14,.06,sx*(hw-.41),1.32,zr+.24,darkMat,.02); box(l,.18,.08,.02,0,0,-.035,purple); }   // luces violetas del juguete
     // dos rollos acanalados sobre la popa (en el juguete van atrás de todo)
-    for(const k of [0,1]){ const z=zr+.28+k*.3, c=cyl(root,.14,.14,iw2*.78,0,deck+.15,z,12,rollM); c.rotation.z=Math.PI/2;
-      for(let r=-3;r<=3;r++){ const g=cyl(root,.15,.15,.04,r*iw2*.11,deck+.15,z,12,darkMat); g.rotation.z=Math.PI/2; } } };
-  D.tur=function(tur,G,M,I,mat,gy){ _tur.apply(this,arguments); if(!I.jug) return;
-    const hw=M.tw/2, hl=M.tl/2, th=M.th;
+    for(const k of [0,1]){ const z=zr+.45+k*.31, c=cyl(root,.14,.14,iw2*.78,0,deck+.15,z,12,rollM); c.rotation.z=Math.PI/2;
+      for(let r=-3;r<=3;r++){ const g=cyl(root,.15,.15,.04,r*iw2*.11,deck+.15,z,12,darkMat); g.rotation.z=Math.PI/2; } }
     for(const sx of [-1,1]){
-      const p=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.22),nameMatOf()); p.position.set(sx*(hw+.27),th*.42,-hl*.62); p.rotation.y=sx*Math.PI/2; tur.add(p);   // en el cajón del bustle
-      w2Insignia(tur,'ar',sx*(hw+.06),th*.45,-hl*.15,sx>0?0:Math.PI,.6); }
+      const p=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.22),nameMatOf()); p.position.set(sx*1.735,th*.66,q(-1.28)); p.rotation.y=sx*(Math.PI/2+.05); p.userData.stand=1; tur.add(p);   // sobre las barandas del cajón de atrás
+      w2Insignia(tur,'ar',sx*1.735,th*.66,q(-.13),sx>0?0:Math.PI,.55); }
     // freno de boca grueso como el del juguete
     const gl=M.gl, r=M.gr; for(const dz of [0,.16]){ const c=cyl(G.barrel,r*2.1,r*2.1,.1,0,0,gl-.08-dz,12,mat); c.rotation.x=Math.PI/2; } };
 

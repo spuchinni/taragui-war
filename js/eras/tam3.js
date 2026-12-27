@@ -54,7 +54,10 @@
   const add=(p,g,m,x=0,y=0,z=0)=>{ const o=new THREE.Mesh(g,m); o.position.set(x,y,z); o.castShadow=o.receiveShadow=true; p.add(o); return o; };
   // caño curvo por puntos (barandas, cables, canastos)
   function pipe(p,pts,r,mat,o={}){ const c=new THREE.CatmullRomCurve3(pts.map(q=>V(...q)),!!o.closed,'catmullrom',o.t??.12); return add(p,new THREE.TubeGeometry(c,o.n||pts.length*3,r,o.s||6,!!o.closed),mat); }
-  function bolts(p,L,ax,r=.02,mat=_steel){ for(const [x,y,z] of L){ const b=cyl(p,r,r*1.15,.022,x,y,z,6,mat); b.castShadow=false; if(ax==='x') b.rotation.z=Math.PI/2; else if(ax==='z') b.rotation.x=Math.PI/2; } }
+  // tuerca sin tapa de abajo (nadie la ve): las acostadas llevan las dos tapas porque pueden mirar para cualquier lado
+  const nut=(a,b,h,n,two)=>geo('nut'+[a,b,h,n,two?1:0].map(v=>v.toFixed(4)).join(),()=>{ const P=[],at=(r,y,i)=>[Math.cos(i/n*6.2832)*r,y,Math.sin(i/n*6.2832)*r]; for(let i=0;i<n;i++){ const A=at(b,-h/2,i),B=at(b,-h/2,i+1),C=at(a,h/2,i+1),D=at(a,h/2,i); P.push(...A,...C,...B,...A,...D,...C,0,h/2,0,...C,...D); if(two) P.push(0,-h/2,0,...A,...B); }
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(P.length/3*2),2)); g.computeVertexNormals(); return g; });
+  function bolts(p,L,ax,r=.02,mat=_steel){ const g=ax==='y'?nut(r,r*1.15,.022,6):nut(r,r*1.15,.022,5,1); for(const [x,y,z] of L){ const b=add(p,g,mat,x,y,z); b.castShadow=false; if(ax==='x') b.rotation.z=Math.PI/2; else if(ax==='z') b.rotation.x=Math.PI/2; } }
   function weld(p,a,b,mat){ const d=V(b[0]-a[0],b[1]-a[1],b[2]-a[2]), c=cyl(p,.011,.011,d.length(),(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,5,mat); c.castShadow=false; c.quaternion.setFromUnitVectors(V(0,1,0),d.normalize()); return c; }
   function epis(p,x,y,z,a,mat){ const g=rbox(p,.17,.11,.12,x,y,z,mat,.025); g.rotation.y=a; box(g,.125,.05,.012,0,.008,.058,lens); return g; }
 
@@ -63,7 +66,7 @@
     const P=(L)=>L.map(([a,b])=>new THREE.Vector2(a*r,b*h));
     add(w,geo('gom'+k,()=>new THREE.LatheGeometry(P([[.8,.95],[.96,.95],[1,.84],[1,.2],[.8,.12],[.8,-.12],[1,-.2],[1,-.84],[.96,-.95],[.8,-.95]]).reverse(),20)),_rub);
     add(w,geo('lla'+k,()=>new THREE.LatheGeometry(P([[.0,.98],[.18,.96],[.23,.62],[.42,.5],[.62,.42],[.74,.9],[.82,.98],[.82,-.98],[.74,-.9],[.62,-.42],[.23,-.62],[.18,-.96],[0,-.98]]).reverse(),20)),mat);
-    for(let i=0;i<8;i++){ const a=i/8*Math.PI*2; for(const q of [-1,1]){ const b=cyl(w,.017,.02,.03,Math.cos(a)*r*.36,q*h*.6,Math.sin(a)*r*.36,5,mat); b.castShadow=false; } }
+    for(let i=0;i<8;i++){ const a=i/8*Math.PI*2; { const q=x>0?-1:1, b=add(w,nut(.017,.02,.03,5),mat,Math.cos(a)*r*.36,q*h*.6,Math.sin(a)*r*.36); if(q<0) b.rotation.x=Math.PI; b.castShadow=false; } }
     for(const q of [-1,1]) cyl(w,r*.1,r*.12,.03,0,q*h*1.02,0,8,mat); return w; }
   function gear(root,lkL,lkR,mat,o){ const {tx,tw,hb,wy,wR,WZ,SZ,SY,SR,IZ,IY,IR,RZ,RY,RR}=o, N=WZ.length-1, fr=SZ>IZ, F=fr?[SZ,SY,SR]:[IZ,IY,IR], B=fr?[IZ,IY,IR]:[SZ,SY,SR], prof=[[F[0],F[1]+F[2]+.05]]; RZ.forEach(z=>prof.push([z,RY+RR+.045]));
     prof.push([B[0],B[1]+B[2]+.04],[B[0]-B[2]-.04,B[1]],[B[0]+.12,B[1]-B[2]-.02],[WZ[N],0],[WZ[0],0],[F[0]-.12,F[1]-F[2]-.03],[F[0]+F[2]+.04,F[1]]);

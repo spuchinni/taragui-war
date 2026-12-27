@@ -92,7 +92,7 @@
     // tubo L44: manga térmica por tramos, evacuador más gordo arriba, colimador en la boca
     { G.bm.material=mat; const Z=(a,b,l,z,m=mat,s=22)=>rx(cyl(G.barrel,b,a,l,0,0,z,s,m),Math.PI/2), ev=M.gl*.5; Z(gr*1.75,gr*1.6,.85,.82); Z(gr*1.68,gr*1.68,.04,1.24,_steel); Z(gr*1.55,gr*1.5,ev-.45-1.26,(1.26+ev-.45)/2);
       const e=[Z(gr*1.55,gr*2.05,.16,ev-.36),Z(gr*2.05,gr*2.05,.52,ev-.02),Z(gr*2.05,gr*1.45,.22,ev+.35)]; for(const o of e) o.position.y=gr*.32;                                          // excéntrico
-      const b0=ev+.44, b1=M.gl-.16; Z(gr*1.42,gr*1.3,b1-b0,(b0+b1)/2); for(const z of [b0+.42,b1-.03]) Z(gr*1.46,gr*1.46,.035,z,_steel); Z(gr*1.18,gr*1.18,.26,M.gl-.03); Z(gr*.8,gr*.8,.006,M.gl+.104,darkMat); rbox(G.barrel,.06,.06,.1,0,gr*1.45,M.gl-.04,mat,.012); }
+      const b0=ev+.44, b1=M.gl-.16; Z(gr*1.42,gr*1.3,b1-b0,(b0+b1)/2); for(const z of [b0+.42,b1-.03]) Z(gr*1.46,gr*1.46,.035,z,_steel); Z(gr*1.18,gr*1.18,.26,M.gl-.03); Z(gr*1.18,gr*1.18,.03,M.gl+.112); Z(gr*.75,gr*.75,.006,M.gl+.127,darkMat); rbox(G.barrel,.06,.06,.1,0,gr*1.45,M.gl-.04,mat,.012); }
     // costados: estribos, juntas, portañuela de munición (izquierda), 2 × 4 lanzafumígenos
     for(const s of [-1,1]){ const g=new THREE.Group(); g.position.set(s*hw,0,0); tur.add(g); const X=d=>s*d; pipe(g,[[X(0),th*.58,zc-.12],[X(.07),th*.58,zc-.13],[X(.07),th*.58,zc-.72],[X(0),th*.58,zc-.73]],.013,mat,{n:12,s:5});
       const j=box(g,.008,th*.7,.014,X(.003),th*.57,-hl*.18,darkMat); j.castShadow=false; bolts(g,[th*.3,th*.85].flatMap(y=>[zc-.08,-hl*.12,-hl*.42].map(z=>[X(.006),y,z])),'x',.017);

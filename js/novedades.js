@@ -6,6 +6,9 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-27b',fecha:'27/12/2026',
+     es:['🇺🇸 <b>M1 Abrams rehecho</b> con las medidas del plano: torre baja y larga con las mejillas en cuña, faldones por paños con la rueda motriz a la vista, rejillas del escape atrás, lanzafumígenos, cajones, barandas y canasto cargado. El «Alejandro» también estrena modelo.'],
+     en:['🇺🇸 <b>M1 Abrams rebuilt</b> to the blueprint: long, low turret with wedge cheeks, panelled skirts with the drive sprocket showing, rear exhaust grilles, smoke launchers, stowage boxes, rails and a loaded bustle rack. The “Alejandro” gets the new model too.']},
     {id:'2026-12-27a',fecha:'27/12/2026',
      es:['💥 <b>Cañones rotos de verdad</b>, en todos los tanques: el tubo revienta y se abre en tiras enruladas, o se corta seco con el borde astillado; la otra mitad cae al suelo con su pintura. Si solo está dañado, queda quemado en el medio.'],
      en:['💥 <b>Properly broken guns</b> on every tank: the barrel bursts open into curled strips, or snaps off with a jagged edge; the other half drops to the ground with its own paint. If it is only damaged, it stays scorched in the middle.']},
