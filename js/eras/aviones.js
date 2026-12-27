@@ -15,7 +15,7 @@
 //    deriva simple; verde RLM 70 con cruces.
 // Las hélices giran (lista SPIN, se actualiza envolviendo cullUpdate).
 (function(){
-  const SPIN=[];
+  const SPIN=window._avSpin=[];
   const mat=(c,o={})=>new THREE.MeshLambertMaterial(Object.assign({color:c},o));
   const glassM=o=>new THREE.MeshStandardMaterial(Object.assign({color:0x7d97a8,roughness:.08,metalness:.5,transparent:true,opacity:.6},o));
   // fuselaje torneado a lo largo de z: perfil [[z, radio]], sección escalada en x/y
@@ -402,7 +402,7 @@
   const _ap=airPass;
   airPass=function(by,point,dir){ const n=planes.length; _ap.apply(this,arguments); if(planes.length<=n) return; const P=planes[planes.length-1], era=W.era||5;
     const nat=(by&&by.crew&&by.crew.nation)||(typeof teamNation==='function'&&by?teamNation(by.team):by&&by.team===0?allyNation:foeNation), axis=['de','it','jp'].includes(nat);
-    const mk=era>=5?((window.SUPPORT_PLANE5||{})[nat]||window.makeA10):(SUPPORT_PLANE[nat]||(axis?makeJu87:makeP47)); const nm=mk();
+    const mk=era>=5?((window.SUPPORT_PLANE5||{})[nat]||window.makeA10):(SUPPORT_PLANE[nat]||(axis?makeJu87:makeP47)); const nm=window.fundirAvion?fundirAvion(mk()):mk();
     for(const ch of P.g.children.slice()) if(ch!==P.hit) P.g.remove(ch); for(const ch of nm.children.slice()) P.g.add(ch); };
   // B-29 de la nuke: abre las compuertas unos 3 s antes de soltar y la bomba de adentro desaparece al caer
   if(typeof updateNuke==='function'){ const _un=updateNuke; updateNuke=function(dt){ const PL=typeof nuke!=='undefined'&&nuke&&nuke.plane, U=PL&&PL.g.userData;

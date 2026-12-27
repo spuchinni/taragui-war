@@ -173,7 +173,7 @@ function damageBuilding(b,dmg,fromNet){
   if(net.host) netAll({t:'bd',i:buildings.indexOf(b),d:dmg});
   b.hp-=dmg; const col=new THREE.Color(b.wall);
   if(b.hp<=0){
-    b.box.dead=true; mmDirty=true;
+    b.box.dead=true; mmFallen(b);
     const m=new THREE.Matrix4(), q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),b.a), g=heightAt(b.x,b.z);
     const gl=b.base+1; m.compose(new THREE.Vector3(b.x,gl+.05,b.z),q,new THREE.Vector3(b.w*.98,.6,b.d*.98)); wallsIM.setMatrixAt(b.i,m); wallsIM.setColorAt(b.i,col.set(0x6f675d)); clearMarks(b);
     m.makeScale(0,0,0); roofsIM.setMatrixAt(b.i,m); m.makeScale(0,0,0); gablesIM.setMatrixAt(b.i,m); if(rtankIM){ rtankIM.setMatrixAt(b.i,m); rtankIM.instanceMatrix.needsUpdate=true; }
@@ -536,6 +536,9 @@ function buildMalvinas(){
   buildTrees(list);
   nodes=null; W.boundary=[[-238,-238],[-238,238],[238,238],[238,-238]];
 }
+// edificio caído: se pinta solo su lugar (rehacer el mapa entero trababa 30 ms por derrumbe)
+function mmFallen(b){ const o=b.box.ob; if(!mmBg||!o){ mmDirty=true; return; } const S=400, x=mmBg.getContext('2d'), k=S/(Math.max(W.bx,W.bz)*2+20); x.save(); x.translate(S/2-o.cx*k,S/2-o.cz*k); x.rotate(o.s?Math.atan2(o.s,o.c):0);
+  x.fillStyle='#6b6358'; x.fillRect(-o.hw*k-.6,-o.hd*k-.6,o.hw*2*k+1.2,o.hd*2*k+1.2); x.restore(); }
 function buildMinimapBg(){
   const S=400; mmBg=document.createElement('canvas'); mmBg.width=mmBg.height=S; const x=mmBg.getContext('2d');
   const k=S/(Math.max(W.bx,W.bz)*2+20), tx=v=>S/2-v*k, tz=v=>S/2-v*k;

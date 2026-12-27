@@ -309,7 +309,7 @@
   function launchStrike(by,point){ ensure(); const A=AERO[by.team]; if(!A) return; const mk=planeMaker(by.team); if(!mk) return;
     const dir=V3(point.x-by.pos.x,0,point.z-by.pos.z); if(dir.lengthSq()<1) dir.set(0,0,1); dir.normalize();
     const end=point.clone().addScaledVector(dir,-420); end.y=heightAt(point.x,point.z)+65;
-    const g=mk(); scene.add(g); const bb=new THREE.Box3().setFromObject(g);
+    const g=window.fundirAvion?fundirAvion(mk()):mk(); scene.add(g); const bb=new THREE.Box3().setFromObject(g);
     const F={by,point:point.clone(),dir,g,t0:now,endDir:dir,yaw:null,done:false,P:null,path:flightPath(A,end,dir,{gy:-bb.min.y+.05,acc:16,vLift:45,climb0:24,tc:3,v:130,vMin:70,minT:AIR_DELAY+.4,hang:1,doorT:2.6})};
     F.T=F.path.T; F.A=A; FERRY.push(F);
     const H=F.path.H; if(H){ H.want=1; F.H=H; g.position.copy(F.path.pts[0]); g.rotation.set(0,A.ra,0); F.yaw=A.ra; }

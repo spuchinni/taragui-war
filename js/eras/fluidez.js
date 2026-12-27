@@ -22,6 +22,16 @@
     // grupos que quedaron vacíos: menos para recorrer en cada cuadro
     const poda=o=>{ for(const c of [...o.children]){ if(no.has(c)) continue; poda(c); if(c.type==='Group'&&!c.children.length&&!(c.userData&&c.userData.noMerge)) o.remove(c); } }; poda(R); return n; };
 
+  // aviones de apoyo: eran ~200 piezas sueltas cada uno (otro tanto en la sombra) justo cuando caen las bombas. Se prueba qué se mueve (tren, hélices, inclinación:
+  // se corre un instante su animación y se compara) y cada parte móvil se junta por separado.
+  window.fundirAvion=g=>{ if(window.FUNDIR===false) return g; try{ const all=[], U=g.userData; g.traverse(o=>{ if(o!==g) all.push(o); }); const foto=()=>all.map(o=>[o.visible,o.position.x,o.position.y,o.position.z,o.rotation.x,o.rotation.y,o.rotation.z,o.scale.x].join());
+      const vis=all.map(o=>o.visible), mov=new Set(), anim=all.filter(o=>propio(o,'onBeforeRender')), n0=now, gd=U.gearDown, tl=U.tilt; let F=foto(); const mira=()=>{ const N=foto(); N.forEach((v,i)=>{ if(v!==F[i]) mov.add(all[i]); }); F=N; };
+      const suelto=!g.parent; if(suelto) scene.add(g); for(let i=0;i<3;i++){ now+=.2; for(const o of anim) try{ o.onBeforeRender(); }catch(e){} mira(); } now=n0;
+      if(U.setGear){ U.setGear(!gd); mira(); U.setGear(gd); mira(); } if(U.setTilt){ U.setTilt(tl>.5?0:1); mira(); U.setTilt(tl); mira(); } if(suelto) scene.remove(g);
+      (window._avSpin||[]).forEach(S=>{ if(all.includes(S.bl)) mov.add(S.bl); });
+      for(const v of Object.values(U)) for(const o of Array.isArray(v)?v:[v]) if(o&&o.isObject3D) mov.add(o);                          // lo que el juego toca por su nombre (bomba, compuertas)
+      anim.forEach(o=>mov.add(o)); all.forEach((o,i)=>{ if(!o.visible||!vis[i]) mov.add(o); }); const L=[...mov]; let n=fundir(g,L); for(const o of L) if(!o.isMesh&&o.children.length) n+=fundir(o,L); U.fundido=n; }catch(e){ console.warn('fundir avión',e); } return g; };
+
   // ---- ajuste automático ----
   const A={on:true,res:1,cpu:0,fps:0,js:0,t0:0,n:0,sum:0,calma:0,veto:0,antes:null}; try{ A.on=localStorage.getItem('tw_fluidez')!=='0'; }catch(e){}
   const movil=typeof MOVIL!=='undefined'&&MOVIL, RES=[1,.88,.77,.68,.6,.52], CPU=[[1,2],[.7,3],[.5,4]];                        // [distancia de detalle, sombra cada tantos cuadros]

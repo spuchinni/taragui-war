@@ -25,7 +25,7 @@
   if(typeof traffic==='undefined'||typeof vWreckLook!=='function') return;
   const R0=()=>Math.random();
   const hashR=n=>mulberry(((n|0)*2654435761)>>>0);
-  const h3=(x,y,z)=>{ const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453; return s-Math.floor(s); };
+  const h3=(x,y,z)=>{ let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(z|0,1274126177)|0; h=Math.imul(h^(h>>>13),1103515245); return ((h^(h>>>16))>>>0)/4294967296; };   // con enteros: con senos, romper un auto trababa ~70 ms (≈1 millón por auto)
   const vn=(x,y,z)=>{ const ix=Math.floor(x), iy=Math.floor(y), iz=Math.floor(z), fx=x-ix, fy=y-iy, fz=z-iz, u=fx*fx*(3-2*fx), v=fy*fy*(3-2*fy), w=fz*fz*(3-2*fz);
     const L=(a,b,t)=>a+(b-a)*t, c=(i,j,k)=>h3(ix+i,iy+j,iz+k);
     return L(L(L(c(0,0,0),c(1,0,0),u),L(c(0,1,0),c(1,1,0),u),v),L(L(c(0,0,1),c(1,0,1),u),L(c(0,1,1),c(1,1,1),u),v),w); };

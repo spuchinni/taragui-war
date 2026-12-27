@@ -6,6 +6,9 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-27k',fecha:'27/12/2026',
+     es:['⚡ <b>Mucho más liviano en plena batalla</b>: con humo, bombas y artillería a la vez el juego hace la mitad de trabajo. También se fueron los tirones al derrumbarse edificios y al pisar autos.','🇬🇧 <b>Centurion Mk.10 rehecho</b> con sus medidas reales: faldones de tres paños, torre fundida con sus cajas y canasto, reflector, ruedas de auxilio en el frente y el cañón L7 de 105 mm.'],
+     en:['⚡ <b>Much lighter in the thick of battle</b>: with smoke, bombs and artillery all at once the game does half the work. The stutters when buildings collapse or cars get crushed are gone too.','🇬🇧 <b>Centurion Mk.10 rebuilt</b> with its real measurements: three-piece side skirts, cast turret with its bins and basket, searchlight, spare wheels on the glacis and the 105 mm L7 gun.']},
     {id:'2026-12-27j',fecha:'27/12/2026',
      es:['✨ <b>Chispas nuevas</b>: los rebotes ya no son cubitos. Son trazos finos que salen para donde rebota el tiro, y el fogonazo depende del calibre: un 20 mm ya no explota como un 122. Tampoco tapan más la mira.','🇦🇷 <b>SK-105 Kürassier y Patagón rehechos</b> con sus medidas reales: la mitad de arriba de la torre sube y baja con el cañón, como la de verdad (+12° / −8°).'],
      en:['✨ <b>New sparks</b>: ricochets are no longer little cubes. They are thin streaks that fly where the round bounces, and the flash depends on the caliber: a 20 mm no longer blows up like a 122. They no longer cover your sight either.','🇦🇷 <b>SK-105 Kürassier and Patagón rebuilt</b> with their real measurements: the upper half of the turret tilts with the gun, like the real one (+12° / −8°).']},

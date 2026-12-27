@@ -102,69 +102,68 @@
   const _uf=updateFx; updateFx=function(dt){ _uf.apply(this,arguments); try{ updParts(dt); updDebris(dt); updTracers(dt); if(typeof craterTick==='function') craterTick(); prewarm(); }catch(e){ console.warn('partículas',e); } };
   // al salir de la batalla no queda nada colgado
   if(typeof clearBattle==='function'){ const _cb=clearBattle; clearBattle=function(){ warm=null; if(typeof craterQ!=='undefined') craterQ.length=0; for(const l of L) l.list.length=0; for(const P of DB.by.values()) P.list.length=0; TR.list.length=0; return _cb.apply(this,arguments); }; }
-  // ---- humo a media resolución (como War Thunder) ----
-  // Cuando hay mucho humo en pantalla (suma de lo que tapa cada nube > 2,2 pantallas) y en esta PC conviene (lo mide solo: 40 cuadros
-  // de cada forma, cada 25 s; `HUMO_MEDIA.meas` = ms por cuadro a media resolución y completo), la escena se dibuja igual que siempre (con
-  // antialias) pero sin el humo, que se dibuja aparte en una imagen de la mitad de ancho y alto (un cuarto de los píxeles) y se pega
-  // encima. Para que no se vea a través de casas y tanques, antes se saca la profundidad de la escena a media resolución (un pase
-  // barato: sin sombra ni color, con la máscara de color apagada) y cada nube la compara: además se funde suave donde toca el suelo o una pared
-  // (humo "blando", antes cortaba en seco). Con poco humo, todo como antes. Se apaga solo si la placa no tiene texturas de profundidad.
-  const HR={on:true,cov:0,act:false,heavy:false,pref:null,prefT:0,tr:{on:0,ph:0,n:0,sum:[0,0],last:0},ok:!!(renderer.capabilities.isWebGL2||renderer.extensions.get('WEBGL_depth_texture')),w:0,h:0};
-  const FS2=`uniform sampler2D map; uniform sampler2D tDepth; uniform vec2 uRes; uniform float cNear; uniform float cFar;
+  // ---- humo a baja resolución (como War Thunder) ----
+  // Con humo + bombas + artillería la placa pintaba de 10 a 22 pantallas enteras de humo por cuadro. Cuando lo que hay que pintar pasa de HR.min pantallas,
+  // el humo y los fogonazos se dibujan aparte a la mitad de ancho y alto (un tercio desde HR.alto) y se pegan encima. Para que no se vean a través de casas y tanques hace falta la
+  // profundidad de la escena: se COPIA de la pantalla ya dibujada (blitFramebuffer). Hasta el 27/12/2026 se dibujaba toda la escena otra vez, que duplicaba
+  // el trabajo del procesador (24 → 50 ms) justo en lo peor de la batalla y armaba programas nuevos: ahora ese paso no existe. Al pegar, cada píxel toma el humo del
+  // vecino con su misma profundidad (los bordes de tanques y casas quedan nítidos). El humo se funde suave donde toca el suelo o una pared.
+  // Si la placa no permite copiar la profundidad, queda como siempre (HR.ok=false).
+  const HR={on:true,ok:!!renderer.capabilities.isWebGL2,min:1.6,alto:7,cov:0,act:false,div:2,w:0,h:0,fmt:0,listo:false};
+  const gl=renderer.getContext();
+  const FS2=`uniform sampler2D map; uniform sampler2D tDepth; uniform vec2 uRes; uniform float cNear; uniform float cFar; uniform float uAdd;
     varying vec2 vUv; varying vec3 vCol; varying float vOp; varying float vZ;
     #include <common>
     #include <packing>
     #include <fog_pars_fragment>
-    void main(){ vec4 t=texture2D(map,vUv); float a=t.a*vOp;
+    void main(){ vec4 t=texture2D(map,vUv); float a=t.a*vOp; if(a<.004) discard;
       float sd=texture2D(tDepth,gl_FragCoord.xy/uRes).x, sz=-perspectiveDepthToViewZ(sd,cNear,cFar), pz=-vZ;
       a*=clamp((sz-pz)/1.5,0.,1.);                                              // detrás de algo: no se ve; cerca: se funde
       if(a<.004) discard; gl_FragColor=vec4(vCol,1.);
       #include <fog_fragment>
-      gl_FragColor=linearToOutputTexel(gl_FragColor); gl_FragColor.rgb*=a; gl_FragColor.a=a;   // premultiplicado
+      gl_FragColor=linearToOutputTexel(gl_FragColor); gl_FragColor.rgb*=a; gl_FragColor.a=a*(1.-uAdd);   // premultiplicado; los fogonazos suman luz sin tapar
     }`;
   const VS2=VS.replace('varying float vOp;','varying float vOp; varying float vZ;').replace('gl_Position=projectionMatrix*mvPosition;','gl_Position=projectionMatrix*mvPosition; vZ=mvPosition.z;');
-  const hrMat=new THREE.ShaderMaterial({uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null},tDepth:{value:null},uRes:{value:new THREE.Vector2()},cNear:{value:.1},cFar:{value:1000}}]),
-    vertexShader:VS2,fragmentShader:FS2,transparent:true,depthWrite:false,depthTest:false,fog:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor});
-  hrMat.uniforms.map.value=smokeTex;
-  const hrScene=new THREE.Scene(), hrMesh=new THREE.Mesh(L[NRM].g,hrMat); hrMesh.frustumCulled=false; hrScene.add(hrMesh);
-  const depMat=new THREE.MeshBasicMaterial({colorWrite:false}), qCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1), qScene=new THREE.Scene();
-  const qMat=new THREE.ShaderMaterial({uniforms:{t:{value:null}},vertexShader:'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }',
-    fragmentShader:'uniform sampler2D t; varying vec2 u; void main(){ gl_FragColor=texture2D(t,u); }',transparent:true,depthTest:false,depthWrite:false,
-    blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor});
+  const PRE={blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor,transparent:true,depthWrite:false,depthTest:false};
+  const hrScene=new THREE.Scene(), hrM=L.map((l,i)=>{ const m=new THREE.ShaderMaterial(Object.assign({uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null},tDepth:{value:null},uRes:{value:new THREE.Vector2()},cNear:{value:.1},cFar:{value:1000},uAdd:{value:i}}]),
+      vertexShader:VS2,fragmentShader:FS2,fog:true},PRE)); m.uniforms.map.value=smokeTex; const q=new THREE.Mesh(l.g,m); q.frustumCulled=false; q.renderOrder=i; hrScene.add(q); return q; });
+  const qCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1), qScene=new THREE.Scene();
+  const qMat=new THREE.ShaderMaterial(Object.assign({uniforms:{t:{value:null},tDepth:{value:null},lo:{value:new THREE.Vector2()},cNear:{value:.1},cFar:{value:1000}},vertexShader:'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }',
+    fragmentShader:`uniform sampler2D t; uniform sampler2D tDepth; uniform vec2 lo; uniform float cNear; uniform float cFar; varying vec2 u;
+      float Z(vec2 p){ float d=texture2D(tDepth,p).x; return cNear*cFar/(cFar-d*(cFar-cNear)); }
+      void main(){ vec2 g=u*lo-.5, i=floor(g), f=g-i; float z=Z(u); vec4 c=vec4(0.); float w=0., m=1e9;
+        for(int k=0;k<4;k++){ vec2 o=vec2(mod(float(k),2.),floor(float(k)*.5)), q=(i+o+.5)/lo; vec2 b=mix(1.-f,f,o);
+          float dz=Z(q)-z, e=abs(dz)/(.4+z*.04); m=min(m,dz); float W=(b.x*b.y+.002)/(1.+e*e*40.); c+=texture2D(t,q)*W; w+=W; }
+        gl_FragColor=c/w*(1.-step(1.5,m)*step(z,14.)); }`},PRE));
   { const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),qMat); q.frustumCulled=false; qScene.add(q); }
-  let rtC=null, rtD=null; const _ds=new THREE.Vector2();
-  function hrTargets(){ renderer.getDrawingBufferSize(_ds); const w=Math.max(2,_ds.x>>1), h=Math.max(2,_ds.y>>1); if(rtC&&HR.w===w&&HR.h===h) return;
-    if(rtC){ rtC.dispose(); rtD.dispose(); } HR.w=w; HR.h=h;
-    rtC=new THREE.WebGLRenderTarget(w,h,{depthBuffer:false}); rtC.texture.encoding=renderer.outputEncoding;   // el humo sale ya convertido (como en pantalla)
-    rtD=new THREE.WebGLRenderTarget(w,h,{depthBuffer:true}); rtD.depthTexture=new THREE.DepthTexture(w,h); rtD.depthTexture.type=THREE.UnsignedIntType; }
-  function coverage(cam){ const P=L[NRM].list; if(P.length<30) return 0; const k=1/Math.tan(THREE.MathUtils.degToRad(cam.fov||60)/2); let c=0;
-    for(const q of P){ const d=Math.sqrt(q.d)||1; if(d<.5) continue; const r=q.s*.5*k/d; c+=Math.min(1,r*r*.8)*(q.op*q.life/q.max); } return c; }
+  let rtC={}, rtD=null; const _ds=new THREE.Vector2(), _cc=new THREE.Color();
+  function hrTargets(){ renderer.getDrawingBufferSize(_ds); const w=_ds.x, h=_ds.y; if(rtD&&HR.w===w&&HR.h===h) return;
+    if(rtD) rtD.dispose(); for(const k in rtC) rtC[k].dispose(); rtC={}; HR.w=w; HR.h=h;
+    for(const d of [2,3]){ rtC[d]=new THREE.WebGLRenderTarget(Math.max(2,Math.ceil(w/d)),Math.max(2,Math.ceil(h/d)),{depthBuffer:false,minFilter:THREE.LinearFilter}); rtC[d].texture.encoding=renderer.outputEncoding; }   // el humo sale ya convertido (como en pantalla)
+    hrDepth(w,h,HR.fmt); }
+  // la copia exige el mismo formato que la pantalla: 0 = 24 bits + plantilla (lo normal), 1 = 24 bits
+  function hrDepth(w,h,f){ rtD=new THREE.WebGLRenderTarget(w,h,{depthBuffer:true,stencilBuffer:!f}); const t=rtD.depthTexture=new THREE.DepthTexture(w,h); t.format=f?THREE.DepthFormat:THREE.DepthStencilFormat; t.type=f?THREE.UnsignedIntType:THREE.UnsignedInt248Type; }
+  function blit(){ renderer.setRenderTarget(rtD); const fb=renderer.properties.get(rtD).__webglFramebuffer; renderer.setRenderTarget(null);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,fb); gl.blitFramebuffer(0,0,HR.w,HR.h,0,0,HR.w,HR.h,gl.DEPTH_BUFFER_BIT,gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER,null); }
+  function hrTest(){ HR.listo=true; hrTargets(); for(const f of [0,1]){ if(f){ rtD.dispose(); hrDepth(HR.w,HR.h,f); } while(gl.getError()); blit(); if(!gl.getError()){ HR.fmt=f; return; } } HR.ok=false; }
+  // pantallas enteras que hay que pintar (lo que le cuesta a la placa: no importa la transparencia, sí lo que queda fuera de cámara)
+  const _vp=new THREE.Matrix4(), EST={play:1,paused:1,spectate:1,end:1};
+  function coverage(cam){ if(L[0].list.length+L[1].list.length<12) return 0; const E=_vp.copy(cam.matrixWorld).invert().elements, ky=cam.projectionMatrix.elements[5], kx=cam.projectionMatrix.elements[0]; let c=0;
+    for(const l of L) for(const q of l.list){ const d=-(E[2]*q.x+E[6]*q.y+E[10]*q.z+E[14]); if(d<.4) continue; const x=(E[0]*q.x+E[4]*q.y+E[8]*q.z+E[12])*kx/d, y=(E[1]*q.x+E[5]*q.y+E[9]*q.z+E[13])*ky/d, rx=q.s*.5*kx/d, ry=q.s*.5*ky/d;
+      const w=Math.min(1,x+rx)-Math.max(-1,x-rx), h=Math.min(1,y+ry)-Math.max(-1,y-ry); if(w>0&&h>0) c+=w*h*.25; } return c; }
   const _rr=renderer.render; renderer.render=function(sc,cam){
-    if(!HR.on||!HR.ok||sc!==scene||renderer.getRenderTarget()!==null||!cam||!cam.isPerspectiveCamera||state!=='play'||!L[NRM].mesh.visible) return _rr.apply(this,arguments);
-    const cv=coverage(cam); HR.cov=cv; const heavy=HR.heavy?cv>1.4:cv>2.2; HR.heavy=heavy;
-    // ¿conviene en ESTA PC? Con mucho humo prueba 40 cuadros de cada forma y se queda con la más rápida (vuelve a probar cada 25 s)
-    const tn=performance.now(), T=HR.tr; HR.act=false;
-    if(heavy){ if(HR.pref==null||tn-HR.prefT>25000){ if(!T.on){ T.on=1; T.ph=0; T.n=0; T.sum=[0,0]; T.last=0; }
-        if(T.last) { T.sum[T.ph]+=Math.min(100,tn-T.last); T.n++; } T.last=tn;
-        if(T.n>=40){ if(T.ph===0){ T.ph=1; T.n=0; T.last=0; } else { HR.pref=T.sum[0]<T.sum[1]*.95; HR.prefT=tn; T.on=0; HR.meas=[+(T.sum[0]/40).toFixed(1),+(T.sum[1]/40).toFixed(1)]; } }
-        HR.act=T.on?T.ph===0:HR.pref; }
-      else HR.act=HR.pref; }
-    else HR.tr.last=0;
-    if(!HR.act) return _rr.apply(this,arguments);
-    const ov=sc.overrideMaterial, bg=sc.background;
-    try{ hrTargets(); const sm=L[NRM].mesh, add=L[ADD].mesh, tr=TR.mesh, au=renderer.autoClear, su=renderer.shadowMap.autoUpdate;
-      sm.visible=false; _rr.call(this,sc,cam);                                                     // 1) la escena como siempre, sin el humo
-      const av=add.visible, tv=tr.visible; add.visible=false; tr.visible=false;
-      renderer.shadowMap.autoUpdate=false; sc.background=null; const cb=renderer.state.buffers.color;
-      renderer.setRenderTarget(rtD); renderer.clear(); cb.setMask(false); cb.setLocked(true);       // 2) profundidad a media resolución: los materiales de
-      try{ _rr.call(this,sc,cam); } finally{ cb.setLocked(false); cb.setMask(true); }               //    siempre (instancias, huesos) pero sin escribir color
-      sc.background=bg; add.visible=av; tr.visible=tv; sm.visible=true;
-      hrScene.fog=sc.fog; const U=hrMat.uniforms; U.tDepth.value=rtD.depthTexture; U.uRes.value.set(HR.w,HR.h); U.cNear.value=cam.near; U.cFar.value=cam.far;
-      const cc=renderer.getClearColor(new THREE.Color()), ca=renderer.getClearAlpha();
-      renderer.setRenderTarget(rtC); renderer.setClearColor(0x000000,0); renderer.clear(); renderer.autoClear=false; _rr.call(this,hrScene,cam);   // 3) el humo, a media resolución
-      renderer.setClearColor(cc,ca); renderer.setRenderTarget(null); qMat.uniforms.t.value=rtC.texture; _rr.call(this,qScene,qCam);             // 4) se pega encima
-      renderer.autoClear=au; renderer.shadowMap.autoUpdate=su; }
-    catch(e){ console.warn('humo media resolución',e&&e.stack||e); HR.ok=false; sc.overrideMaterial=ov; sc.background=bg; renderer.shadowMap.autoUpdate=true; L[ADD].mesh.visible=true; renderer.setRenderTarget(null); renderer.autoClear=true; L[NRM].mesh.visible=true; } };
+    if(!HR.on||!HR.ok||sc!==scene||renderer.getRenderTarget()!==null||!cam||!cam.isPerspectiveCamera||!EST[state]||!(L[0].mesh.visible||L[1].mesh.visible||!HR.listo)) return _rr.apply(this,arguments);
+    const cv=HR.cov=coverage(cam), ini=!HR.listo; HR.act=cv>(HR.act?HR.min*.7:HR.min); HR.div=cv>(HR.div===3?HR.alto*.7:HR.alto)?3:2;
+    if(!HR.act&&!ini) return _rr.apply(this,arguments);                                          // (la primera vez se hace igual: arma los programas sin tirón)
+    const vis=L.map(l=>l.mesh.visible), au=renderer.autoClear, su=renderer.shadowMap.autoUpdate, ia=renderer.info.autoReset, ca=renderer.getClearAlpha(); renderer.getClearColor(_cc);
+    try{ L.forEach(l=>l.mesh.visible=false); _rr.call(this,sc,cam); L.forEach((l,i)=>l.mesh.visible=vis[i]);      // 1) la escena sin humo
+      if(ini) hrTest(); else hrTargets(); if(!HR.ok) return _rr.call(this,sc,cam);
+      renderer.info.autoReset=false; blit();                                                                 // 2) copia de la profundidad
+      const T=rtC[HR.div]; hrScene.fog=sc.fog; hrM.forEach((m,i)=>{ m.visible=vis[i]||ini; const U=m.material.uniforms; U.tDepth.value=rtD.depthTexture; U.uRes.value.set(T.width,T.height); U.cNear.value=cam.near; U.cFar.value=cam.far; });
+      renderer.shadowMap.autoUpdate=false; renderer.setRenderTarget(T); renderer.setClearColor(0x000000,0); renderer.clear(); renderer.autoClear=false; _rr.call(this,hrScene,cam);   // 3) humo y fogonazos, chicos
+      renderer.setRenderTarget(null); const u=qMat.uniforms; u.t.value=T.texture; u.tDepth.value=rtD.depthTexture; u.lo.value.set(T.width,T.height); u.cNear.value=cam.near; u.cFar.value=cam.far; _rr.call(this,qScene,qCam); }   // 4) se pegan encima (algo finito y cercano que no entró en la imagen chica, como la antena propia: sin humo delante)
+    catch(e){ console.warn('humo a baja resolución',e&&e.stack||e); HR.ok=false; }
+    finally{ L.forEach((l,i)=>l.mesh.visible=vis[i]); renderer.setRenderTarget(null); renderer.setClearColor(_cc,ca); renderer.autoClear=au; renderer.shadowMap.autoUpdate=su; renderer.info.autoReset=ia; } };
   window.HUMO_MEDIA=HR;
   window.fxStats=()=>({humo:L[0].list.length,fogonazos:L[1].list.length,esquirlas:[...DB.by.values()].reduce((a,P)=>a+P.list.length,0),trazadoras:TR.list.length});
 })();
