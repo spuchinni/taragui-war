@@ -59,11 +59,12 @@ let _metal=null; const metalTex=()=>_metal||(_metal=(()=>{ const t=new THREE.Tex
 // Con eso se tuerce la normal (bump por derivadas), así el relieve cambia con la luz; se apaga de lejos para que no titile.
 function tankDetail(mat,root,dust){
   mat.extensions={derivatives:true};
-  mat.onBeforeCompile=sh=>{ sh.uniforms.sM={value:metalTex()}; sh.uniforms.uRoot={value:root}; sh.uniforms.uDust={value:new THREE.Color(dust||0xb6a27f)};
+  const wr=mat.userData.wr={value:new THREE.Vector4(0,0,0,0)};                          // tanque quemado (tanques-quemados.js): cuánto, semilla, brasa, ceniza
+  mat.onBeforeCompile=sh=>{ sh.uniforms.uWr=wr; sh.uniforms.sM={value:metalTex()}; sh.uniforms.uRoot={value:root}; sh.uniforms.uDust={value:new THREE.Color(dust||0xb6a27f)};
     const R=mat.userData.rel||[0,0,0]; sh.uniforms.sR={value:typeof reliefTex==='function'?reliefTex():metalTex()}; sh.uniforms.uRel={value:new THREE.Vector3(R[0],R[1],R[2])};
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLp; varying vec3 vLn; varying float vWy;')
       .replace('#include <begin_vertex>','#include <begin_vertex>\n vLp=transformed; vLn=objectNormal; vWy=(modelMatrix*vec4(transformed,1.)).y;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vLp; varying vec3 vLn; varying float vWy; uniform sampler2D sM; uniform sampler2D sR; uniform vec3 uRel; uniform vec3 uRoot; uniform vec3 uDust;')
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vLp; varying vec3 vLn; varying float vWy; uniform sampler2D sM; uniform sampler2D sR; uniform vec3 uRel; uniform vec3 uRoot; uniform vec3 uDust; uniform vec4 uWr; float wrK=0.;\nfloat wrH(vec3 p){ p=fract(p*.3183+vec3(.71,.113,.419)); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }\nfloat wrN(vec3 x){ vec3 i=floor(x), f=x-i; f=f*f*(3.-2.*f); return mix(mix(mix(wrH(i),wrH(i+vec3(1,0,0)),f.x),mix(wrH(i+vec3(0,1,0)),wrH(i+vec3(1,1,0)),f.x),f.y),mix(mix(wrH(i+vec3(0,0,1)),wrH(i+vec3(1,0,1)),f.x),mix(wrH(i+vec3(0,1,1)),wrH(i+vec3(1,1,1)),f.x),f.y),f.z); }')
       .replace('#include <map_fragment>',`#include <map_fragment>
  vec3 tdM=vec3(.6,0.,0.); float tdH=0.; float tdZ=0.;
  { vec3 an=abs(normalize(vLn)); an/=an.x+an.y+an.z; vec3 q=vLp*1.4;
@@ -78,11 +79,20 @@ function tankDetail(mat,root,dust){
    diffuseColor.rgb*=1.-st*.55;
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.38,.35),m.g*.55);                  // rayones y saltaduras: metal a la vista
    float h=vWy-uRoot.y; diffuseColor.rgb=mix(diffuseColor.rgb,uDust*.9,clamp(smoothstep(1.5,.15,h)*.55+an.y*step(0.,vLn.y)*.1,0.,.6)); // polvo y barro de abajo
-   if(vLn.y<-.3) diffuseColor.rgb*=.65; }                                            // panza más oscura
+   if(vLn.y<-.3) diffuseColor.rgb*=.65;                                              // panza más oscura
+   if(uWr.x>0.){ vec3 w=vLp+uWr.y; float n=wrN(w*1.3)*.6+wrN(w*4.1)*.28+rl.r*.12, n2=wrN(w*1.6+7.)*.4+wrN(w*7.+3.)*.32+wrN(w*23.)*.28, n3=wrN(w*1.1+19.)*.5+wrN(w*5.+5.)*.3+wrN(w*17.)*.2, up=max(vLn.y,0.);
+     wrK=smoothstep(0.,.16,uWr.x*1.12-n*.85-(1.-smoothstep(.15,1.2,h))*.22);          // lo de abajo se quema último y quedan restos de pintura
+     vec3 ox=mix(vec3(.2,.13,.095),vec3(.39,.245,.16),smoothstep(.28,.7,n2)); ox=mix(ox,vec3(.52,.35,.22),smoothstep(.62,.82,n2)*.6);
+     ox=mix(ox,vec3(.095,.085,.08),smoothstep(.36,.68,n3)*mix(.95,.7,uWr.x));        // hollín
+     ox=mix(ox,vec3(.56,.54,.5),smoothstep(.5,.72,n3*.4+n2*.35+(1.-n)*.25)*(.12+.6*up)*uWr.w);   // ceniza clara en las chapas de arriba
+     ox*=.72+rl.r*.35+(m.r-.6)*.9; ox*=1.-st*.35;
+     float bd=smoothstep(0.,.5,uWr.x*1.12-n*.85-(1.-smoothstep(.15,1.2,h))*.22+.2);      // borde chamuscado alrededor de lo quemado
+     diffuseColor.rgb=mix(diffuseColor.rgb*mix(1.,.3,bd),ox,wrK);
+     totalEmissiveRadiance+=vec3(1.,.27,.05)*uWr.z*smoothstep(.62,.8,n2)*wrK*(.35+.65*wrN(w*13.)); } }
 `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
- roughnessFactor=clamp(roughnessFactor-tdM.g*.4+tdZ*.2,.18,1.);`)                    // el metal pelado brilla, la pasta es mate
+ roughnessFactor=mix(clamp(roughnessFactor-tdM.g*.4+tdZ*.2,.18,1.),1.,wrK);`)                    // el metal pelado brilla, la pasta es mate
       .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
- metalnessFactor=clamp(metalnessFactor+tdM.g*.45,0.,1.);`)
+ metalnessFactor=clamp(metalnessFactor+tdM.g*.45,0.,1.)*(1.-wrK);`)
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  { vec3 vp=-vViewPosition, sx=dFdx(vp), sy=dFdy(vp); float hx=dFdx(tdH), hy=dFdy(tdH);
    vec3 bmA=cross(sy,normal), bmB=cross(normal,sx); float det=dot(sx,bmA); det*=float(gl_FrontFacing)*2.-1.;
