@@ -138,7 +138,7 @@ function updateAI(t,dt){
     // el error baja mientras apunta, pero nunca a cero: los menos hábiles siguen errando bastante
     t.errScale=Math.max(.2+(1-sk)*.5,t.errScale-dt*.12*(.5+sk));
     { const arm=Math.max(tgt.T.armor.hull.front,tgt.T.armor.turret.front); let bi=0,bv=-1;
-      t.T.ammo.forEach((A,i)=>{ const p=A.kind==='ke'?A.pen*(1-d/3000):A.pen; const v=p>arm*1.2?1000+(A.kind==='he'?50:0):p; if(v>bv){bv=v;bi=i;} }); t.ammoIdx=bi; }
+      t.T.ammo.forEach((A,i)=>{ const p=ammoPen(A,d); const v=p>arm*1.2?1000+(A.kind==='he'?50:0):p; if(v>bv){bv=v;bi=i;} }); t.ammoIdx=bi; }
     aimErr=aimAt(t,tgt.pos.clone().setY(tgt.pos.y+tgt.aimH),dt,t.eY*t.errScale,t.eP*t.errScale);
     // sin torre (barbetas, casamatas, cañones de campaña): gira el casco para que el blanco entre en el arco del cañón
     if(t.T.arc!=null){ const off=wrap(want-t.heading-(t.T.arcC||0)); if(Math.abs(off)>t.T.arc*.85){ steer=clamp(off*2.5,-1,1); if(!mv) throttle=Math.min(throttle,.15); } }

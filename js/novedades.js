@@ -6,6 +6,9 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-27d',fecha:'27/12/2026',
+     es:['💥 <b>Munición de verdad</b>: maciza, con carga adentro, subcalibre, flecha, carga hueca, HESH y explosiva. Cada una pierde fuerza, rebota y daña distinto.','📖 En el garaje, «Munición» explica cómo funciona cada una y cuánto perfora a 500 y 1.000 m. La ficha del tanque ahora se lee completa.','🇺🇸 <b>M60A1 y M60A3 rehechos</b>: torre fundida, cúpula grande, persianas atrás y canasto.'],
+     en:['💥 <b>Real ammunition</b>: solid shot, explosive-filled, sub-calibre, dart, shaped charge, HESH and high explosive. Each one fades, bounces and damages differently.','📖 In the garage, “Ammo” explains how each one works and how much it pierces at 500 and 1,000 m. The tank sheet is now fully readable.','🇺🇸 <b>M60A1 and M60A3 rebuilt</b>: cast turret, big cupola, rear louvre doors and bustle rack.']},
     {id:'2026-12-27c',fecha:'27/12/2026',
      es:['⬇ <b>Instalá el juego en tu compu</b>: botón «Instalar» al pie de la portada. Queda con su ícono y se abre en su propia ventana.','🇦🇷 El Abrams homenaje ahora se llama <b>AJRM</b>, también en la torre.'],
      en:['⬇ <b>Install the game on your computer</b>: “Install” button at the bottom of the title screen. It gets its own icon and opens in its own window.','🇦🇷 The tribute Abrams is now called <b>AJRM</b>, on the turret too.']},

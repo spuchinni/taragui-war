@@ -12,7 +12,7 @@
     const sh=L.length===1?[1]:L.length===2?[.6,.4]:[.5,.3,.2], w=sh.map((x,i)=>unl(k,i)?x:0), sw=w.reduce((a,b)=>a+b,0)||1; return w.map(x=>Math.round(tot*x/sw)); }
   function ammoHTML(k){ const V=VEH[k], L=V.ammo||[]; if(!L.length) return ''; const cur=loadCur(k), tot=totOf(V), used=cur.reduce((a,b)=>a+b,0);
     return `<div class="dpAm"><div class="dpH">${T2('Munición','Ammunition')} <small>${used} / ${tot}</small></div>${L.map((A,i)=>{ const op=unl(k,i);
-      return `<div class="dpAr${op?'':' off'}"><span class="dpAn"><b>${A.n}</b><small>${(typeof KIND_ES!=='undefined'&&KIND_ES[A.kind])||A.kind} · ${A.pen} mm</small></span>
+      return `<div class="dpAr${op?'':' off'}"><span class="dpAn"><b>${A.n}</b><small>${ammoName(A)} · ${A.pen} mm</small></span>
         ${op?`<button data-am="-${i}">−</button><b class="dpAc">${cur[i]}</b><button data-am="+${i}">+</button>`:`<span class="dpLk">🔒 ${T2('en Mejoras','in Upgrades')}</span>`}</div>`; }).join('')}</div>`; }
   function ammoStep(k,i,d){ const V=VEH[k], tot=totOf(V), cur=loadCur(k);
     if(d<0){ if(cur[i]<=0) return; cur[i]--; }

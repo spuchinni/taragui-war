@@ -337,8 +337,8 @@ function bestAmmo(t,info){
   let bi=t.ammoIdx, bv=-1e9;
   L.forEach((A,i)=>{ let v;
     if(info.soft) v={he:40,hesh:35,heat:20,ke:5}[A.kind];
-    else { const pen=A.kind==='ke'?A.pen*Math.max(.5,1-info.d/3000):A.pen, ric={ke:.26,heat:.17,hesh:.34,he:0}[A.kind];
-      const eff=A.kind==='hesh'?info.armor:info.armor/Math.max(info.cos,.2), ok=pen*.95>eff&&info.cos>=ric;
+    else { const pen=ammoPen(A,info.d), ric=ammoTy(A).ric;
+      const eff=ammoEff(A,info.armor,info.cos), ok=pen*.95>eff&&info.cos>=ric;
       v=ok?100+{ke:30,heat:22,hesh:15,he:8}[A.kind]+pen*.01:pen/eff*50; }
     if(v>bv){bv=v;bi=i;} });
   return bi;

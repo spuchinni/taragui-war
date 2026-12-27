@@ -45,7 +45,7 @@ function updateShells(dt){
         if(s.fx){ const tk=hit.object.userData.tank; explode(hit.point,tk?'metal':'ground'); { const fb=bldOf(hit); if(fb) markBuilding(hit,fb,rand(.6,1.2),'big'); } if(tk) clang(distVol(hit.point,.25)); else boom(distVol(hit.point,.25),.5,500); done=true; break; }
         if(s.rocket){ blast(hit.point,.25); noise(hit.point,80); }
         infBlast(hit.point,(s.A.kind==='he'?6:s.A.kind==='hesh'?4:1.8)*(s.A.sc<1?.4:1),s.owner);
-        if(hit.object.userData.tank) hitTank(s.owner,hit,dir,(s.A.kind==='ke'?s.A.pen*Math.max(.5,1-s.travel/3000):s.A.pen)*(s.owner.penK||1),'shell',s.A);
+        if(hit.object.userData.tank) hitTank(s.owner,hit,dir,ammoPen(s.A,s.travel)*(s.owner.penK||1),'shell',s.A);
         else { if(hit.object.userData.ground&&typeof groundHit==='function') groundHit(hit.point,s.A);
           if((s.A.kind==='he'||s.A.kind==='hesh')&&s.A.sc<1){explode(hit.point,'ground');heSplash(hit.point,s.owner,s.A);} else if(s.A.kind==='he'||s.A.kind==='hesh'){blast(hit.point,.35);heSplash(hit.point,s.owner,s.A);} else {explode(hit.point,'ground');boom(distVol(hit.point,.25),.5,500);}
           const b=bldOf(hit); if(b){ const big=s.A.kind==='he'||s.A.kind==='hesh'; if(typeof matHit==='function') matHit(hit.point,{mat:bldMat(b),kind:s.A.kind,b,n:hitNormal(hit,b)}); markBuilding(hit,b,big?rand(1.1,1.7)*(s.A.sc<1?.7:1):s.A.kind==='heat'?rand(.6,.85):rand(.4,.6),big||s.A.kind==='heat'?'big':'ke'); damageBuilding(b,(15+s.owner.T.m.gr*250)*({ke:.6,heat:1,hesh:2.2,he:2.2})[s.A.kind]*(s.A.sc||1)*.5); /* un cañonazo abre un boquete, no voltea la casa */ } }
@@ -142,7 +142,7 @@ function hitTank(by,hit,dir,pen,kind,A){
         if(h0>=50&&t.trkHP[sd]<50) res='Oruga dañada';
         if(t.trkHP[sd]<=0){ t.trkHP[sd]=100; t.trackT=10; hurt.push('oruga rota'); res='Oruga cortada'; afterHit(t,by,false); } } }
   } else {
-    const k=A.kind, ric={ke:.26,heat:.17,hesh:.34,he:0}[k], eff=k==='hesh'?armor:armor/Math.max(cos,.2);
+    const k=A.kind, ric=ammoTy(A).ric, eff=ammoEff(A,armor,cos);
     // Orugas: impacto bajo en el costado
     t.root.updateMatrixWorld(true);
     const lp=hit.point.clone().applyMatrix4(new THREE.Matrix4().copy(t.root.matrixWorld).invert()), M=t.T.m;
@@ -151,7 +151,7 @@ function hitTank(by,hit,dir,pen,kind,A){
     if(cos<ric&&k!=='he') res='Rebote';
     else if(pen*rand(.9,1.1)>eff){
       res='Penetración'; if(!(A.sc<1)||Math.random()<.25) addSP(by,15,20,'Penetración'); if(by.crew&&by.crew.st&&(face==='side'||face==='rear')) by.crew.st.side++;
-      hurt=hurt.concat(spall(t,hit.point,k==='hesh'||k==='he'?wn.clone().negate():dir,k,by,A.sc||1,k==='ke'?pen/eff:1));
+      hurt=hurt.concat(spall(t,hit.point,k==='hesh'||k==='he'?wn.clone().negate():dir,k,by,(A.sc||1)*ammoTy(A).in,k==='ke'?pen/eff:1));
       if(t.dead) res=t.rack?'Estiba de munición':'Destruido';
     } else {
       res='No penetró';

@@ -79,7 +79,7 @@ function renderHangar(){
         <span>Recarga</span><b>${String(V.reload).replace('.',',')} s</b><span>Velocidad</span><b>${Math.round(V.maxF*3.6)} km/h</b>
         <span>Blindaje casco</span><b>${V.armor.hull.front} / ${V.armor.hull.side} / ${V.armor.hull.rear} mm</b><span>Blindaje torre</span><b>${V.armor.turret.front} / ${V.armor.turret.side} / ${V.armor.turret.rear} mm</b>
         <span>Tripulación</span><b>${V.crewReal||V.crew}</b><span>Pendiente máx.</span><b>${Math.round(climbOf(V)*180/Math.PI)}°</b>${typeof gunArcTxt==='function'&&!V.aa?`<span>Cañón (baja/sube)</span><b>${gunArcTxt(V)}</b>`:''}${V.year?`<span>Año</span><b>${V.year}</b>`:''}</div>
-      <div class="am"><b>Munición</b>${V.ammo.map(A=>`<div><span>${A.n}</span><small>${KIND_ES[A.kind]} · ${A.pen} mm · ${Math.round(A.v)} m/s</small></div>`).join('')}</div>
+      <div class="am"><b>Munición</b>${V.ammo.map(A=>`<div><span>${A.n}</span><small data-notr>${ammoName(A)} · ${A.pen} mm · ${Math.round(A.v)} m/s</small></div>`).join('')}</div>
       <div class="chips">${eq.map(e=>`<span>${e}</span>`).join('')}</div>
       ${S.own?`<div class="lvl"><b>Nivel ${lv}</b>${lv<5?` · ${xp.toLocaleString('es-AR')} / ${LV_XP[lv].toLocaleString('es-AR')} XP<i class="pb"><i style="width:${Math.round(xp/LV_XP[lv]*100)}%"></i></i>`:' · máximo'}<ul>${upg}</ul></div>
         ${(()=>{ const T=(PROG.tstat||{})[hgSel]; return T?`<small>Partidas ${T.b} · victorias ${T.w} · bajas ${T.k} · muertes ${T.d}${T.d?` · K/D ${(T.k/T.d).toFixed(1).replace('.',',')}`:''}</small>`:'<small>Todavía no jugaste con este tanque.</small>'; })()}
@@ -101,7 +101,7 @@ function renderHangar(){
   document.querySelectorAll('.hgOpt [data-side]').forEach(b=>b.onclick=()=>{ specialSide=b.dataset.side; renderHangar(); });
   // la ficha arranca debajo de la barra de épocas y naciones (con muchas naciones esa barra ocupa dos renglones)
   // la ficha va debajo de las naciones (con zoom, en el celular, las medidas vienen achicadas)
-  { const ht=document.querySelector('.hg .hgTop'), hi=document.querySelector('.hgInfo'); if(ht&&hi){ const zm=parseFloat(getComputedStyle($('overlay')).zoom)||1, y=Math.round(ht.getBoundingClientRect().bottom/zm+8); hi.style.top=y+'px'; hi.style.maxHeight=`calc(100% - ${y+214}px)`; } }
+  fitInfo(); queueMicrotask(fitInfo); requestAnimationFrame(fitInfo); setTimeout(fitInfo,350);   // otra vez cuando los demás archivos sumaron sus botones y cambió el zoom del celular
   $('hgBack').onclick=()=>{ menuScreen='home'; window.irInicio=1; try{ mainMenu(); }finally{ window.irInicio=0; } };   // el ⌂ va siempre a la portada (el camión no lo devuelve al garaje)
   $('hgTree').onclick=()=>{ menuScreen='tree'; treeNation=chosenNation; mainMenu(); };
   $('setB').onclick=()=>{ menuScreen='settings'; mainMenu(); };
@@ -434,3 +434,8 @@ function artyFire(p){ const k=artyPick||'arty'; artyMap(false); if(!player||play
 mm.addEventListener('mousemove',e=>{ if(artyPick) artyHover=mmWorld(e); });
 mm.addEventListener('mouseleave',()=>{ artyHover=null; });
 mm.addEventListener('mousedown',e=>{ if(!artyPick||e.button!==0) return; e.preventDefault(); e.stopPropagation(); artyFire(mmWorld(e)); });
+// ficha del tanque: arranca debajo de las naciones y termina antes de «Mapa / ¡A la batalla!», para que no se tape
+function fitInfo(){ const ht=document.querySelector('.hg .hgTop'), hi=document.querySelector('.hgInfo'), go=document.querySelector('.hgGo'); if(!ht||!hi) return;
+  const zm=parseFloat(getComputedStyle($('overlay')).zoom)||1, y=Math.round(ht.getBoundingClientRect().bottom/zm+8); hi.style.top=y+'px';
+  const a=go&&go.getBoundingClientRect(), b=hi.getBoundingClientRect(); hi.style.maxHeight=a&&a.width&&a.left<b.right&&b.left<a.right?Math.max(110,Math.round(a.top/zm-y-34))+'px':`calc(100% - ${y+240}px)`; }   // 26 = relleno y borde
+addEventListener('resize',()=>setTimeout(fitInfo,60));

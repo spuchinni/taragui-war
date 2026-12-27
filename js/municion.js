@@ -41,10 +41,10 @@
     PROG.load=PROG.load||{}; let cur=(loadOf(k)&&loadOf(k).length===L.length)?loadOf(k).slice():null;
     if(!cur){ const sh=L.length===1?[1]:L.length===2?[.6,.4]:[.5,.3,.2], w=sh.map((s,i)=>unlocked(k,i)?s:0), sw=w.reduce((a,b)=>a+b,0)||1; cur=w.map(s=>Math.round(tot*s/sw)); }
     const draw=()=>{ const used=cur.reduce((a,b)=>a+b,0);
-      box.innerHTML=`<div class="hgM" data-notr style="width:min(560px,94vw)"><h2>${T2('Munición','Ammunition')} · ${V.label}</h2>
+      box.innerHTML=`<div class="hgM" data-notr style="width:min(680px,94vw);max-height:88vh;overflow-y:auto;box-sizing:border-box"><h2>${T2('Munición','Ammunition')} · ${V.label}</h2>
         <p class="s">${T2(`Elegí con qué salir. Carga total: <b>${used} / ${tot}</b>. Nivel del tanque: <b>${lv}</b>.`,`Choose what to carry. Total load: <b>${used} / ${tot}</b>. Tank level: <b>${lv}</b>.`)}</p>
-        ${L.map((A,i)=>{ const op=unlocked(k,i); return `<div style="display:flex;align-items:center;gap:10px;margin:8px 0;opacity:${op?1:.5}">
-          <div style="flex:1;text-align:left"><b>${A.n}</b><br><small>${(typeof KIND_ES!=='undefined'&&KIND_ES[A.kind])||A.kind} · ${A.pen} mm</small></div>
+        ${L.map((A,i)=>{ const op=unlocked(k,i); return `<div class="amR" style="opacity:${op?1:.6}">
+          <div class="amN"><b>${A.n}</b><small class="amT">${ammoName(A)} · ${T2('perfora','penetrates')} <b>${A.pen} mm</b> · ${Math.round(A.v)} m/s</small><small class="amD">${ammoHow(A)}</small></div>
           ${op?`<button class="hgB" data-m="${i}">−</button><b style="min-width:2.4em;text-align:center">${cur[i]}</b><button class="hgB" data-p="${i}">+</button>`
             :`<span>🔒 ${T2('en Mejoras','in Upgrades')}</span>`}</div>`; }).join('')}
         <div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button class="go alt" id="amRst">${T2('Repartir como siempre','Default split')}</button><button class="go" id="amOk">${T2('Listo','Done')}</button></div></div>`;

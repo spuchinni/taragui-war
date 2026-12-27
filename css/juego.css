@@ -234,7 +234,7 @@ body.menu.hangar .panel{max-width:none;width:100%;height:100%;margin:0}
 .hgInfo .lvl{margin-top:8px;border-top:1px solid #3a4049;padding-top:8px} .hgInfo .lvl ul{list-style:none;margin:6px 0 0;padding:0;font-size:12px} .hgInfo .lvl li{opacity:.45} .hgInfo .lvl li.ok{opacity:1;color:var(--ally)} .hgInfo .lvl li b{display:inline-block;width:34px}
 .hgInfo small{display:block;opacity:.7;margin-top:4px}
 .pb{display:block;height:5px;background:rgba(255,255,255,.12);margin-top:4px} .pb i{display:block;height:100%;background:var(--amber)}
-.hgInfo .btns{display:flex;gap:6px;margin-top:10px} .hgB{flex:1;font:600 12px system-ui,sans-serif;padding:7px 4px;background:#2b3038;color:#e8e4da;border:1px solid #59616e;cursor:pointer} .hgB:hover{background:#3a414d}
+.hgInfo{overflow-x:hidden;overflow-wrap:anywhere} .hgInfo .btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px} .hgB{flex:1;font:600 12px system-ui,sans-serif;padding:7px 4px;background:#2b3038;color:#e8e4da;border:1px solid #59616e;cursor:pointer} .hgB:hover{background:#3a414d}
 .hgRow{position:absolute;left:12px;right:330px;bottom:12px;display:flex;gap:4px}
 .hgc{flex:1 1 0;min-width:0;max-width:170px;text-align:left;position:relative;font:12px system-ui,sans-serif;color:#e8e4da;background:linear-gradient(180deg,rgba(52,58,68,.92),rgba(28,32,38,.92));border:1px solid #4d5562;padding:22px 7px 7px;cursor:pointer;overflow:hidden}
 .hgc b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .hgc small{display:block;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -458,3 +458,8 @@ body.movil #tch .tTab{left:calc(104px + env(safe-area-inset-left,0px))} body.mov
 body.killcam #kcSkip{display:block} body.killcam #ov,body.killcam #ammobar,body.killcam #scope{display:none}
 body.movil #kcTag b{font-size:15px} body.movil #kcTag span,body.movil #kcTag i{font-size:12px}
 body.movil #hcBox.kill{width:min(300px,40vw);height:min(188px,34vh);bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+
+/* ventana de Munición: qué es y cómo funciona cada una (js/nucleo/02b-municion.js) */
+.amR{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #3a4049;text-align:left} .amR .amN{flex:1;min-width:0} .amR .amN>b{font-size:15px} .amR small{display:block} .amR .amT{color:var(--khaki);margin:1px 0 3px} .amR .amD{opacity:.85;line-height:1.35} .amR .hgB{flex:0 0 40px;height:36px;padding:0;font-size:18px}
+.hgInfo{display:flex;flex-direction:column} .hgInfo>*{flex:none;order:2} .hgInfo>.nm,.hgInfo>.sub{order:0} .hgInfo>.btns{order:1;margin:2px 0 10px} /* los botones arriba: se ven siempre, sin bajar */
+@media (max-height:480px){.hgGo{flex-flow:row wrap} .hgGo>*{flex:1 1 100%;box-sizing:border-box} .hgGo>.hgMapB{flex:1 1 40%;min-width:0} .hgGo>.garTxt{display:none} .hgInfo .hgB{padding:5px 3px}}
