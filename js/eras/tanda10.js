@@ -270,4 +270,5 @@
   copias((k,w)=>w.ref==='matilda',{L:5.61,W:2.59,H:2.51,tz:.2,tw:1.5,th:.68,tl:1.66,gl:1.58,gr:.032,numZ:.0},{deck:1.46,trW:.36,ref:'matB'});
   copias((k,w)=>w.ref==='m18',{L:5.28,W:2.87,H:2.57,tz:-.1,tw:2.0,th:.65,tl:2.5,gl:3.4,gr:.062,numZ:-.4},{deck:1.5,trW:.33,izq:1,ref:'hell'});
   Object.assign(R,{pz3b,churB,cromB,matB,hell});
+  window.T10={goma,mk4,pared,circ,gris,_lat};   // ayudas para tanda11.js
 })();

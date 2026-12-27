@@ -118,7 +118,7 @@
       cable(root,s>0?[[X(1.78,.04),1.78,.95],[X(1.62,.04),1.6,.2],[X(1.56,.04),1.55,-1.2],[X(1.52,.04),1.5,-2.8],[X(1.66,.04),1.66,-3.1],[X(1.8,.04),1.8,-2.9],[X(1.8,.04),1.8,-2.3]]:[[X(1.82,.04),1.82,1.0],[X(1.8,.04),1.8,0],[X(1.8,.04),1.8,-2.2],[X(1.7,.04),1.7,-2.95]],.021,60); for(const z of [.3,-1.0,-2.3]) rbox(root,.05,.08,.05,X(1.7,.03),1.7,z,mat,.01);
       { const g=L0(1.7,-.7); if(s>0){ for(const [y,l] of [[.07,1.7],[.02,1.5],[-.03,1.5]]) cilZ(g,.016,.016,l,s*.05,y,0,10,_steel); for(const q of [-.6,.1,.6]) rbox(g,.045,.18,.035,s*.035,.02,q,mat,.008); } else { herr(root,[X(1.66,.05),1.66,.1],[X(1.66,.05),1.66,-.8],mat,'pala'); herr(root,[X(1.56,.05),1.56,-.9],[X(1.56,.05),1.56,-1.7],mat,'hacha'); } }
       if(s>0) herr(root,[X(1.79,.05),1.79,1.45],[X(1.79,.05),1.79,2.15],mat,'hacha');
-      if(I.ins) st(w2Insignia(root,I.ins,X(1.58,.012),1.58,1.62,s>0?0:Math.PI,.42)).rotation.z=s*sA; }
+      if(I.ins) st(w2Insignia(root,I.ins,X(1.58,.012),1.58,1.62,s>0?0:Math.PI,.42)).rotation.z=sA; }
     // techo delantero: escotillas, periscopios y ventilador
     rbox(root,2.0,.02,.72,0,deck+.004,1.98,mat,.008); for(const s of [-1,1]){ const e=grp(root,s*.74,deck,1.98); rbox(e,.56,.045,.46,0,.02,0,mat,.06); cyl(e,.05,.06,.05,-s*.22,.05,-.15,14,mat); lift(e,s*.1,.043,0,_steel); epis(root,s*.72,deck+.055,2.27,s*-.15,mat); } { const v=grp(root,0,deck,2.02); cyl(v,.17,.2,.05,0,.02,0,30,mat); cyl(v,.21,.21,.02,0,.065,0,30,mat); }
     // cubierta del motor: tapa central, rejas y dos ventiladores
@@ -145,14 +145,17 @@
     H.finish(t,M,I,tur,G,deck,{gy,cup:1,drvZ:2.0,glL:1.6}); t.topH=deck+1.15; joinGun(t); sinPasta(t,root,G,mat); }
 
   // =================================== T-34-85 ===================================
-  function t85b(t,M,mat,root,lkL,lkR){ const H=U44, I=M.w2, deck=I.deck, tw=.5, tx=1.24, hb=.95, fy=1.08, sb=1.44, sT=1.06, tz=M.tz, WZ=[1.86,.93,-.08,-1.02,-1.94];
+  // rodaje del T-34 (lo comparten el T-34-85 y el SU-100)
+  function rod34(root,lkL,lkR,mat){ const tw=.5, tx=1.24, hb=.95, WZ=[1.86,.93,-.08,-1.02,-1.94];
     { const wR=.415, wy=.48, SZ=-2.66, SY=.56, SR=.3, IZ=2.6, IY=.65, IR=.25, prof=[[IZ,IY+IR+.05],[1.86,wy+wR+.05],[-1.94,wy+wR+.05],[SZ,SY+SR+.05],[SZ-SR-.05,SY],[SZ+.12,SY-SR-.02],[-1.98,0],[1.9,0],[IZ-.1,IY-IR-.04],[IZ+IR+.05,IY]];
       for(const s of [-1,1]){ const x=s*tx, q0=s>0?-1:1; oruga(root,s>0?lkR:lkL,prof,tw,x,-1.95,1.88,[0],.08);
         for(const z of WZ){ const w=wheel(root,x,wy,z,wR); for(const q of [-1,1]){ const e=q===q0; disco(w,'t85g'+e,wR,q*.115,1,.075,[[.83,.9],[.96,1],[1,.85],[1,-.85],[.96,-1],[.83,-.9]],_rub,e?32:14); disco(w,'t85l'+e,wR,q*.115,q,.075,e?[[0,1.5],[.2,1.45],[.25,.9],[.42,.05],[.62,-.15],[.74,.6],[.78,1.0],[.84,1.0],[.84,-1],[0,-.6]]:[[0,.4],[.78,.5],[.84,1],[.84,-1],[0,-.6]],mat,e?32:14); }
             for(let i=0;i<12;i++){ const a=i/12*T2; ns(rbox(w,wR*.42,.035,.03,Math.cos(a)*wR*.52,q0*.125,Math.sin(a)*wR*.52,mat,.008)).rotation.y=-a; } for(let i=0;i<6;i++){ const a=(i+.5)/6*T2; ns(cyl(w,.017,.017,.03,Math.cos(a)*wR*.18,q0*.225,Math.sin(a)*wR*.18,6,_steel)); } cyl(w,.05,.06,.04,0,q0*.235,0,16,_steel); cyl(w,wR*.24,wR*.24,.24,0,0,0,16,mat);
             const a=rbox(root,.1,.13,.5,s*(hb+.05),wy+.1,z-.18,mat,.03); a.rotation.x=.42; }
         motriz(root,x,SY,SZ,SR,q0,mat,{sep:.13,nd:12,ds:.8,lleno:1}); cilX(root,.2,.26,.14,s*(hb+.05),SY,SZ,26,mat);
-        { const w=wheel(root,x,IY,IZ,IR); for(const q of [-1,1]) disco(w,'t85i',IR,q*.13,q,.05,[[0,1.4],[.25,1.3],[.32,.5],[.7,.3],[.82,1],[1,1],[1,-1],[.82,-1],[0,-.6]],mat,28); for(let i=0;i<8;i++){ const a=i/8*T2; ns(cyl(w,.024,.024,.012,Math.cos(a)*IR*.55,q0*.146,Math.sin(a)*IR*.55,10,negro)); } cyl(w,.06,.06,.26,0,0,0,14,mat); cilX(root,.08,.1,.14,s*(hb+.05),IY,IZ,18,mat); } } }
+        { const w=wheel(root,x,IY,IZ,IR); for(const q of [-1,1]) disco(w,'t85i',IR,q*.13,q,.05,[[0,1.4],[.25,1.3],[.32,.5],[.7,.3],[.82,1],[1,1],[1,-1],[.82,-1],[0,-.6]],mat,28); for(let i=0;i<8;i++){ const a=i/8*T2; ns(cyl(w,.024,.024,.012,Math.cos(a)*IR*.55,q0*.146,Math.sin(a)*IR*.55,10,negro)); } cyl(w,.06,.06,.26,0,0,0,14,mat); cilX(root,.08,.1,.14,s*(hb+.05),IY,IZ,18,mat); } } } }
+  function t85b(t,M,mat,root,lkL,lkR){ const H=U44, I=M.w2, deck=I.deck, tw=.5, tx=1.24, hb=.95, fy=1.08, sb=1.44, sT=1.06, tz=M.tz, WZ=[1.86,.93,-.08,-1.02,-1.94];
+    rod34(root,lkL,lkR,mat);
     // casco inclinado por los cuatro lados
     const nz=2.68, ny=.94, zG=1.62, gA=Math.atan((deck-ny)/(nz-zG)), Y=z=>ny+(nz-z)/(nz-zG)*(deck-ny), G0=(x,z,y=0)=>{ const g=grp(root,x,Y(z)+y,z); g.rotation.x=gA; return g; };
     roundPoly(profMesh(root,[[nz,ny],[nz-.03,ny-.12],[2.2,.42],[-2.4,.42],[-2.78,.98],[-2.66,1.1],[2.3,1.1]],hb*2,0,mat),.02).userData.hullSide=1;
@@ -303,5 +306,5 @@
   copias((k,w)=>k==='is2',{L:6.77,W:3.09,H:2.73,tz:.45,tw:2.08,th:.82,tl:2.6,gl:4.98,gr:.08,numZ:.2},{deck:1.59,trW:.65,ref:'is2b'});
   copias((k,w)=>w.ref==='e8',{L:5.89,W:2.98,H:2.97,tz:.2,tw:2.06,th:.82,tl:2.4,gl:3.45,gr:.055,numZ:.45},{deck:1.93,trW:.585,ref:'e8b'});
   Object.assign(R,{p4c:pz4c,tg2b:tig2,t85b,is2b,e8b});
-  window.T8={cilX,cilZ,oruga,motriz,cupula,pasam,balle,copias};
+  window.T8={cilX,cilZ,oruga,motriz,cupula,pasam,balle,rod34,copias};
 })();

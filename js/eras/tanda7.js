@@ -266,5 +266,5 @@
   copias((k,w)=>w.ref==='pan',{L:6.87,W:3.42,H:2.99,tz:-.12,tw:2.2,th:.76,tl:2.3,gl:4.28,gr:.066,numZ:.3},{deck:1.87,trW:.66,ref:'panb'});
   copias((k,w)=>w.det==='nahuel',{L:6.23,W:2.63,H:2.95,tz:.15,tw:1.84,th:.88,tl:2.05,gl:1.27,gr:.06,numZ:.1},{deck:1.99,trW:.42,ref:'nahb'});
   Object.assign(R,{t34b,m4b,tigb,panb,nahb});
-  window.T7={sinPasta,wheel,casco,torre,oval,mgCasco,eslabon,cable,herr,freno,disco,interc,V2,T2};   // ayudas para tanda8.js
+  window.T7={sinPasta,wheel,casco,torre,oval,mgCasco,eslabon,cable,herr,freno,disco,interc,vvss,V2,T2};   // ayudas para tanda8.js
 })();

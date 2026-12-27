@@ -28,7 +28,7 @@
       su100g_ru:{nation:'ru',era:3,support:1,uses:1,br:3,cls:'medio',label:'SU-100 de rescate',year:1945,desc:'Versión imaginaria (modelo JPG71 de Jan P. Grüntjes): el casco del SU-100 sin el cañón, con una grúa pesada que pivota atrás, un gran cilindro hidráulico en la tronera y una pala adelante.',
         auto:{mag:63,rof:.1},maxF:kmh2(46),maxR:4,turn:.72,trav:1.4,reload:4,pen:8,hp:100,crewReal:3,seats:['driver','gunner','commander'],
         armor:{hull:{front:75,side:45,rear:40,top:20},turret:{front:20,side:20,rear:20,top:0}},camo:VEH.t34.camo,camoMode:VEH.t34.camoMode,mgc:7.62,
-        m:Object.assign({},VEH.su100&&VEH.su100.m||tm,{gl:.7,gr:.012,w2:Object.assign({},(VEH.su100&&VEH.su100.m||tm).w2,{ref:'su100g'})})},
+        m:Object.assign({},VEH.su100&&VEH.su100.m||tm,{tz:1.75,gl:.7,gr:.012,w2:Object.assign({},(VEH.su100&&VEH.su100.m||tm).w2,{ref:'su100g',deck:1.62})})},
       m31_us:{nation:'us',era:3,support:1,uses:1,br:3,cls:'medio',label:'M31 (rescate)',year:1943,desc:'Vehículo de rescate sobre el M3 Lee: la torre y el 75 mm son de mentira, la torre lleva una pluma que gira y atrás un cabrestante de 27 t.',
         auto:{mag:250,rof:.1},maxF:kmh2(38),maxR:4,turn:.75,trav:1.2,reload:4,pen:8,hp:90,crewReal:3,seats:['driver','gunner','commander'],
         armor:{hull:{front:51,side:38,rear:38,top:13},turret:{front:51,side:51,rear:51,top:22}},camo:(typeof W2US!=='undefined'?W2US:VEH.m4a1&&VEH.m4a1.camo),camoMode:'flat',mgc:7.62,
