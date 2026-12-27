@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-27x',fecha:'27/12/2026',es:['Cinco tanques más rehechos con medidas reales: M13/40, Semovente 75/18, Chi-Ha, Ha-Go y Somua S35.','El Somua es el mismo modelo en Entreguerras y en la 2ª Guerra.'],
+   en:['Five more tanks rebuilt to real measurements: M13/40, Semovente 75/18, Chi-Ha, Ha-Go and Somua S35.','The Somua uses the same model in the Interwar era and WWII.']},
     {id:'2026-12-27w',fecha:'27/12/2026',es:['Seis blindados rehechos con medidas reales: M10, Achilles, M36, SU-100, Crusader y Valentine.','El M10, el Achilles y el M36 tienen la torre abierta con todo a la vista: recámara, proyectiles, radio y asientos.'],
    en:['Six vehicles rebuilt to real measurements: M10, Achilles, M36, SU-100, Crusader and Valentine.','The M10, Achilles and M36 have open turrets with everything on show: breech, shells, radio and seats.']},
     {id:'2026-12-27v',fecha:'27/12/2026',es:['Cinco tanques rehechos con medidas reales: Panzer III, Churchill, Cromwell, Matilda y Hellcat.','Tripulantes nuevos: casco, gorra y uniforme según el país, las manos en el arma y la escotilla abierta. En los tanques descubiertos el cargador carga los proyectiles.','Las ametralladoras ya no destruyen el cañón de un tanque.'],
