@@ -65,17 +65,17 @@
     add(w,geo('lla'+k,()=>new THREE.LatheGeometry(P([[.0,.98],[.18,.96],[.23,.62],[.42,.5],[.62,.42],[.74,.9],[.82,.98],[.82,-.98],[.74,-.9],[.62,-.42],[.23,-.62],[.18,-.96],[0,-.98]]).reverse(),20)),mat);
     for(let i=0;i<8;i++){ const a=i/8*Math.PI*2; for(const q of [-1,1]){ const b=cyl(w,.017,.02,.03,Math.cos(a)*r*.36,q*h*.6,Math.sin(a)*r*.36,5,mat); b.castShadow=false; } }
     for(const q of [-1,1]) cyl(w,r*.1,r*.12,.03,0,q*h*1.02,0,8,mat); return w; }
-  function gear(root,lkL,lkR,mat,o){ const {tx,tw,hb,wy,wR,WZ,SZ,SY,SR,IZ,IY,IR,RZ,RY,RR}=o, prof=[[SZ,SY+SR+.05]]; RZ.forEach(z=>prof.push([z,RY+RR+.045]));
-    prof.push([IZ,IY+IR+.04],[IZ-IR-.04,IY],[IZ+.12,IY-IR-.02],[WZ[5],0],[WZ[0],0],[SZ-.12,SY-SR-.03],[SZ+SR+.04,SY]);
+  function gear(root,lkL,lkR,mat,o){ const {tx,tw,hb,wy,wR,WZ,SZ,SY,SR,IZ,IY,IR,RZ,RY,RR}=o, N=WZ.length-1, fr=SZ>IZ, F=fr?[SZ,SY,SR]:[IZ,IY,IR], B=fr?[IZ,IY,IR]:[SZ,SY,SR], prof=[[F[0],F[1]+F[2]+.05]]; RZ.forEach(z=>prof.push([z,RY+RR+.045]));
+    prof.push([B[0],B[1]+B[2]+.04],[B[0]-B[2]-.04,B[1]],[B[0]+.12,B[1]-B[2]-.02],[WZ[N],0],[WZ[0],0],[F[0]-.12,F[1]-F[2]-.03],[F[0]+F[2]+.04,F[1]]);
     for(const s of [-1,1]){ const x=s*tx; trackLoop(root,prof,tw,x,s>0?lkR:lkL,sideTrkMat,.07);
-      for(let k=0;k<28;k++){ const z=WZ[5]-.25+k*(WZ[0]-WZ[5]+.5)/27; const d=box(root,.05,.08,.07,x,.1,z,darkMat); d.castShadow=false; }
+      for(let k=0;k<28;k++){ const z=WZ[N]-.25+k*(WZ[0]-WZ[N]+.5)/27; const d=box(root,.05,.08,.07,x,.1,z,darkMat); d.castShadow=false; }
       WZ.forEach((z,i)=>{ roadWheel(root,x,wy,z,wR,tw,mat); const a=rbox(root,.1,.12,.56,s*(hb+.07),wy+.13,z+.22,mat,.03); a.rotation.x=-.42; cyl(root,.09,.1,.12,s*(hb+.05),wy+.24,z+.43,12,mat).rotation.z=Math.PI/2;   // brazo y cubo de la barra de torsión
-        if(i<2||i>3){ rx(cyl(root,.045,.045,.34,s*(hb+.11),wy+.42,z+.12,8,_steel),.6); rx(cyl(root,.055,.055,.18,s*(hb+.11),wy+.5,z+.17,8,mat),.6); } });                                                                        // amortiguador
+        if(i<2||i>N-2){ rx(cyl(root,.045,.045,.34,s*(hb+.11),wy+.42,z+.12,8,_steel),.6); rx(cyl(root,.055,.055,.18,s*(hb+.11),wy+.5,z+.17,8,mat),.6); } });                                                                        // amortiguador
       for(const z of RZ){ const w=wheel(root,x,RY,z,RR); w.children[0].visible=false; for(const q of [-1,1]){ cyl(w,RR,RR,tw*.24,0,q*tw*.27,0,14,_rub); cyl(w,RR*.72,RR*.72,.02,0,q*tw*.4,0,12,mat); } cyl(w,RR*.35,RR*.35,tw*.86,0,0,0,8,mat); rbox(root,.14,.12,.1,s*(hb+.08),RY,z,mat,.02); }
       { const sp=wheel(root,x,SY,SZ,SR); sp.children[0].visible=false; for(const q of [-1,1]){ const y=q*tw*.3; cyl(sp,SR*.9,SR*.9,.035,0,y,0,24,mat); cyl(sp,SR*.62,SR*.7,.05,0,y+q*.03,0,20,mat);
           for(let i=0;i<12;i++){ const a=i/12*Math.PI*2, tt=new THREE.Mesh(_tgTooth,_steel); tt.position.set(Math.cos(a)*SR,y,Math.sin(a)*SR); tt.rotation.y=-a; tt.scale.set(.8,.14,.8); sp.add(tt); if(i%2) cyl(sp,.018,.018,.03,Math.cos(a)*SR*.52,y+q*.06,Math.sin(a)*SR*.52,5,mat); } }
         cyl(sp,SR*.3,SR*.3,tw*.78,0,0,0,12,mat); cyl(root,.19,.24,.22,s*(hb+.09),SY,SZ,16,mat).rotation.z=Math.PI/2; }                                                                                                       // motriz y mando final
-      { const w=roadWheel(root,x,IY,IZ,IR,tw,mat); const a=rbox(root,.09,.11,.44,s*(hb+.06),IY+.04,IZ+.22,mat,.03); a.rotation.x=.3; } } }
+      { const w=roadWheel(root,x,IY,IZ,IR,tw,mat); const a=rbox(root,.09,.11,.44,s*(hb+.06),IY+.04,IZ+(fr?.22:-.22),mat,.03); a.rotation.x=fr?.3:-.3; } } }
 
   // ---- herramientas (z a lo largo, acostadas sobre la chapa) ----
   const clamp=(p,x,y,z,mat)=>{ box(p,.05,.07,.045,x,y,z,mat); };
@@ -206,5 +206,6 @@
   function joinGun(t){ if(window.FUSION===false||!window.mergePartsTW) return; const gl=t.T.m.gl;
     for(const R of [t.gunPivot,t.barrel]){ const S=new Map(), half=R===t.barrel; for(const o of [...R.children]){ if(!o.isMesh||o===t.barrelMesh||!o.visible||o.children.length||o.userData.tank) continue; o.updateMatrix(); const f=half&&o.position.z>gl*.5, k=o.material.uuid+f; let G=S.get(k); if(!G) S.set(k,G={f,mat:o.material,L:[]}); G.L.push(o); }
       for(const G of S.values()){ if(G.L.length<2) continue; const z=G.f?gl*.75:0, off=new THREE.Matrix4().makeTranslation(0,0,-z); const m=add(R,mergePartsTW(G.L.map(o=>({g:o.geometry,m:off.clone().multiply(o.matrix)}))),G.mat,0,0,z); for(const o of G.L) R.remove(o); m.userData.merged=1; } } }
+  window.DET3={gear,roadWheel,rbox,add,geo,pipe,bolts,weld,epis,shovel,pick,bar,clamp,joinGun,roundPoly,M:{_steel,_rub,_cv,_wd,_red,lens}};   // ayudas para los próximos tanques
   GF44.REFS.tam=GF44.REFS.tam2c=tam; for(const k of ['tam','tam2c']) GF44.setM(k,{},{trW:.46});
 })();
