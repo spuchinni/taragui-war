@@ -611,12 +611,12 @@ function updateNuke(dt){
   if(PL){ PL.g.position.addScaledVector(PL.dir,PL.v*dt); if(PL.snd) PL.snd.set(PL.g.position);
     if(!PL.dropped){ const rel=nuke.p.clone().sub(PL.g.position); rel.y=0;
       if(rel.dot(PL.dir)<=PL.rel){ PL.dropped=true; const bm=makeFatMan(); bm.position.copy(PL.g.position).setY(PL.g.position.y-2.5); scene.add(bm);
-        nuke.bomb={m:bm,v:PL.dir.clone().multiplyScalar(PL.v)}; banner('¡Bomba lanzada!','El B-29 abrió la bodega',2);
+        nuke.bomb={m:bm,v:PL.dir.clone().multiplyScalar(PL.v)}; banner('¡Bomba lanzada!',`El ${PL.g.userData.nukeName||'B-29'} abrió la bodega`,2);
         { const gh=heightAt(nuke.p.x,nuke.p.z), tf=Math.sqrt(Math.max(1,2*(bm.position.y-gh-30)/G)); incoming(nuke.p.clone().setY(gh+30),tf,.8,'nuke'); } } }
     if(PL.g.position.distanceTo(nuke.p)>1700){ if(PL.snd) PL.snd.stop(); scene.remove(PL.g); nuke.plane=null; } }
   if(nuke.bomb){ const B=nuke.bomb; B.v.y-=G*dt; B.m.position.addScaledVector(B.v,dt); B.m.lookAt(B.m.position.clone().add(B.v));
     if(B.m.position.y<=heightAt(B.m.position.x,B.m.position.z)+30){ scene.remove(B.m); nuke.bomb=null; nuke.p.x=B.m.position.x; nuke.p.z=B.m.position.z; nuke.p.y=heightAt(nuke.p.x,nuke.p.z); nuke.hit=true; } }
-  if(nuke.phase===0){ const left=Math.ceil(nuke.t-now); if(left!==nuke.left&&!PL?.dropped){nuke.left=left; if(left>0) banner('¡Ataque nuclear!',`B-29 en camino: ${left} s`,1.2);}
+  if(nuke.phase===0){ const left=Math.ceil(nuke.t-now); if(left!==nuke.left&&!PL?.dropped){nuke.left=left; if(left>0) banner('¡Ataque nuclear!',`${(PL&&PL.g.userData.nukeName)||'B-29'} en camino: ${left} s`,1.2);}
     if(!nuke.hit&&now<nuke.t+8) return;
     nuke.phase=1; nuke.end=now+1.6; const p=nuke.p, by=nuke.by;
     $('nflash').style.transition='none'; $('nflash').style.opacity=1; setTimeout(()=>{$('nflash').style.transition='opacity 3s';$('nflash').style.opacity=0;},120);

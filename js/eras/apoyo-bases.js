@@ -57,6 +57,7 @@
         guns.push({g,pit,alive:true,lastT:-9,rec:0,yaw:B.a,el:.62,tYaw:B.a,tEl:.62,x:p.x,z:p.z,y}); }
       break; } }
     if(!guns.length){ scene.remove(grp); return null; }
+    try{ if(window.fundir) for(const G of guns){ const u=G.g.userData; fundir(G.pit); fundir(G.g,[u.pv]); if(u.pv) fundir(u.pv,[u.br].filter(Boolean)); if(u.br&&u.br.isGroup) fundir(u.br); } }catch(e){ console.warn('fundir batería',e); }   // fluidez.js
     cullAdd(grp,B.x,gAt(B.x,B.z)+2,B.z,60,1300);
     return {team,grp,guns,B,nat,cx:guns.reduce((a,g)=>a+g.x,0)/guns.length,cz:guns.reduce((a,g)=>a+g.z,0)/guns.length}; }
   function ensure(){ if(builtFor===W||!W.sp||!W.sp[0]||!W.sp[1]||typeof basesList!=='function'||!basesList().length) return; builtFor=W;
@@ -229,7 +230,7 @@
         const ld=box(.6,4,.12,HM.frame,HW-1.2,2,Z0+10); ld.rotation.x=.2; }
       // 3 hojas corredizas por lado (cada una corre distinto y quedan apiladas afuera, sobre los brazos)
       const doors=[];
-      for(const sd of [-1,1]) for(let i=0;i<3;i++){ const dg=new THREE.Group(), w=HW/3, x0=sd*(w*i+w/2); dg.position.set(0,0,Z1+.55+i*.28); h.add(dg);
+      for(const sd of [-1,1]) for(let i=0;i<3;i++){ const dg=new THREE.Group(); dg.userData.noMerge=1; const w=HW/3, x0=sd*(w*i+w/2); dg.position.set(0,0,Z1+.55+i*.28); h.add(dg);
         const lf=new THREE.Mesh(new THREE.BoxGeometry(w+.1,DH-.25,.12),HM.door); lf.position.set(x0,(DH-.25)/2+.1,0); lf.castShadow=true; dg.add(lf);
         for(const y of [.3,DH/2,DH-.55]){ const b=new THREE.Mesh(new THREE.BoxGeometry(w+.12,.18,.16),HM.frame); b.position.set(x0,y,0); dg.add(b); }
         for(const xx of [-w/2,w/2]){ const b=new THREE.Mesh(new THREE.BoxGeometry(.16,DH-.25,.16),HM.frame); b.position.set(x0+xx,(DH-.25)/2+.1,0); dg.add(b); }
@@ -256,6 +257,7 @@
       for(let i=0;i<N2;i++){ const far=i<N2*.55, x=-490+Math.random()*980, z=far?-148+Math.random()*14:184+Math.random()*14, r=3+Math.random()*2.5, h=3+Math.random()*2;
         V.set(x,h-.5,z); S.set(r,r*.9,r); M.compose(V,Q,S); ib.setMatrixAt(i,M); V.set(x,0,z); S.set(1,h,1); M.compose(V,Q,S); tr.setMatrixAt(i,M); }
       grp.add(ib); grp.add(tr); }
+    try{ if(window.fundir){ for(const p of parked) fundir(p); for(const h of hang) for(const d of h.doors) fundir(d.g); fundir(grp,parked); } }catch(e){ console.warn('fundir aeródromo',e); }   // fluidez.js
     cullAdd(grp,cx,y0+5,cz,560,2600);
     const lw=(x,z,y=0)=>new THREE.Vector3(x,y,z).applyMatrix4(grp.matrixWorld); grp.updateMatrixWorld(true);
     return {team,grp,y0,ra,cx,cz,lw,apz,hang}; }

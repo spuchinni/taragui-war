@@ -13,7 +13,7 @@ function lodScan(t){ const det=[], big=[]; t.root.updateMatrixWorld(true);
 function lodSet(t,lv){ const L=t._lod; if(L.lv===lv) return; L.lv=lv;                                                             // 0 cerca · 1 medio · 2 lejos · 3 muy lejos
   for(const o of L.det){ if(lv>=2) o.layers.set(1); else o.layers.set(0); o.castShadow=o._cs0&&lv===0; }
   for(const o of L.big){ o.layers.set(0); o.castShadow=o._cs0&&lv<3; } }
-function lodUpdate(dt){ const cp=camera.position, z=Math.min(1,camera.fov/60);
+function lodUpdate(dt){ const cp=camera.position, z=Math.min(1,camera.fov/60)/(window.LODK||1);   // LODK: fluidez.js
   for(const t of tanks){ if(!t.root) continue; if(!t._lod) lodScan(t); const L=t._lod; L.t-=dt; if(L.t<=0){ L.lv=-1; lodScan(t); }                    // de vez en cuando: piezas nuevas o caídas
     const d=t===player?0:t.pos.distanceTo(cp)*z; lodSet(t,d<LOD_DSH?0:d<LOD_DET?1:d<LOD_BSH?2:3); } }
 { let last=performance.now(); const _cu=cullUpdate; cullUpdate=function(){ const r=_cu.apply(this,arguments); const n=performance.now(), dt=Math.min(.5,(n-last)/1000); last=n;

@@ -109,7 +109,7 @@ float twSunShadow(){ vec3 q=vDirectionalShadowCoord[1].xyz, r=vDirectionalShadow
 const _shO=new THREE.Vector3(), _shX=new THREE.Vector3(), _shY=new THREE.Vector3(), _shC=new THREE.Vector3(), _shF=new THREE.Vector3(); let _shN=0;
 function nearShadowTick(){ const q=Q().sh, on=q>=2048&&ORUGAS_LUZ.near; if(sunN.castShadow!==on) sunN.castShadow=on;
   if(q&&sunN.shadow.mapSize.x!==q){ if(sunN.shadow.map){ sunN.shadow.map.dispose(); sunN.shadow.map=null; } sunN.shadow.mapSize.set(q,q); }
-  if(!on){ sun.shadow.autoUpdate=true; return; }
+  if(!on){ sun.shadow.autoUpdate=false; if(!sun.shadow.map||_shN++%ORUGAS_LUZ.cada===0) sun.shadow.needsUpdate=true; return; }   // también en media: cuadro por medio
   sun.shadow.autoUpdate=false; if(!sun.shadow.map||_shN++%ORUGAS_LUZ.cada===0) sun.shadow.needsUpdate=true;             // la grande, cuadro por medio
   camera.getWorldDirection(_shF); _shF.y=0; if(_shF.lengthSq()>1e-4) _shF.normalize();
   if(state==='play'&&player&&!player.dead) _shC.copy(player.pos).addScaledVector(_shF,7);                    // un poco hacia donde se mira

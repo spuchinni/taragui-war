@@ -28,7 +28,7 @@
     L.forEach((A,i)=>{ const S=mun3D(A,cal), hc=cal*(cal<.05?5.5:6), H=S.L*.92+hc, k2=Math.max(.85,Math.min(1.3,H*1.4))/H, q=new THREE.Group(), r=cal*.56;
       const cs=new THREE.Mesh(new THREE.LatheGeometry([[.0001,0],[r*1.12,0],[r*1.12,cal*.12],[r*1.02,cal*.16],[r,hc*.8],[r*.93,hc*.92],[r*.93,hc],[.0001,hc]].map(p=>new THREE.Vector2(p[0],p[1])),28),brass); cs.castShadow=true; q.add(cs); S.g.position.y=hc-S.L*.08; q.add(S.g);
       q.scale.set(k2*1.35,k2,k2*1.35); q.position.set(-W+.8+i*1.6,.225,0); g.add(q); qs.push(q);
-      const hb=new THREE.Mesh(new THREE.BoxGeometry(1.4,2.4,.5),new THREE.MeshBasicMaterial({visible:false})); hb.position.set(q.position.x,1.2,0); hb.userData.am=i; g.add(hb); hit.push(hb); });
+      const hb=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.7,.5),new THREE.MeshBasicMaterial({visible:false})); hb.position.set(q.position.x,.95,0); hb.userData.am=i; g.add(hb); hit.push(hb); });
     const K=.68, R=Math.max(8,M.L*1.45+4.5), lf=.35, nr=R*.39, sy=Math.sin(.9), cy=Math.cos(.9), c0=W/2*K;                      // delante del tanque, de frente a la cámara de entrada (giro .9): el lugar libre entre los cuadros
     g.scale.setScalar(K); g.rotation.y=.9; g.position.set(sy*nr-cy*lf+cy*c0,0,cy*nr+sy*lf-sy*c0);
     hg.sc.add(g); ST={g,k,hit,qs,hov:null}; }
