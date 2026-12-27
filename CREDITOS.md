@@ -45,9 +45,11 @@ comercialmente gratis y que el usuario tiene todos los derechos de uso. Guardar 
 
 Voz de radio en castellano (`voz/radio/`: coordenadas, números, "¡Fuego!", Alfa/Bravo/Charlie, capturamos, perdimos, bombarderos en camino): grabada por Sebastián Puchinni, autor del juego. ✅ Propia.
 
-Órdenes gritadas (`voz/orden/<idioma>_<0–6>.mp3`, 27/12/2026): voz sintética, procesada con `herramientas/sonidos/voces.py` (modelos de github.com/k2-fsa/sherpa-onnx).
-es, us, uk, pt, it y zh: **Kokoro 82M** (hexgrad), Apache 2.0. ✅ es2, de, ru, fr y ja: **Supertonic 3** (Supertone Inc.), pesos OpenRAIL-M: permite uso comercial y pide avisar que la voz es
-generada por computadora (está en Ajustes → Créditos). ✅ No usar las voces Piper: casi todas derivan de la voz "lessac", con licencia solo para investigación.
+Órdenes gritadas (`voz/orden/<idioma>_<0–6>.mp3`, 27/12/2026), armadas con `herramientas/sonidos/voces.py`:
+- **Actores reales.** us (las 7): Kenney "Voiceover Pack" (actor Jeffrey M. Smith), CC0 ✅. de_0 y de_6: boomerangquest, "German Orders" (Freesound #237294 y #237290), CC0 ✅.
+  ru_3 y ru_6: qubodup, "Russian Cheeky Soldier Voice" (Freesound #212429), **CC BY 4.0** (hay que nombrarlo: está en Ajustes → Créditos) ✅. Alemán y ruso se tomaron, ya recortados, de github.com/GusHRSGH/frente-leste.
+- **El resto, voz generada por computadora y convertida en grito.** es, uk, pt, it y zh: Kokoro 82M (hexgrad), Apache 2.0 ✅. es2, de, ru, fr y ja: Supertonic 3 (Supertone Inc.), pesos OpenRAIL-M: permite uso
+  comercial y pide avisar que es voz generada (está en Créditos) ✅. No usar las voces Piper: casi todas derivan de "lessac", con licencia solo para investigación.
 
 ## Imágenes
 - `img/portada-nueva.jpg` y el logo: ilustración del autor hecha con herramientas de IA (Gemini / ChatGPT). Se pueden usar; la protección legal de imágenes hechas con IA todavía no está clara.
