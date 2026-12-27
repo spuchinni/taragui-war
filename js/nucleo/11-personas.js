@@ -173,7 +173,7 @@ function infDeathFx(P,how){
   P.how=how;
   if(how==='crush'){ P.g.scale.y=.18; P.g.position.y=heightAt(P.pos.x,P.pos.z)+.05; }
   else if(how==='blast'&&P.parts&&P.parts.hip){ P.gibs=[]; P.g.updateMatrixWorld(true);
-    for(const key of ['head','armL','armR','foreL','foreR','legL','legR','torso']){ const m=P.parts[key]; if(!m) continue; const wp=new THREE.Vector3(), wq=new THREE.Quaternion(); m.getWorldPosition(wp); m.getWorldQuaternion(wq);
+    for(const key of ['head','armL','armR','foreL','foreR','legL','legR','shinL','shinR','footL','footR','torso']){ const m=P.parts[key]; if(!m) continue; const wp=new THREE.Vector3(), wq=new THREE.Quaternion(); m.getWorldPosition(wp); m.getWorldQuaternion(wq);
       const c=new THREE.Mesh(m.geometry,m.material); c.position.copy(wp); c.quaternion.copy(wq); scene.add(c);
       P.gibs.push({m:c,v:new THREE.Vector3(rand(-4,4),rand(3,8),rand(-4,4)),av:new THREE.Vector3(rand(-9,9),rand(-9,9),rand(-9,9)),rest:false}); }
     // pedazos chicos (carne, tela y equipo) que vuelan más lejos
@@ -429,7 +429,7 @@ const glassMat=new THREE.MeshStandardMaterial({color:0x1d2a33,roughness:.15,meta
 const VG={tire:(()=>{const g=new THREE.CylinderGeometry(1,1,1,14); g.rotateZ(Math.PI/2); return g;})(), torus:(()=>{const g=new THREE.TorusGeometry(1,.09,6,16); g.rotateY(Math.PI/2); return g;})(), rod:new THREE.CylinderGeometry(.02,.02,1,5)};
 function vWheel(G,x,y,z,r,w){ const t=new THREE.Mesh(VG.tire,tireMat); t.scale.set(w,r,r); t.position.set(x,y,z); G.add(t); const h=new THREE.Mesh(VG.tire,rimMat); h.scale.set(w+.02,r*.55,r*.55); h.position.set(x,y,z); G.add(h); return t; }
 function rod(G,a,b,mat,r=1){ const A=new THREE.Vector3(...a), B=new THREE.Vector3(...b), m=new THREE.Mesh(VG.rod,mat); m.position.copy(A).add(B).multiplyScalar(.5); m.scale.set(r,A.distanceTo(B),r); m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize()); G.add(m); return m; }
-function rider(G,y,z,seat){ const pm=personMesh({kind:'civ'}); const p=pm.parts; pm.g.position.set(0,y,z); p.hip.position.y=seat; p.legL.rotation.x=p.legR.rotation.x=-1.0; p.armL.rotation.x=p.armR.rotation.x=-1.0; p.hip.rotation.x=.25; G.add(pm.g); return pm; }
+function rider(G,y,z,seat){ const pm=personMesh({kind:'civ'}); const p=pm.parts; pm.g.position.set(0,y,z); p.hip.position.y=seat; p.legL.rotation.x=p.legR.rotation.x=-1.0; p.armL.rotation.x=p.armR.rotation.x=-1.0; p.hip.rotation.x=.25; if(window.PIERNAS) PIERNAS(p,'sit'); G.add(pm.g); return pm; }
 function carMesh(ci){
   const ti=VTYPES[(ci>>4)]?(ci>>4):0, V=VTYPES[ti], g=new THREE.Group(); let col=CAR_COL[(ci&15)%CAR_COL.length];
   if(V.taxi) col=0x1e1e1e; if(V.amb) col=0xf2f2ee; if(V.mil) col=[0x4a5236,0x5a5a3a,0x3e4a32][ci%3];
@@ -450,7 +450,7 @@ function carMesh(ci){
     if(V.mil&&V.k==='jeep'){ box(g,.05,.5,V.W,0,1.4,.6,m).rotation.y=Math.PI/2; vWheel(g,0,.95,-2.05,.36,.24); }
     for(const z of V.wz) for(const sx of [-1,1]) vWheel(g,sx*(V.W/2-.12),V.wr,z,V.wr,.24*(V.wr>.45?1.2:1));
     const door=box(g,.06,.55,1.0,V.W/2+.02,V.p[1][1]+.1,.2,m); door.visible=false; ud.door=door;
-    if(V.mil){ const dr=personMesh({kind:'crew',team:-1,nat:'ar'}); dr.g.position.set(-.38,.42,V.g[0][0]-.9); dr.parts.hip.position.y=.5; dr.parts.legL.rotation.x=dr.parts.legR.rotation.x=-1.4; dr.parts.armL.rotation.x=dr.parts.armR.rotation.x=-1.1; g.add(dr.g); ud.riders.push(dr); }
+    if(V.mil){ const dr=personMesh({kind:'crew',team:-1,nat:'ar'}); dr.g.position.set(-.38,.42,V.g[0][0]-.9); dr.parts.hip.position.y=.5; dr.parts.legL.rotation.x=dr.parts.legR.rotation.x=-1.4; if(window.PIERNAS) PIERNAS(dr.parts,'sit'); dr.parts.armL.rotation.x=dr.parts.armR.rotation.x=-1.1; g.add(dr.g); ud.riders.push(dr); }
   } else if(V.cart){ // carro con caballo: caja de madera, dos ruedas grandes, varas y caballo
     const wood=new THREE.MeshLambertMaterial({color:0x7a5a3a}); ud.mats=[wood]; ud.m=wood; ud.len=5;
     box(g,1.5,.5,2.2,0,.95,-1.1,wood); box(g,1.5,.08,2.2,0,.72,-1.1,wood); for(const sx of [-1,1]){ const w=new THREE.Mesh(VG.torus,wood); w.scale.setScalar(.62); w.position.set(sx*.85,.62,-1.1); g.add(w); rod(g,[sx*.85,.62,-1.1],[sx*.2,.62,-1.1],wood,3); }

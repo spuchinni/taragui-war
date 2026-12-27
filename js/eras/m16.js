@@ -10,7 +10,7 @@
   const _b=buildHT;
   buildHT=function(t,M,mat,root,lkL,lkR){ if(!(M.ht&&M.ht.m16)) return _b.apply(this,arguments); return m16(t,M,mat,root,lkL,lkR); };
   const prism=(parent,pts,w,x,mat)=>{ const g=profGeo(pts,w); const m=new THREE.Mesh(g,mat); m.position.x=x; m.castShadow=m.receiveShadow=true; parent.add(m); return m; };
-  function sit(P,legs){ const p=P.parts; p.hip.position.y-=.42; p.legL.rotation.x=p.legR.rotation.x=-(legs||1.45); }
+  function sit(P,legs){ const p=P.parts; p.hip.position.y-=.42; p.legL.rotation.x=p.legR.rotation.x=-(legs||1.45); if(window.PIERNAS) PIERNAS(p,'sit'); }
   function m16(t,M,mat,root,lkL,lkR){
     const W=2.16, hw=W/2, zf=3.0, zr=-3.08, fy=.98;                       // fy = piso de la caja
     const add=g=>{ const m=new THREE.Mesh(g,mat); m.castShadow=m.receiveShadow=true; root.add(m); return m; };

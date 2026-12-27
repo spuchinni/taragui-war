@@ -6,6 +6,13 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-27q',fecha:'27/12/2026',
+      es:['Soldados y civiles rehechos: caras con ojos, nariz y boca, manos con dedos, ropa con pliegues, camuflaje, botas, mochilas y cascos con la forma de cada país.',
+        'Ahora doblan las rodillas: caminan, corren, se arrodillan y se tiran al suelo apoyando los pies.',
+        'Armas de infantería nuevas: FAL, AK, M16 y G3, ametralladoras MAG, MG 34, Bren, BAR y Lewis, y lanzacohetes RPG-7, Carl Gustaf y bazooka.'],
+      en:['Soldiers and civilians rebuilt: faces with eyes, nose and mouth, hands with fingers, folded clothing, camouflage, boots, packs and helmets shaped for each country.',
+        'They now bend their knees: they walk, run, kneel and go prone with their feet planted.',
+        'New infantry weapons: FAL, AK, M16 and G3, MAG, MG 34, Bren, BAR and Lewis machine guns, and RPG-7, Carl Gustaf and bazooka launchers.']},
     {id:'2026-12-27p',fecha:'27/12/2026',
       es:['Cinco clásicos de la Segunda Guerra rehechos de cero: T-34, Sherman M4A1, Tiger I, Panther y nuestro Nahuel, con ruedas, orugas, escotillas y herramientas detalladas.',
         'El Nahuel está hecho mirando las fotos de época: glacis de una sola pieza, faros grandes, ametralladoras Madsen al frente y la torre redondeada.',

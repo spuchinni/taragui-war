@@ -46,21 +46,21 @@
     const set=(o,x,z)=>{ if(o){ o.rotation.x=x; if(z!=null) o.rotation.z=z; } };
     const m=P.mode, s=Math.sin(P.ph);
     if(p.hip){ p.hip.rotation.x=0; p.hip.position.y=.88; p.hip.rotation.z=0; } set(p.torso,0); if(p.head) p.head.rotation.y=0;
-    if(spd>.1){ set(p.legL,s*.5); set(p.legR,-s*.5); if(p.hip) p.hip.position.y=.88+Math.abs(Math.cos(P.ph))*.025;
+    if(spd>.1){ set(p.legL,s*.5); set(p.legR,-s*.5); if(p.hip) p.hip.position.y=.88+Math.abs(Math.cos(P.ph))*.025; if(window.PIERNAS) PIERNAS(p,'anda',spd,P.ph,spd*4.2);
       if(P.carry==='crate'){ set(p.armL,-1.25); set(p.armR,-1.25); }
       else if(P.carry==='tool'){ set(p.armL,-s*.4); set(p.armR,.05,-.12); }
       else if(P.carry==='clip'){ set(p.armL,-.9); set(p.armR,s*.35); }
       else { set(p.armL,-s*.38); set(p.armR,s*.38); }
       if(m==='guide'){ set(p.armL,-2.7+Math.sin(P.ph*.6)*.3); set(p.armR,-2.4-Math.sin(P.ph*.6)*.4); }
       return; }
-    set(p.legL,0); set(p.legR,0);
+    set(p.legL,0); set(p.legR,0); if(window.PIERNAS&&m!=='lie'&&m!=='sit'&&m!=='weld') PIERNAS(p,'pie');
     if(m==='work'){ set(p.torso,.55); set(p.armL,-1.1); set(p.armR,-1.0+Math.sin(P.ph*5)*.25); if(p.head) p.head.rotation.y=Math.sin(P.ph*.3)*.2; }
-    else if(m==='weld'){ if(p.hip){ p.hip.position.y=.55; } set(p.legL,-1.3); set(p.legR,-.6); set(p.torso,.3); set(p.armL,-1.2); set(p.armR,-1.1+Math.sin(P.ph*1.5)*.04); }
+    else if(m==='weld'){ if(p.hip){ p.hip.position.y=.55; } set(p.legL,-1.3); set(p.legR,-.6); if(window.PIERNAS) PIERNAS(p,'rod'); set(p.torso,.3); set(p.armL,-1.2); set(p.armR,-1.1+Math.sin(P.ph*1.5)*.04); }
     else if(m==='wrench'){ set(p.torso,.2); set(p.armL,-1.2); set(p.armR,-1.3+Math.sin(P.ph*6)*.35); }
     else if(m==='rope'){ set(p.armL,-1.6); set(p.armR,-1.3); if(p.head) p.head.rotation.x=-.4; }
     else if(m==='look'){ set(p.armL,-.2); set(p.armR,-.2); if(p.head) p.head.rotation.y=Math.sin(P.ph*.4)*.5; }
     else if(m==='lie'){ if(p.hip){ p.hip.position.y=.16; p.hip.rotation.x=-Math.PI/2; } set(p.legL,.05); set(p.legR,-.25); set(p.armL,-2.9); set(p.armR,-2.7+Math.sin(P.ph*5)*.2); }
-    else if(m==='sit'){ if(p.hip) p.hip.position.y=.5; set(p.legL,-1.45); set(p.legR,-1.35); if(P.carry==='mate'){ const a=(Math.sin(P.ph*.5)+1)/2; set(p.armR,-1.0-a*1.2); set(p.armL,-.6); } else { set(p.armL,-.6+Math.sin(P.ph*.7)*.25); set(p.armR,-.5); } if(p.head) p.head.rotation.y=P.look||0; }
+    else if(m==='sit'){ if(p.hip) p.hip.position.y=.5; set(p.legL,-1.45); set(p.legR,-1.35); if(window.PIERNAS) PIERNAS(p,'sit'); if(P.carry==='mate'){ const a=(Math.sin(P.ph*.5)+1)/2; set(p.armR,-1.0-a*1.2); set(p.armL,-.6); } else { set(p.armL,-.6+Math.sin(P.ph*.7)*.25); set(p.armR,-.5); } if(p.head) p.head.rotation.y=P.look||0; }
     else if(m==='sweep'){ set(p.torso,.25); set(p.armR,-.7+Math.sin(P.ph*2)*.35); set(p.armL,-.9+Math.sin(P.ph*2)*.35); }
     else if(m==='clip'){ set(p.armL,-.9); set(p.armR,-.7+Math.sin(P.ph*3)*.1); if(p.head){ p.head.rotation.x=.35; } }
     else { set(p.armL,0); set(p.armR,0); } }

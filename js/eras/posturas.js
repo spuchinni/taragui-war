@@ -22,7 +22,7 @@
     _m.makeBasis(_x,_y,_z); w.quaternion.setFromRotationMatrix(_m); w.position.copy(B).addScaledVector(_z,-zMin*w.scale.z); }
   const info=w=>{ if(w.userData.pi&&w.userData.pi.g===w.geometry) return w.userData.pi; const g=w.geometry; if(!g) return null; if(!g.boundingBox) g.computeBoundingBox();
     const b=g.boundingBox; return w.userData.pi={g,z0:b.min.z,len:(b.max.z-b.min.z)}; };
-  const OK={rifle:1,eng:1,sniper:1,at:1};
+  const OK={rifle:1,eng:1,sniper:1,at:1,hmg:1};
   const poleR=new THREE.Vector3(), poleL=new THREE.Vector3(), Hr=new THREE.Vector3(), Hl=new THREE.Vector3(), B=new THREE.Vector3(), D=new THREE.Vector3(), U=new THREE.Vector3(),
     Fw=new THREE.Vector3(), Up=new THREE.Vector3(), X=new THREE.Vector3(1,0,0), B2=new THREE.Vector3(), D2=new THREE.Vector3(), Hr2=new THREE.Vector3(), Hl2=new THREE.Vector3();
   function hold(P,dt){ const p=P.parts, w=p&&p.wep; if(!w||!p.armL.userData.fore||!p.armR.userData.fore||w.parent!==p.hip) return;

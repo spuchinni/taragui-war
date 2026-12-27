@@ -289,7 +289,7 @@ function buildHT(t,M,mat,root,lkL,lkR){
     for(const sx of [-1,1]) rbox(root,.16,.28,1.0,sx*(hw+.06),1.0,zr+1.2,mat,.03);                            // cajones de estiba sobre las orugas
     { const a=cyl(root,.012,.012,1.8,-hw+.3,2.5,zr+.6,4,darkMat); }
   }
-  if(!H.aa) for(let i=0;i<6;i++){ const s=i%2?1:-1, z=zf-2.2-Math.floor(i/2)*.9; const P=personMesh({kind:'rifle',team:t.team,nat:(t.crew&&t.crew.nation)||t.T.nation}); P.g.position.set(s*.42,.62,z); P.parts.hip.position.y=.5; P.parts.legL.rotation.x=P.parts.legR.rotation.x=-1.4; P.g.rotation.y=s>0?-Math.PI/2:Math.PI/2; root.add(P.g); (t.deco||(t.deco=[])).push(P.g); (t.seated||(t.seated=[])).push(P.g); } // soldados sentados
+  if(!H.aa) for(let i=0;i<6;i++){ const s=i%2?1:-1, z=zf-2.2-Math.floor(i/2)*.9; const P=personMesh({kind:'rifle',team:t.team,nat:(t.crew&&t.crew.nation)||t.T.nation}); P.g.position.set(s*.42,.62,z); P.parts.hip.position.y=.5; P.parts.legL.rotation.x=P.parts.legR.rotation.x=-1.4; if(window.PIERNAS) PIERNAS(P.parts,'sit'); P.g.rotation.y=s>0?-Math.PI/2:Math.PI/2; root.add(P.g); (t.deco||(t.deco=[])).push(P.g); (t.seated||(t.seated=[])).push(P.g); } // soldados sentados
   if(H.ins) for(const sx of [-1,1]) w2Insignia(root,H.ins,sx*(M.W/2+(de?.0:0)),de?1.12:1.38,zr+L*.35,sx>0?0:Math.PI,.8);   // afuera de la chapa (antes quedaba tapada)
   // ametralladora adelante de la caja, con su escudo
   const tur=new THREE.Group(); tur.position.set(0,H.aa?1.1:1.55,H.aa?zr+1.6:zf-1.75); root.add(tur);

@@ -25,8 +25,8 @@
     try{ if(!on()||!o||o.kind==='civ'||o.kind==='dog') return P; const era=(typeof W!=='undefined'&&W&&W.era)||5; if(era!==3) return P;
       const nat=o.nat||(o.team===0?allyNation:foeNation); if(nat!=='de') return P;
       const m=mats(), T=P.parts&&P.parts.torso, H=P.parts&&P.parts.head; if(!T) return P;
-      const ch=new THREE.Mesh(chestG,o.kind==='crew'?m.crew:m.field); ch.position.set(-.11,.2,.118); ch.rotation.y=-.4; T.add(ch);                     // pecho derecho
-      if(H&&o.kind!=='crew'){ const hl=new THREE.Mesh(helmG,m.helm); hl.position.set(.142,.06,-.01); hl.rotation.set(0,Math.PI/2,-.12); H.add(hl); }          // casco, costado izquierdo
+      const ch=new THREE.Mesh(chestG,o.kind==='crew'?m.crew:m.field); ch.position.set(-.1,.185,.124); ch.rotation.set(-.12,-.3,0); T.add(ch);                     // pecho derecho
+      if(H&&o.kind!=='crew'){ const hl=new THREE.Mesh(helmG,m.helm); hl.position.set(.1125,.064,-.01); hl.rotation.set(-.42,Math.PI/2,0,'YXZ'); H.add(hl); }          // casco, costado izquierdo
     }catch(e){}
     return P; };
   // Ajustes: solo donde está permitido

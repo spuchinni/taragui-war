@@ -222,11 +222,11 @@ function mechSync(t){
     t.mechWalk=Math.min(1,(t.mechWalk||0)+.016/1.5); const u=t.mechWalk, lx=S.lx*u, lz=S.lz*u;
     const x=t.pos.x+lx*c+lz*sn, z=t.pos.z-lx*sn+lz*c; g.position.set(x,heightAt(x,z),z); g.rotation.y=t.heading+S.face;
     t.mechA=(t.mechA||0)+.016*9;
-    if(u<1){ const w=Math.sin(t.mechA*1.4); p.hip.position.y=.88; p.hip.rotation.x=.1; p.legL.rotation.x=w*.6; p.legR.rotation.x=-w*.6; p.armL.rotation.x=-.2; p.armR.rotation.x=-.5;
+    if(u<1){ const w=Math.sin(t.mechA*1.4); p.hip.position.y=.88; p.hip.rotation.x=.1; p.legL.rotation.x=w*.6; p.legR.rotation.x=-w*.6; if(window.PIERNAS) PIERNAS(p,'anda',1.6,t.mechA*1.4,8); p.armL.rotation.x=-.2; p.armR.rotation.x=-.5;
       t.mech.tool.position.set(.28,.62,.05); }
-    else if(S.kneel){ p.hip.position.y=.5; p.hip.rotation.x=.55; p.legL.rotation.x=-1.3; p.legR.rotation.x=-.4; p.armR.rotation.x=-1.5+Math.sin(t.mechA)*.7; p.armL.rotation.x=-1.0+Math.sin(t.mechA*.5)*.15;
+    else if(S.kneel){ p.hip.position.y=.5; p.hip.rotation.x=.55; p.legL.rotation.x=-1.3; p.legR.rotation.x=-.4; if(window.PIERNAS) PIERNAS(p,'rod'); p.armR.rotation.x=-1.5+Math.sin(t.mechA)*.7; p.armL.rotation.x=-1.0+Math.sin(t.mechA*.5)*.15;
       t.mech.tool.position.set(-.45,0,.25); }                        // de rodillas golpeando el eslabón
-    else { p.hip.position.y=.88; p.hip.rotation.x=.35; p.legL.rotation.x=-.15; p.legR.rotation.x=.1; p.armR.rotation.x=-1.9+Math.sin(t.mechA)*.45; p.armL.rotation.x=-1.7+Math.cos(t.mechA*.8)*.25;
+    else { p.hip.position.y=.88; p.hip.rotation.x=.35; p.legL.rotation.x=-.15; p.legR.rotation.x=.1; if(window.PIERNAS) PIERNAS(p,'arma'); p.armR.rotation.x=-1.9+Math.sin(t.mechA)*.45; p.armL.rotation.x=-1.7+Math.cos(t.mechA*.8)*.25;
       t.mech.tool.position.set(-.5,0,.15); }                         // parado, con los brazos en el motor o el cañón
   }
 }

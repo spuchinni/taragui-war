@@ -464,7 +464,7 @@ function buildFieldGun(t,M,mat,root){
   // servidores (decorado: se borran cuando destruyen el cañón)
   t.deco=[];
   for(const [x,z,ry] of [[-.55,-.7,0],[.6,-.9,.3],[-.9,-1.7,-.4],[.4,-2.1,.2]]){ const P=personMesh({kind:'rifle',team:t.team,nat:(t.crew&&t.crew.nation)||t.T.nation});
-    P.g.position.set(x,0,z); P.g.rotation.y=ry; if(P.parts.wep) P.parts.wep.visible=false; P.parts.hip.position.y=.62; P.parts.legL.rotation.x=-1.2; P.parts.legR.rotation.x=-.2; root.add(P.g); t.deco.push(P.g); }
+    P.g.position.set(x,0,z); P.g.rotation.y=ry; if(P.parts.wep) P.parts.wep.visible=false; P.parts.hip.position.y=.62; P.parts.legL.rotation.x=-1.2; P.parts.legR.rotation.x=-.2; if(window.PIERNAS) PIERNAS(P.parts,'rod'); root.add(P.g); t.deco.push(P.g); }
   t.hTop=1.0; t.topH=1.7; t.aimH=.9; t.glL=.3;
   t.seatPos={gunner:V3(-.45,.9,-.6),loader:V3(.5,.9,-.8),commander:V3(-.85,1.0,-1.6),driver:V3(.75,1.0,-1.9),mg1:V3(0,.9,-2.2),ammo:V3(1.1,.5,-1.2),engine:V3(0,.4,-2.6),trans:V3(0,.4,-2.0),breech:V3(0,1.05,-.25)};
 }

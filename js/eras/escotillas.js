@@ -84,18 +84,18 @@
         if(k>=1){ B.ph=1; B.T=0; } }
       else if(B.ph===1){ // salta al suelo al costado del tanque
         const k=clamp(B.T/.7,0,1), a=B.h0, b=B.land; g.position.set(a.x+(b.x-a.x)*k,a.y-.05+(b.y-a.y+.05)*k+1.1*Math.sin(Math.PI*k),a.z+(b.z-a.z)*k);
-        p.legL.rotation.x=-.6*Math.sin(Math.PI*k); p.legR.rotation.x=.3*Math.sin(Math.PI*k);
+        p.legL.rotation.x=-.6*Math.sin(Math.PI*k); p.legR.rotation.x=.3*Math.sin(Math.PI*k); if(p.knee) p.shinL.rotation.x=p.shinR.rotation.x=.9*Math.sin(Math.PI*k);
         if(k>=1){ B.ph=2; B.T=0; const away=new THREE.Vector3().subVectors(b,t.pos); B.head=Math.atan2(away.x,away.z)+B.dir; } }
       else if(B.ph===2){ // corre: los que arden a los tumbos y agitando los brazos
         const spd=B.burning?4.2:5.6; if(B.burning){ B.wob+=dt*3.1; B.head+=Math.sin(B.wob)*1.6*dt; }
         g.position.x+=Math.sin(B.head)*spd*dt; g.position.z+=Math.cos(B.head)*spd*dt; g.position.y=heightAt(g.position.x,g.position.z); g.rotation.y=B.head; B.ran+=spd*dt;
-        B.bob+=dt*(1.5+spd*2.2); const sw=Math.sin(B.bob)*.9; p.legL.rotation.x=sw; p.legR.rotation.x=-sw; p.hip.rotation.x=.25;
+        B.bob+=dt*(1.5+spd*2.2); const sw=Math.sin(B.bob)*.9; p.legL.rotation.x=sw; p.legR.rotation.x=-sw; p.hip.rotation.x=.25; if(window.PIERNAS) PIERNAS(p,'anda',spd,B.bob);
         if(B.burning){ p.armL.rotation.x=-2.3+Math.sin(B.bob*1.3)*.9; p.armR.rotation.x=-2.1+Math.cos(B.bob*1.1)*.9; } else { p.armL.rotation.x=-sw*.9; p.armR.rotation.x=sw*.9; }
         if(B.burning?B.T>=B.runT:B.ran>=B.runD){ B.ph=3; B.T=0; } }
       else if(B.ph===3){ // el que arde cae de cara; el que no, se tira cuerpo a tierra
         const k=clamp(B.T/(B.burning?.9:.5),0,1);
         if(B.burning){ g.rotation.x=k*1.48; g.position.y=heightAt(g.position.x,g.position.z)+.12*k; p.legL.rotation.x*=.9; p.legR.rotation.x*=.9; p.armL.rotation.x=-2.6*k; p.armR.rotation.x=-1.8*k; }
-        else { p.hip.position.y+=(.2-p.hip.position.y)*Math.min(1,dt*10); p.hip.rotation.x+=(1.45-p.hip.rotation.x)*Math.min(1,dt*10); p.legL.rotation.x=p.legR.rotation.x=-1.45; p.armL.rotation.x=p.armR.rotation.x=-2.4; }
+        else { p.hip.position.y+=(.2-p.hip.position.y)*Math.min(1,dt*10); p.hip.rotation.x+=(1.45-p.hip.rotation.x)*Math.min(1,dt*10); p.legL.rotation.x=p.legR.rotation.x=p.knee?.05:-1.45; if(p.knee){ p.shinL.rotation.x=p.shinR.rotation.x=0; p.footL.rotation.x=p.footR.rotation.x=1; } p.armL.rotation.x=p.armR.rotation.x=-2.4; }
         if(k>=1) B.ph=4; }
       // fuego en el cuerpo y carbonizado de a poco
       if(B.burning&&B.ph>=1){ B.fireT-=dt; const lying=B.ph>=3, f=clamp(B.fireT/6,0,1);

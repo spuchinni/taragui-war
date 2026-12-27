@@ -8,7 +8,8 @@
 (()=>{
   const KNEE=-.43;
   // parte la malla horneada de la pierna en dos (por triángulo, según la altura del centro) y cuelga la pantorrilla de la rodilla
-  function kneeSplit(P){ if(P.knees) return true; const p=P.parts; if(!p||!p.legL||!p.legL.geometry) return false;
+  function kneeSplit(P){ if(P.knees) return true; const p=P.parts; if(p&&p.knee) return P.knees=true;   // ya viene con rodillas (personas.js)
+    if(!p||!p.legL||!p.legL.geometry) return false;
     for(const L of [p.legL,p.legR]){ let g=L.geometry; if(g.index) g=g.toNonIndexed(); const at=g.attributes, n=at.position.count, up=[], lo=[];
       for(let i=0;i<n;i+=3){ const cy=(at.position.getY(i)+at.position.getY(i+1)+at.position.getY(i+2))/3; (cy<KNEE?lo:up).push(i); }
       if(!lo.length) return false;

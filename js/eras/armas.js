@@ -42,7 +42,7 @@
          ['b',.04,.09,.015,0,-.02,-.48,MET],['b',.025,.07,.035,0,-.03,-.1,MET]],
   };
   DEF.mosinB=DEF.mosin.concat([['b',.012,.012,.42,0,.025,.95,0x9a9a98]]);
-  const GEO={}; const geoOf=k=>GEO[k]||(GEO[k]=build(DEF[k]));
+  const GEO={}; const geoOf=k=>GEO[k]||(GEO[k]=(window.ARMA2&&ARMA2(k))||build(DEF[k]));
   const R=()=>Math.random();
   function pickWeapon(nat,era,kind){ const smg=era===3&&kind==='rifle';
     if(nat==='de') return smg&&R()<.25?'mp40':'k98';
@@ -67,8 +67,9 @@
     const era=(typeof W!=='undefined'&&W&&W.era)||5, nat=o&&(o.nat||(o.team===0?allyNation:foeNation)), N=nat&&NATIONS[nat];
     let set=false; if(era===3&&N&&!N.helm&&HELM3[nat]&&o.kind!=='civ'&&o.kind!=='crew'){ N.helm=HELM3[nat]; set=true; }
     let P; try{ P=_pm.apply(this,arguments); } finally{ if(set) N.helm=null; }
-    try{ const w=P.parts&&P.parts.wep; if(w&&w.isMesh&&era<=3&&(o.kind==='rifle'||o.kind==='eng'||o.kind==='sniper')){ const k=o.kind==='sniper'?(nat==='ru'?'mosin':nat==='us'?'garand':nat==='uk'?'enfield':'k98'):pickWeapon(nat,era,o.kind);
-        w.geometry=geoOf(k); w.scale.set(1,1,1); w.userData.wpn=k; } }catch(e){}
+    try{ const w=P.parts&&P.parts.wep; if(w&&w.isMesh&&(o.kind==='rifle'||o.kind==='eng'||o.kind==='sniper')){ const k=era>=4?fusilModerno(nat):o.kind==='sniper'?(nat==='ru'?'mosin':nat==='us'?'garand':nat==='uk'?'enfield':'k98'):pickWeapon(nat,era,o.kind);
+        w.geometry=geoOf(k); w.scale.set(1,1,1); w.userData.wpn=k; }
+      if(w&&w.isMesh&&window.ARMA2&&(o.kind==='hmg'||(o.kind==='at'&&w.geometry===PG.tube))){ const k=o.kind==='hmg'?ametr(nat,era):cohete(nat,era); w.geometry=geoOf(k); w.material=vcMat; w.scale.set(1,1,1); w.userData.wpn=k; } }catch(e){}
     return P; };
   // ---- civiles quietos con poses ----
   const IDLE=['pockets','crossed','back','talk','relax','relax'];
