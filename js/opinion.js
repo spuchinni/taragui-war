@@ -3,6 +3,7 @@
 // Se guarda en Firestore en `opiniones` (las reglas solo dejan crear, nadie lee desde el juego: Sebastián las ve en la consola de Firebase).
 // Sin conexión o si falla, queda en el navegador (tw2_opin) y se manda sola la próxima vez que se abre el juego.
 (function(){
+  const GLOBO='<svg viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" style="vertical-align:-.22em" aria-hidden="true"><path d="M4 4h16v12H11l-5 4v-4H4zM8 8.500h8M8 12h5"/></svg>';
   const EN=()=>window.LANG==='en';
   const LSg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, LSs=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
   const VER=(()=>{ try{ const s=document.querySelector('script[src*="opinion.js"]'); return (s&&/[?&]v=([^&]+)/.exec(s.src)||[])[1]||''; }catch(e){ return ''; } })();
@@ -70,14 +71,14 @@
   // menú principal: al lado de Novedades
   const _mm=mainMenu; mainMenu=function(){ const r=_mm.apply(this,arguments);
     try{ const cp=document.querySelector('.homeCopy'); if(cp&&!document.getElementById('opB')){ const b=document.createElement('button'); b.className='introL opB'; b.id='opB'; b.setAttribute('data-notr','');
-      b.textContent=`💬 ${EN()?'Give feedback':'Dar opinión'}`; b.onclick=()=>open('menu'); const nb=document.getElementById('novB'); if(nb) nb.after(b); else cp.prepend(b); } }catch(e){}
+      b.innerHTML=GLOBO+` ${EN()?'Give feedback':'Dar opinión'}`; b.onclick=()=>open('menu'); const nb=document.getElementById('novB'); if(nb) nb.after(b); else cp.prepend(b); } }catch(e){}
     return r; };
   // menú de Esc en la batalla
   const _pp=pausePanel; pausePanel=function(){ const r=_pp.apply(this,arguments);
-    try{ const p=$('panel'); if(p&&!document.getElementById('opP')){ const b=document.createElement('button'); b.id='opP'; b.setAttribute('data-notr',''); b.textContent=`💬 ${EN()?'Give feedback':'Dar opinión'}`; b.onclick=()=>open('pause'); p.appendChild(b); } }catch(e){}
+    try{ const p=$('panel'); if(p&&!document.getElementById('opP')){ const b=document.createElement('button'); b.id='opP'; b.setAttribute('data-notr',''); b.innerHTML=GLOBO+` ${EN()?'Give feedback':'Dar opinión'}`; b.onclick=()=>open('pause'); p.appendChild(b); } }catch(e){}
     return r; };
   // resumen de la batalla
   const _su=summary; summary=function(){ const r=_su.apply(this,arguments);
-    try{ const p=$('panel'); if(p&&!document.getElementById('opP')&&!tut){ const b=document.createElement('button'); b.id='opP'; b.setAttribute('data-notr',''); b.textContent=`💬 ${EN()?'What did you think? Give feedback':'¿Qué te pareció? Dar opinión'}`; b.onclick=()=>open('resumen'); p.appendChild(b); } }catch(e){}
+    try{ const p=$('panel'); if(p&&!document.getElementById('opP')&&!tut){ const b=document.createElement('button'); b.id='opP'; b.setAttribute('data-notr',''); b.innerHTML=GLOBO+` ${EN()?'What did you think? Give feedback':'¿Qué te pareció? Dar opinión'}`; b.onclick=()=>open('resumen'); p.appendChild(b); } }catch(e){}
     return r; };
 })();

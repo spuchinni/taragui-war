@@ -234,7 +234,7 @@ document.addEventListener('pointerlockchange',()=>{
 // Menú de Esc en la partida (pedido de Sebastián): NO pausa, la batalla sigue y tu tanque queda quieto; desde acá se cambian los ajustes
 function pauseOpen(){ if(state!=='play') return; state='paused'; mouseDown=false; rightDown=false; releaseAll(); if(engGain) engGain.gain.value=0; pausePanel(); }
 function pausePanel(){ $('overlay').style.display='flex';
-  $('panel').innerHTML=`<h1>Menú</h1><p>La batalla sigue mientras tanto: tu tanque queda quieto y te pueden pegar.</p><button class="go" id="resume">Volver al combate</button><button class="go alt" id="pSet">⚙ Ajustes</button><button class="go alt" id="quit">Abandonar</button>`;
+  $('panel').innerHTML=`<h1>Menú</h1><p>La batalla sigue mientras tanto: tu tanque queda quieto y te pueden pegar.</p><button class="go" id="resume">Volver al combate</button><button class="go alt" id="pSet"><svg viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-.18em" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="2.600"/><circle cx="9" cy="17" r="2.600"/></svg> <span>Ajustes</span></button><button class="go alt" id="quit">Abandonar</button>`;
   $('resume').onclick=()=>lock(); $('pSet').onclick=()=>renderSettings(); $('quit').onclick=()=>{clearBattle();mainMenu();}; }
 renderer.domElement.addEventListener('click',()=>{ if(state==='play'&&!document.pointerLockElement&&!freeAim) lock(); });
 let lockJump=0; document.addEventListener('pointerlockchange',()=>{ lockJump=3; });

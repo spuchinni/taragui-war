@@ -15,12 +15,39 @@
     #prbBox label{display:block;margin:8px 0 2px;color:#cfc6b0;font-size:14px} #prbBox select{width:100%;background:#0e0f12;color:#fff;border:1px solid #555;border-radius:6px;padding:5px;font:500 15px system-ui}
     #prbBox .ck{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px} #prbBox .ck label{display:flex;gap:6px;align-items:center;margin:0;color:#fff}
     #prbBox .row{display:flex;gap:10px;justify-content:center;margin-top:12px}
-    #prbBar{position:fixed;left:8px;top:64px;z-index:40;display:none;flex-direction:column;gap:4px;background:rgba(10,14,18,.82);border:1px solid #7fd0ff;border-radius:8px;padding:6px;font:600 13px 'Saira Condensed',system-ui,sans-serif;color:#fff;max-width:230px}
-    #panel:has(#prbMapR){box-sizing:border-box;padding-left:var(--prbL,0px)!important} #prbBar{box-sizing:border-box;max-height:calc(100vh - 76px);overflow:auto}
+    body.prb{--prbW:230px} #prbBar{position:fixed;left:8px;top:64px;z-index:40;width:var(--prbW);display:none;flex-direction:column;gap:4px;background:rgba(10,14,18,.82);border:1px solid #7fd0ff;border-radius:8px;padding:6px;font:600 13px 'Saira Condensed',system-ui,sans-serif;color:#fff}
+    #prbBar{box-sizing:border-box;max-height:calc(100vh - 76px);max-height:calc(100dvh - 76px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+    #prbBar>*{flex-shrink:0} #prbBar .hd{display:flex;align-items:center;gap:5px}
+    /* con el menú abierto en pruebas, todo el menú empieza a la derecha de la barra (sin zoom: en el celular el menú va achicado y el corrimiento quedaba corto) */
+    body.prbPausa #overlay{padding-left:calc(var(--prbW) + 32px)!important}
+    .pi{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.28em} .pi .f{fill:currentColor;stroke:none}
+    #prbBar .r button{flex:1 1 auto} #prbBar .r button,#prbBar>button{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+    body.movil.prb{--prbW:min(350px,43vw)}
+    body.movil #prbBar{top:8px;bottom:8px;left:max(8px,env(safe-area-inset-left));max-height:none;gap:6px;padding:8px;background:rgba(10,14,18,.94)}
+    body.movil #prbBar select{width:100%;font-size:15px;padding:7px 8px} body.movil #prbBar .r{gap:6px} body.movil #prbBar button{font-size:14px;padding:8px 9px;min-height:36px} body.movil #prbBar .r button{flex:1 1 auto}
+    body.movil.prbPausa #tch,body.movil.prbPausa #ammobar,body.movil.prbPausa #ammoSlots{display:none!important}
+    body.prbPausa #banner{visibility:hidden}
+    body.movil.prbPausa #prbMapG{font-size:16px;padding:8px 14px;margin:0}
+    body.movil.prbPausa #overlay{zoom:1!important;padding:12px 14px 12px calc(var(--prbW) + 24px + env(safe-area-inset-left))!important}
+    body.movil.prbPausa #panel{font-size:14px} body.movil.prbPausa #panel>h1{font-size:26px;margin:0 0 4px} body.movil.prbPausa #panel>p{font-size:14px;margin:0 0 6px} body.movil.prbPausa #panel>button.go{font-size:16px;padding:9px 14px}
     #prbBar select,#prbBar button{font:600 13px 'Saira Condensed',system-ui,sans-serif;background:#1c2228;color:#fff;border:1px solid #456;border-radius:5px;padding:3px 5px}
     #prbBar .r{display:flex;gap:4px;flex-wrap:wrap} #prbBar b{color:#7fd0ff} #prbBar button.on{background:#2f6a3a;border-color:#7c7}
     body.prb #tutbox{display:none!important}`;
   document.head.appendChild(st);
+  // íconos dibujados (27/12/2026, pedido de Sebastián: "también cambia por iconos")
+  const G=(b)=>`<svg class="pi" viewBox="0 0 24 24" aria-hidden="true">${b}</svg>`;
+  const I={lab:G('<path d="M9.500 3h5M10.500 3v6L5 18.500A1.700 1.700 0 0 0 6.500 21h11a1.700 1.700 0 0 0 1.500-2.500L13.500 9V3"/><path class="f" d="M8.300 15h7.400l2 3.700c.3.600-.1 1.100-.7 1.100H7c-.6 0-1-.5-.7-1.100z"/>'),
+    blanco:G('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle class="f" cx="12" cy="12" r="1.900"/>'),
+    sacar:G('<path d="M4 6.500h16M9 6.500V4h6v2.500M6 6.500l1 13.500h10l1-13.500M10 10.500v6M14 10.500v6"/>'),
+    cam:G('<rect x="2.500" y="8" width="13" height="11" rx="1.500"/><path d="M15.500 12l6-3v9l-6-3"/><circle cx="6" cy="5" r="2.200"/><circle cx="11.500" cy="5" r="2.200"/>'),
+    pausa:G('<path class="f" d="M6 4h4v16H6zM14 4h4v16h-4z"/>'), seguir:G('<path class="f" d="M6 3.500 20 12 6 20.500z"/>'),
+    salir:G('<path d="M13 4H5v16h8M10 12h11M17 8l4 4-4 4"/>'), abre:G('<path d="M5 9l7 7 7-7"/>'), cierra:G('<path d="M9 5l7 7-7 7"/>'),
+    tanque:G('<path class="f" d="M2 14h19l1 1.500-2 4H4l-2.500-4z"/><path class="f" d="M7 13l1-4h7l1.500 4z"/><path d="M15 10.500l8-1.500"/>'),
+    esc:G('<circle cx="8" cy="7" r="3"/><path d="M2.500 20c0-4.500 2-7 5.500-7s5.500 2.500 5.500 7"/><circle cx="17" cy="8" r="2.400"/><path d="M16 13.200c3.500-.4 5.500 2 5.500 6.300"/>'),
+    para:G('<path d="M2.500 11a9.500 8.500 0 0 1 19 0c-2-1.500-4-1.500-6.300 0-2-1.500-4.400-1.500-6.400 0-2.300-1.500-4.300-1.500-6.300 0zM2.500 11 12 19l9.500-8M8.800 11l3.200 8 3.200-8"/><circle class="f" cx="12" cy="20" r="2"/>'),
+    semi:G('<path d="M2 14V8h11v6M13 9h4l4.500 3v3"/><path d="M1.500 14h12v2.500a2.500 2.500 0 0 1-2.500 2.500H4a2.500 2.500 0 0 1-2.500-2.500z"/><circle cx="18.500" cy="17" r="2.400"/>'),
+    mapa:G('<path d="M3 6l6-2.500 6 2.500 6-2.500V18l-6 2.500L9 18l-6 2.500zM9 3.500V18M15 6v14.500"/>')};
+  const J=k=>window.ICO&&ICO[k]?ICO[k].replace('class="icb"','class="pi" style="fill:currentColor;stroke:none"'):'';   // los mismos de la barra de batalla
   const box=document.createElement('div'); box.id='prbBox'; box.setAttribute('data-notr',''); document.body.appendChild(box);
   const bar=document.createElement('div'); bar.id='prbBar'; bar.setAttribute('data-notr',''); document.body.appendChild(bar);
   const ERA_N={1:'1ª Guerra',2:'Entreguerras',3:'2ª Guerra',4:'Posguerra',5:'Guerra Fría'};
@@ -34,7 +61,7 @@
   const TGT_M={quietos:'quieto',mueven:'mueve',combate:'combate'}, M_TGT={quieto:'quietos',mueve:'mueven',combate:'combate'}, M_N={quieto:'Quieto',mueve:'Se mueve, no tira',combate:'Pelea'};
   const TGT=[['ninguno','Ninguno: recorrer el mapa solo'],['quietos','Quietos (como el campo de tiro)'],['mueven','Se mueven, sin tirar'],['combate','Pelean de verdad']];
   function panel(){ if(!SU()) return;
-    box.innerHTML=`<div class="card"><h2>🧪 Modo de pruebas</h2><p class="s">Solo para vos. No da puntos, PI, Yaguaretés ni cuenta como batalla.</p>
+    box.innerHTML=`<div class="card"><h2>${I.lab} Modo de pruebas</h2><p class="s">Solo para vos. No da puntos, PI, Yaguaretés ni cuenta como batalla.</p>
       <label>Tanque</label><select id="pT">${tankOpts(CFG.tank)}</select>
       <label>Mapa</label><select id="pM">${mapOpts(CFG.map)}</select>
       <label>Clima</label><select id="pW">${wxOpts(CFG.wx)}</select>
@@ -61,7 +88,7 @@
     player=spawnCrew(playerCrew,key,sp); tut.start=player.pos.clone();
     if(CFG.tgt!=='ninguno') [150,260,400,550,750].forEach((d,i)=>addTarget(sp.x+tut.u[0]*d+(-tut.u[1])*(i%2?-1:1)*(20+i*10),sp.z+tut.u[1]*d+tut.u[0]*(i%2?-1:1)*(20+i*10)));
     camYaw=player.heading; camPitch=.02; camDist=14; state='play'; $('overlay').style.display='none'; document.body.classList.remove('deploy','menu','home'); document.body.classList.add('tut','prb');
-    lock(); updateHud(); banner(player.T.label,'🧪 Modo de pruebas · Esc = pausa y menú (cambiar mapa)',3); paintBar(); }
+    lock(); updateHud(); banner(player.T.label,'Modo de pruebas · Esc = pausa y menú (cambiar mapa)',3); paintBar(); }
   function tgtKey(){ if(CFG.tgtK&&VEH[CFG.tgtK]) return CFG.tgtK; const e=W.era||3, side=(n)=>['de','it','jp'].includes(n);
     const myAx=side(VEH[tut.key].nation), nats=Object.keys(NATIONS).filter(n=>side(n)!==myAx); let L=[]; for(const n of nats) try{ L=L.concat(vehTreeE(n,e)); }catch(e){}
     if(!L.length) L=tankList().filter(k=>eraOf(k)===e); return L[(Math.random()*L.length)|0]||tut.key; }
@@ -122,24 +149,24 @@
         if((tut.barT=(tut.barT||0)+dt)>1){ tut.barT=0; paintBar(true); } } }
   // ---- barra adentro ----
   // la barra se ve solo con el menú de Esc abierto (pedido de Sebastián: "que solo aparezca cuando presiono Esc")
-  const barShow=()=>{ const on=!!(tut&&tut.prb&&state==='paused'); if(bar._on!==on){ bar._on=on; bar.style.display=on?'flex':'none'; } return on; };
-  function paintBar(soft){ if(!(tut&&tut.prb)){ bar._on=false; bar.style.display='none'; return; } barShow(); if(soft&&bar.dataset.k===tut.key+F.on+PZ.on+CFG.god+CFG.ammo+CFG.rel+CFG.sup+CFG.smk) return;
+  const barShow=()=>{ const on=!!(tut&&tut.prb&&state==='paused'); if(bar._on!==on){ bar._on=on; bar.style.display=on?'flex':'none'; document.body.classList.toggle('prbPausa',on); } return on; };
+  function paintBar(soft){ if(!(tut&&tut.prb)){ bar._on=false; bar.style.display='none'; document.body.classList.remove('prbPausa'); return; } barShow(); if(soft&&bar.dataset.k===tut.key+F.on+PZ.on+CFG.god+CFG.ammo+CFG.rel+CFG.sup+CFG.smk) return;
     bar.dataset.k=tut.key+F.on+PZ.on+CFG.god+CFG.ammo+CFG.rel+CFG.sup+CFG.smk;
-    bar.innerHTML=`<b>🧪 Pruebas</b><select id="bT" title="Cambiar de tanque">${tankOpts(tut.key)}</select>
-      <div class="r"><button id="bG">🎯 Blanco adelante</button><button id="bC">🧹 Sacar blancos</button></div>
+    const sy=bar.scrollTop; bar.innerHTML=`<b class="hd">${I.lab} Pruebas</b><select id="bT" title="Cambiar de tanque">${tankOpts(tut.key)}</select>
+      <div class="r"><button id="bG">${I.blanco} Blanco adelante</button><button id="bC">${I.sacar} Sacar blancos</button></div>
       <select id="bW">${wxOpts(wxKey)}</select>
       <div class="r"><button id="tG" class="${CFG.god?'on':''}">No se rompe</button><button id="tA" class="${CFG.ammo?'on':''}">Munición ∞</button><button id="tR" class="${CFG.rel?'on':''}">Recarga 0</button><button id="tS" class="${CFG.sup?'on':''}">Apoyos gratis</button><button id="tH" class="${CFG.smk?'on':''}">Humo ∞</button></div>
-      <div class="r"><button id="bL" class="${F.on?'on':''}">🎥 Cámara libre (L)</button><button id="bP" class="${PZ.on?'on':''}">${PZ.on?'▶ Seguir':'⏸ Pausa'} (P)</button><button id="bX">⏏ Salir</button></div>
-      <button id="bO">${CFG.open?'▾':'▸'} Agregar donde mirás</button>
+      <div class="r"><button id="bL" class="${F.on?'on':''}">${I.cam} Cámara libre (L)</button><button id="bP" class="${PZ.on?'on':''}">${PZ.on?I.seguir+' Seguir':I.pausa+' Pausa'} (P)</button><button id="bX">${I.salir} Salir</button></div>
+      <button id="bO">${CFG.open?I.abre:I.cierra} Agregar donde mirás</button>
       <div id="bAdd" style="display:${CFG.open?'flex':'none'};flex-direction:column;gap:4px">
         <div class="r"><button id="sF" class="${CFG.side==='foe'?'on':''}">Enemigo</button><button id="sA" class="${CFG.side==='ally'?'on':''}">Aliado</button></div>
         <select id="aK"><option value="var">Tanque variado de la época</option>${tankOpts(CFG.addK)}</select>
         <select id="aM">${[['quieto','Quieto'],['mueve','Se mueve, no tira'],['combate','Pelea']].map(([v,t])=>`<option value="${v}"${v===CFG.addM?' selected':''}>${t}</option>`).join('')}</select>
-        <div class="r"><button id="aT">🛡 Tanque</button><button id="aI">👥 Escuadra</button><button id="aP">🪂 Paracaidistas</button><button id="aH">🚛 Semioruga</button></div>
-        <div class="r"><button id="aA">✸ Artillería</button><button id="aB">✈ Bombardeo</button><button id="aS">🛩 Ataque P-47/A-10</button><button id="aN">☢ Nuke</button></div>
-        <div class="r"><button id="aX">🧹 Sacar todo</button><button id="aU" class="${CFG.auto?'on':''}" title="Si está prendido, los bots piden apoyos y los puntos traen refuerzos solos">Automático</button></div>
+        <div class="r"><button id="aT">${I.tanque} Tanque</button><button id="aI">${I.esc} Escuadra</button><button id="aP">${I.para} Paracaidistas</button><button id="aH">${I.semi} Semioruga</button></div>
+        <div class="r"><button id="aA">${J('arty')} Artillería</button><button id="aB">${J('air')} Bombardeo</button><button id="aS">${J('air')} Ataque P-47/A-10</button><button id="aN">${J('nuke')} Nuke</button></div>
+        <div class="r"><button id="aX">${I.sacar} Sacar todo</button><button id="aU" class="${CFG.auto?'on':''}" title="Si está prendido, los bots piden apoyos y los puntos traen refuerzos solos">Automático</button></div>
       </div>`;
-    const q=s=>bar.querySelector(s);
+    bar.scrollTop=sy; const q=s=>bar.querySelector(s);
     q('#bT').onchange=e=>{ e.target.blur(); swapTank(e.target.value); };
     q('#bG').onclick=()=>{ const d=new THREE.Vector3(); camera.getWorldDirection(d); d.y=0; d.normalize(); const p=(F.on?F.pos:player.pos).clone().addScaledVector(d,120); addTarget(p.x,p.z); };
     q('#bC').onclick=()=>{ for(const D of tut.pd){ if(D.t){ removeTank(D.t); crews=crews.filter(c=>c!==D.t.crew); } } tut.pd.length=0; };
@@ -170,11 +197,11 @@
   function pickTank(team){ if(CFG.addK&&VEH[CFG.addK]) return CFG.addK; const n=sideNat(team); let L=[]; try{ L=vehTreeE(n,W.era||3); }catch(e){} return L[(Math.random()*L.length)|0]||tut.key; }
   function addTank(){ const p=lookPoint(), team=teamOf(), k=pickTank(team), n=VEH[k].nation, c=newCrew(`${team===player.team?'Aliado':'Enemigo'} · ${VEH[k].label}`,team,n,false);
     c.out=true; crews.push(c); const t=spawnCrew(c,k,{label:'',x:p.x,z:p.z}); t.prbT=1; t.prbM=CFG.addM; t.dummy=CFG.addM==='quieto'; t.immuneT=0;
-    t.heading=Math.atan2(player.pos.x-p.x,player.pos.z-p.z); (tut.add=tut.add||[]).push(t); feed(`➕ ${c.name}`,'var(--amber)'); }
+    t.heading=Math.atan2(player.pos.x-p.x,player.pos.z-p.z); (tut.add=tut.add||[]).push(t); feed(`+ ${c.name}`,'var(--amber)'); }
   function addSquad(){ const p=lookPoint(), team=teamOf(); ['rifle','rifle','at','hmg','rifle','eng'].forEach(k=>{ const a=Math.random()*6.28, r=2+Math.random()*5, x=p.x+Math.cos(a)*r, z=p.z+Math.sin(a)*r;
-      try{ const P=makePerson(k,team,x,z); P.prbA=1; }catch(e){ console.warn(e); } }); feed(`➕ Escuadra ${team===player.team?'aliada':'enemiga'}`,'var(--amber)'); }
+      try{ const P=makePerson(k,team,x,z); P.prbA=1; }catch(e){ console.warn(e); } }); feed(`+ Escuadra ${team===player.team?'aliada':'enemiga'}`,'var(--amber)'); }
   function addRef(kind){ const p=lookPoint(), team=teamOf(), Z={x:p.x,z:p.z,r:20,id:'·',owner:0};
-    try{ if(kind==='para') paraDrop(Z,team); else halfTrack(Z,team); feed(kind==='para'?'➕ Paracaidistas en camino':'➕ Semioruga en camino','var(--amber)'); }catch(e){ console.warn(e); banner('No se pudo',e.message,2); } }
+    try{ if(kind==='para') paraDrop(Z,team); else halfTrack(Z,team); feed(kind==='para'?'+ Paracaidistas en camino':'+ Semioruga en camino','var(--amber)'); }catch(e){ console.warn(e); banner('No se pudo',e.message,2); } }
   function fakeBy(team,p){ const d=new THREE.Vector3(p.x-player.pos.x,0,p.z-player.pos.z); if(d.lengthSq()<1) d.set(0,0,1); d.normalize();
     const by={team,name:team===player.team?'Apoyo (pruebas)':'Enemigo (pruebas)',isPlayer:false,_prb:true,pos:p.clone().addScaledVector(d,team===player.team?-350:350),
       crew:{sp:1e7,score:0,artyCD:0,airCD:0,infCD:0,st:null,name:'Pruebas',team}}; by.crew.tank=by; return by; }
@@ -190,12 +217,12 @@
   function clearAll(){ for(const t of (tut.add||[])){ try{ removeTank(t); }catch(e){} crews=crews.filter(c=>c!==t.crew); } tut.add=[];
     for(const D of tut.pd){ if(D.t){ removeTank(D.t); crews=crews.filter(c=>c!==D.t.crew); } } tut.pd.length=0;
     for(const P of infantry.slice()) if(P.kind!=='civ'&&P.kind!=='dog') try{ removeInf(P); }catch(e){}
-    for(const t of tanks.slice()) if(t!==player&&(t.T.support||t.prbT)) try{ removeTank(t); }catch(e){} feed('🧹 Listo','var(--paper)'); }
+    for(const t of tanks.slice()) if(t!==player&&(t.T.support||t.prbT)) try{ removeTank(t); }catch(e){} feed('Listo','var(--paper)'); }
   function swapTank(k){ if(!VEH[k]||!player) return; const pos={label:'',x:player.pos.x,z:player.pos.z}, h=player.heading; removeTank(player);
     tut.key=k; playerCrew.lineup=[k]; player=spawnCrew(playerCrew,k,pos); player.heading=h; CFG.tank=k; save(); updateHud(); banner(player.T.label,'Tanque cambiado',1.5); paintBar(); }
   // ---- cámara libre ----
   const F={on:false,pos:new THREE.Vector3(),yaw:0,pitch:0,keys:{}}, cam=new THREE.PerspectiveCamera(60,1,.3,6000), PZ={on:false};
-  function setPause(v){ PZ.on=!!v; if(PZ.on&&!F.on) setFree(true); banner(PZ.on?'⏸ Pausa':'▶ Sigue',PZ.on?'Todo quieto: recorré el mapa con la cámara libre (W A S D, Q/E, Mayús)':'',1.6); paintBar(); }
+  function setPause(v){ PZ.on=!!v; if(PZ.on&&!F.on) setFree(true); banner(PZ.on?'Pausa':'Sigue',PZ.on?'Todo quieto: recorré el mapa con la cámara libre (W A S D, Q/E, Mayús)':'',1.6); paintBar(); }
   function setFree(v){ F.on=!!v; if(!F.on&&PZ.on) PZ.on=false; if(F.on){ F.pos.copy(camera.position); const d=new THREE.Vector3(); camera.getWorldDirection(d); F.yaw=Math.atan2(d.x,d.z); F.pitch=Math.asin(Math.max(-1,Math.min(1,d.y))); }
     F.keys={}; paintBar(); }
   document.addEventListener('keydown',e=>{ if(!(tut&&tut.prb&&state==='play')) return; if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
@@ -218,24 +245,22 @@
     lastT=performance.now(); return _rr.call(this,sc,c); };
   // ---- menú de Esc en pruebas (pedido de Sebastián): pausa todo, deja usar la barra de pruebas y cambiar de mapa sin salir ----
   { const _pp=pausePanel; pausePanel=function(){ const r=_pp.apply(this,arguments);
-      try{ if(tut&&tut.prb){ paintBar(); const p=$('panel'), h=p&&p.querySelector('p'); if(h) h.textContent='⏸ Juego en pausa: no se mueve nada. Usá la barra de pruebas (arriba a la izquierda) o cambiá el mapa acá.';
+      try{ if(tut&&tut.prb){ paintBar(); const p=$('panel'), h=p&&p.querySelector('p'); if(h) h.textContent='Juego en pausa: no se mueve nada. Usá la barra de pruebas (a la izquierda) o cambiá el mapa acá.';
           if(p&&!document.getElementById('prbMapR')){ const d=document.createElement('div'); d.id='prbMapR'; d.setAttribute('data-notr','');
             d.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;font:600 15px "Saira Condensed",system-ui,sans-serif;color:#cfc6b0';
-            d.innerHTML=`<span>🗺 Mapa</span><select id="prbMapS" style="flex:1;min-width:220px;background:#0e0f12;color:#fff;border:1px solid #555;border-radius:6px;padding:5px;font:500 15px system-ui">${mapOpts(builtKey||CFG.map)}</select><button class="go alt" id="prbMapG">Cambiar mapa</button>`;
+            d.innerHTML=`<span>${I.mapa} Mapa</span><select id="prbMapS" style="flex:1;min-width:220px;background:#0e0f12;color:#fff;border:1px solid #555;border-radius:6px;padding:5px;font:500 15px system-ui">${mapOpts(builtKey||CFG.map)}</select><button class="go alt" id="prbMapG">Cambiar mapa</button>`;
             const q=$('resume'); if(q&&q.parentNode===p) p.insertBefore(d,q); else p.appendChild(d);
-            // el menú se corre a la derecha de la barra de pruebas (27/12/2026: se pisaban)
-            const aco=()=>{ if(!d.isConnected){ removeEventListener('resize',aco); return; } p.style.setProperty('--prbL','0px'); const B=bar.getBoundingClientRect(), L=p.getBoundingClientRect().left; p.style.setProperty('--prbL',Math.max(0,Math.ceil(B.right+24-L))+'px'); }; aco(); requestAnimationFrame(aco); addEventListener('resize',aco);
             d.querySelector('#prbMapG').onclick=()=>{ const m=d.querySelector('#prbMapS').value; if(!WORLDS[m]) return; CFG.map=m; CFG.tank=tut.key; save(); changeMap(); }; } } }catch(e){ console.warn('prb menú',e); }
       return r; }; }
   // rearma la batalla de pruebas en el mapa nuevo con el mismo tanque, clima y trucos (los blancos y lo agregado se van)
   function changeMap(){ const wasF=F.on; PZ.on=false; F.on=false; try{ clearBattle(); }catch(e){ console.warn(e); } start(); if(wasF) setFree(true); }
   // ---- salir: vuelve al menú y a la época de antes, sin premios ----
   { const _cb=clearBattle; clearBattle=function(){ const was=tut&&tut.prb; const o=_cb.apply(this,arguments);
-      if(was){ F.on=false; bar.style.display='none'; document.body.classList.remove('prb'); menuScreen='home'; if(prevEra!=null){ curEra=prevEra; try{ applyEraNations(curEra); }catch(e){} } }
+      if(was){ F.on=false; bar._on=false; bar.style.display='none'; document.body.classList.remove('prb','prbPausa'); menuScreen='home'; if(prevEra!=null){ curEra=prevEra; try{ applyEraNations(curEra); }catch(e){} } }
       return o; }; }
   // ---- botón en el menú principal (solo el superusuario) ----
   const _mm=mainMenu; mainMenu=function(){ const r=_mm.apply(this,arguments);
     try{ if(SU()){ const cp=document.querySelector('.homeCopy'); if(cp&&!document.getElementById('prbB')){ const b=document.createElement('button'); b.className='introL'; b.id='prbB'; b.style.marginLeft='14px'; b.style.color='#7fd0ff';
-        b.textContent='🧪 Pruebas'; b.onclick=panel; cp.prepend(b); } } }catch(e){}
+        b.innerHTML=I.lab+' Pruebas'; b.onclick=panel; cp.prepend(b); } } }catch(e){}
     return r; };
 })();

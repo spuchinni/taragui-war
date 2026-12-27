@@ -47,13 +47,14 @@ const ammoTyOf=A=>{ const n=A.n||'', k=A.kind;
   if(/PzGr|K\.Gr\.rot|M61|M62|M82|BR-|85 mm|100 mm|122 mm|152 mm|76 mm|47\/32|75\/34|Tipo|45 mm|75 mm|37 mm SA|47 mm SA/.test(n)) return 'aphe';
   return 'ap'; };
 function ammoTy(A){ if(!A) return AMMO_TY.ap; if(!A.t||!AMMO_TY[A.t]) A.t=ammoTyOf(A); return AMMO_TY[A.t]; }
-function ammoPen(A,d){ const L=ammoTy(A).L; return L?A.pen*Math.exp(-Math.max(0,d-100)/L):A.pen; }                                      // A.pen = a 100 m
+const ammoL=A=>{ const L=ammoTy(A).L; return L?(A.L||L):0; };
+function ammoPen(A,d){ const L=ammoL(A); return L?A.pen*Math.exp(-Math.max(0,d-100)/L):A.pen; }                                      // A.pen = a 100 m
 function ammoEff(A,armor,cos){ return armor/Math.pow(Math.max(cos,.2),ammoTy(A).sl); }
 const ammoName=A=>ammoTy(A)[window.LANG==='en'?'en':'es'];
 function ammoHow(A){ const y=ammoTy(A), en=window.LANG==='en', r=d=>Math.round(ammoPen(A,d)); return (en?y.e:y.d)+(y.L?(en?` <b>At 500 m: ${r(500)} mm · at 1,000 m: ${r(1000)} mm.</b>`:` <b>A 500 m: ${r(500)} mm · a 1.000 m: ${r(1000)} mm.</b>`):''); }
 
 // hasta qué distancia pasa un blindaje derecho de `mm` (0 = no pasa, Infinity = a cualquiera)
-function ammoAlcance(A,mm){ const L=ammoTy(A).L; if(A.kind==='he'||A.pen<mm) return 0; if(!L) return Infinity; const d=100+L*Math.log(A.pen/Math.max(1,mm)); return d>3000?Infinity:Math.max(100,Math.round(d/50)*50); }
+function ammoAlcance(A,mm){ const L=ammoL(A); if(A.kind==='he'||A.pen<mm) return 0; if(!L) return Infinity; const d=100+L*Math.log(A.pen/Math.max(1,mm)); return d>3000?Infinity:Math.max(100,Math.round(d/50)*50); }
 // tres rivales de la época con BR parecido, del menos al más blindado, para mostrar qué pasa cada munición
 function ammoRivales(k){ const V=VEH[k]; if(!V) return []; const PF=(V.era||5)===3?(['de','it','jp'].includes(V.nation)?['us','uk','ru']:['de']):null, L=Object.keys(VEH).filter(r=>{ const O=VEH[r]; return O.nation!==V.nation&&(!PF||PF.includes(O.nation))&&(O.era||5)===(V.era||5)&&O.armor&&O.armor.hull&&O.armor.turret&&!O.support&&!O.static&&!O.special&&!O.aa&&!/^(aa_|ht_)/.test(r)&&Math.abs(O.br-V.br)<=1.35; })
     .sort((a,b)=>Math.abs(VEH[a].br-V.br)-Math.abs(VEH[b].br-V.br)||(a<b?-1:1)).slice(0,9).sort((a,b)=>VEH[a].armor.hull.front-VEH[b].armor.hull.front);

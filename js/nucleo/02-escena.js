@@ -1,4 +1,4 @@
-for(const k in VEH){ const V=VEH[k]; Object.assign(V,{crew:4},FC[k]||{}); V.ammo=(AMMO_DEF[k]||[['AP','ke',V.pen]]).map(([n,kind,pen,v])=>({n,kind,pen,v:v||KV[kind],sc:V.auto?(k==='m113'?.1:.16):1})); V.optic=OPTIC[k]||[8]; }
+for(const k in VEH){ const V=VEH[k]; Object.assign(V,{crew:4},FC[k]||{}); V.ammo=(AMMO_DEF[k]||[['AP','ke',V.pen]]).map(([n,kind,pen,v,L])=>({n,kind,pen,...(L?{L}:{}),v:v||KV[kind],sc:V.auto?(k==='m113'?.1:.16):1})); V.optic=OPTIC[k]||[8]; }
 const KIND_ES={ke:'cinética',heat:'carga hueca',hesh:'HESH',he:'explosiva'};
 const realMode=true;
 let chosenNation='ar', enemyNation='uk', chosenMap='rand';

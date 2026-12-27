@@ -701,7 +701,7 @@ I18N.add({
 "Vehículo de combate de infantería alemán con cañón automático de 20 mm y 4 soldados (E).": "German infantry fighting vehicle with a 20 mm autocannon and 4 soldiers (E).",
 "Leopard 1 de origen holandés con blindaje adicional en la torre. Cañón L7 de 105 mm.": "Dutch-origin Leopard 1 with extra turret armor. L7 105 mm gun.",
 "Cañón de 120 mm, blindaje compuesto y control de tiro de primera. Sale una sola vez y nunca es gratis.": "120 mm gun, composite armor and first-class fire control. Goes out only once and is never free.",
-"Blindado brasileño a ruedas, 6×6 y muy rápido. Cañón de 90 mm con munición moderna (ficción).": "Brazilian 6×6 wheeled armored car, very fast. 90 mm gun with modern ammo (fiction).",
+"Blindado brasileño a ruedas, 6×6 y muy rápido. Cañón de 90 mm: carga hueca, HESH y explosiva.": "Brazilian 6×6 wheeled armored car, very fast. 90 mm gun: shaped charge, HESH and high explosive.",
 "M41 modernizado": "Upgraded M41",
 "Walker Bulldog con cañón de 90 mm, telémetro y visión térmica (ficción). Liviano y ágil.": "Walker Bulldog with a 90 mm gun, rangefinder and thermal vision (fiction). Light and agile.",
 "Tiran-5Sh modernizado": "Upgraded Tiran-5Sh",
