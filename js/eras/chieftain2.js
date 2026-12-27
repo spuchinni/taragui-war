@@ -100,6 +100,5 @@
     H.finish(t,M,I,tur,G,deck,{gy,cup:0,drvZ:2.0,glL:1.7}); t.topH=deck+1.15; joinGun(t); t.seatPos.driver=new THREE.Vector3(0,deck-.6,2.05); }
 
   GF44.setM('chieftain',{L:7.52,W:3.5,H:2.9,tz:.15,tw:2.4,th:.8,tl:3.7,gl:5.76,gr:.06,numZ:-.1},{deck:1.72,trW:.61,ref:'chief2'});
-  if(VEH.chieftain){ VEH.chieftain.elevMax=20; VEH.chieftain.depr=10; }
   GF44.REFS.chief2=GF44.REFS.chief=chief2;
 })();

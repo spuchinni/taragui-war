@@ -119,7 +119,6 @@
     H.finish(t,M,I,tur,G,deck,{gy,cup:0,drvZ:2.0,glL:1.3}); t.topH=deck+1.25; joinGun(t); t.seatPos.driver=new THREE.Vector3(-.48,deck-.5,2.0); }
 
   GF44.setM('centurion',{L:7.56,W:3.39,H:3.0,tz:.34,tw:2.5,th:1.0,tl:2.9,gl:4.42,gr:.0675,numZ:-.1},{deck:1.76,trW:.61,ref:'cent2'});
-  if(VEH.centurion){ VEH.centurion.elevMax=20; VEH.centurion.depr=10; }
   window.HORST2={gearC,polyMesh,lona,grp,lift,caja,rx,rz,st,ns};
   GF44.REFS.cent2=GF44.REFS.cent=cent2;
 })();

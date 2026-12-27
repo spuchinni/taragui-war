@@ -87,6 +87,5 @@
     H.finish(t,M,I,tur,G,deck,{gy,cup:0,drvZ:1.62,glL:1.8,engF:1}); t.topH=deck+.85; joinGun(t); t.seatPos.driver=new THREE.Vector3(.72,deck-.55,1.5); }
 
   GF44.setM('vctp',{L:6.83,W:3.29,H:2.68,tz:-.08,tw:1.84,th:.63,tl:1.63,gl:1.875,gr:.02,numZ:-.1},{deck:1.88,trW:.46,ref:'vctp2'});
-  if(VEH.vctp){ VEH.vctp.elevMax=60; VEH.vctp.depr=11; }
   GF44.REFS.vctp2=GF44.REFS.vctp=vctp2;
 })();

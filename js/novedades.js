@@ -6,6 +6,9 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-27n',fecha:'27/12/2026',
+     es:['🛠️ <b>Cinco tanques rehechos</b> con sus medidas reales: Marder 1A3, Sherman Repotenciado (también el paraguayo), M41 de 90 mm (Uruguay y Brasil), Scorpion y M113. El cañón del Marder sube hasta 65° y el del Scorpion hasta 35°.','🎯 <b>Arreglado:</b> el VCTP, el Chieftain, el Centurion y el SK-105 no estaban usando sus ángulos reales de cañón. Ahora sí: el VCTP sube a 60° de verdad.'],
+     en:['🛠️ <b>Five tanks rebuilt</b> with their real measurements: Marder 1A3, Sherman Repotenciado (Paraguay\'s too), 90 mm M41 (Uruguay and Brazil), Scorpion and M113. The Marder\'s gun elevates to 65° and the Scorpion\'s to 35°.','🎯 <b>Fixed:</b> the VCTP, Chieftain, Centurion and SK-105 were not using their real gun angles. Now they are: the VCTP really does reach 60°.']},
     {id:'2026-12-27m',fecha:'27/12/2026',
      es:['🇦🇷 <b>TAM VCTP rehecho</b> con fotos del Ejército y sus medidas reales: casco más alto, torre biplaza de chapas planas, tres troneras y cuatro lanzahumos por lado, puerta trasera y la ametralladora a control remoto atrás. El cañón de 20 mm ahora sube hasta 60°: sirve contra aviones y pisos altos.'],
      en:['🇦🇷 <b>TAM VCTP rebuilt</b> from Army photos and its real measurements: taller hull, flat-plate two-man turret, three firing ports and four smoke launchers per side, rear door and the remote-controlled machine gun at the back. The 20 mm gun now elevates to 60°: handy against aircraft and upper floors.']},

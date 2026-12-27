@@ -128,6 +128,5 @@
   const D={L:5.58,W:2.5,tz:.38,tw:1.9,th:.88,tl:2.6,gr:.062,numZ:-.3};
   GF44.setM('sk105',{...D,H:2.5,gl:4.57},{deck:1.365,trW:.38,ref:'skb',pat:0});
   GF44.setM('patagon',{...D,H:2.55,gl:4.4},{deck:1.365,trW:.38,ref:'skb',pat:1});
-  for(const k of ['sk105','patagon','sk_bo']) if(VEH[k]){ VEH[k].elevMax=12; VEH[k].depr=8; }   // la torre oscilante sube poco: +12° / −8° (ficha)
   GF44.REFS.skb=skb;
 })();
