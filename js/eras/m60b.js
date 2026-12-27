@@ -21,6 +21,7 @@
     for(let i=0;i<A.count;i+=3){ const f=k=>Math.abs(N['get'+k](i)+N['get'+k](i+1)+N['get'+k](i+2)), y=f('Y'), x=f('X'), z=f('Z'); for(let k=i;k<i+3;k++){ const X=A.getX(k), Y=A.getY(k), Z=A.getZ(k); if(y>x&&y>z) U.push(Z*.3,X*.3); else if(x>=z) U.push(Z*.3,Y*.3); else U.push(X*.3,Y*.3); } }
     g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2)); return add(p,g,mat); }
 
+  DET3.cast=cast;   // la usan los próximos tanques con torre fundida
   // planta de la torre: mitad derecha de adelante hacia atrás; se espeja y se pasa por una curva
   const HALF=[[0,2.02],[.5,1.98],[.72,1.72],[.98,1.2],[1.22,.6],[1.33,0],[1.31,-.55],[1.19,-1.1],[1.02,-1.55],[.82,-1.78],[0,-1.83]];
   const PLAN=(()=>{ const c=new THREE.CatmullRomCurve3([...HALF.map(([x,z])=>new THREE.Vector3(x,0,z)),...HALF.slice(1,-1).reverse().map(([x,z])=>new THREE.Vector3(-x,0,z))],true,'centripetal'); return c.getPoints(52).slice(0,52).map(p=>[p.x,p.z]); })();

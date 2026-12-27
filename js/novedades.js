@@ -6,6 +6,9 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-27h',fecha:'27/12/2026',
+     es:['🇩🇪🇨🇱🇧🇷 <b>Leopard 1 rehecho</b>: el 1A1, el 1A5 y el 1V, con sus medidas reales. Torre fundida o con placas abulonadas, rejillas del motor, herramientas y canasto con carga.','🛡️ En «Munición» ahora dice <b>blindaje</b>, como corresponde.'],
+     en:['🇩🇪🇨🇱🇧🇷 <b>Leopard 1 rebuilt</b>: the 1A1, 1A5 and 1V, with their real measurements. Cast turret or bolted-on armor, engine grilles, tools and a loaded turret basket.','🛡️ The ammo screen now names armor types more clearly.']},
     {id:'2026-12-27g',fecha:'27/12/2026',
      es:['💥 <b>Munición de la Guerra Fría revisada</b>: cada proyectil con su nombre, su velocidad y cuánto pierde con la distancia.','🇧🇷🇺🇾 El <b>EE-9 Cascavel</b> y los <b>M41 de 90 mm</b> ahora tiran lo que tiraban de verdad: carga hueca, HESH y explosiva.','🎯 El Leopard 1, el M60, el Abrams y el Tiran llevan <b>HESH</b> en lugar de explosiva común.','🎯 <b>Puntería en movimiento</b>: sin estabilizador ya se puede acertar de cerca en marcha, y en la Guerra Fría la torre compensa sola las curvas.','🔊 <b>Motores de la Guerra Fría</b>: cada tanque suena con el suyo, y el Abrams con su turbina.','💬 Íconos dibujados en el menú de pausa.','🗣️ <b>La gente se escucha</b>: los civiles gritan cuando escapan, los soldados ingleses, estadounidenses, alemanes y rusos gritan órdenes y los vidrios se rompen de verdad.'],
      en:['💥 <b>Cold War ammunition reviewed</b>: every round with its name, its speed and how much it loses with distance.','🇧🇷🇺🇾 The <b>EE-9 Cascavel</b> and the <b>90 mm M41s</b> now fire what they really fired: shaped charge, HESH and high explosive.','🎯 The Leopard 1, M60, Abrams and Tiran carry <b>HESH</b> instead of plain high explosive.','🎯 <b>Aiming on the move</b>: without a stabilizer you can now hit up close while driving, and Cold War turrets hold their aim through turns.','🔊 <b>Cold War engines</b>: every tank sounds like its own, and the Abrams has its turbine.','💬 Drawn icons in the pause menu.','🗣️ <b>People you can hear</b>: civilians scream as they run, British, American, German and Russian soldiers shout orders and glass really shatters.']},
@@ -125,7 +128,7 @@
          'Your progress is saved in the cloud even if you don\'t sign in, and it is never overwritten by one with fewer battles. In Settings → Recover progress you can create a code with a PIN to recover it on another phone or PC without your email.']},
     {id:'2026-11-24',fecha:'24/11/2026',
      es:['Al terminar la batalla ya podés comprar el tanque que investigaste, sin salir de la partida. Y llega en camión al garaje cuando volvés, aunque lo hayas comprado en el árbol o en el resumen.',
-         'Repaso de todos los tanques: faros, sirenas, antenas, barandas y otras piezas que quedaban en el aire ahora apoyan en la chapa (por ejemplo en el M4A1 Sherman). Los cañones del T-26, BT-5 y M2 llegan hasta la torre.',
+         'Repaso de todos los tanques: faros, sirenas, antenas, barandas y otras piezas que quedaban en el aire ahora apoyan en el blindaje (por ejemplo en el M4A1 Sherman). Los cañones del T-26, BT-5 y M2 llegan hasta la torre.',
          'Trincheras rehechas: paredes de tablones, chapa o tierra hasta el piso, piso de barro con pasarelas, bordo de tierra con sacos terreros seguidos. Antes casi no se veían.',
          'Todos los puntos de los mapas de campo y ciudad tienen trincheras: nido de ametralladora, pozo para el antitanque y una casamata (desde Entreguerras). Al capturar el punto se arman, y los refuerzos que pedís con B vuelven a manejar la ametralladora y el antitanque si el enemigo los destruyó.'],
      en:['When the battle ends you can now buy the tank you researched without leaving the match. And it arrives at your garage by truck when you go back, even if you bought it in the tree or in the summary.',
@@ -136,7 +139,7 @@
      es:['Resumen de la batalla nuevo, estilo War Thunder: entra en una sola pantalla, con lo que ganaste arriba, la barra de lo que estás investigando, la experiencia de cada tanque que usaste y las mejoras que se desbloquearon.',
          'El garaje tiene oficina técnica: una mesa de dibujo con el plano del tanque que estás investigando. Y un taller en el galpón, con mecánicos, aparejo y banco de trabajo.',
          'Cuando terminás de investigar un tanque o uno sube de nivel, al volver al garaje lo ves: el plano nuevo en la mesa o la mejora instalada en el taller.',
-         'KV-2 e IS-2 rehechos, más parecidos a los de verdad. Las calcomanías y los accesorios quedan pegados a la chapa.'],
+         'KV-2 e IS-2 rehechos, más parecidos a los de verdad. Las calcomanías y los accesorios quedan pegados al blindaje.'],
      en:['New battle summary, War Thunder style: it fits on one screen, with your rewards on top, the bar of what you are researching, the experience of each tank you used and the upgrades you unlocked.',
          'The garage now has a design office: a drafting table with the blueprint of the tank you are researching. And a workshop in the hangar, with mechanics, a hoist and a workbench.',
          'When you finish researching a tank or one levels up, you see it back in the garage: the new blueprint on the table or the upgrade installed in the workshop.',
