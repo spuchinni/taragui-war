@@ -45,7 +45,7 @@ hitMark=function(hit,pen,res,dir){
   else q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),rand(0,6.28)));
   m.quaternion.copy(q); if(rico) m.scale.set(rand(.9,1.3),rand(.22,.3),1); else m.scale.setScalar(pen?rand(.5,.68):rand(.32,.46));
   m.position.copy(par.worldToLocal(hit.point.clone())).addScaledVector(n,.02); par.add(m); t.marks.push(m);
-  if(rico) debris(hit.point,8,sparkMat,9,.5);
+  if(rico){ if(typeof sparks==='function') sparks(hit.point,{n:n.clone().transformDirection(o.matrixWorld),d:dir,k:impK(null)*.6,c:16,out:1}); else debris(hit.point,8,sparkMat,9,.5); }
   if(!net.guest&&res!=='Rebote') shedParts(t,hit.point,pen);
 };
 

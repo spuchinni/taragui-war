@@ -96,7 +96,7 @@
   if(typeof lodScan==='function'){
     lodScan=function(t){ const det=[], big=[]; t.root.updateMatrixWorld(true);
       t.root.traverse(o=>{ if(!o.isMesh||!o.geometry||(o.userData&&o.userData.tank)) return; if(o._cs0===undefined) o._cs0=o.castShadow;
-        if(o.userData.merged||o.userData.skW){ (o.userData.lodDet?det:big).push(o); return; } (radiusOf(o)<LODR?det:big).push(o); });
+        if(o.userData.merged||o.userData.skW){ (o.userData.lodDet?det:big).push(o); return; } (radiusOf(o)<LODR||o.userData.lodDet?det:big).push(o); });
       t._lod={det,big,t:5,lv:-1}; }; }
   // ---- danos.js: piezas que saltan, también las que quedaron unidas ----
   if(typeof shedParts==='function'){ const _sp=shedParts, wp=new THREE.Vector3();

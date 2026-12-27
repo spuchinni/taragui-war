@@ -62,10 +62,11 @@
     DB.root.add(im); P={im,list:[]}; DB.by.set(mat,P); return P; }
   debris=function(p,n,mat,spd,scale=1){ attach(); const P=dPool(mat);
     for(let i=0;i<n;i++){ if(P.list.length>=DMAX) P.list.shift();
-      P.list.push({x:p.x,y:p.y,z:p.z,vx:rand(-1,1)*spd,vy:rand(.5,2)*spd,vz:rand(-1,1)*spd,life:rand(.3,.8),s:scale}); } };
-  function updDebris(dt){ for(const P of DB.by.values()){ const Lr=P.list;
+      P.list.push({x:p.x,y:p.y,z:p.z,vx:rand(-1,1)*spd,vy:rand(.5,2)*spd,vz:rand(-1,1)*spd,life:rand(.3,.8),s:scale*rand(.4,1.25),e:rand(.45,1),a:rand(0,6.28),w:rand(-14,14),ax:new THREE.Vector3(rand(-1,1),rand(-1,1),rand(-1,1)).normalize()}); } };
+  function updDebris(dt){ const fT=Math.tan(camera.fov*Math.PI/360)/(camera.zoom||1); for(const P of DB.by.values()){ const Lr=P.list;
       for(let i=Lr.length-1;i>=0;i--){ const d=Lr[i]; d.life-=dt; if(d.life<=0){ Lr[i]=Lr[Lr.length-1]; Lr.pop(); continue; } d.vy-=12*dt; d.x+=d.vx*dt; d.y+=d.vy*dt; d.z+=d.vz*dt; }
-      for(let i=0;i<Lr.length;i++){ const d=Lr[i]; _m4.compose(_p.set(d.x,d.y,d.z),_q,_s.set(d.s,d.s,d.s)); P.im.setMatrixAt(i,_m4); }
+      for(let i=0;i<Lr.length;i++){ const d=Lr[i], D=Math.hypot(d.x-_cp.x,d.y-_cp.y,d.z-_cp.z), s=D<1.6?0:Math.min(d.s,D*fT*.3); _q.setFromAxisAngle(d.ax,d.a+=d.w*dt); _m4.compose(_p.set(d.x,d.y,d.z),_q,_s.set(s,s*d.e,s*(1.5-d.e*.5)));   /* giran, y nunca pasan del 2 % de la pantalla: en la mira, uno pegado a la cámara tapaba todo */
+        P.im.setMatrixAt(i,_m4); }
       P.im.count=Lr.length; if(Lr.length) P.im.instanceMatrix.needsUpdate=true; } }
   // ---- trazadoras: segmentos en un solo búfer ----
   const TMAX=600, TR={list:[]};

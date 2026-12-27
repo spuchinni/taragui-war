@@ -6,6 +6,9 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-27j',fecha:'27/12/2026',
+     es:['✨ <b>Chispas nuevas</b>: los rebotes ya no son cubitos. Son trazos finos que salen para donde rebota el tiro, y el fogonazo depende del calibre: un 20 mm ya no explota como un 122. Tampoco tapan más la mira.','🇦🇷 <b>SK-105 Kürassier y Patagón rehechos</b> con sus medidas reales: la mitad de arriba de la torre sube y baja con el cañón, como la de verdad (+12° / −8°).'],
+     en:['✨ <b>New sparks</b>: ricochets are no longer little cubes. They are thin streaks that fly where the round bounces, and the flash depends on the caliber: a 20 mm no longer blows up like a 122. They no longer cover your sight either.','🇦🇷 <b>SK-105 Kürassier and Patagón rebuilt</b> with their real measurements: the upper half of the turret tilts with the gun, like the real one (+12° / −8°).']},
     {id:'2026-12-27i',fecha:'27/12/2026',
      es:['🇷🇺🇺🇾🇵🇪 <b>T-55AM, T-62M y Tiran-5Sh rehechos</b>, con sus medidas reales: casco angosto con guardabarros, torre fundida con su blindaje agregado, ruedas de estrella y tambores de combustible.','🎨 <b>Arreglado</b>: los tanques de Latinoamérica y Brasil aparecían blancos. Ahora llevan su camuflaje.'],
      en:['🇷🇺🇺🇾🇵🇪 <b>T-55AM, T-62M and Tiran-5Sh rebuilt</b> with their real measurements: narrow hull with fenders, cast turret with its add-on armor, starfish wheels and fuel drums.','🎨 <b>Fixed</b>: Latin American and Brazilian tanks showed up white. They now wear their camouflage.']},

@@ -8,8 +8,9 @@ function puff(p,color,size,life,vy=1.5,op=.7,additive=false){
   m.position.copy(p); m.scale.setScalar(size); scene.add(m);
   fx.push({m,life,max:life,vy,grow:size*.9,op,sprite:true});
 }
-const leafMat=new THREE.MeshBasicMaterial({color:0x4f6b30});
-const sGeo=new THREE.BoxGeometry(.12,.12,.12), sparkMat=new THREE.MeshBasicMaterial({color:0xffc060}), dirtMat=new THREE.MeshBasicMaterial({color:0x5a4a34});
+const leafMat=new THREE.MeshLambertMaterial({color:0x4f6b30});
+const sGeo=(()=>{ const g=new THREE.IcosahedronGeometry(.075,0), p=g.attributes.position, K={};   // terrón irregular (antes, un cubo)
+  for(let i=0;i<p.count;i++){ const k=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>v.toFixed(3)).join(), f=K[k]||(K[k]=.6+Math.random()*.7); p.setXYZ(i,p.getX(i)*f,p.getY(i)*f*.8,p.getZ(i)*f); } g.computeVertexNormals(); return g; })(), sparkMat=new THREE.MeshBasicMaterial({color:0xffc060}), dirtMat=new THREE.MeshLambertMaterial({color:0x5a4a34});
 function debris(p,n,mat,spd,scale=1){for(let i=0;i<n;i++){const m=new THREE.Mesh(sGeo,mat);m.position.copy(p);m.scale.setScalar(scale);scene.add(m);
   fx.push({m,life:rand(.3,.8),v:new THREE.Vector3(rand(-1,1),rand(.5,2),rand(-1,1)).multiplyScalar(spd),g:true});}}
 function tracer(a,b,color){

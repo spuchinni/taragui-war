@@ -110,7 +110,7 @@
     if(broke){ try{ setBarrelLook(t); }catch(e){} } }
   { const _d=destroy; destroy=function(t){ if(godOn(t)) return; return _d.apply(this,arguments); }; }
   { const _dm=damage; damage=function(t){ if(godOn(t)) return; return _dm.apply(this,arguments); }; }
-  { const _ht=hitTank; hitTank=function(by,hit){ const t=hit&&hit.object&&hit.object.userData.tank; if(godOn(t)){ try{ explode(hit.point,'metal'); }catch(e){} return; } return _ht.apply(this,arguments); }; }
+  { const _ht=hitTank; hitTank=function(by,hit,dir,pen,kind,A){ const t=hit&&hit.object&&hit.object.userData.tank; if(godOn(t)){ try{ const n=hit.face.normal.clone().transformDirection(hit.object.matrixWorld); if(kind==='mg') matHit(hit.point,{mat:'metal',kind,n,d:dir,cal:mgCal(by)}); else explode(hit.point,'metal',impK(by),{n,d:dir,he:A&&/he/.test(A.kind)}); }catch(e){} return; } return _ht.apply(this,arguments); }; }
   if(typeof exposedKill==='function'){ const _ek=exposedKill; exposedKill=function(t){ if(godOn(t)) return false; return _ek.apply(this,arguments); }; }
   // ---- nada pasa solo: en pruebas los bots no piden apoyos y capturar un punto no trae refuerzos ni fortificaciones (salvo "Automático") ----
   { const _ca=callArtillery; callArtillery=function(by){ if(tut&&tut.prb&&!CFG.auto&&by&&!by.isPlayer&&!by._prb) return false; return _ca.apply(this,arguments); }; }

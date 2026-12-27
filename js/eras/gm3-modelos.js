@@ -1182,7 +1182,7 @@ function mgMount(parent,x,y,z,o={}){ const t=shTurMG.t, k=(o.cal||7.62)>=11?1.45
   const yg=new THREE.Group(); base.add(yg); const pg=new THREE.Group(); yg.add(pg);
   if(o.ball){ const b=new THREE.Mesh(_bmgBall,o.mat||darkMat); b.scale.set(o.ball/.11,o.ball/.11,o.ball/.11*.75); b.castShadow=true; pg.add(b); }
   else { box(pg,.07*k,.09*k,.34*k,0,0,-.02,darkMat); if(o.box!==false) box(pg,.1*k,.12*k,.17*k,.09*k,-.03,0,_shGreenBox); }
-  const st=o.ball?Math.min(.12,o.ball*.45):.12, c=cyl(pg,.017*k,.017*k,L+.12-st,0,.01,st+(L+.12-st)/2,6,darkMat); c.rotation.x=Math.PI/2;   // en rótula el caño sale de adentro de la bocha (antes quedaba separado)
+  const st=o.ball?Math.min(.12,o.ball*.45):.12, c=cyl(pg,.017*k,.017*k,L+.12-st,0,.01,st+(L+.12-st)/2,6,darkMat); c.rotation.x=Math.PI/2; c.userData.lodDet=1;   /* de lejos se oculta con el resto del arma (antes quedaba el caño flotando) */ // en rótula el caño sale de adentro de la bocha (antes quedaba separado)
   if(k>1){ const j=cyl(pg,.03,.03,L*.4,0,.01,.14+L*.2,8,darkMat); j.rotation.x=Math.PI/2; }
   if(o.shield) box(pg,.42,.28,.02,0,.05,.22,o.mat||darkMat);
   const muz=new THREE.Object3D(); muz.position.set(0,.01,L+.14); pg.add(muz);

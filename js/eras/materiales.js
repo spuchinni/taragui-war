@@ -8,7 +8,7 @@
    matHit(p,{mat,kind,b,col}) lo llaman 09-combate.js (ametralladora y cañón) y groundHit (envuelto acá).
    Solo efectos: no cambia daño ni reglas. Va después de danos.js. */
 (()=>{
-  const M=c=>new THREE.MeshBasicMaterial({color:c});
+  const M=c=>new THREE.MeshLambertMaterial({color:c});
   const chipMat={brick:M(0x8e4630),concrete:M(0x8c8c88),plaster:M(0xc9c1b0),wood:M(0xb08a58),sand:M(0xc8ad78),snow:M(0xeef2f4),dirt:M(0x4a3a28)};
   const SNOW=0xd8dde0;
   const _c=new THREE.Color(), _d=new THREE.Color();
@@ -37,7 +37,8 @@
     if(mat==='ground') mat=soil();
     const n=o.n, at=n?p.clone().addScaledVector(n,.25):p.clone().setY(p.y+.15);
     switch(mat){
-      case 'metal': debris(at,mg?5:12,sparkMat,mg?5:8,mg?.35:.55); puff(at,0xffd890,mg?.35:1,mg?.07:.12,0,1,true); if(!mg) puff(at,0x4a4640,1.6,1,1,.5); break;
+      case 'metal': if(mg&&typeof sparks==='function'){ const c=o.cal||7.62, h=c>=12; sparks(p,{n,d:o.d,k:h?.34:.2,c:h?rand(14,22):rand(8,13),out:.18}); puff(p,0xffe6b0,h?.45:.28,.06,0,1,true); if(Math.random()<.6) puff(p,0x8f8a80,h?.3:.18,rand(.3,.5),.5,.3); break; }
+        debris(at,mg?5:12,sparkMat,mg?5:8,mg?.35:.55); puff(at,0xffd890,mg?.35:1,mg?.07:.12,0,1,true); if(!mg) puff(at,0x4a4640,1.6,1,1,.5); break;
       case 'wood': debris(at,mg?3:9,chipMat.wood,mg?3:6,mg?.45:.8); if(o.leaves) debris(at.clone().setY(at.y+1.5),mg?3:10,leafMat,2,.6); puff(at,0xb9a27c,.5*k,.6,.4,.4); break;
       case 'brick': case 'concrete': case 'plaster': {
         const dc=dustOf(mat,o.b); debris(at,mg?3:8,chipMat[mat],mg?3:6,mg?.4:.75);
