@@ -7,16 +7,10 @@
   const S=()=>document.getElementById('llegaBox');
   { const st=document.createElement('style'); st.textContent='body.llega .hg>*:not(canvas){opacity:0!important;pointer-events:none!important;transition:opacity .4s} body.llega .hgHint{display:none}'; document.head.appendChild(st); }
   const M=c=>new THREE.MeshLambertMaterial({color:c});
-  const MAT={tan:M(0xb8a57c),oli:M(0x5d6343),dark:M(0x2c2c2a),tire:M(0x1e1e1d),rim:M(0x6b6a60),glass:new THREE.MeshLambertMaterial({color:0x2a3a44,emissive:0x0b1418}),
+  const MAT={tan:M(0xaa9d82),oli:M(0x5d6343),dark:M(0x2c2c2a),tire:M(0x1e1e1d),rim:M(0x6b6a60),glass:new THREE.MeshLambertMaterial({color:0x1c262c,emissive:0x070c0f}),
     steel:M(0x6f706a),red:new THREE.MeshBasicMaterial({color:0x8a1a12}),amber:new THREE.MeshBasicMaterial({color:0xd08a1a}),lens:new THREE.MeshBasicMaterial({color:0xe8e4cc})};
   const bx=(p,w,h,d,x,y,z,m)=>{ const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m); b.position.set(x,y,z); b.castShadow=b.receiveShadow=true; p.add(b); return b; };
   const cy=(p,r,len,x,y,z,m,seg=14,axis='z')=>{ const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,seg),m); if(axis==='z') c.rotation.x=Math.PI/2; else if(axis==='x') c.rotation.z=Math.PI/2; c.position.set(x,y,z); c.castShadow=true; p.add(c); return c; };
-  // rueda de camión: goma, llanta con cubo y tuercas (el eje va en z: el camión anda hacia +x)
-  function tire(p,x,y,z,r,w,L,face){ const g=new THREE.Group(); g.position.set(x,y,z); p.add(g);
-    cy(g,r,w,0,0,0,MAT.tire,18); cy(g,r*.62,w+.02,0,0,0,MAT.rim,14); cy(g,r*.2,w+.06,0,0,0,MAT.dark,8);
-    for(let i=0;i<8;i++){ const a=i/8*Math.PI*2; cy(g,.03,w+.08,Math.cos(a)*r*.4,Math.sin(a)*r*.4,0,MAT.dark,5); }
-    for(let i=0;i<12;i++){ const a=i/12*Math.PI*2, b=bx(g,.07,.05,w+.01,Math.cos(a)*r*.98,Math.sin(a)*r*.98,0,MAT.tire); b.rotation.z=a; }      // tacos
-    L.push({g,r}); return g; }
   // ---- el equipo: tractor M1070 (8x8, 9,1 × 2,59 m) + semirremolque M1000 (5 ejes, 40 ruedas, piso de 3,66 m de ancho) ----
   // Origen = centro del piso del semirremolque, a la altura del piso (DECK). Adelante = +x.
   // ---- logo de ADA Logística (pedido de Sebastián, 26/11/2026): calco azul con las letras de su logo redibujadas en un canvas ----
@@ -36,50 +30,129 @@
     const t=new THREE.CanvasTexture(c); t.anisotropy=4; if(typeof renderer!=='undefined'&&renderer) t.encoding=renderer.outputEncoding===THREE.sRGBEncoding?THREE.sRGBEncoding:t.encoding;
     ADA_TEX=new THREE.MeshLambertMaterial({map:t,transparent:true}); return ADA_TEX; }
   function adaDecal(p,w,x,y,z,side){ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/2),adaTex()); m.position.set(x,y,z); if(side<0) m.rotation.y=Math.PI; p.add(m); return m; }
-  const DECK=1.05, DL=11.2, RAMP=2.5, REAR=-DL/2;
-  function buildRig(col){ const rig=new THREE.Group(), W=[], P=MAT[col], ramps=[];
-    // semirremolque: piso, largueros, cuello de cisne, ejes
-    const tr=new THREE.Group(); rig.add(tr);
-    bx(tr,DL,.18,3.66,0,-.09,0,P); bx(tr,DL,.32,.14,0,-.3,1.72,P); bx(tr,DL,.32,.14,0,-.3,-1.72,P);                                   // piso y vigas de los bordes
-    for(let i=0;i<14;i++) bx(tr,.1,.03,3.6,REAR+.4+i*.8,.01,0,MAT.dark);                                                             // listones del piso
-    for(const z of [-1.82,1.82]) for(let i=0;i<9;i++) bx(tr,.06,.08,.06,REAR+.6+i*1.25,.0,z,MAT.dark);                                // argollas para las cadenas
-    bx(tr,DL-1,.5,.9,0,-.45,0,P);                                                                                                     // viga central
-    { const g=new THREE.Group(); g.position.set(DL/2,0,0); tr.add(g);                                                              // cuello de cisne
-      const sh=new THREE.Shape(); sh.moveTo(0,-.4); sh.lineTo(0,.05); sh.lineTo(.9,.95); sh.lineTo(3.4,.95); sh.lineTo(3.4,.45); sh.lineTo(1.1,.45); sh.lineTo(.5,-.4); sh.closePath();
-      const geo=new THREE.ExtrudeGeometry(sh,{depth:2.5,bevelEnabled:false}); geo.translate(0,0,-1.25);
-      const m=new THREE.Mesh(geo,P); m.castShadow=m.receiveShadow=true; g.add(m); bx(g,.12,1.3,3.66,.0,-.2,0,P); }
-    // 5 ejes atrás, 4 ruedas por lado (dos pares)
-    for(let a=0;a<5;a++){ const x=REAR+1.0+a*1.12; cy(tr,.08,3.4,x,-.62,0,MAT.dark,8);
-      for(const z of [-1.55,-1.1,1.1,1.55]) tire(tr,x,-.6,z,.42,.36,W);
-      for(const s of [-1,1]) bx(tr,.9,.06,.95,x,-.15,s*1.33,MAT.dark); }
-    // luces atrás y las rampas (bisagra en el borde de atrás; levantadas = paradas)
-    for(const s of [-1,1]){ bx(tr,.06,.12,.3,REAR-.04,-.25,s*1.55,MAT.red); bx(tr,.06,.08,.12,REAR-.04,-.25,s*1.25,MAT.amber); }
-    for(const s of [-1,1]){ const h=new THREE.Group(); h.position.set(REAR,0,s*1.15); tr.add(h);
-      const r=new THREE.Group(); h.add(r); bx(r,RAMP,.1,1.15,-RAMP/2,-.05,0,P); for(let i=0;i<6;i++) bx(r,.06,.04,1.1,-.25-i*.4,.02,0,MAT.dark);
-      for(const zz of [-.55,.55]) bx(r,RAMP,.16,.06,-RAMP/2,-.08,zz,P); ramps.push(h); }
-    // tractor M1070
-    const tk=new THREE.Group(); tk.position.set(DL/2+2.6,0,0); rig.add(tk);
-    bx(tk,8.6,.4,1.1,1.6,-.25,0,MAT.dark);                                                                                             // chasis
-    bx(tk,1.6,.12,1.6,-.6,.88,0,MAT.dark); cy(tk,.55,.1,-.6,.95,0,MAT.steel,14,'y');                                                 // quinta rueda
-    for(const x of [-1.15,.25,3.45,5.0]){ cy(tk,.08,2.3,x,-.42,0,MAT.dark,8); for(const s of [-1,1]) tire(tk,x,-.42,s*1.07,.63,.45,W); }   // 4 ejes (8x8)
-    for(const s of [-1,1]){ bx(tk,2.9,.08,.62,-.45,.32,s*1.06,P); bx(tk,3.2,.08,.62,4.2,.32,s*1.06,P); }                              // guardabarros
-    // cabina de lados planos con parabrisas partido, techo con ganchos, capó corto con parrilla grande
-    const cab=new THREE.Group(); cab.position.set(3.8,0,0); tk.add(cab);
-    bx(cab,2.3,1.75,2.5,0,1.3,0,P); bx(cab,2.4,.1,2.55,0,2.22,0,P);
-    for(const s of [-1,1]){ const w=bx(cab,.06,.8,1.05,1.16,1.62,s*.6,MAT.glass); w.rotation.z=-.12; bx(cab,1.1,.68,.05,.15,1.62,s*1.26,MAT.glass); bx(cab,.55,1.2,.05,-.75,1.15,s*1.26,P); }
-    bx(cab,1.0,1.15,2.5,1.65,.85,0,P); bx(cab,.06,.8,2.0,2.16,.9,0,MAT.dark);                                                          // capó y parrilla
-    for(let i=0;i<7;i++) bx(cab,.07,.06,1.9,2.19,.55+i*.11,0,P);
-    for(const s of [-1,1]){ cy(cab,.11,.08,2.17,.55,s*.95,MAT.lens,12,'x'); bx(cab,.06,.08,.18,2.18,1.35,s*1.15,MAT.amber); }
-    bx(cab,.3,.3,2.7,2.3,.22,0,MAT.dark);                                                                                              // paragolpes
-    for(const s of [-1,1]){ const e=bx(cab,.05,.35,.25,1.0,1.75,s*1.42,MAT.dark); bx(cab,.25,.04,.04,1.0,1.65,s*1.33,MAT.dark); }      // espejos
-    cy(cab,.09,2.4,-1.35,2.2,1.0,MAT.steel,10,'y'); cy(cab,.13,.5,-1.35,1.05,1.0,MAT.dark,10,'y');                                     // escape vertical detrás de la cabina
-    bx(cab,.6,.9,.8,-1.5,.95,-.85,P); cy(tk,.6,.42,-.1,1.35,-.95,MAT.tire,16,'z').rotation.y=0;                                        // caja de herramientas y auxilio
-    bx(cab,.25,.25,.45,-1.4,.55,1.1,MAT.dark);                                                                                         // tanque de aire
-    // dos malacates detrás de la cabina (el tanque sube con cable)
-    for(const s of [-1,1]) cy(tk,.28,.6,1.9,.95,s*.55,MAT.dark,12,'z');
-    rig.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } });
+  const DECK=1.05, DL=11.2, RAMP=2.5, REAR=-DL/2, TKX=DL/2+2.9;
+  // ---- 26/12/2026 (pedido de Sebastián: "quiero que este camión sea el que traiga los tanques", "M1070 Heavy Equipment Transport" de SpatialNeglect en
+  // Sketchfab, solo para mirar; por código): 1 eje adelante + 3 atrás, trompa angosta con guardabarros en cuña, cabina con parabrisas inclinado, cuello de
+  // cisne arqueado con el auxilio y las barandas, piso con ranuras y rampas altas caladas. Todo unido por material (bake): pocas llamadas de dibujo.
+  const canvasTex=(w,h,f)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; f(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=4;
+    if(typeof renderer!=='undefined'&&renderer) t.encoding=renderer.outputEncoding===THREE.sRGBEncoding?THREE.sRGBEncoding:t.encoding; return t; };
+  const RM={};
+  function rigMats(col){ if(RM[col]) return RM[col];
+    const grime=canvasTex(256,256,(g,w,h)=>{ g.fillStyle='#f4f2ee'; g.fillRect(0,0,w,h); let s=7; const r=()=>(s=(s*16807)%2147483647)/2147483647;   // polvo, chorreaduras y rayones suaves
+      for(let i=0;i<260;i++){ g.fillStyle=`rgba(${r()<.5?'60,50,38':'255,250,235'},${.02+r()*.05})`; const q=4+r()*26; g.beginPath(); g.ellipse(r()*w,r()*h,q,q*(.4+r()),r()*3,0,7); g.fill(); }
+      for(let i=0;i<34;i++){ g.fillStyle=`rgba(70,56,40,${.05+r()*.08})`; g.fillRect(r()*w,r()*h,1+r()*2,20+r()*70); }
+      for(let i=0;i<40;i++){ g.strokeStyle=`rgba(50,44,36,${.1+r()*.15})`; g.beginPath(); const x=r()*w,y=r()*h; g.moveTo(x,y); g.lineTo(x+r()*16-8,y+r()*8-4); g.stroke(); } });
+    const mesh=canvasTex(256,256,(g,w,h)=>{ g.fillStyle='#17160f'; g.fillRect(0,0,w,h); g.fillStyle=col==='tan'?'#a8966f':'#565c3e'; for(let i=0;i<=12;i++){ g.fillRect(i*w/12-4,0,8,h); g.fillRect(0,i*h/12-3,w,6); } });
+    const c=MAT[col].color.clone(); return RM[col]={P:new THREE.MeshLambertMaterial({color:c,map:grime}),P2:new THREE.MeshLambertMaterial({color:c.clone().multiplyScalar(.8),map:grime}),grille:new THREE.MeshLambertMaterial({map:mesh})}; }
+  // sólido entre anillos de puntos [x,y,z] (caras planas); da vuelta las caras si quedaron para adentro
+  function loft(p,rings,m){ const n=rings[0].length, T=[]; const tri=(a,b,c)=>T.push(a,b,c);
+    for(let i=0;i<rings.length-1;i++) for(let j=0;j<n;j++){ const a=rings[i][j],b=rings[i][(j+1)%n],c=rings[i+1][(j+1)%n],d=rings[i+1][j]; tri(a,b,c); tri(a,c,d); }
+    const A=rings[0], B=rings[rings.length-1]; for(let j=1;j<n-1;j++){ tri(A[0],A[j+1],A[j]); tri(B[0],B[j],B[j+1]); }
+    let v=0; for(let i=0;i<T.length;i+=3){ const [a,b,c]=[T[i],T[i+1],T[i+2]]; v+=a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0]); }
+    if(v<0) for(let i=0;i<T.length;i+=3){ const q=T[i+1]; T[i+1]=T[i+2]; T[i+2]=q; }
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(T.flat(),3)); g.computeVertexNormals();
+    const N=g.attributes.normal, uv=[]; T.forEach((q,i)=>{ const nx=Math.abs(N.getX(i)),ny=Math.abs(N.getY(i)),nz=Math.abs(N.getZ(i)); uv.push(...(ny>nx&&ny>nz?[q[0]*.5,q[2]*.5]:nx>nz?[q[2]*.5,q[1]*.5]:[q[0]*.5,q[1]*.5])); });
+    g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); const o=new THREE.Mesh(g,m); p.add(o); return o; }
+  // perfil [x,y] con espesor de z0 a z1
+  function prof(p,pts,z0,z1,m){ const sh=new THREE.Shape(pts.map(q=>new THREE.Vector2(q[0],q[1]))), g=new THREE.ExtrudeGeometry(sh,{depth:z1-z0,bevelEnabled:false}); g.translate(0,0,z0); const o=new THREE.Mesh(g,m); p.add(o); return o; }
+  function pipe(p,pts,r,m){ for(let i=0;i<pts.length-1;i++){ const a=new THREE.Vector3(...pts[i]), b=new THREE.Vector3(...pts[i+1]), d=b.clone().sub(a), l=d.length();
+      const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l+r,7),m); c.position.copy(a).addScaledVector(d,.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); p.add(c); } }
+  // une lo que cuelga de g en una malla por material
+  function bake(g){ g.updateMatrixWorld(true); const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(), by=new Map();
+    g.traverse(o=>{ if(o.isMesh){ if(!by.has(o.material)) by.set(o.material,[]); by.get(o.material).push(o); } });
+    const out=[]; by.forEach((L,m)=>{ const G=L.map(o=>{ const q=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone(); q.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld)); return q; });
+      const n=G.reduce((s,q)=>s+q.attributes.position.count,0), geo=new THREE.BufferGeometry();
+      for(const [k,z] of [['position',3],['normal',3],['uv',2]]){ const a=new Float32Array(n*z); let i=0; for(const q of G){ a.set(q.attributes[k].array,i); i+=q.attributes[k].count*z; } geo.setAttribute(k,new THREE.BufferAttribute(a,z)); }
+      G.forEach(q=>q.dispose()); L.forEach(o=>o.geometry.dispose()); const o=new THREE.Mesh(geo,m); o.castShadow=o.receiveShadow=true; out.push(o); });
+    while(g.children.length) g.remove(g.children[0]); out.forEach(o=>g.add(o)); return g; }
+  // rueda (eje en z, cara de afuera = +z): goma con hombros redondos y tacos, llanta hundida y maza
+  function wheelGeo(r,w,rim,big){ const g=new THREE.Group(), h=w/2, ri=r*.6;
+    const t=new THREE.Mesh(new THREE.LatheGeometry([[ri,-h*.8],[r*.8,-h],[r*.93,-h*.93],[r*.985,-h*.7],[r*.985,h*.7],[r*.93,h*.93],[r*.8,h],[ri,h*.8]].map(q=>new THREE.Vector2(q[0],q[1])),30),MAT.tire); t.rotation.x=Math.PI/2; g.add(t);
+    const nt=big?26:20; for(let i=0;i<nt;i++){ const a=i/nt*Math.PI*2; for(const s of [-1,1]){ const b=bx(g,r*.045,r*.13,h*.86,Math.cos(a+s*.06)*r*.985,Math.sin(a+s*.06)*r*.985,s*h*.47,MAT.tire); b.rotation.order='ZYX'; b.rotation.z=a+s*.06; b.rotation.x=s*.35; } }
+    for(const s of [-1,1]){ const f=new THREE.Mesh(new THREE.LatheGeometry([[ri*1.02,h*.84],[ri*.93,h*.84],[ri*.86,h*.45],[ri*.6,big?h*.5:h*.3],[.001,big?h*.5:h*.3]].map(q=>new THREE.Vector2(q[0],q[1])),24),rim); f.rotation.x=s*Math.PI/2; g.add(f);
+      if(big){ const q=bx(g,ri*.72,ri*.72,.06,0,0,s*h*.55,rim); q.rotation.z=.0; const q2=bx(g,ri*.5,ri*.5,.05,0,0,s*h*.68,rim); q2.rotation.z=0; cy(g,ri*.17,.06,0,0,s*h*.82,MAT.dark,10); }
+      else cy(g,ri*.36,h*.5,0,0,s*h*.45,MAT.rim,10);
+      for(let i=0;i<10;i++){ const a=(i+.5)/10*Math.PI*2; cy(g,r*.03,.05,Math.cos(a)*ri*.72,Math.sin(a)*ri*.72,s*h*(big?.56:.38),MAT.dark,6); } }
+    return bake(g); }
+  function buildRig(col){ const rig=new THREE.Group(), W=[], ramps=[], {P,P2,grille}=rigMats(col);
+    const put=(p,tpl,x,y,z,r)=>{ const g=tpl.clone(); g.position.set(x,y,z); p.add(g); W.push({g,r}); };
+    // ======== semirremolque M1000 ========
+    const tr=new THREE.Group(), trW=new THREE.Group(); rig.add(tr,trW); const F=DL/2;
+    bx(tr,DL,.12,3.5,0,-.09,0,P2);
+    for(const s of [-1,1]){                                                                                       // dos huellas de chapa con ranuras largas y la canaleta del medio
+      for(let i=0;i<5;i++){ const x=REAR+DL/10+i*DL/5; bx(tr,DL/5-.03,.05,1.28,x,-.025,s*1.02,P);
+        for(const z of [.72,1.32]) bx(tr,1.3,.012,.13,x,.004,s*z,MAT.dark); }
+      loft(tr,[REAR,F].map(x=>[[x,0,s*1.66],[x,0,s*1.83],[x,-.2,s*1.83],[x,-.36,s*1.7],[x,-.36,s*1.6]]),P);         // larguero de afuera, chaflán abajo
+      for(let i=0;i<13;i++){ const x=REAR+.5+i*.85; bx(tr,.2,.07,.05,x,-.1,s*1.84,P2); bx(tr,.1,.03,.1,x,.005,s*1.74,MAT.dark); }
+      for(let i=0;i<4;i++) bx(tr,.05,.07,.02,REAR+1.2+i*2.9,-.14,s*1.87,MAT.amber); }
+    bx(tr,DL,.03,.62,0,-.035,0,P); for(let i=0;i<9;i++) bx(tr,.5,.012,.2,REAR+.9+i*1.18,-.015,0,MAT.dark);
+    for(let i=0;i<12;i++) bx(tr,.1,.2,3.3,REAR+.5+i*.93,-.22,0,P2);                                                // travesaños
+    prof(tr,[[REAR+.1,-.12],[F,-.12],[F,-.62],[F-1.4,-.72],[REAR+1,-.55]],-.42,.42,P2);                           // viga central
+    const tw=wheelGeo(.42,.3,MAT.rim,false);
+    for(let a=0;a<5;a++){ const x=REAR+.95+a*1.42; for(const s of [-1,1]){ cy(tr,.07,1.0,x,-.6,s*1.32,MAT.dark,8); bx(tr,.34,.34,.2,x,-.4,s*.78,P2); cy(tr,.09,.45,x+.28,-.42,s*.7,MAT.steel,8,'y');
+        for(const z of [.98,1.32+.0,1.66]) if(z!==1.32) put(trW,tw,x,-.62,s*z,.42); } }
+    for(const s of [-1,1]){ loft(tr,[[REAR,0],[REAR-.12,-.12]].map(([x,y])=>[[x,y,s*.35],[x,y,s*1.83],[x,-.42,s*1.83],[x,-.42,s*.35]]),P);      // cola
+      bx(tr,.05,.14,.34,REAR-.13,-.27,s*.62,MAT.red); bx(tr,.05,.14,.14,REAR-.13,-.27,s*.9,MAT.amber); cy(tr,.06,1.1,REAR-.02,-.02,s*1.15,MAT.steel,10); }
+    // esquinas de adelante: cajones, patas de apoyo
+    for(const s of [-1,1]){ loft(tr,[[F-.02,1.83],[F+.55,1.5]].map(([x,z])=>[[x,.02,s*.5],[x,.02,s*z],[x,-.38,s*z],[x,-.38,s*.5]]),P); bx(tr,.75,.42,.5,F-.55,-.52,s*1.5,P); bx(tr,.6,.03,.42,F-.55,-.3,s*1.5,MAT.dark);
+      bx(tr,.18,.62,.18,F+.12,-.42,s*1.3,P2); bx(tr,.34,.06,.34,F+.12,-.75,s*1.3,MAT.steel); }
+    // cuello de cisne: dos vigas arqueadas con tapa, cilindros, auxilio y barandas
+    { const K=[[F-.1,-.55],[F-.1,.0],[F+.35,.2],[F+.85,.62],[F+1.35,.88],[F+2.0,.97],[F+3.0,.9],[F+3.75,.74],[F+3.75,.52],[F+3.0,.52],[F+2.1,.5],[F+1.5,.4],[F+1.0,.1],[F+.5,-.45]];
+      for(const s of [-1,1]) prof(tr,K,s>0?.42:-.68,s>0?.68:-.42,P);
+      const top=[[F-.1,.0],[F+.35,.2],[F+.85,.62],[F+1.35,.88],[F+2.0,.97],[F+3.0,.9],[F+3.75,.74]]; prof(tr,[...top,...top.slice().reverse().map(q=>[q[0],q[1]-.09])],-.43,.43,P2);
+      bx(tr,.9,.06,1.3,F+3.05,.5,0,MAT.steel); bx(tr,.16,.3,1.5,F+3.75,.62,0,P);
+      for(const s of [-1,1]){ pipe(tr,[[F+.3,-.3,s*.95],[F+.95,.1,s*.85]],.09,P); pipe(tr,[[F+.95,.1,s*.85],[F+1.5,.45,s*.75]],.055,MAT.steel); bx(tr,.18,.16,.4,F+1.5,.48,s*.72,P2);
+        pipe(tr,[[F+.55,.0,s*.9],[F+.55,1.75,s*.9],[F+.72,1.92,s*.9],[F+1.38,1.92,s*.9],[F+1.55,1.75,s*.9],[F+1.55,.55,s*.9]],.032,P); bx(tr,.12,.12,.3,F+1.55,.55,s*.8,P2);
+        for(let i=0;i<6;i++) cy(tr,.03,.03,F+1.5+i*.4,.72,s*.69,MAT.dark,6); }
+      const sp=wheelGeo(.42,.3,MAT.rim,false); sp.position.set(F+1.02,1.2,0); sp.rotation.set(0,0,0); tr.add(sp); bx(tr,.7,.08,.36,F+1.05,.76,0,P2).rotation.z=.6; bx(tr,.5,.34,.5,F+2.2,1.08,0,P2); cy(tr,.13,.7,F+2.7,1.03,0,MAT.dark,12); }
+    // rampas altas y caladas
+    for(const s of [-1,1]){ const h=new THREE.Group(); h.position.set(REAR-.12,0,s*1.15); rig.add(h); const r=new THREE.Group(); h.add(r); const w=.92;
+      for(const z of [-w/2,w/2]) prof(r,[[0,.02],[-RAMP+.25,.02],[-RAMP,-.05],[-RAMP+.1,-.1],[-.5,-.2],[0,-.14]],z-.035,z+.035,P);
+      for(const z of [-.3,.3]) bx(r,RAMP-.15,.05,.24,-RAMP/2,-.02,z,P);
+      for(let i=0;i<11;i++){ bx(r,.09,.07,w,-.15-i*.22,-.03,0,P); bx(r,.03,.03,.26,-.26-i*.22,.02,.3,P2); bx(r,.03,.03,.26,-.26-i*.22,.02,-.3,P2); }
+      bx(r,.3,.05,w,-RAMP+.17,-.02,0,P); bake(r); ramps.push(h); }
+    // ======== tractor M1070 (8x8: 1 eje adelante, 3 atrás) ========
+    const tk=new THREE.Group(), tkW=new THREE.Group(); tk.position.set(TKX,0,0); tkW.position.copy(tk.position); rig.add(tk,tkW);
+    const big=wheelGeo(.67,.44,P,true), AX=[-1.55,-.02,1.51,5.3], WY=-.38;
+    for(const x of AX){ cy(tk,.1,2,x,WY,0,MAT.dark,8); cy(tk,.24,.4,x,WY,0,MAT.dark,12); for(const s of [-1,1]) put(tkW,big,x,WY,s*1.06,.67); }
+    for(const s of [-1,1]){ bx(tk,8.5,.3,.12,2.0,-.02,s*.44,P2); bx(tk,3.6,.1,.2,0,-.3,s*.62,MAT.dark); }                                        // bastidor y balancines
+    bx(tk,1.3,.08,1.2,-.05,.32,0,MAT.dark); cy(tk,.5,.1,-.05,.42,0,MAT.steel,20,'y'); bx(tk,.2,.3,1.7,-2.2,-.05,0,P);                              // quinta rueda y cola
+    for(const s of [-1,1]){ bx(tk,.05,.14,.3,-2.32,-.02,s*.65,MAT.red); prof(tk,[[-2.3,.05],[-2.2,.36],[-1.9,.4],[-1.9,.34],[-2.14,.3],[-2.24,.05]],s>0?.85:-1.28,s>0?1.28:-.85,P); }
+    // atrás de la cabina: plataforma, malacates, tanque de combustible, escalera, barandas, escape y baliza
+    bx(tk,.95,.08,2.3,2.35,.3,0,P2); for(const s of [-1,1]){ cy(tk,.27,.62,2.15,.62,s*.42,MAT.dark,14); cy(tk,.36,.05,2.15,.62,s*.75,P,16); cy(tk,.36,.05,2.15,.62,s*.09,P,16);
+      pipe(tk,[[2.62,.3,s*1.2],[2.62,1.95,s*1.2],[2.62,2.05,s*1.1],[2.62,2.05,s*.45],[2.62,1.95,s*.38],[2.62,.3,s*.38]],.03,P);
+      cy(tk,.3,1.0,3.1,-.18,s*1.0,P,18,'x'); for(const x of [2.8,3.4]) cy(tk,.31,.05,x,-.18,s*1.0,MAT.dark,18,'x');
+      for(let i=0;i<4;i++) bx(tk,.42,.04,.16,2.42,-.62+i*.27,s*1.24,P); for(const x of [2.22,2.62]) bx(tk,.04,1.0,.06,x,-.2,s*1.24,P); }
+    cy(tk,.12,1.5,2.72,1.35,-.95,MAT.dark,12,'y'); cy(tk,.075,.5,2.72,2.3,-.95,MAT.steel,10,'y'); cy(tk,.13,.1,2.72,2.55,-.95,MAT.dark,12,'y');
+    cy(tk,.02,.35,2.75,2.1,.95,MAT.dark,6,'y'); cy(tk,.08,.14,2.75,2.33,.95,MAT.amber,12,'y');
+    // cabina: caja con el parabrisas inclinado y los costados que se cierran un poco arriba
+    const R4=(y,x0,x1,z,c)=>[[x0,y,-z],[x1-c,y,-z],[x1,y,-z+c],[x1,y,z-c],[x1-c,y,z],[x0,y,z]];
+    loft(tk,[R4(.12,2.85,4.98,1.24,.06),R4(1.2,2.85,4.98,1.27,.1),R4(2.06,2.9,4.5,1.15,.1),R4(2.16,3.0,4.36,1.05,.1)],P);
+    { const an=Math.atan2(.48,.86); for(const s of [-1,1]){ const g=bx(tk,.03,.8,.98,4.765,1.62,s*.52,MAT.glass); g.rotation.z=an; const wb=bx(tk,.02,.5,.025,4.86,1.52,s*.55,MAT.dark); wb.rotation.set(s*.5,0,an); 
+        bx(tk,.05,.05,2.1,4.97,1.24,0,P2);
+        const sa=-s*Math.atan2(.12,.86), gl=(x0,x1,y0,y1)=>{ const o=bx(tk,x1-x0,y1-y0,.03,(x0+x1)/2,(y0+y1)/2,s*(1.275-((y0+y1)/2-1.2)*.14),MAT.glass); o.rotation.x=sa; };
+        // ventanilla de la puerta con el frente inclinado y la chica de atrás
+        const dz=y=>s*(1.282-(y-1.2)*.14); loft(tk,[0,-.03].map(d=>[[3.72,1.3],[4.78,1.3],[4.45,1.94],[3.72,1.94]].map(q=>[q[0],q[1],dz(q[1])+s*d])),MAT.glass);
+        gl(3.08,3.42,1.36,1.92);
+        for(const x of [3.62,4.86]) bx(tk,.018,1.02,.012,x,.68,s*1.262,MAT.dark); bx(tk,1.24,.018,.012,4.24,.18,s*1.25,MAT.dark); bx(tk,.2,.05,.04,3.78,1.1,s*1.28,MAT.dark);   // puerta y manija
+        for(const y of [.4,.95]) bx(tk,.08,.12,.04,4.9,y,s*1.262,P2);
+        bx(tk,.55,.05,.2,4.2,-.12,s*1.2,P2); bx(tk,.45,.05,.2,4.2,-.45,s*1.24,P2); for(const x of [4.0,4.4]) bx(tk,.04,.55,.04,x,-.2,s*1.27,P2);                  // estribos
+        pipe(tk,[[4.78,1.05,s*1.27],[4.95,1.05,s*1.55],[4.95,1.9,s*1.55],[4.6,1.95,s*1.18]],.018,MAT.dark); bx(tk,.06,.5,.24,4.92,1.5,s*1.56,P2); bx(tk,.01,.44,.19,4.885,1.5,s*1.56,MAT.steel); } }
+    loft(tk,[[2.14,3.25,4.15,.52],[2.36,3.3,4.1,.48],[2.4,3.4,4.0,.4]].map(([y,a,b,z])=>[[a,y,-z],[b,y,-z],[b,y,z],[a,y,z]]),P2); bx(tk,.02,.13,.8,4.13,2.27,0,MAT.dark);        // aire acondicionado
+    for(const s of [-1,1]) cy(tk,.025,.02,3.1,2.18,s*.8,MAT.dark,8,'y');
+    // trompa: angosta adelante, se abre hacia la cabina; parrilla de malla
+    const nose=(x,z,y0,y1,c)=>[[x,y0,-z],[x,y1-c,-z],[x,y1,-z+c],[x,y1,z-c],[x,y1-c,z],[x,y0,z]];
+    loft(tk,[nose(4.9,1.2,.1,1.22,.1),nose(5.6,.95,.05,1.14,.12),nose(6.42,.68,-.12,1.02,.14),nose(6.5,.62,-.1,.96,.14)],P);
+    bx(tk,.03,.92,1.08,6.505,.4,0,grille); for(const z of [-.57,.57]) bx(tk,.06,1.0,.06,6.51,.4,z,P); for(const y of [-.08,.88]) bx(tk,.06,.06,1.2,6.51,y,0,P);
+    for(const s of [-1,1]){ cy(tk,.05,.05,5.55,1.17,s*.45,MAT.dark,8,'y'); bx(tk,.16,.04,.05,5.9,1.12,s*.3,P2);
+      // guardabarros en cuña con el pasarruedas
+      const arc=[]; for(let i=0;i<=10;i++){ const a=Math.PI*(.06+.88*i/10); arc.push([5.3+Math.cos(a)*.84,WY+Math.sin(a)*.84]); }
+      prof(tk,[[4.42,.12],[4.42,.62],[5.7,.6],[6.3,.42],[6.42,.3],[6.42,-.2],[6.2,-.3],...arc,[4.46,-.3]],s>0?.6:-1.3,s>0?1.3:-.6,P);
+      bx(tk,.06,.32,.44,6.43,.1,s*.94,P2); cy(tk,.12,.06,6.47,.12,s*.88,MAT.dark,16,'x'); cy(tk,.1,.07,6.48,.12,s*.88,MAT.lens,16,'x'); bx(tk,.05,.12,.12,6.46,.14,s*1.1,MAT.amber); }
+    bx(tk,.24,.32,2.45,6.52,-.32,0,P); bx(tk,.1,.16,.9,6.67,-.32,0,P2); for(const s of [-1,1]) bx(tk,.5,.2,.14,6.25,-.3,s*.44,P2); for(const s of [-1,1]){ const h=new THREE.Mesh(new THREE.TorusGeometry(.09,.03,6,12),MAT.steel); h.position.set(6.7,-.36,s*.72); tk.add(h); cy(tk,.07,.05,6.65,-.3,s*1.05,MAT.dark,12,'x'); }
+    bake(tr); bake(tk);
     // logo de ADA en las puertas de la cabina y en los costados del cuello de cisne
-    for(const sd of [-1,1]){ adaDecal(cab,1.15,.2,.88,sd*1.258,sd); adaDecal(tr,1.0,DL/2+2.25,.7,sd*1.256,sd); }
+    for(const sd of [-1,1]){ adaDecal(tk,.98,4.24,.68,sd*1.278,sd); adaDecal(tr,.78,F+2.45,.72,sd*.688,sd); }
     return {rig,W,ramps};
   }
   // ---- animación ----
@@ -91,7 +164,7 @@
       stop(){ try{ g.gain.setTargetAtTime(0,AC.currentTime,.3); s.stop(AC.currentTime+1.5); }catch(e){} }}; }
   function start(t,k){
     if(L.on) finish(true); L.cp=null;
-    const H=hg, T=t.T.m, len=T.L||7, col=eraOf(k)>=5?'tan':'oli', R=buildRig(col);
+    const H=hg, T=t.T.m, len=T.L||7, R=buildRig('tan');
     // dónde para: el tanque, marcha atrás por las rampas, tiene que terminar en (0,0,0)
     const xT=(len/2)-REAR+RAMP+len/2+.8, xStop=xT, x0=xStop-95;
     H.sc.add(R.rig); R.rig.position.set(x0,DECK,0);
