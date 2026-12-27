@@ -6,6 +6,13 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-27p',fecha:'27/12/2026',
+      es:['Cinco clásicos de la Segunda Guerra rehechos de cero: T-34, Sherman M4A1, Tiger I, Panther y nuestro Nahuel, con ruedas, orugas, escotillas y herramientas detalladas.',
+        'El Nahuel está hecho mirando las fotos de época: glacis de una sola pieza, faros grandes, ametralladoras Madsen al frente y la torre redondeada.',
+        'El cañón del Tiger I ahora baja 7° y sube 16°, y el del Panther sube 20°, como los reales.'],
+      en:['Five World War II classics rebuilt from scratch: T-34, M4A1 Sherman, Tiger I, Panther and our own Nahuel, with detailed wheels, tracks, hatches and tools.',
+        'The Nahuel was modelled from period photos: one-piece glacis, large headlights, Madsen machine guns up front and the rounded turret.',
+        'The Tiger I gun now goes down 7° and up 16°, and the Panther gun goes up 20°, like the real ones.']},
     {id:'2026-12-27o',fecha:'27/12/2026',
      es:['🛠️ <b>Cuatro tanques más rehechos:</b> M551 Sheridan, PT-76B, EE-9 Cascavel (también el de Brasil) y Ru 251. El Cascavel sale de su plano de fábrica, con cubiertas con tacos. El cañón del PT-76 sube hasta 30°, pero baja solo 4°.'],
      en:['🛠️ <b>Four more tanks rebuilt:</b> M551 Sheridan, PT-76B, EE-9 Cascavel (Brazil\'s too) and Ru 251. The Cascavel comes from its factory drawing, with lugged tyres. The PT-76 gun elevates to 30° but only depresses 4°.']},

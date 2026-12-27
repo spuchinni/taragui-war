@@ -28,6 +28,7 @@
       parent.worldToLocal(_p); P.setXYZ(i,_p.x,_p.y,_p.z); }
     if(miss>P.count*.3) return null;
     g.computeVertexNormals(); const m=new THREE.Mesh(g,decalMat(kind)); m.renderOrder=2; m.userData.stand=1; m.userData.decal=1; parent.add(m); return m; }
+  window.CALCA=decal;   // la usa también tanda7.js
   const near=(a,b,e=.012)=>Math.abs(a-b)<e;
   function extras(t,M,mat,root){
     const I=M.w2, L=M.L, zf=L/2, zr=-L/2, deck=I.deck, tw=I.trW, iw2=M.W-tw*2+.04, tur=t.turret;

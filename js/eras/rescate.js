@@ -136,7 +136,7 @@
   // cajón de la DT y su cargador de plato: el caño de gunMount arranca 12 cm adelante del pivote y quedaba separado del poste
   function dtBody(G){ box(G.barrel,.07,.1,.3,0,0,.02,darkMat); cyl(G.barrel,.11,.11,.04,0,.07,.02,14,darkMat); }
   // T-34 tractor: el casco del T-34 (sovieticos44.js) sin torre, el aro tapado con una chapa y una DT en pivote
-  function t34t(t,M,mat,root){ const tur=t.turret, deck=M.w2.deck, zr=-M.L/2, tz=(VEH.t34.m.tz||.48);
+  function t34t(t,M,mat,root){ const tur=t.turret, deck=M.w2.deck, zr=-M.L/2, tz=.48;
     cyl(root,.88,.92,.08,0,deck+.04,tz,20,mat); cyl(root,.3,.32,.1,.35,deck+.12,tz-.15,14,mat); box(root,.08,.04,.4,.35,deck+.18,tz-.15,darkMat);
     tur.position.set(-.35,deck+.08,tz+.25); tur.rotation.set(0,0,0); cyl(tur,.04,.05,.5,0,.25,0,6,darkMat);
     const G=gunMount(t,tur,0,.5,.05,M.gl,M.gr,mat,{shield:false}); setGun(t,tur,G,M); dtBody(G);
@@ -221,7 +221,8 @@
         for(const s of [-1,1]) window.decalBT(root,[hull],tx2,new THREE.Vector3(s*sw,(fy+deck)/2,-.4),new THREE.Vector3(s,0,0),new THREE.Vector3(0,1,0),.6,.6); } }catch(e){} }
   const _b=buildW2;
   buildW2=function(t,M,mat,root,lkL,lkR){ const r=M&&M.w2&&M.w2.ref;
-    if(r==='berge'||r==='t34t'){ const base=r==='berge'?VEH.panther.m:VEH.t34.m, M2=Object.assign({},M,{tw:base.tw,th:base.th,tl:base.tl,gl:base.gl,gr:base.gr,tz:base.tz,w2:Object.assign({},M.w2,{ref:r==='berge'?'pan':'t34'})});
+    if(r==='berge'||r==='t34t'){ const base=r==='berge'?{tz:-.25,tw:2.3,th:.82,tl:2.75,gl:5.25,gr:.048}:{tz:.48,tw:1.82,th:.72,tl:2.2,gl:3.15,gr:.042},   // medidas de los modelos viejos (el Panther y el T-34 nuevos están en tanda7.js)
+      M2=Object.assign({},M,{tw:base.tw,th:base.th,tl:base.tl,gl:base.gl,gr:base.gr,tz:base.tz,w2:Object.assign({},M.w2,{ref:r==='berge'?'pan':'t34'})});
       const out=_b.call(this,t,M2,mat,root,lkL,lkR); try{ strip(t); (r==='berge'?berge:t34t)(t,M,mat,root); }catch(e){ console.warn('rescate:',e); } return out; }
     if(r==='su100g'){ const M2=Object.assign({},M,{gl:4.6,gr:.056,w2:Object.assign({},M.w2,{ref:'su100'})});
       const out=_b.call(this,t,M2,mat,root,lkL,lkR); try{ strip(t); su100g(t,M,mat,root); }catch(e){ console.warn('rescate:',e); } return out; }
