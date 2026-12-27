@@ -12,9 +12,15 @@
   const _t=new THREE.Triangle(), _a=new THREE.Vector3(), _b=new THREE.Vector3(), _c=new THREE.Vector3(), _p=new THREE.Vector3(), _q=new THREE.Vector3();
   function tris(m){ const g=m.geometry; if(!g||!g.attributes||!g.attributes.position) return null;
     const P=g.attributes.position, I=g.index, n=I?I.count:P.count, out=new Float32Array(n*3);
+    const nv=P.count, V=n>nv?new Float32Array(nv*3):null;                                             // cada vértice se pasa una sola vez
+    if(V){ for(let i=0;i<nv;i++){ _a.fromBufferAttribute(P,i).applyMatrix4(m.matrixWorld); V[i*3]=_a.x; V[i*3+1]=_a.y; V[i*3+2]=_a.z; }
+      for(let i=0;i<n;i++){ const k=I.getX(i)*3; out[i*3]=V[k]; out[i*3+1]=V[k+1]; out[i*3+2]=V[k+2]; } return out; }
     for(let i=0;i<n;i++){ _a.fromBufferAttribute(P,I?I.getX(i):i).applyMatrix4(m.matrixWorld); out[i*3]=_a.x; out[i*3+1]=_a.y; out[i*3+2]=_a.z; }
     return out; }
-  function touches(box,T){ for(let i=0;i<T.length;i+=9){ _a.set(T[i],T[i+1],T[i+2]); _b.set(T[i+3],T[i+4],T[i+5]); _c.set(T[i+6],T[i+7],T[i+8]); _t.set(_a,_b,_c); if(box.intersectsTriangle(_t)) return true; } return false; }
+  function touches(box,T){ const x0=box.min.x,y0=box.min.y,z0=box.min.z,x1=box.max.x,y1=box.max.y,z1=box.max.z;
+    for(let i=0;i<T.length;i+=9){ // descarte rápido: el triángulo entero cae de un lado de la caja
+      if((T[i]<x0&&T[i+3]<x0&&T[i+6]<x0)||(T[i]>x1&&T[i+3]>x1&&T[i+6]>x1)||(T[i+1]<y0&&T[i+4]<y0&&T[i+7]<y0)||(T[i+1]>y1&&T[i+4]>y1&&T[i+7]>y1)||(T[i+2]<z0&&T[i+5]<z0&&T[i+8]<z0)||(T[i+2]>z1&&T[i+5]>z1&&T[i+8]>z1)) continue;
+      _a.set(T[i],T[i+1],T[i+2]); _b.set(T[i+3],T[i+4],T[i+5]); _c.set(T[i+6],T[i+7],T[i+8]); _t.set(_a,_b,_c); if(box.intersectsTriangle(_t)) return true; } return false; }
   const shown=(o,R)=>{ for(let p=o;p;p=p.parent){ if(!p.visible) return false; if(p===R) return true; } return true; };
   function objsOf(v,S){ if(!v) return; if(v.isObject3D){ v.traverse(o=>S.add(o)); return; } if(Array.isArray(v)){ v.forEach(x=>objsOf(x,S)); return; }
     if(typeof v==='object') for(const k in v){ const y=v[k]; if(y&&(y.isObject3D||Array.isArray(y))) objsOf(y,S); } }
@@ -33,7 +39,8 @@
     const gear=new Set(), gun=new Set(); objsOf(t.wheels,gear); objsOf(t.trk,gear); objsOf(t.barrel,gun);
     L.forEach((o,i)=>{ const T=tris(o); if(!T||!T.length) return; const box=new THREE.Box3().setFromBufferAttribute(new THREE.BufferAttribute(T,3)); M.push({o,i,T,box,sz:box.getSize(_a).length()}); });
     const par=M.map((_,i)=>i), f=i=>par[i]===i?i:(par[i]=f(par[i])), big=new THREE.Box3();
-    for(let i=0;i<M.length;i++) for(let j=i+1;j<M.length;j++){ if(f(i)===f(j)) continue; const [S,G]=M[i].sz<=M[j].sz?[M[i],M[j]]:[M[j],M[i]];
+    for(let i=0;i<M.length;i++) for(let j=i+1;j<M.length;j++){ const A=M[i].box.min,B=M[i].box.max,C=M[j].box.min,D=M[j].box.max, e=TOL+1e-6; if(A.x>D.x+e||C.x>B.x+e||A.y>D.y+e||C.y>B.y+e||A.z>D.z+e||C.z>B.z+e) continue;   // las cajas ni se acercan (lo más común): sin mirar grupos
+        if(f(i)===f(j)) continue; const [S,G]=M[i].sz<=M[j].sz?[M[i],M[j]]:[M[j],M[i]];
       big.copy(S.box).expandByScalar(TOL); if(big.intersectsBox(G.box)&&touches(big,G.T)) par[f(i)]=f(j); }
     let hull=0; M.forEach((m,i)=>{ if(m.sz>M[hull].sz) hull=i; });
     const roots=new Set([f(hull)]); M.forEach((m,i)=>{ if(gear.has(m.o)) roots.add(f(i)); });
@@ -52,7 +59,11 @@
       for(const g of G){ const T=g.T, step=T.length>2700?Math.ceil(T.length/2700)*3:3;
         for(let v=0;v<T.length;v+=step){ _p.set(T[v],T[v+1],T[v+2]);
           for(const c of cand){ if(c.box.distanceToPoint(_p)*c.box.distanceToPoint(_p)>=best) continue; const C=c.T;
-            for(let k=0;k<C.length;k+=9){ _a.set(C[k],C[k+1],C[k+2]); _b.set(C[k+3],C[k+4],C[k+5]); _c.set(C[k+6],C[k+7],C[k+8]); _t.set(_a,_b,_c);
+            const px=_p.x,py=_p.y,pz=_p.z;
+            for(let k=0;k<C.length;k+=9){ // la caja del triángulo ya queda más lejos que lo mejor encontrado
+              const dx=Math.max(Math.min(C[k],C[k+3],C[k+6])-px,0,px-Math.max(C[k],C[k+3],C[k+6])), dy=Math.max(Math.min(C[k+1],C[k+4],C[k+7])-py,0,py-Math.max(C[k+1],C[k+4],C[k+7])), dz=Math.max(Math.min(C[k+2],C[k+5],C[k+8])-pz,0,pz-Math.max(C[k+2],C[k+5],C[k+8]));
+              if(dx*dx+dy*dy+dz*dz>best+1e-9) continue;
+              _a.set(C[k],C[k+1],C[k+2]); _b.set(C[k+3],C[k+4],C[k+5]); _c.set(C[k+6],C[k+7],C[k+8]); _t.set(_a,_b,_c);
               _t.closestPointToPoint(_p,_q); const d=_q.distanceToSquared(_p); if(d<best){ best=d; mv=_q.clone().sub(_p); } } } } }
       if(!mv||mv.lengthSq()<1e-6) continue;
       if(!small&&!thin&&mv.length()>.12) continue;

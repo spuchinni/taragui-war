@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-27u',fecha:'27/12/2026',es:['Menos tirones cuando aparecen tanques: se arman más rápido, los modelos de la partida se preparan antes de salir y, si reaparecen varios juntos, entran de a uno.'],
+   en:['Fewer hitches when tanks appear: they build faster, the models for the match are prepared before you deploy, and if several respawn together they come in one at a time.']},
     {id:'2026-12-27t',fecha:'27/12/2026',es:['Más fluidez con muchos tanques: los que están lejos se dibujan con la mitad de trabajo o menos y se ven igual. Al acercarte o usar la mira vuelve todo el detalle.'],
    en:['Smoother battles with many tanks: distant ones now take half the drawing work or less and look the same. Full detail returns as you get closer or use the sight.']},
     {id:'2026-12-27s',fecha:'27/12/2026',es:['Cinco blindados más de la 2ª Guerra rehechos con sus medidas reales: KV-1, KV-2, M26 Pershing, StuG III y Jagdpanther.','El StuG III lleva los faldones colgados, el escudo de la ametralladora y las ruedas de repuesto atrás; el Jagdpanther, su casamata de una sola pieza.'],

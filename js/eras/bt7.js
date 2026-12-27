@@ -35,11 +35,33 @@
     st(122,'#c41e14'); x.globalCompositeOperation='destination-out'; for(let i=0;i<220;i++){ x.globalAlpha=Math.random()*.6; x.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*3,1+Math.random()*2); }
     starTex=new THREE.CanvasTexture(c); starTex.anisotropy=4; return starTex; }
   const rc=new THREE.Raycaster(), _p=new THREE.Vector3(), _o=new THREE.Vector3(), _n=new THREE.Vector3();
+  // Rayos paralelos contra las piezas (28/12/2026): los de una calca van todos para el mismo lado, así que cada pieza se pasa una sola vez al plano de la calca
+  // (u, v, profundidad) y cada rayo solo busca en qué triángulo cae. Da lo mismo que Raycaster, que rehacía todo (con huesos incluidos) por cada uno de los ~100 rayos.
+  const _q=new THREE.Vector3(), _sp=new THREE.Sphere(), _e1=new THREE.Vector3(), _e2=new THREE.Vector3();
+  function haz(targets,c,right,up,out,w,h){ const T=[], N=[], raros=[], hw=w/2+1e-6, hh=h/2+1e-6, R=Math.hypot(w,h)/2;
+    for(const o of targets){ const g=o.geometry, mt=o.material; if(!mt||!g) continue;
+      if(!o.isMesh||o.isInstancedMesh||Array.isArray(mt)||mt.side===THREE.BackSide||!g.attributes||!g.attributes.position||(g.morphAttributes&&g.morphAttributes.position)){ raros.push(o); continue; }
+      if(!g.boundingSphere) g.computeBoundingSphere(); _sp.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); _q.copy(_sp.center).sub(c); const a=_q.dot(right), b=_q.dot(up), k=_q.dot(out);
+      if(a*a+b*b>(R+_sp.radius)**2||k-_sp.radius>.7||k+_sp.radius<-.9) continue;
+      const P=g.attributes.position, n=P.count, V=new Float64Array(n*3), L=new Float64Array(n*3), I=g.index, m=o.matrixWorld;
+      for(let i=0;i<n;i++){ _q.fromBufferAttribute(P,i); if(o.isSkinnedMesh) o.boneTransform(i,_q); L[i*3]=_q.x; L[i*3+1]=_q.y; L[i*3+2]=_q.z; _q.applyMatrix4(m).sub(c); V[i*3]=_q.dot(right); V[i*3+1]=_q.dot(up); V[i*3+2]=.7-_q.dot(out); }
+      const una=mt.side!==THREE.DoubleSide, esp=m.determinant()<0?-1:1, r=g.drawRange, tot=I?I.count:n, i0=Math.max(0,r.start), i1=Math.min(tot,r.start+r.count);
+      for(let i=i0;i+2<i1;i+=3){ const A=(I?I.getX(i):i)*3, B=(I?I.getX(i+1):i+1)*3, C=(I?I.getX(i+2):i+2)*3, au=V[A],av=V[A+1],bu=V[B],bv=V[B+1],cu=V[C],cv=V[C+1];
+        if((au<-hw&&bu<-hw&&cu<-hw)||(au>hw&&bu>hw&&cu>hw)||(av<-hh&&bv<-hh&&cv<-hh)||(av>hh&&bv>hh&&cv>hh)) continue;
+        const D=(bu-au)*(cv-av)-(bv-av)*(cu-au); if(!D||(una&&D*esp<0)) continue;                    // de canto, o la cara de atrás
+        _e1.set(L[C]-L[B],L[C+1]-L[B+1],L[C+2]-L[B+2]); _e2.set(L[A]-L[B],L[A+1]-L[B+1],L[A+2]-L[B+2]); _e1.cross(_e2).normalize().transformDirection(m);
+        T.push(au,av,V[A+2],bu,bv,V[B+2],cu,cv,V[C+2],D); N.push(_e1.x,_e1.y,_e1.z); } }
+    return (u,v,p,nn)=>{ let d=1.6, q=-1; for(let i=0,j=0;i<T.length;i+=10,j++){ const D=T[i+9], x=((T[i+3]-u)*(T[i+7]-v)-(T[i+4]-v)*(T[i+6]-u))/D; if(x<-1e-9) continue; const y=((T[i+6]-u)*(T[i+1]-v)-(T[i+7]-v)*(T[i]-u))/D; if(y<-1e-9) continue; const z=1-x-y; if(z<-1e-9) continue;
+        const e=x*T[i+2]+y*T[i+5]+z*T[i+8]; if(e>=0&&e<d){ d=e; q=j; } }
+      if(q>=0) nn.set(N[q*3],N[q*3+1],N[q*3+2]);
+      if(raros.length){ rc.set(_o,_n.copy(out).negate()); rc.far=d; const hit=rc.intersectObjects(raros,false)[0]; if(hit&&hit.face){ q=0; d=hit.distance; nn.copy(hit.face.normal).transformDirection(hit.object.matrixWorld); } }
+      if(q<0) return false; p.copy(_o).addScaledVector(out,-d); return true; }; }
+  const _pt=new THREE.Vector3(), _nn=new THREE.Vector3();
   function decalBT(parent,targets,map,c,out,up,w,h,seg=10){
-    const right=new THREE.Vector3().crossVectors(up,out).normalize(), g=new THREE.PlaneGeometry(w,h,seg,seg), P=g.attributes.position; let miss=0;
+    const right=new THREE.Vector3().crossVectors(up,out).normalize(), g=new THREE.PlaneGeometry(w,h,seg,seg), P=g.attributes.position; let miss=0; out=out.clone().normalize(); const rayo=haz(targets,c,right,up,out,w,h);
     for(let i=0;i<P.count;i++){ const u=P.getX(i), v=P.getY(i); _p.copy(c).addScaledVector(right,u).addScaledVector(up,v);
-      _o.copy(_p).addScaledVector(out,.7); rc.set(_o,_n.copy(out).negate()); rc.far=1.6; const hit=rc.intersectObjects(targets,false)[0];
-      if(hit){ const nn=hit.face.normal.clone().transformDirection(hit.object.matrixWorld); _p.copy(hit.point).addScaledVector(nn.dot(out)<0?nn.negate():nn,.008); } else miss++;
+      _o.copy(_p).addScaledVector(out,.7); 
+      if(rayo(u,v,_pt,_nn)) _p.copy(_pt).addScaledVector(_nn.dot(out)<0?_nn.negate():_nn,.008); else miss++;
       parent.worldToLocal(_p); P.setXYZ(i,_p.x,_p.y,_p.z); }
     if(miss>P.count*.3){ g.dispose(); return null; }
     g.computeVertexNormals(); const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map,transparent:true,alphaTest:.45,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));
