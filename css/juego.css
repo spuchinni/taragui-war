@@ -463,3 +463,16 @@ body.movil #hcBox.kill{width:min(300px,40vw);height:min(188px,34vh);bottom:calc(
 .amR{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #3a4049;text-align:left} .amR .amN{flex:1;min-width:0} .amR .amN>b{font-size:15px} .amR small{display:block} .amR .amT{color:var(--khaki);margin:1px 0 3px} .amR .amD{opacity:.85;line-height:1.35} .amR .hgB{flex:0 0 40px;height:36px;padding:0;font-size:18px}
 .hgInfo{display:flex;flex-direction:column} .hgInfo>*{flex:none;order:2} .hgInfo>.nm,.hgInfo>.sub{order:0} .hgInfo>.btns{order:1;margin:2px 0 10px} /* los botones arriba: se ven siempre, sin bajar */
 @media (max-height:480px){.hgGo{flex-flow:row wrap} .hgGo>*{flex:1 1 100%;box-sizing:border-box} .hgGo>.hgMapB{flex:1 1 40%;min-width:0} .hgGo>.garTxt{display:none} .hgInfo .hgB{padding:5px 3px}}
+/* Munición: lista, corte, animación y blindajes (js/municion.js) */
+#hgModal .amM{width:min(1040px,96vw);max-height:92vh;overflow-y:auto;box-sizing:border-box} .amM h2 small{font-size:13px;opacity:.75;margin-left:8px;color:#e8e4da}
+.amG{display:grid;grid-template-columns:210px minmax(0,1fr);gap:12px} .amTabs{display:flex;flex-direction:column;gap:6px}
+.amTab{background:#22272e;border:1px solid #444b55;padding:7px 9px;cursor:pointer;text-align:left} .amTab:hover{background:#2b3139} .amTab.on{border-color:var(--khaki);background:#3b3a2c} .amTab.lk canvas{opacity:.55}
+.amTab canvas{display:block;width:100%;height:44px} .amTab b{font-size:13px} .amTab small{display:block;opacity:.75;font-size:11.5px} .amCt{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:12px} .amCt .hgB{flex:0 0 34px;height:28px;padding:0;font-size:16px} .amCt b{min-width:2em;text-align:center;font-size:15px}
+.amVs{display:grid;grid-template-columns:1fr 1fr;gap:8px} .amVs canvas{width:100%;height:auto;aspect-ratio:480/250;background:#1d2226;border:1px solid #444b55;box-sizing:border-box}
+.amM .amD{margin:8px 0;font-size:13.5px;line-height:1.35} .amN2{display:flex;flex-wrap:wrap;gap:5px} .amN2 span{background:#262b32;border:1px solid #444b55;padding:3px 8px;font-size:12px} .amN2 b{color:var(--khaki)}
+.amB{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px} .amB th{text-align:left;font-weight:600;opacity:.7;padding:3px 6px} .amB td{padding:4px 6px;border-top:1px solid #3a4049} .amB .si{color:#9fd58a} .amB .no{color:#e58a78} .amNt{opacity:.6}
+.amBt{display:flex;gap:8px;justify-content:center;margin-top:10px} @media (max-width:640px){.amG{grid-template-columns:1fr}.amVs{grid-template-columns:1fr}}
+/* lugares del garaje */
+.hgSl{display:flex;gap:4px;margin-top:8px} .hgSl button{flex:1 1 0;min-width:0;height:40px;padding:0;background:#262b33;border:1px solid #4d5562;color:#e8e4da;font:600 11px system-ui,sans-serif;cursor:pointer;overflow:hidden;line-height:1.15} .hgSl button.on{border-color:var(--khaki);background:#4a4632} .hgSl .vmini{width:100%;height:100%;object-fit:contain} .hgSl .buy{border-style:dashed;color:var(--khaki)} .hgSl .vac{opacity:.55}
+#hgModal .amM p.amD{max-width:none} .amBt{position:sticky;bottom:-16px;background:rgba(18,20,23,.96);padding:8px 0 6px;margin-bottom:-10px} .amBt .go{margin:0;font-size:16px;padding:8px 20px}
+.hgHint{bottom:84px} body.movil .hgHint{bottom:auto;top:104px}

@@ -6,6 +6,9 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-27e',fecha:'27/12/2026',
+     es:['🚪 <b>Tu tanque sale del garaje a la misión</b>: el que elegís en pantalla cruza el portón y con ese arrancás la batalla.','💥 <b>Munición a la vista</b>: al lado del tanque están sus proyectiles. Tocalos y ves el corte, una animación de cómo funciona y qué blindajes pasa.','🐆 <b>Hasta 5 tanques en el garaje</b>: el 4º y el 5º lugar se compran con Yaguaretés.'],
+     en:['🚪 <b>Your tank drives out of the garage</b>: the one on screen goes through the gate and starts the battle with you.','💥 <b>Ammo on display</b>: the rounds stand next to the tank. Tap them for a cutaway, an animation of how they work and what armour they pierce.','🐆 <b>Up to 5 tanks in the garage</b>: buy the 4th and 5th slots with Yaguaretés.']},
     {id:'2026-12-27d',fecha:'27/12/2026',
      es:['💥 <b>Munición de verdad</b>: maciza, con carga adentro, subcalibre, flecha, carga hueca, HESH y explosiva. Cada una pierde fuerza, rebota y daña distinto.','📖 En el garaje, «Munición» explica cómo funciona cada una y cuánto perfora a 500 y 1.000 m. La ficha del tanque ahora se lee completa.','🇺🇸 <b>M60A1 y M60A3 rehechos</b>: torre fundida, cúpula grande, persianas atrás y canasto.'],
      en:['💥 <b>Real ammunition</b>: solid shot, explosive-filled, sub-calibre, dart, shaped charge, HESH and high explosive. Each one fades, bounces and damages differently.','📖 In the garage, “Ammo” explains how each one works and how much it pierces at 500 and 1,000 m. The tank sheet is now fully readable.','🇺🇸 <b>M60A1 and M60A3 rebuilt</b>: cast turret, big cupola, rear louvre doors and bustle rack.']},

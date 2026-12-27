@@ -123,7 +123,10 @@ function nextResearch(n){ const t=PROG.target[n]; if(t&&VEH[t]&&canResearch(t)) 
 function setResearch(k){ if(canResearch(k)){ PROG.target[VEH[k].nation]=k; saveProg(); } }
 // Comprar un tanque investigado con Yaguaretés; entra al garaje si hay lugar
 function buyTank(k){ if(!researched(k)||owned(k)) return false; const c=ypCost(k); if((PROG.yp||0)<c) return false;
-  PROG.yp-=c; PROG.owned[k]=1; const g=garRef(VEH[k].nation,eraOf(k)); if(g.length<3&&!g.includes(k)) g.push(k); saveProg(); return true; }
+  PROG.yp-=c; PROG.owned[k]=1; const g=garRef(VEH[k].nation,eraOf(k)); if(g.length<garMax()&&!g.includes(k)) g.push(k); saveProg(); return true; }
+const GAR_BASE=3, GAR_TOPE=5, GAR_PRECIO={4:10000,5:25000};                    // lugares del garaje (27/12/2026, pedido de Sebastián): 3 de entrada, el 4º y el 5º se compran con Yaguaretés (sirven para todas las naciones)
+const garMax=()=>Math.max(GAR_BASE,Math.min(GAR_TOPE,(PROG&&PROG.slots)|0));
+function buySlot(){ const n=garMax()+1, c=GAR_PRECIO[n]; if(!c||(PROG.yp||0)<c) return false; PROG.yp-=c; PROG.slots=n; saveProg(); return true; }
 const garageOf=n=>garRef(n).filter(k=>owned(k)&&VEH[k]);
 const garageBR=n=>Math.max(...garageOf(n).map(k=>VEH[k].br),1);
 // Emparejamiento: vehículos de la nación con BR dentro de ±1.0 del de la batalla (si no hay, los más cercanos)

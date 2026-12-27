@@ -51,3 +51,10 @@ function ammoPen(A,d){ const L=ammoTy(A).L; return L?A.pen*Math.exp(-Math.max(0,
 function ammoEff(A,armor,cos){ return armor/Math.pow(Math.max(cos,.2),ammoTy(A).sl); }
 const ammoName=A=>ammoTy(A)[window.LANG==='en'?'en':'es'];
 function ammoHow(A){ const y=ammoTy(A), en=window.LANG==='en', r=d=>Math.round(ammoPen(A,d)); return (en?y.e:y.d)+(y.L?(en?` <b>At 500 m: ${r(500)} mm · at 1,000 m: ${r(1000)} mm.</b>`:` <b>A 500 m: ${r(500)} mm · a 1.000 m: ${r(1000)} mm.</b>`):''); }
+
+// hasta qué distancia pasa un blindaje derecho de `mm` (0 = no pasa, Infinity = a cualquiera)
+function ammoAlcance(A,mm){ const L=ammoTy(A).L; if(A.kind==='he'||A.pen<mm) return 0; if(!L) return Infinity; const d=100+L*Math.log(A.pen/Math.max(1,mm)); return d>3000?Infinity:Math.max(100,Math.round(d/50)*50); }
+// tres rivales de la época con BR parecido, del menos al más blindado, para mostrar qué pasa cada munición
+function ammoRivales(k){ const V=VEH[k]; if(!V) return []; const PF=(V.era||5)===3?(['de','it','jp'].includes(V.nation)?['us','uk','ru']:['de']):null, L=Object.keys(VEH).filter(r=>{ const O=VEH[r]; return O.nation!==V.nation&&(!PF||PF.includes(O.nation))&&(O.era||5)===(V.era||5)&&O.armor&&O.armor.hull&&O.armor.turret&&!O.support&&!O.static&&!O.special&&!O.aa&&!/^(aa_|ht_)/.test(r)&&Math.abs(O.br-V.br)<=1.35; })
+    .sort((a,b)=>Math.abs(VEH[a].br-V.br)-Math.abs(VEH[b].br-V.br)||(a<b?-1:1)).slice(0,9).sort((a,b)=>VEH[a].armor.hull.front-VEH[b].armor.hull.front);
+  const o=[]; for(const i of [0,(L.length-1)>>1,L.length-1]) if(L[i]&&!o.includes(L[i])) o.push(L[i]); return o; }

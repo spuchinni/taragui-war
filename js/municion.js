@@ -36,24 +36,30 @@
       hitMsg(T2(`🔒 ${player.T.ammo[i].n}: se investiga en Mejoras, en el garaje`,`🔒 ${player.T.ammo[i].n}: research it in Upgrades, in the garage`),'var(--paper)'); return; } },true);
 
   // ---- hangar: botón "Munición" ----
-  function hgAmmo(){ const box=$('hgModal'); if(!box||!hgSel) return; const k=hgSel, V=VEH[k], L=V.ammo||[];
+  function hgAmmo(quiero){ const box=$('hgModal'); if(!box||!hgSel) return; const k=hgSel, V=VEH[k], L=V.ammo||[];
     const tot=V.auto?Math.round(V.auto.mag*14):(V.ammoCap||(V.hp>=130?42:V.hp>=90?36:30)), lv=tankLv(k);
     PROG.load=PROG.load||{}; let cur=(loadOf(k)&&loadOf(k).length===L.length)?loadOf(k).slice():null;
     if(!cur){ const sh=L.length===1?[1]:L.length===2?[.6,.4]:[.5,.3,.2], w=sh.map((s,i)=>unlocked(k,i)?s:0), sw=w.reduce((a,b)=>a+b,0)||1; cur=w.map(s=>Math.round(tot*s/sw)); }
-    const draw=()=>{ const used=cur.reduce((a,b)=>a+b,0);
-      box.innerHTML=`<div class="hgM" data-notr style="width:min(680px,94vw);max-height:88vh;overflow-y:auto;box-sizing:border-box"><h2>${T2('Munición','Ammunition')} · ${V.label}</h2>
-        <p class="s">${T2(`Elegí con qué salir. Carga total: <b>${used} / ${tot}</b>. Nivel del tanque: <b>${lv}</b>.`,`Choose what to carry. Total load: <b>${used} / ${tot}</b>. Tank level: <b>${lv}</b>.`)}</p>
-        ${L.map((A,i)=>{ const op=unlocked(k,i); return `<div class="amR" style="opacity:${op?1:.6}">
-          <div class="amN"><b>${A.n}</b><small class="amT">${ammoName(A)} · ${T2('perfora','penetrates')} <b>${A.pen} mm</b> · ${Math.round(A.v)} m/s</small><small class="amD">${ammoHow(A)}</small></div>
-          ${op?`<button class="hgB" data-m="${i}">−</button><b style="min-width:2.4em;text-align:center">${cur[i]}</b><button class="hgB" data-p="${i}">+</button>`
-            :`<span>🔒 ${T2('en Mejoras','in Upgrades')}</span>`}</div>`; }).join('')}
-        <div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button class="go alt" id="amRst">${T2('Repartir como siempre','Default split')}</button><button class="go" id="amOk">${T2('Listo','Done')}</button></div></div>`;
-      box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.m; if(cur[i]>0){ cur[i]--; draw(); } });
-      box.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.p; if(cur.reduce((a,c)=>a+c,0)<tot){ cur[i]++; draw(); } else { const j=cur.findIndex((n,x)=>x!==i&&n>0&&unlocked(k,x)); if(j>=0){ cur[j]--; cur[i]++; draw(); } } });
-      $('amRst').onclick=()=>{ delete PROG.load[k]; saveProg(); box.innerHTML=''; };
-      $('amOk').onclick=()=>{ PROG.load[k]=cur.slice(); saveProg(); box.innerHTML=''; }; };
-    draw(); }
+    // 27/12/2026 (Sebastián: "que me muestre cómo es el proyectil y una animación de cómo funciona"): lista a la izquierda, y del elegido el corte, la animación y qué blindajes pasa
+    const Rv=ammoRivales(k), sum=()=>cur.reduce((a,b)=>a+b,0); let sel=Math.min(L.length-1,Math.max(0,typeof quiero==='number'?quiero:0));
+    box.innerHTML=`<div class="hgM amM" data-notr><h2>${T2('Munición','Ammunition')} · ${V.label} <small id="amTot"></small></h2>
+      <div class="amG"><div class="amTabs">${L.map((A,i)=>{ const op=unlocked(k,i); return `<div class="amTab${op?'':' lk'}" data-i="${i}" role="button" tabindex="0"><canvas></canvas><b>${A.n}</b><small>${ammoName(A)}</small>
+          <div class="amCt">${op?`<button class="hgB" data-m="${i}" aria-label="−">−</button><b data-c="${i}"></b><button class="hgB" data-p="${i}" aria-label="+">+</button>`:`<span>🔒 ${T2('se investiga en Mejoras','research it in Upgrades')}</span>`}</div></div>`; }).join('')}</div>
+        <div class="amBody"><div class="amVs"><canvas id="amC"></canvas><canvas id="amA"></canvas></div><div id="amX"></div></div></div>
+      <div class="amBt"><button class="go alt" id="amRst">${T2('Repartir como siempre','Default split')}</button><button class="go" id="amOk">${T2('Listo','Done')}</button></div></div>`;
+    const cnt=()=>{ $('amTot').textContent=T2(`carga ${sum()} / ${tot}`,`load ${sum()} / ${tot}`); box.querySelectorAll('[data-c]').forEach(e=>e.textContent=cur[+e.dataset.c]); };
+    const show=i=>{ sel=i; const A=L[i]; box.querySelectorAll('.amTab').forEach(e=>e.classList.toggle('on',+e.dataset.i===i)); munCorte($('amC'),A); munAnim($('amA'),A);
+      const ds=[100,500,1000,1500], y=ammoTy(A);
+      $('amX').innerHTML=`<p class="amD">${T2(y.d,y.e)}</p><div class="amN2"><span>${T2('Velocidad','Speed')} <b>${Math.round(A.v)} m/s</b></span>${y.L?ds.map(d=>`<span>${d.toLocaleString('es-AR')} m <b>${Math.round(ammoPen(A,d))} mm</b></span>`).join(''):`<span>${T2('Perfora a cualquier distancia','Penetrates at any range')} <b>${A.pen} mm</b></span>`}</div>
+        ${Rv.length?`<table class="amB"><tr><th>${T2('Contra','Against')}</th><th>${T2('Frente del casco','Hull front')}</th><th>${T2('Frente de la torre','Turret front')}</th><th>${T2('Costado','Side')}</th></tr>${Rv.map(r=>{ const a=VEH[r].armor; return `<tr><td>${VEH[r].label}</td>${[a.hull.front,a.turret.front,a.hull.side].map(m=>{ const q=ammoAlcance(A,m); return `<td class="${q?'si':'no'}">${m} mm ${q?'✔ '+(q===Infinity?T2('siempre','always'):T2('hasta ','up to ')+q.toLocaleString('es-AR')+' m'):'✖'}</td>`; }).join('')}</tr>`; }).join('')}</table><small class="amNt">${T2('Con la chapa derecha. Si está inclinada o girada, cuesta más.','With the plate square on. Sloped or angled plates are harder.')}</small>`:''}`; };
+    box.querySelectorAll('.amTab').forEach(e=>{ munIcono(e.querySelector('canvas'),L[+e.dataset.i]); e.onclick=ev=>{ if(!ev.target.closest('button')) show(+e.dataset.i); }; e.onkeydown=ev=>{ if(ev.key==='Enter'&&ev.target===e) show(+e.dataset.i); }; });
+    box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.m; if(cur[i]>0){ cur[i]--; cnt(); } });
+    box.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.p; if(sum()<tot) cur[i]++; else { const j=cur.findIndex((n,x)=>x!==i&&n>0&&unlocked(k,x)); if(j<0) return; cur[j]--; cur[i]++; } cnt(); });
+    $('amRst').onclick=()=>{ delete PROG.load[k]; saveProg(); box.innerHTML=''; };
+    $('amOk').onclick=()=>{ if(owned(k)){ PROG.load[k]=cur.slice(); saveProg(); } box.innerHTML=''; };
+    cnt(); show(sel); }
+  window.hgAmmoVer=hgAmmo;
   const _rh=renderHangar; renderHangar=function(){ const r=_rh.apply(this,arguments); const cam=$('hgCam');
-    if(cam&&!$('hgAmmo')&&battles()>=3&&owned(hgSel)&&(VEH[hgSel].ammo||[]).length>1){ cam.insertAdjacentHTML('beforebegin',`<button class="hgB" id="hgAmmo" data-notr>${T2('Munición','Ammo')}</button>`); $('hgAmmo').onclick=hgAmmo; }
+    if(cam&&!$('hgAmmo')&&battles()>=3&&owned(hgSel)&&(VEH[hgSel].ammo||[]).length>1){ cam.insertAdjacentHTML('beforebegin',`<button class="hgB" id="hgAmmo" data-notr>${T2('Munición','Ammo')}</button>`); $('hgAmmo').onclick=()=>hgAmmo(); }
     return r; };
 })();

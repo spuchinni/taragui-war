@@ -73,7 +73,7 @@ I18N.add({
 "Comprar": "Buy",
 "Investigar": "Research",
 "· viene del": "· comes after the",
-"Garaje (hasta 3): {} ·": "Garage (up to 3): {} ·",
+"Garaje (hasta {}): {} ·": "Garage (up to {}): {} ·",
 "BR de batalla {}": "Battle BR {}",
 "(el de tu vehículo más alto). Enemigos y aliados salen con BR de ±1.0.": "(that of your highest vehicle). Enemies and allies get BR ±1.0.",
 "Cada batalla da puntos de investigación (PI) para el tanque que estás investigando y {} para comprarlo. Tenés": "Every battle gives research points (RP) for the tank you are researching and {} to buy it. You have",
