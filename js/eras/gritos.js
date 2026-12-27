@@ -1,20 +1,21 @@
 /* ---------- Gritos y órdenes (27/12/2026, pedido de Sebastián: "la gente gritando cuando escapan, los soldados gritando órdenes") ----------
    Mira la infantería 5 veces por segundo y hace sonar los cambios (no toca la IA, así que anda igual como invitado online):
    · Civiles que empiezan a escapar o siguen corriendo: grito de mujer u hombre (los chicos no gritan). Con 5 o más corriendo cerca, gentío de fondo.
-   · Soldados: orden corta en su idioma según lo que pasa (tanque enemigo, a cubierto, fuego, avancen, médico). Uno por bando a la vez.
+   · Soldados: orden corta en su idioma según lo que pasa (tanque enemigo, a cubierto, fuego, avancen, médico). Uno por bando a la vez. Solo grabaciones de personas (inglés, alemán y ruso en parte).
    · Heridos y muertos: quejido. En CrazyGames (PEGI 12) no.
    · Vacas, ovejas y caballos cuando se espantan.
-   Archivos: snd/ y voz/orden/<idioma>_<0–6>.mp3, armados con herramientas/sonidos/voces.py. */
+   Archivos: snd/ y voz/orden/<idioma>_<número>.mp3, armados con herramientas/sonidos/voces.py. */
 (function(){
   Object.assign(SND_FILES,{gritof:3,gritom:3,dolor:12,gentio:2,vidrioc:3,vidriog:4,perro:2,vaca:2,oveja:2,caballo:1});
-  const LG={ar:['es','es2'],la:['es2','es'],cl:['es2','es'],uy:['es','es2'],py:['es2','es'],br:['pt'],de:['de'],ru:['ru'],us:['us'],uk:['uk'],it:['it'],fr:['fr'],jp:['ja'],cn:['zh']};
+  const LG={us:['us'],uk:['us'],de:['de'],ru:['ru']}, ORDS={us:[0,1,2,3,4,5,6],de:[0,6],ru:[3,6]};   // solo voces de personas: las demás naciones callan hasta tener grabación
   const AVANCEN=0, CUBRANSE=1, TANQUE=2, FUEGO=3, MEDICO=4, SUELO=5, VAMOS=6, asked={};
   const natOf=tm=>{ const t=tanks.find(o=>o.team===tm&&o.crew&&o.crew.nation); return t?t.crew.nation:(tm===0?allyNation:foeNation); };
-  function load(l){ if(asked[l]) return; asked[l]=1; for(let i=0;i<7;i++){ const k='ord_'+l+'_'+i; SFX[k]=[]; sndFetch(`voz/orden/${l}_${i}.mp3`).then(ab=>AC.decodeAudioData(ab)).then(b=>SFX[k].push(b)).catch(()=>{}); } }
+  function load(l){ if(asked[l]) return; asked[l]=1; for(const i of ORDS[l]){ const k='ord_'+l+'_'+i; SFX[k]=[]; sndFetch(`voz/orden/${l}_${i}.mp3`).then(ab=>AC.decodeAudioData(ab)).then(b=>SFX[k].push(b)).catch(()=>{}); } }
   const S={t:0,civ:0,crowd:0,ord:[0,0],hurt:0,ani:0,n:0}; let ids=0;
   const mouth=P=>P.pos.clone().setY(P.pos.y+1.5);
   function order(P,i,d,urg){ if(d>140||now<S.ord[P.team]) return false; const L=LG[natOf(P.team)]; if(!L) return false;
-    const l=L[P._gid%L.length]; load(l); if(!sfx('ord_'+l+'_'+i,mouth(P),.95,{ref:15,maxD:220})) return false;
+    const l=L[P._gid%L.length];   // sin la frase justa, bajo fuego apuran a moverse
+    if(!ORDS[l].includes(i)&&(i===CUBRANSE||i===SUELO)) i=VAMOS; if(!ORDS[l].includes(i)) return false; load(l); if(!sfx('ord_'+l+'_'+i,mouth(P),.95,{ref:15,maxD:220})) return false;
     S.ord[P.team]=now+(urg?rand(1.8,3):rand(3.5,7)); S.n++; return true; }
   function tick(){
     const quiet=typeof PLATAFORMA!=='undefined'&&PLATAFORMA.id==='crazygames', cam=camera.position; let run=0, cx=0, cz=0;
@@ -37,7 +38,7 @@
         if(th&&!P._gt) order(P,Math.random()<.7?TANQUE:CUBRANSE,d,1);
         else if(sup&&!P._gp) order(P,Math.random()<.5?SUELO:CUBRANSE,d,1);
         else if(tg&&!P._gg&&P.kind!=='sniper') order(P,FUEGO,d);
-        else if(!tg&&!th&&!sup&&(P.spd||0)>1&&Math.random()<.012) order(P,Math.random()<.5?AVANCEN:VAMOS,d); }
+        else if(!tg&&!th&&!sup&&(P.spd||0)>1&&Math.random()<.012) order(P,natOf(P.team)==='ru'||Math.random()<.5?VAMOS:AVANCEN,d); }
       else order(P,VAMOS,d);
       P._gw=w; P._gt=th; P._gp=sup; P._gg=tg; P._ge=!!P.embark; }
     if(run>=5&&now>S.crowd){ const p=new THREE.Vector3(cx/run,0,cz/run); p.y=heightAt(p.x,p.z)+1.5; S.crowd=now+rand(7,10); sfx('gentio',p,Math.min(.85,.35+run*.05),{ref:22}); }
