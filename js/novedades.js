@@ -6,6 +6,9 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-26d',fecha:'26/12/2026',
+     es:['🚚 <b>Camión portatanques rehecho</b>: el que te trae cada tanque que desbloqueás ahora es un M1070 más fiel, con trompa y cabina nuevas, cuatro ejes, cuello de cisne con el auxilio y rampas altas atrás.'],
+     en:['🚚 <b>Tank transporter rebuilt</b>: the truck that delivers every tank you unlock is now a more faithful M1070, with a new nose and cab, four axles, a gooseneck carrying the spare wheel and tall rear ramps.']},
     {id:'2026-12-26c',fecha:'26/12/2026',
      es:['🇦🇷 <b>TAM y TAM 2C-A2 rehechos</b>: chapa con cantos redondeados, ruedas dobles con bulones, faros, espejos, herramientas, lanzafumígenos, canasto cargado y la puerta de atrás. El TAM de serie ya no lleva faldones, como el de verdad: se ven las ruedas y la oruga completas.'],
      en:['🇦🇷 <b>TAM and TAM 2C-A2 rebuilt</b>: armour with rounded edges, bolted double wheels, headlights, mirrors, tools, smoke launchers, a loaded turret basket and the rear door. The production TAM no longer wears side skirts, just like the real one: you can see all the wheels and the whole track.']},
