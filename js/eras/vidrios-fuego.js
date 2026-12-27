@@ -40,7 +40,7 @@
         debris(q,4,glassMat,2.2,.32); debris(q.clone().addScaledVector(n,.6),2,glassMat,1.2,.25);
         if(Math.random()<.3) puff(q,0xeaf6ff,.5,.12,0,.9,true); }
       snd++; }
-    if(snd) tinkle(p,8+snd*6); }
+    if(snd) vidriosFuego.tinkle(p,8+snd*6); }
 
   { const _b=blast; blast=function(p,big){ const r=_b.apply(this,arguments); try{ shatter(p,big||1); }catch(e){} return r; }; }
 

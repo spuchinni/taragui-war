@@ -27,7 +27,7 @@
   copia('sh_br','m4a1',{label:'M4 Sherman (Brasil)',year:1944,
     desc:'Unos 50 Sherman llegaron por préstamo y arriendo al final de la guerra (las fuentes no coinciden en el año ni en la cantidad exacta). Sirvieron hasta 1979, cuando los reemplazaron los M41. Modelo y números del M4A1.'});
   copia('ee9_br','ee9',{label:'EE-9 Cascavel',desc:'Blindado 6×6 de Engesa, fabricado en Brasil y exportado a medio mundo. Cañón EC-90 de 90 mm (Cockerill hecho bajo licencia).'});
-  copia('m41c_br','m41u',{label:'M41C',desc:'M41 Walker Bulldog modernizado por Bernardini en São Paulo: el 76 mm original se cambió por un Cockerill de 90 mm, el calibre estándar del Ejército. Sin visión térmica.'});
+  copia('m41c_br','m41u',{label:'M41C',desc:'M41 Walker Bulldog modernizado por Bernardini en São Paulo: el cañón original de 76 mm se rectificó a 90 mm y tira la misma munición que el Cascavel. Sin visión térmica.'});
   if(FC.m41c_br) delete FC.m41c_br.thermal;
   if(typeof AMMO_DEF!=='undefined'&&AMMO_DEF.ee9) { AMMO_DEF.m41c_br=AMMO_DEF.ee9.slice(); if(VEH.m41c_br.ammo&&VEH.ee9.ammo) VEH.m41c_br.ammo=VEH.ee9.ammo.map(A=>({...A})); }   // mismo calibre y munición que el Cascavel; el Cockerill Mk IV es solo del uruguayo
   copia('leo_br','leopard1',{label:'Leopard 1A1 (Brasil)',desc:'128 Leopard 1A1 de Bélgica, los primeros tanques de batalla principales de Brasil; empezaron a llegar en 1996.'});

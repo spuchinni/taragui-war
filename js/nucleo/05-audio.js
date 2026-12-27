@@ -17,6 +17,7 @@
 //  smg_0, hatcho_0, hatchc_0, pass_0, mag_0, magshot_0, tool_0, chain_0, truck_0 ... GFXSounds (cuenta gratis; mag = M240B, tool = clavadora, chain = cadenas, truck = motor de camión) ... con crédito en Ajustes → Créditos
 //  ric_2/3, shellin_0–3, bombw_0, nukew_0, nukeb_0, plane_0, gau8_0 ... hechos por código (herramientas/sonidos/sintetizar.py)
 //  infamb_0, intro_0 ................................ mezcla por código con grabaciones CC0 de qubodup
+//  gritof/gritom, dolor, gentio, vidrioc/g, perro, vaca, oveja, caballo (los suma js/eras/gritos.js; armados con herramientas/sonidos/voces.py) ... Oculus Audio Pack 01, CC BY 4.0, y Freesound CC0 (ESC-50); detalle en CREDITOS.md
 const SND_FILES={"shellin":4,"bombw":1,"nukew":1,"nukeb":1,"plane":1,"infamb":1,"gau8":1,"cannon":2,"expl":1,"metal":2,"ric":4,"intro":1,"idle":1,"drive":1,"turret":1,"static":1,"squelch":1,"mgburst":1,"mgshot":1,"thump":4,"siren":1,"flyover":1,"prop":1,"sboom":1,"menu":1}; // archivos en snd/<nombre>_<n>.mp3
 // Voces de radio (TTSMaker) por idioma, 14 frases en el mismo orden en cada uno.
 const VO_LANGS=["es", "en-gb", "en-us", "de", "ru"], VO_N=14, VO_CNT={ru:11};   // ru: faltan las 3 últimas frases // archivos en voz/<idioma>/00.mp3 … 13.mp3

@@ -16,7 +16,8 @@
     const L=Math.hypot(tx,tz); return L>.01?{x:tx/L,z:tz/L}:{x:Math.sin(rand(0,6.28)),z:Math.cos(rand(0,6.28))}; }
   function goalOn(P,d){ for(let k=0;k<6;k++){ const r=rand(35,55), x=P.pos.x+d.x*r+rand(-6,6), z=P.pos.z+d.z*r+rand(-6,6); if(freeInf(x,z)) return {x,z}; } return null; }
 
-  function bark(p){ if(!AC||!extBus||!noiseBuf) return; const v=distVol(p,.35); if(v<.01) return; const t0=AC.currentTime, n=2+((Math.random()*2)|0);
+  function bark(p){ if(!AC||!extBus||!noiseBuf) return; if(SFX.perro&&SFX.perro.length){ const n=1+((Math.random()*3)|0), q=p.clone(); for(let i=0;i<n;i++) setTimeout(()=>sfx('perro',q,.7,{ref:13}),i*rand(260,420)); return; }
+    const v=distVol(p,.35); if(v<.01) return; const t0=AC.currentTime, n=2+((Math.random()*2)|0);
     for(let i=0;i<n;i++){ const t=t0+i*rand(.22,.32), o=AC.createOscillator(), g=AC.createGain(), f=AC.createBiquadFilter();
       o.type='sawtooth'; o.frequency.setValueAtTime(rand(520,640),t); o.frequency.exponentialRampToValueAtTime(rand(260,320),t+.13);
       f.type='bandpass'; f.frequency.value=900; f.Q.value=1.4; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.015); g.gain.exponentialRampToValueAtTime(.001,t+.16);

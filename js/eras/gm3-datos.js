@@ -176,7 +176,7 @@ Object.assign(AMMO_DEF,{
   crusader3:[['Perforante 6 lb APCBC','ke',118,846],['Explosivo 6 lb','he',8,820]],
   cromwell:[['Perforante 75 mm M61','ke',101,618],['Explosivo 75 mm','he',20,463]],
   churchill7:[['Perforante 75 mm M61','ke',101,618],['Explosivo 75 mm','he',20,463]],
-  firefly:[['Perforante 17 lb APCBC','ke',187,884],['Subcalibre 17 lb APDS','ke',226,1204],['Explosivo 17 lb','he',14,884]],
+  firefly:[['Perforante 17 lb APCBC','ke',187,884],['Subcalibre 17 lb APDS','ke',264,1204],['Explosivo 17 lb','he',14,884]],
   nahuel:[['Perforante sólido 75 mm Krupp','ke',70,510],['Explosivo 75 mm (6 kg)','he',18,510],['Metralla 75 mm (295 balines)','he',8,510]],
   pak40:[['Perforante 75 mm','ke',143,790]],
   zis3:[['Perforante 76 mm','ke',85,662],['Explosivo 76 mm','he',18,680]],
@@ -241,7 +241,7 @@ Object.assign(VEH,{
     m:{ww1:'w2',L:6.76,W:3.32,H:3.3,tz:.15,tw:2.25,th:1.5,tl:2.55,gl:2.4,gr:.125,
       w2:{trW:.7,trH:.95,trF:.95,trR:.9,deck:1.75,glacis:.9,rearS:.4,nW:6,wR:.3,ret:3,tur:'kv2',ins:'ru',bmg:.5,coax:0,det:'ru',ru:'kv2'}}},
   su100:{nation:'ru',era:3,year:1944,br:5.3,cls:'cazatanques',label:'SU-100',desc:'Cazatanques sobre el chasis del T-34 con el 100 mm D-10S, un cañón naval que perfora al Panther de frente. Casamata inclinada y cúpula de comandante con periscopios.',
-    arc:.14,maxF:kmh2(50),maxR:3,turn:.75,trav:.5,reload:6.5,pen:175,hp:135,crewReal:4,seats:['driver','commander','gunner','loader'],
+    arc:.14,maxF:kmh2(50),maxR:3,turn:.75,trav:.5,reload:6.5,pen:212,hp:135,crewReal:4,seats:['driver','commander','gunner','loader'],
     armor:{hull:{front:110,side:52,rear:46,top:20},turret:{front:110,side:52,rear:46,top:20}},camo:W2RU,camoMode:'flat',mgc:7.62,
     m:{ww1:'w2',L:6.1,W:3.0,H:2.25,tz:1.45,tw:1.0,th:.6,tl:1.0,gl:4.4,gr:.055,
       w2:{trW:.55,trH:.95,trF:.9,trR:.95,deck:1.55,glacis:1.6,lowF:.25,slope:.24,sideH:.75,nW:5,wR:.41,chr:1,ret:0,tur:'none',case:{w:2.6,l:3.1,h:.75,z:.45,taper:.3},cup:1,cupX:-.8,ins:'ru',rearS:.6,det:'ru',ru:'su100'}}},
@@ -282,13 +282,13 @@ Object.assign(AMMO_DEF,{
   tiger2:[['Perforante 88 mm PzGr 39/43','ke',234,1000],['Explosivo 88 mm','he',22,750]],
   bt7:[['Perforante 45 mm BR-240','ke',54,760],['Explosivo 45 mm','he',5,335]],
   kv2:[['Perforante 152 mm','ke',72,436],['Explosivo 152 mm OF-530','he',60,432]],
-  su100:[['Perforante 100 mm BR-412','ke',175,895],['Explosivo 100 mm','he',30,900]],
+  su100:[['Perforante 100 mm BR-412','ke',212,895],['Explosivo 100 mm','he',30,900]],
   m18:[['Perforante 76 mm M62','ke',146,792],['Subcalibre 76 mm M93 HVAP','ke',180,1036],['Explosivo 76 mm','he',16,800]],
   m24:[['Perforante 75 mm M61','ke',101,619],['Explosivo 75 mm','he',20,463]],
   m36:[['Perforante 90 mm M82','ke',182,808],['Explosivo 90 mm','he',25,823]],
   valentine:[['Perforante 6 lb APCBC','ke',118,846],['Explosivo 6 lb','he',8,820]],
-  comet:[['Perforante 77 mm APCBC','ke',150,785],['Subcalibre 77 mm APDS','ke',200,1100],['Explosivo 77 mm','he',14,785]],
-  achilles:[['Perforante 17 lb APCBC','ke',187,884],['Subcalibre 17 lb APDS','ke',226,1204],['Explosivo 17 lb','he',14,884]]
+  comet:[['Perforante 77 mm APCBC','ke',149,785],['Subcalibre 77 mm APDS','ke',213,1035],['Explosivo 77 mm','he',14,785]],
+  achilles:[['Perforante 17 lb APCBC','ke',187,884],['Subcalibre 17 lb APDS','ke',264,1204],['Explosivo 17 lb','he',14,884]]
 });
 const W2_KEYS2=['pz38t','jagdpanther','tiger2','bt7','kv2','su100','m18','m24','m36','valentine','comet','achilles'];
 W2_KEYS.push(...W2_KEYS2);

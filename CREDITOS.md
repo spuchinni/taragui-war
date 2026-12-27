@@ -31,6 +31,8 @@ Recortados y comprimidos para el juego.
 | smg_0 (subfusil Sterling), hatcho_0 / hatchc_0 (escotilla), pass_0 (tanque que pasa), mag_0 / magshot_0 (MAG del TAM: grabación de una M240B), tool_0 / chain_0 (herramientas del mecánico: clavadora y cadenas), truck_0 (motor de las semiorugas: grabación de un camión grúa) | GFXSounds (cuenta gratis) | Licencia estándar de GFXSounds: uso permitido con crédito y link a https://gfxsounds.com; no se pueden repartir los sonidos sueltos | ✅ (crédito en el juego: Ajustes → Créditos) |
 | video/intro.mp4 e intro-en.mp4 (música) | Pixabay: "War Horn and Drums" de soundmarker33 (n.º 512545) | Licencia de contenido de Pixabay | ✅ |
 | plane_0, ric_2/3, shellin_0–3, bombw_0, nukew_0, nukeb_0, gau8_0 | **Hechos por código** para el juego (`herramientas/sonidos/sintetizar.py`, ruido y osciladores) | Propios | ✅ |
+| gritof_0–2, gritom_0–2, dolor_0–11, gentio_0/1 (mezcla de varios), vidrioc_0, perro_0/1, oveja_0/1, caballo_0 | "Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), bajado de github.com/facebookincubator/Meta-open-sound; recortado, nivelado y con eco | **CC BY 4.0** (uso comercial permitido; obliga a nombrarlo y decir que se modificó: está en Ajustes → Créditos) | ✅ |
+| vidrioc_1, vidriog_2/3 y vidriog_1, vidrioc_2, vidriog_0 (vidrios); vaca_0/1 | Freesound por medio de ESC-50: #233605 Agaxly; #203373, #203375, #203371 y #203377 C_Rogers; #112213 m1a2t3z4; vacas #117795 felix.blume y #181955 qubodup | CC0 según la lista de licencias de ESC-50, clip por clip | ✅ (falta mirarlo en Freesound) |
 | infamb_0, intro_0 | Mezcla hecha por código con las grabaciones CC0 de qubodup + ráfagas y viento sintéticos | Propios + CC0 | ✅ |
 
 Hasta noviembre de 2026 varios de esos eran grabaciones de Freesound/Pixabay (greatmganga, JovianSounds, PWLPL, TommyLynn,
@@ -42,6 +44,10 @@ Generadas con **TTSMaker** (es, en-gb, en-us, de, ru; 14 frases por idioma). ✅
 comercialmente gratis y que el usuario tiene todos los derechos de uso. Guardar una captura de esa página por si cambian la política.
 
 Voz de radio en castellano (`voz/radio/`: coordenadas, números, "¡Fuego!", Alfa/Bravo/Charlie, capturamos, perdimos, bombarderos en camino): grabada por Sebastián Puchinni, autor del juego. ✅ Propia.
+
+Órdenes gritadas (`voz/orden/<idioma>_<0–6>.mp3`, 27/12/2026): voz sintética, procesada con `herramientas/sonidos/voces.py` (modelos de github.com/k2-fsa/sherpa-onnx).
+es, us, uk, pt, it y zh: **Kokoro 82M** (hexgrad), Apache 2.0. ✅ es2, de, ru, fr y ja: **Supertonic 3** (Supertone Inc.), pesos OpenRAIL-M: permite uso comercial y pide avisar que la voz es
+generada por computadora (está en Ajustes → Créditos). ✅ No usar las voces Piper: casi todas derivan de la voz "lessac", con licencia solo para investigación.
 
 ## Imágenes
 - `img/portada-nueva.jpg` y el logo: ilustración del autor hecha con herramientas de IA (Gemini / ChatGPT). Se pueden usar; la protección legal de imágenes hechas con IA todavía no está clara.

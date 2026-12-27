@@ -147,7 +147,7 @@ const AMMO_DEF={
   m60:[['APDS M392','ke',347,1478,10000],['HEAT M456','heat',400,1174],['HESH M393','hesh',127,732]],
   m60a3:[['APFSDS M774','ke',370,1509,24000],['HEAT M456','heat',400,1174],['HESH M393','hesh',127,732]],
   abrams:[['APFSDS M833','ke',392,1494,26000],['HEAT M456','heat',400,1174],['HESH M393','hesh',127,732]],
-  pt76:[['Perforante BR-354','ke',97,655],['HEAT BK-354M','heat',200,550],['HE','he',15,680]],
+  pt76:[['Perforante BR-354','ke',97,655],['HEAT BK-354M','heat',280,550],['HE','he',15,680]],
   t55:[['APFSDS 3BM25','ke',332,1430,7900],['HEAT 3BK17M','heat',390,1085],['HE','he',30,900]],
   t62m:[['APFSDS 3BM28','ke',384,1600,20000],['HEAT 3BK4M','heat',440,950],['HE','he',30,905]]
 };
