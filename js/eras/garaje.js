@@ -3,7 +3,7 @@
       la primera salida no vuelve a preguntar; después de que te destruyen sale el despliegue de siempre. Se saltea con un toque o Esc.
    2) Lugares: 3 de entrada; el 4º y el 5º se compran con Yaguaretés (GAR_PRECIO en 08-progresion.js).
    3) Los tanques descubiertos están sin tripulación en el garaje (suben cuando sale a la misión).
-   4) Al lado del tanque, sus municiones en 3D con un cartel: qué es, cuánto perfora y qué le hace al rival más parecido. Tocarlas abre Munición. */
+   4) Al lado del tanque, sus municiones en 3D. Al pasar el puntero sale la ficha con la animación (#amTip); tocarlas abre Munición. */
 (()=>{
   const T2=(es,en)=>window.LANG==='en'?en:es, ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2, cl=u=>u<0?0:u>1?1:u;
   const busy=()=>/\b(llega|taller)\b/.test(document.body.className);
@@ -13,27 +13,31 @@
 
   // ---- 4) municiones al lado ----
   let ST=null;
-  function label(A,lk,rv){ const c=document.createElement('canvas'); c.width=512; c.height=300; const x=c.getContext('2d'), y=ammoTy(A);
-    x.fillStyle='rgba(18,20,23,.9)'; x.fillRect(0,0,512,300); x.strokeStyle='#c9b98a'; x.lineWidth=4; x.strokeRect(2,2,508,296); x.textAlign='center';
-    const fit=(s,px,w,yy,col)=>{ x.fillStyle=col; let p=px; do{ x.font=`700 ${p}px system-ui,sans-serif`; p-=2; }while(x.measureText(s).width>w&&p>14); x.fillText(s,256,yy); };
-    fit((lk?'🔒 ':'')+A.n,36,480,46,'#fff'); fit(ammoName(A),28,480,84,'#e8d9a0'); fit(`${A.pen} mm`,58,480,146,'#ffd47a');
-    if(rv){ const a=VEH[rv].armor; fit(T2('contra ','vs ')+VEH[rv].label,26,480,186,'#cfd3d7');
-      [[T2('Frente','Front'),a.hull.front],[T2('Torre','Turret'),a.turret.front],[T2('Costado','Side'),a.hull.side]].forEach(([n,m],i)=>{ const q=ammoAlcance(A,m), X=88+i*168; x.fillStyle=q?'#9fd58a':'#e58a78'; x.font='700 25px system-ui,sans-serif'; x.fillText(`${n} ${q?'✔':'✖'}`,X,232); x.font='600 21px system-ui,sans-serif'; x.fillText(q?(q===Infinity?T2('siempre','always'):`${q} m`):`${m} mm`,X,264); }); }
-    const tx=new THREE.CanvasTexture(c); tx.anisotropy=4; const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false})); s.scale.set(1.5,.88,1); return s; }
-  function standOff(){ if(!ST) return; if(ST.g.parent) ST.g.parent.remove(ST.g); ST.g.traverse(o=>{ if(o.geometry&&!o.isSprite) o.geometry.dispose(); if(o.material){ if(o.material.map) o.material.map.dispose(); o.material.dispose(); } }); ST=null; }
-  function stand(t,k){ standOff(); const V=VEH[k], L=(V&&V.ammo||[]).slice(0,4); if(!L.length||V.support) return; const M=V.m, g=new THREE.Group(), rv=ammoRivales(k)[1]||ammoRivales(k)[0], hit=[];
+  // ficha con la animación: solo mientras el puntero está arriba de una munición (27/12/2026, Sebastián: "que solo ahí salga la descripción, no fija")
+  const tip=document.createElement('div'); tip.id='amTip'; tip.setAttribute('data-notr',''); document.body.appendChild(tip);
+  function tipOff(){ if(!ST||ST.hov==null) return; const q=ST.qs[ST.hov]; if(q) q.scale.divideScalar(1.12); ST.hov=null; tip.style.display='none'; tip.innerHTML=''; renderer.domElement.style.cursor=''; }
+  function tipOn(i,X,Y){ if(ST.hov!==i){ tipOff(); ST.hov=i; ST.qs[i].scale.multiplyScalar(1.12); const k=ST.k, V=VEH[k], A=V.ammo[i], y=ammoTy(A), lk=owned(k)&&typeof ammoUnlocked==='function'&&!ammoUnlocked(k,i), rv=ammoRivales(k)[1]||ammoRivales(k)[0]; let h='';
+      if(rv){ const a=VEH[rv].armor; h=`<div class="r">${T2('Contra','Against')} ${VEH[rv].label}: `+[[T2('frente','front'),a.hull.front],[T2('torre','turret'),a.turret.front],[T2('costado','side'),a.hull.side]].map(([n,m])=>{ const q=ammoAlcance(A,m); return `<b class="${q?'si':'no'}">${n} ${q?'✔':'✖'}</b>`; }).join(' ')+'</div>'; }
+      tip.innerHTML=`<canvas></canvas><h4>${lk?'🔒 ':''}${A.n} <em>${A.pen} mm</em></h4><small>${ammoName(A)}</small><p>${T2(y.d,y.e)}</p>${h}<small class="c">${T2('Tocala para ver todo y elegir la carga','Click it for details and to choose your load')}</small>`;
+      tip.style.display='block'; munAnim(tip.querySelector('canvas'),A,V.era); renderer.domElement.style.cursor='pointer'; }
+    const w=tip.offsetWidth, h=tip.offsetHeight; tip.style.left=Math.max(8,Math.min(innerWidth-w-8,X-w/2))+'px'; tip.style.top=Math.max(8,Y-h-34>8?Y-h-34:Math.min(innerHeight-h-8,Y+30))+'px'; }
+  function standOff(){ if(!ST) return; tipOff(); if(ST.g.parent) ST.g.parent.remove(ST.g); ST.g.traverse(o=>{ if(o.geometry&&!o.isSprite) o.geometry.dispose(); if(o.material){ if(o.material.map) o.material.map.dispose(); o.material.dispose(); } }); ST=null; }
+  function stand(t,k){ standOff(); const V=VEH[k], L=(V&&V.ammo||[]).slice(0,4); if(!L.length||V.support) return; const M=V.m, g=new THREE.Group(), qs=[], hit=[];
     const cal=(parseFloat(String(gunCal(V)||'').replace(',','.'))||(M.gr||.075)*1000)/1000, wood=new THREE.MeshStandardMaterial({color:0x7a6240,roughness:.9}), brass=new THREE.MeshStandardMaterial({color:0xb8923e,metalness:.6,roughness:.35});
     const W=L.length*1.6; for(let i=0;i<5;i++){ const b=new THREE.Mesh(new THREE.BoxGeometry(W,.05,.13),wood); b.position.set(-W/2,.2,(i-2)*.17); b.castShadow=b.receiveShadow=true; g.add(b); } for(const x of [.1,W/2,W-.1]){ const b=new THREE.Mesh(new THREE.BoxGeometry(.12,.17,.8),wood); b.position.set(-x,.09,0); b.castShadow=true; g.add(b); }
     L.forEach((A,i)=>{ const S=mun3D(A,cal), hc=cal*(cal<.05?5.5:6), H=S.L*.92+hc, k2=Math.max(.85,Math.min(1.3,H*1.4))/H, q=new THREE.Group(), r=cal*.56;
       const cs=new THREE.Mesh(new THREE.LatheGeometry([[.0001,0],[r*1.12,0],[r*1.12,cal*.12],[r*1.02,cal*.16],[r,hc*.8],[r*.93,hc*.92],[r*.93,hc],[.0001,hc]].map(p=>new THREE.Vector2(p[0],p[1])),28),brass); cs.castShadow=true; q.add(cs); S.g.position.y=hc-S.L*.08; q.add(S.g);
-      q.scale.set(k2*1.35,k2,k2*1.35); q.position.set(-W+.8+i*1.6,.225,0); g.add(q); const lk=owned(k)&&typeof ammoUnlocked==='function'&&!ammoUnlocked(k,i), s=label(A,lk,rv); s.position.set(q.position.x,.225+H*k2+.56,0); g.add(s);
+      q.scale.set(k2*1.35,k2,k2*1.35); q.position.set(-W+.8+i*1.6,.225,0); g.add(q); qs.push(q);
       const hb=new THREE.Mesh(new THREE.BoxGeometry(1.4,2.4,.5),new THREE.MeshBasicMaterial({visible:false})); hb.position.set(q.position.x,1.2,0); hb.userData.am=i; g.add(hb); hit.push(hb); });
     const K=.68, R=Math.max(8,M.L*1.45+4.5), lf=.35, nr=R*.39, sy=Math.sin(.9), cy=Math.cos(.9), c0=W/2*K;                      // delante del tanque, de frente a la cámara de entrada (giro .9): el lugar libre entre los cuadros
     g.scale.setScalar(K); g.rotation.y=.9; g.position.set(sy*nr-cy*lf+cy*c0,0,cy*nr+sy*lf-sy*c0);
-    hg.sc.add(g); ST={g,k,hit}; }
+    hg.sc.add(g); ST={g,k,hit,qs,hov:null}; }
   { const rc=new THREE.Raycaster(); let dn=null; const cv=renderer.domElement;
     cv.addEventListener('pointerdown',e=>{ dn=[e.clientX,e.clientY]; });
-    cv.addEventListener('pointerup',e=>{ if(!dn||!ST||!hangarOn()||busy()||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6) return; hg.cam.updateMatrixWorld(); rc.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),hg.cam); const h=rc.intersectObjects(ST.hit)[0]; if(h&&window.hgAmmoVer&&hgSel===ST.k) hgAmmoVer(h.object.userData.am); }); }
+    const pick=e=>{ hg.cam.updateMatrixWorld(); rc.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),hg.cam); return rc.intersectObjects(ST.hit)[0]; };
+    cv.addEventListener('pointermove',e=>{ if(!ST||e.pointerType==='touch') return; if(!hangarOn()||busy()||e.buttons||$('hgModal')&&$('hgModal').firstChild){ tipOff(); return; } const h=pick(e); if(h) tipOn(h.object.userData.am,e.clientX,e.clientY); else tipOff(); });
+    cv.addEventListener('pointerleave',tipOff); setInterval(()=>{ if(ST&&ST.hov!=null&&(!hangarOn()||busy())) tipOff(); },300);
+    cv.addEventListener('pointerup',e=>{ if(!dn||!ST||!hangarOn()||busy()||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6) return; const h=pick(e); tipOff(); if(h&&window.hgAmmoVer&&hgSel===ST.k) hgAmmoVer(h.object.userData.am); }); }
   { const _hs=hgShow; hgShow=function(key){ const o=hg&&hg.obj, r=_hs.apply(this,arguments);
       try{ if(hg&&hg.obj&&(hg.obj!==o||!ST||ST.k!==key)){ crewShow(hg.obj,false); stand(hg.obj,key); } }catch(e){ console.warn('garaje',e); } return r; }; }
 

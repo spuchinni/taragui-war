@@ -94,7 +94,7 @@
       for(const sx of [-1,1]){ const g=new THREE.Group(); g.position.set(sx*.62,(y0+deck)/2+.12,(z0+z1)/2+.08); root.add(g);   // faros sobre soporte
         box(g,.04,.12,.04,0,-.07,0,darkMat); const f=cyl(g,.085,.075,.12,0,0,.02,10,mat); f.rotation.x=Math.PI/2; const l=cyl(g,.07,.07,.01,0,0,.085,10,_lens); l.rotation.x=Math.PI/2; } }
     { const zn=zf-.15; box(root,.5,.06,.06,0,.66,zn+.02,darkMat); for(const sx of [-1,1]){ const k=new THREE.Mesh(_tgShackle,darkMat); k.scale.setScalar(.65); k.position.set(sx*.3,.54,zf-.12); k.rotation.y=Math.PI/2; root.add(k); } }
-    for(const sx of [-1,1]) rivetsRow(root,sx*(.84+.005),deck-.2,zr+.9,zf-1.2,12);
+    for(const sx of [-1,1]) rivetsRow(root,sx*.822,deck-.2,zr+.9,zf-1.2,12);
     for(const sx of [-1,1]) rivetsRow(root,sx*(ghw+.005),.86,zr+.5,zf-.7,14);
     // ---- cubierta del motor: tres jorobas, persianas y escotilla ----
     { const z0=zr+.95, zl=zr+.35;
@@ -125,7 +125,7 @@
     { cyl(tur,.11,.12,.07,.32,th+.035,.18,12,mat); cyl(tur,.08,.08,.03,.32,th+.085,.18,12,darkMat); }
     for(const sx of [-1,1]){ const pp=cyl(tur,.05,.05,.05,sx*.79,th*.4,-.15,8,mat); pp.rotation.z=Math.PI/2; pp.rotation.y=sx*.1; }   // troneras de pistola
     { const pp=cyl(tur,.05,.05,.05,0,th*.45,-.98,8,mat); pp.rotation.x=Math.PI/2; }
-    for(const sx of [-1,1]) for(const z of [.25,-.55]) cyl(tur,.03,.03,.05,sx*.6,th+.01,z,6,darkMat);              // ganchos para izar
+    for(const sx of [-1,1]) for(const [x,z] of [[.53,.25],[.43,-.55]]) cyl(tur,.03,.03,.05,sx*x,th+.01,z,6,darkMat);              // ganchos para izar
     t.turret=tur; t.gunPivot=G.gp; t.barrel=G.barrel; t.muzzle=G.muzzle; t.coax=G.coax; t.barrelMesh=G.bm;
     // estrella roja en los costados de la torre (proyectada sobre la chapa cónica)
     try{ const P0=root.position.clone(), Q0=root.quaternion.clone(), par=root.parent; if(par) par.remove(root); root.position.set(0,0,0); root.quaternion.identity(); root.updateMatrixWorld(true);

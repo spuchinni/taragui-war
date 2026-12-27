@@ -342,7 +342,7 @@
   function ee9(t,M,mat,root,lkL,lkR){ const H=U(), I=M.w2, L=M.L, W=M.W, zf=L/2, zr=-L/2, deck=I.deck, sw=W/2-.05, fy=.95;
     // ruedas: un eje adelante y el bogie "boomerang" atrás (dos ejes), cubiertas grandes 12.00×20
     const wr=.52, ax=[1.55,-.75,-1.95]; t.wheels=t.wheels||[];
-    for(const sx of [-1,1]) for(const z of ax){ const g=new THREE.Group(); g.position.set(sx*(sw-.1),wr,z); g.rotation.z=Math.PI/2; root.add(g); cyl(g,wr,wr,.38,0,0,0,22,_rub);
+    for(const sx of [-1,1]) for(const z of ax){ const g=new THREE.Group(); g.position.set(sx*(sw-.1),wr,z); g.rotation.order='ZYX'; g.rotation.z=Math.PI/2; root.add(g); cyl(g,wr,wr,.38,0,0,0,22,_rub);
       cyl(g,wr*.55,wr*.55,.4,0,0,0,16,mat); cyl(g,wr*.2,wr*.2,.44,0,0,0,8,darkMat); for(let k=0;k<8;k++) cyl(g,.025,.025,.42,Math.sin(k/8*6.28)*wr*.38,0,Math.cos(k/8*6.28)*wr*.38,6,_steel); t.wheels.push({w:g,r:wr}); }
     for(const sx of [-1,1]){ const bm=rbox(root,.18,.18,1.5,sx*(sw-.42),wr+.05,-1.35,mat,.04); }                                                 // brazo del boomerang
     // casco de barco: proa en V, costados que se cierran, guardabarros sobre las ruedas
