@@ -15,7 +15,7 @@ const GUN_ARC={
   matilda2:[15,20],crusader3:[12,20],cromwell:[12,20],churchill7:[12,20],firefly:[5,20],repot:[5,20],comet:[12,20],valentine:[8,20],achilles:[10,19],
   chiha:[9,20],chihe:[9,20],chinu:[9,20],hago:[9,20],nahuel:[8,20],
   // Guerra Fría y modernos rehechos con ficha (esta tabla pisa lo que ponga el archivo de cada tanque)
-  vctp:[11,60],marder:[17,65],chieftain:[10,20],centurion:[10,20],sk105:[8,12],patagon:[8,12],sk_bo:[8,12],m41u:[10,20],m41c_br:[10,20],scorpion:[10,35],sherman:[5,20]};
+  vctp:[11,60],marder:[17,65],chieftain:[10,20],centurion:[10,20],sk105:[8,12],patagon:[8,12],sk_bo:[8,12],m41u:[10,20],m41c_br:[10,20],scorpion:[10,35],sheridan:[8,19.5],pt76:[4,30],ee9:[8,15],ee9_br:[8,15],sherman:[5,20]};
 // grados por segundo al subir o bajar el cañón
 const ELEV_SP={ligero:12,medio:9,pesado:6,cazatanques:7,principal:20};
 const WET_STOW=['m4a3e8','m26','m24','m36'];

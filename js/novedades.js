@@ -6,6 +6,9 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-27o',fecha:'27/12/2026',
+     es:['🛠️ <b>Cuatro tanques más rehechos:</b> M551 Sheridan, PT-76B, EE-9 Cascavel (también el de Brasil) y Ru 251. El Cascavel sale de su plano de fábrica, con cubiertas con tacos. El cañón del PT-76 sube hasta 30°, pero baja solo 4°.'],
+     en:['🛠️ <b>Four more tanks rebuilt:</b> M551 Sheridan, PT-76B, EE-9 Cascavel (Brazil\'s too) and Ru 251. The Cascavel comes from its factory drawing, with lugged tyres. The PT-76 gun elevates to 30° but only depresses 4°.']},
     {id:'2026-12-27n',fecha:'27/12/2026',
      es:['🛠️ <b>Cinco tanques rehechos</b> con sus medidas reales: Marder 1A3, Sherman Repotenciado (también el paraguayo), M41 de 90 mm (Uruguay y Brasil), Scorpion y M113. El cañón del Marder sube hasta 65° y el del Scorpion hasta 35°.','🎯 <b>Arreglado:</b> el VCTP, el Chieftain, el Centurion y el SK-105 no estaban usando sus ángulos reales de cañón. Ahora sí: el VCTP sube a 60° de verdad.'],
      en:['🛠️ <b>Five tanks rebuilt</b> with their real measurements: Marder 1A3, Sherman Repotenciado (Paraguay\'s too), 90 mm M41 (Uruguay and Brazil), Scorpion and M113. The Marder\'s gun elevates to 65° and the Scorpion\'s to 35°.','🎯 <b>Fixed:</b> the VCTP, Chieftain, Centurion and SK-105 were not using their real gun angles. Now they are: the VCTP really does reach 60°.']},

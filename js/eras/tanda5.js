@@ -21,6 +21,8 @@
   const bidon=(p,x,y,z,mat)=>{ const b=rbox(p,.17,.46,.34,x,y,z,mat,.03); for(const s of [-1,1]){ const c=weld(b,[s*.087,-.15,-.1],[s*.087,.15,.1],mat); c.scale.set(1.2,1,1.2); weld(b,[s*.087,-.15,.1],[s*.087,.15,-.1],mat).scale.set(1.2,1,1.2); } rbox(b,.05,.05,.2,0,.245,0,mat,.015); return b; };
   const RT=(z,b,h,y0,y1)=>[[-b,y0,z],[b,y0,z],[h,y1,z],[-h,y1,z]];
 
+  window.T5={prisma,cinta,anillo,chapas,tubo,escot,faro,gancho,wegm,reja,bidon,RT,negro,naranja};   // ayudas para las tandas que siguen
+
   // =================================== Marder 1A3 ===================================
   function marder2(t,M,mat,root,lkL,lkR){ const H=U44, I=M.w2, W=M.W, deck=I.deck, tw=I.trW, sw=1.55, tx=W/2-tw/2-.07, hb=tx-tw/2-.05, fy=1.2, ht=1.12, tz=M.tz;
     gear(root,lkL,lkR,mat,{tx,tw,hb,wy:.375,wR:.335,WZ:[2.0,1.22,.44,-.34,-1.12,-1.9],SZ:2.8,SY:.78,SR:.3,IZ:-2.72,IY:.76,IR:.31,RZ:[1.62,.1,-1.45],RY:.96,RR:.11});
