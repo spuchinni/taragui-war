@@ -244,50 +244,73 @@ const ENGINES={
   jpdiesel:{n:'Diésel refrigerado por aire',f:1.0,lfo:14,dep:.32,nz:.55,lp:.95,rate:.97,h2:2.02},
   early:{n:'Nafta de entreguerras',f:.95,lfo:10,dep:.3,nz:.4,lp:.9,rate:.95,h2:2.0},
   ww1:{n:'Motor de la 1ª Guerra (lento)',f:.6,lfo:5,dep:.45,nz:.65,lp:.7,rate:.72,h2:2.0},
+  // Guerra Fría (27/12/2026): antes casi todos caían en el Ford V8 del Sherman porque no llevan `era`
+  mtu:{n:'Diésel MTU',f:1.06,lfo:17,dep:.17,nz:.38,lp:1.1,rate:1.05,h2:2.03},
+  avds:{n:'Diésel Continental V12 por aire',f:.86,lfo:13,dep:.28,nz:.52,lp:.95,rate:.92,h2:2.05},
+  detroit:{n:'Diésel Detroit de 2 tiempos',f:1.36,lfo:23,dep:.13,nz:.4,lp:1.25,rate:1.2,h2:2.0},
+  l60:{n:'Diésel Leyland L60 de 2 tiempos',f:.93,lfo:20,dep:.22,nz:.55,lp:.9,rate:.96,h2:2.02},
+  scania:{n:'Diésel Scania',f:.92,lfo:11,dep:.3,nz:.45,lp:.95,rate:.94,h2:2.0},
+  steyr:{n:'Diésel Steyr de 6 cilindros',f:1.12,lfo:13,dep:.24,nz:.42,lp:1.05,rate:1.09,h2:2.0},
+  poyaud:{n:'Diésel Poyaud V8',f:.96,lfo:12,dep:.3,nz:.48,lp:.95,rate:.97,h2:2.0},
+  v6ru:{n:'Diésel soviético de 6 cilindros',f:.98,lfo:10,dep:.36,nz:.55,lp:.9,rate:1.0,h2:2.03},
+  jaguar:{n:'Jaguar de 6 cilindros a nafta',f:1.5,lfo:20,dep:.1,nz:.22,lp:1.3,rate:1.27,h2:2.0},
+  turbina:{n:'Turbina de gas',f:2.4,lfo:30,dep:0,nz:.15,lp:1.3,rate:1.35,h2:1.5,turb:1},   // sin cilindros: suena la grabación jettaxi y los pistones quedan apenas (turbLoop)
   diesel:{n:'Diésel moderno',f:1.0,lfo:15,dep:.24,nz:.45,lp:1.0,rate:1.0,h2:2.03}};
-const ENG_OF={maybach:['pz3j','pz4f2','pz4h','stug3g','panther','tiger1','tiger2','jagdpanther','wirbelwind','ostwind'],
-  v2:['t34','t3485','kv1','kv2','is2','su100'], radial:['m3stuart','m4a1','m18','m3a3cn'], fordv8:['m4a3e8','m26','m24','m36','s35f','churchill7','b1f'],
-  gmdiesel:['m10','m4a2fr','matilda2','valentine','achilles'], aero:['crusader3','cromwell','comet','bt7','nahuel','crusaderaa'],
+const PETROL_FRIA=['jaguar','aero','turbina','fordv8'];
+const ENG_OF={mtu:['tam','tam2c','vctp','marder','leo1v','leopard1','leo1a5','leo2a4','ru251','leo_br','leo5_br'],avds:['m60','m60a3','m60_br'],
+  turbina:['abrams','abr_ale'],detroit:['m113','sheridan','ee9','ee9_br'],l60:['chieftain'],scania:['m41u','m41c_br','stuart'],steyr:['sk105','patagon','sk_bo'],poyaud:['sherman','repot'],
+  v6ru:['pt76'],jaguar:['scorpion'],maybach:['pz3j','pz4f2','pz4h','stug3g','panther','tiger1','tiger2','jagdpanther','wirbelwind','ostwind'],
+  v2:['t34','t3485','kv1','kv2','is2','su100','t55','t62m','t55_pe','tiran'], radial:['m3stuart','m4a1','m18','m3a3cn'], fordv8:['m4a3e8','m26','m24','m36','s35f','churchill7','b1f'],
+  gmdiesel:['m10','m4a2fr','matilda2','valentine','achilles'], aero:['crusader3','cromwell','comet','bt7','nahuel','crusaderaa','centurion'],
   multibank:['firefly','m4a4cn'], gas6:['pz38t','t70','zsu37','m16mgmc','l640','h39','v6cn','t26cn'], jpdiesel:['hago','chiha','chihe','chinu','tase','m1340','sem7518','p40']};
 for(const k in VEH){ const V=VEH[k]; if(V.static) continue; let e=null;
   for(const f in ENG_OF) if(ENG_OF[f].includes(k)){ e=f; break; }
-  V.eng=e||(V.era<=1?'ww1':V.era===2?(['bt5'].includes(k)?'aero':'early'):V.era>=5?'diesel':V.diesel?'gmdiesel':'fordv8'); }
+  V.eng=e||(V.era<=1?'ww1':V.era===2?(['bt5'].includes(k)?'aero':'early'):(V.era||5)>=5?'diesel':V.diesel?'gmdiesel':'fordv8');
+  if((V.era||5)>=5) V.diesel=PETROL_FRIA.includes(V.eng)?0:1; }   // humo negro al acelerar
 const engOf=T=>ENGINES[T.eng]||ENGINES.diesel;
 
 // motor del jugador: después de lo que hace el núcleo, se corrige según la familia
-{ const _eu=engineUpdate; engineUpdate=function(t,dt){ _eu(t,dt); if(!AC||!engNodes||t.dead) return; const E=engOf(t.T), now=AC.currentTime, R=t._rpm||.2, thr=(down('fwd')||down('back'))?1:0;
+{ let turbP=null; const _eu=engineUpdate; engineUpdate=function(t,dt){ _eu(t,dt); if(!AC||!engNodes||t.dead) return; const E=engOf(t.T), now=AC.currentTime, R=t._rpm||.2, thr=(down('fwd')||down('back'))?1:0;
     const base=(24+R*42)*E.f; eng.frequency.setTargetAtTime(base,now,.05); eng2.frequency.setTargetAtTime(base*E.h2,now,.05);
     engNodes.lfo.frequency.setTargetAtTime(E.lfo*(.7+R*.6),now,.1); lfoG.gain.setTargetAtTime(E.dep+thr*.1,now,.1);
     engNodes.nzg.gain.setTargetAtTime(E.nz,now,.1); engNodes.nzf.frequency.setTargetAtTime(180*E.f,now,.1);
     engLP.frequency.setTargetAtTime((220+R*700+thr*250)*E.lp,now,.08);
     if(LOOPS.idle) LOOPS.idle.src.playbackRate.setTargetAtTime((.85+R*.45)*E.rate,now,.08);
-    if(LOOPS.drive) LOOPS.drive.src.playbackRate.setTargetAtTime((.72+R*.5)*E.rate,now,.08); }; }
+    if(LOOPS.drive) LOOPS.drive.src.playbackRate.setTargetAtTime((.72+R*.5)*E.rate,now,.08);
+    if(E.turb&&!turbP) turbP=turbLoop(engGain);
+    if(turbP){ turbP.g.gain.setTargetAtTime(E.turb?.85+R*.4+thr*.1:0,now,.15); turbP.s.playbackRate.setTargetAtTime(.8+R*.45,now,.35);   // la turbina sube de vueltas despacio
+      if(E.turb) for(const k of ['idle','drive']) if(LOOPS[k]) LOOPS[k].g.gain.setTargetAtTime(.07,now,.15); } }; }
 
 // motores de los otros tanques: 3 voces con posición que se reparten entre los más cercanos
+// turbina: bucle de la grabación jettaxi (null hasta que carga)
+function turbLoop(to){ if(!SFX.jettaxi||!SFX.jettaxi.length) return null; const s=AC.createBufferSource(); s.buffer=SFX.jettaxi[0]; s.loop=true; s.loopStart=.2; s.loopEnd=7.2;
+  const g=AC.createGain(); g.gain.value=0; s.connect(g).connect(to); s.start(0,.2); return {s,g}; }
+const engMute=V=>{ V.d.g.gain.value=0; V.i.g.gain.value=0; if(V.u) V.u.g.gain.value=0; };
 const engVoices=[]; let engVT=0;
 function engVoice(){ const mk=n=>{ const s=AC.createBufferSource(); s.buffer=SFX[n][0]; s.loop=true; s.loopStart=.2; s.loopEnd=.2+(LOOP_LEN[n]||2.5); const g=AC.createGain(); g.gain.value=0; s.connect(g); s.start(0,rand(.2,2)); return {s,g}; };
   const d=mk('drive'), i=mk('idle'), f=AC.createBiquadFilter(); f.type='lowpass'; f.frequency.value=4000; const pn=AC.createPanner(); pn.panningModel='equalpower'; pn.distanceModel='inverse'; pn.refDistance=14; pn.rolloffFactor=1.1;
   d.g.connect(f); i.g.connect(f); f.connect(pn).connect(extBus); return {d,i,f,pn,t:null}; }
 function updateEngVoices(dt){
-  if(!AC||!SFX.drive||!SFX.drive.length||!SFX.idle||!SFX.idle.length||!['play','spectate','deploy'].includes(state)){ for(const V of engVoices){ V.d.g.gain.value=0; V.i.g.gain.value=0; } return; }
+  if(!AC||!SFX.drive||!SFX.drive.length||!SFX.idle||!SFX.idle.length||!['play','spectate','deploy'].includes(state)){ for(const V of engVoices) engMute(V); return; }
   while(engVoices.length<3) engVoices.push(engVoice());
   engVT-=dt; if(engVT<=0){ engVT=.5; const L=tanks.filter(t=>!t.dead&&t!==player&&!t.T.static&&t.pos.distanceToSquared(camera.position)<170*170).sort((a,b)=>a.pos.distanceToSquared(camera.position)-b.pos.distanceToSquared(camera.position)).slice(0,3);
     engVoices.forEach((V,i)=>{ V.t=L[i]||null; }); }
   const now=AC.currentTime;
-  for(const V of engVoices){ const t=V.t; if(!t||t.dead){ V.d.g.gain.setTargetAtTime(0,now,.3); V.i.g.gain.setTargetAtTime(0,now,.3); continue; }
+  for(const V of engVoices){ const t=V.t; if(!t||t.dead){ V.d.g.gain.setTargetAtTime(0,now,.3); V.i.g.gain.setTargetAtTime(0,now,.3); if(V.u) V.u.g.gain.setTargetAtTime(0,now,.3); continue; }
     const E=engOf(t.T), v=Math.abs(t.speed), mv=clamp(v/3,0,1), r=clamp(v/Math.max(1,t.T.maxF||10),0,1), p=t.pos;
     if(V.pn.positionX){ V.pn.positionX.value=p.x; V.pn.positionY.value=p.y+1; V.pn.positionZ.value=p.z; } else V.pn.setPosition(p.x,p.y+1,p.z);
     V.f.frequency.setTargetAtTime(Math.max(500,5000*E.lp*Math.exp(-p.distanceTo(camera.position)/120)),now,.1);
-    V.d.g.gain.setTargetAtTime(mv*.75,now,.2); V.i.g.gain.setTargetAtTime((1-mv*.7)*.45,now,.2);
+    if(E.turb&&!V.u) V.u=turbLoop(V.f); const pk=E.turb&&V.u?.2:1; if(V.u){ V.u.g.gain.setTargetAtTime(E.turb?.45+r*.35:0,now,.2); V.u.s.playbackRate.setTargetAtTime(.8+r*.45,now,.35); }
+    V.d.g.gain.setTargetAtTime(mv*.75*pk,now,.2); V.i.g.gain.setTargetAtTime((1-mv*.7)*.45*pk,now,.2);
     V.d.s.playbackRate.setTargetAtTime((.7+r*.55)*E.rate,now,.1); V.i.s.playbackRate.setTargetAtTime(.85*E.rate*(E.f>1.2?1.08:1),now,.1); }
 }
 { const _ua2=updateArty; updateArty=function(dt){ _ua2(dt); updateEngVoices(dt); }; }
-{ const _sl=stopAllLoops; stopAllLoops=function(){ _sl(); if(AC) for(const V of engVoices){ V.d.g.gain.value=0; V.i.g.gain.value=0; V.t=null; } }; }
+{ const _sl=stopAllLoops; stopAllLoops=function(){ _sl(); if(AC) for(const V of engVoices){ engMute(V); V.t=null; } }; }
 
 // la ficha muestra el motor
 { const _vs2=vehStatsHTML; vehStatsHTML=function(k){ const h=_vs2(k), V=VEH[k]; if(!V||!V.eng||!ENGINES[V.eng]) return h;
     return h.replace(/(<span class="vst"><i>Mira<\/i>)/,`<span class="vst"><i>Motor</i>${ENGINES[V.eng].n}</span>$1`); }; }
-{ const _fr=frame; frame=function(dt){ _fr(dt); if(AC&&engVoices.length&&!['play','spectate','deploy','end'].includes(state)) for(const V of engVoices){ V.d.g.gain.value=0; V.i.g.gain.value=0; } }; }
+{ const _fr=frame; frame=function(dt){ _fr(dt); if(AC&&engVoices.length&&!['play','spectate','deploy','end'].includes(state)) for(const V of engVoices) engMute(V); }; }
 
 /* ---------- Giro real de la torre (pedido de Sebastián: que en todos los tanques el círculo siga al cañón con retraso) ----------
    Antes las torres giraban a 25–100°/s; las reales, a manivela, hidráulicas o eléctricas, entre 6 y 30°/s.

@@ -40,21 +40,21 @@
   // Guerra Fría (09/12/2026, pedido de Sebastián: "encará con el rescate en la Guerra Fría"; referencia "M88 Hercules" de FamousUnityHubSoldier en Sketchfab,
   // modelo por código en gfria44b.js, ref 'm88'). Datos del M88A1 (1977): 8,27 × 3,43 × 3,13 m, 50,8 t, AVDS-1790 de 750 CV, 42 km/h, 3 tripulantes, pluma de 25 t y cabrestante de 40 t.
   // Lo usan los bandos de la Guerra Fría que no tienen el Bergepanzer 2 (abajo); falta el VT-55 para soviéticos y Perú.
-  VEH.m88_us={nation:'us',era:5,support:1,uses:1,br:5,cls:'pesado',label:'M88A1 (rescate)',year:1977,desc:'Vehículo de rescate de EE. UU. sobre piezas del M48/M60: pala topadora adelante, pluma en A de 25 t que se acuesta sobre el techo, cabrestante de 40 t y una .50 en la cúpula del jefe.',
+  VEH.m88_us={nation:'us',era:5,eng:'avds',diesel:1,support:1,uses:1,br:5,cls:'pesado',label:'M88A1 (rescate)',year:1977,desc:'Vehículo de rescate de EE. UU. sobre piezas del M48/M60: pala topadora adelante, pluma en A de 25 t que se acuesta sobre el techo, cabrestante de 40 t y una .50 en la cúpula del jefe.',
     auto:{mag:100,rof:.11},maxF:kmh2(42),maxR:6,turn:.62,trav:1.2,reload:4,pen:20,hp:140,crewReal:3,seats:['driver','gunner','commander'],
     armor:{hull:{front:50,side:25,rear:20,top:15},turret:{front:20,side:20,rear:20,top:10}},camo:(VEH.m60&&VEH.m60.camo)||VEH.m4a1.camo,camoMode:(VEH.m60&&VEH.m60.camoMode)||'flat',mgc:12.7,
     m:{ww1:'w2',L:7.3,W:3.43,H:3.13,tz:.75,tw:.95,th:.42,tl:.95,gl:1.65,gr:.03,w2:{ref:'m88',deck:2.42,trW:.71,tx:-.55}}};
   AMMO_DEF.m88_us=[['M2 12,7 mm','ke',22,890]]; FC.m88_us={crew:3,autoL:1}; OPTIC.m88_us=[2];
   // Bergepanzer 2 (09/12/2026, referencia "Bergepanzer 2 ARV (Germany, Cold war)" de Wargame3D en Cults que encontró Sebastián en yeggi; modelo en gfria44b.js, ref 'bpz2'):
   // Alemania, Latinoamérica (Chile lo usa) y Brasil (llegaron con los Leopard 1A5BR). 7,57 × 3,25 × 2,69 m, 39,8 t, 830 CV, 62 km/h, 4 tripulantes, grúa de 20 t, cabrestante de 35 t, MG3.
-  VEH.bpz2_de={nation:'de',era:5,support:1,uses:1,br:5,cls:'medio',label:'Bergepanzer 2 (rescate)',year:1966,desc:'Vehículo de rescate sobre el chasis del Leopard 1: pala adelante, grúa de 20 t en una viga que se acuesta hacia atrás, cabrestante de 35 t y una MG3.',
+  VEH.bpz2_de={nation:'de',era:5,eng:'mtu',diesel:1,support:1,uses:1,br:5,cls:'medio',label:'Bergepanzer 2 (rescate)',year:1966,desc:'Vehículo de rescate sobre el chasis del Leopard 1: pala adelante, grúa de 20 t en una viga que se acuesta hacia atrás, cabrestante de 35 t y una MG3.',
     auto:{mag:120,rof:.06},maxF:kmh2(62),maxR:6,turn:.72,trav:1.4,reload:4,pen:8,hp:120,crewReal:4,seats:['driver','gunner','commander'],
     armor:{hull:{front:40,side:25,rear:20,top:12},turret:{front:12,side:12,rear:12,top:8}},camo:(VEH.leopard1&&VEH.leopard1.camo)||VEH.m4a1.camo,camoMode:(VEH.leopard1&&VEH.leopard1.camoMode)||'flat',mgc:7.62,
     m:{ww1:'w2',L:7.3,W:3.25,H:2.69,tz:1.95,tw:.9,th:.4,tl:.9,gl:1.2,gr:.022,w2:{ref:'bpz2',deck:1.6,roof:2.25,trW:.55,tx:.6}}};
   AMMO_DEF.bpz2_de=[['MG3 7,62 mm','ke',8,820]]; FC.bpz2_de={crew:3,autoL:1}; OPTIC.bpz2_de=[2];
   // VT-55A (09/12/2026, referencia "VT-55 Russian ARV" de VJM787 en Wargaming3D que pasó Sebastián; modelo en gfria44b.js, ref 'vt55'): la URSS.
   // Chasis del T-55A sin torre (36 t, V-55 de 580 CV, ~50 km/h), grúa de 1,5 t, plataforma para 3 t de repuestos, pala, DShK.
-  VEH.vt55_ru={nation:'ru',era:5,support:1,uses:1,br:5,cls:'medio',label:'VT-55A (rescate)',year:1968,desc:'Vehículo de rescate soviético sobre el chasis del T-55A: sin torre, con cabina adelante, plataforma de carga, grúa de 1,5 t, pala y una DShK.',
+  VEH.vt55_ru={nation:'ru',era:5,eng:'v2',diesel:1,support:1,uses:1,br:5,cls:'medio',label:'VT-55A (rescate)',year:1968,desc:'Vehículo de rescate soviético sobre el chasis del T-55A: sin torre, con cabina adelante, plataforma de carga, grúa de 1,5 t, pala y una DShK.',
     auto:{mag:50,rof:.1},maxF:kmh2(50),maxR:6,turn:.66,trav:1.2,reload:4,pen:22,hp:120,crewReal:4,seats:['driver','gunner','commander'],
     armor:{hull:{front:100,side:70,rear:40,top:20},turret:{front:15,side:15,rear:15,top:8}},camo:(VEH.t55&&VEH.t55.camo)||VEH.t34.camo,camoMode:(VEH.t55&&VEH.t55.camoMode)||'flat',mgc:12.7,
     m:{ww1:'w2',L:6.7,W:3.27,H:2.4,tz:1.55,tw:.8,th:.38,tl:.8,gl:1.55,gr:.03,w2:{ref:'vt55',deck:1.62,cab:1.98,trW:.58,tx:-.55}}};
