@@ -23,15 +23,18 @@
     if(tipo==='pala'){ rbox(g,.022,.2,.28,0,0,L+.1,_steel,.01); rbox(g,.03,.05,.1,0,0,L-.05,_steel,.01); } else if(tipo==='hacha') rbox(g,.035,.2,.13,0,.05,L-.02,_steel,.012); else { rbox(g,.04,.5,.05,0,0,L-.02,_steel,.015); } for(const q of [.25,.68]) rbox(g,.05,.07,.045,0,0,L*q,mat,.008); return g; };
   // freno de boca de dos cámaras, con las ventanas a los costados
   const freno=(G,end,r,L)=>{ tubo(G,[[end-L-.05,end-L,r*.72,r,_steel],[end-L,end-L+.06,r,r,_steel],[end-L*.56,end-L*.42,r*1.02,r*1.02,_steel],[end-.07,end,r*.98,r*.92,_steel],[end-L,end-.02,r*.42,r*.42,negro],[end,end+.004,r*.56,r*.56,negro]],26); for(const q of [[end-L+.05,end-L*.54],[end-L*.44,end-.06]]) for(const y of [-1,1]) rbox(G.barrel,r*1.05,r*.3,q[1]-q[0],0,y*r*.85,(q[0]+q[1])/2,_steel,.008); };
+  // cañón y faldones (userData.chapa) sin zimmerit: copia del camuflaje con el mismo desgaste, sin la pasta (solo se untaba el blindaje)
+  const sinPasta=(t,root,G,mat)=>{ const c=mat.clone(); c.extensions=mat.extensions; c.userData=mat.userData; c.side=THREE.DoubleSide; c.onBeforeCompile=sh=>{ const u=mat.userData, r0=u.rel; if(r0) u.rel=[r0[0],0,r0[2]]; try{ mat.onBeforeCompile(sh); } finally{ u.rel=r0; } }; (t._skM||(t._skM=[])).push([mat,c]);
+    const f=o=>{ if(o.isMesh&&o.material===mat) o.material=c; }; if(G) G.barrel.traverse(f); root.traverse(o=>{ if(o.userData.chapa) o.traverse(f); }); return c; };
   const disco=(w,k,r,y,q,h,P,mat,n=26)=>{ const m=add(w,geo(k,()=>new THREE.LatheGeometry(P.map(([a,b])=>V2(a*r,b*h)).reverse(),n)),mat,0,y,0); if(q<0) m.rotation.x=Math.PI; return m; };
 
   // ================= Rodaje intercalado (Tiger y Panther): cada eje lleva dos discos, y los vecinos se meten en el medio =================
-  function interc(root,lkL,lkR,mat,o){ const {tx,tw,hb,wy,wR,Z,off,SZ,SY,SR,IZ,IY,IR,dientes,tig}=o, N=Z.length-1, top=wy+wR+.055;
+  function interc(root,lkL,lkR,mat,o){ const {tx,tw,hb,wy,wR,Z,off,SZ,SY,SR,IZ,IY,IR,dientes,tig,acero}=o, N=Z.length-1, top=wy+wR+.055;
     const prof=[[SZ,SY+SR+.045],[Z[0]+.12,top+.05],[Z[2],top],[Z[N],top],[IZ,IY+IR+.045],[IZ-IR-.045,IY],[IZ+.1,IY-IR-.03],[Z[N]-.05,0],[Z[0]+.05,0],[SZ-.12,SY-SR-.03],[SZ+SR+.045,SY]];
     for(const s of [-1,1]){ const x=s*tx, qO=s>0?-1:1; trackLoop(root,prof,tw,x,s>0?lkR:lkL,sideTrkMat,.065);
       for(let k=0;k<30;k++) for(const d of [-.13,.13]) ns(box(root,.04,.09,.06,x+d,.1,Z[N]+k*(Z[0]-Z[N])/29,darkMat));
       Z.forEach((z,i)=>{ off[i%2].forEach((d,j)=>{ const w=wheel(root,x+s*d,wy,z,wR), vis=j===0; w.children[0].visible=false;
-          disco(w,'icg'+wR+vis,wR,0,qO,.055,vis?[[.86,.9],[.97,1],[1,.8],[1,-.8],[.97,-1],[.86,-.9]]:[[.86,.9],[1,.85],[1,-.85],[.86,-.9]],_rub,vis?28:14);
+          disco(w,'icg'+wR+vis,wR,0,qO,.055,vis?[[.86,.9],[.97,1],[1,.8],[1,-.8],[.97,-1],[.86,-.9]]:[[.86,.9],[1,.85],[1,-.85],[.86,-.9]],acero?_steel:_rub,vis?28:14);
           disco(w,'icd'+wR+vis+(tig?1:0),wR,0,qO,.055,vis?(tig?[[0,1.5],[.17,1.5],[.2,.2],[.42,-.1],[.6,.35],[.8,1.05],[.87,1.05],[.87,-.8],[0,-.8]]:[[0,1.7],[.16,1.6],[.2,.9],[.4,.7],[.46,.1],[.72,.2],[.76,.95],[.87,1.0],[.87,-.8],[0,-.8]]):[[0,.4],[.8,.4],[.87,.9],[.87,-.9],[0,-.4]],mat,vis?28:12);
           if(vis){ const n=tig?6:8; for(let b=0;b<n;b++){ const a=b/n*T2; ns(cyl(w,.017,.017,.03,Math.cos(a)*wR*.31,qO*(tig?.012:.05),Math.sin(a)*wR*.31,6,_steel)); } if(!tig) for(let b=0;b<16;b++){ const a=b/16*T2; ns(box(w,.02,.02,.02,Math.cos(a)*wR*.81,qO*.058,Math.sin(a)*wR*.81,_steel)).rotation.y=-a; } cyl(w,.05,.06,.03,0,qO*(tig?.09:.1),0,6,_steel); } });
         rz(cyl(root,.075,.075,tw*.9,x-s*.03,wy,z,12,darkMat),Math.PI/2); const a=rbox(root,.09,.12,.5,s*(hb+.05),wy+.1,z-.2,mat,.03); a.rotation.x=.4; });
@@ -170,7 +173,7 @@
       { const m=mgMount(g,0,.4,.4,{post:.16,...MG_AA,seat:['commander']}); }
       const c=grp(tur,-.46,T(2.665),Z(-.12)); rbox(c,.52,.05,.48,0,.01,0,mat,.04); rbox(c,.44,.035,.4,0,.045,0,mat,.03); lift(c,0,.06,0,_steel); for(const x of [-.15,.15]) rz(cyl(c,.025,.025,.1,x,.05,.23,12,mat),Math.PI/2); epis(tur,-.46,T(2.66),Z(.42),0,mat); { const v=grp(tur,0,T(2.66),Z(-.5)); cyl(v,.15,.18,.07,0,.02,0,28,mat); const q=add(v,geo('tgv',()=>new THREE.SphereGeometry(.15,20,8,0,T2,0,1.5)),mat,0,.05,0); q.scale.y=.4; } cyl(tur,.05,.06,.08,.1,T(2.585),Z(.62),16,mat); }
     H.antenna(t,root,-1.2,deck,-2.4,2.0); if(I.ins) for(const s of [-1,1]) st(w2Insignia(root,I.ins,s*(sw+.012),1.53,.55,s>0?0:Math.PI,.62));
-    H.finish(t,M,I,tur,G,deck,{gy,cup:1,drvZ:1.8,glL:.5}); t.topH=deck+1.0; joinGun(t); }
+    H.finish(t,M,I,tur,G,deck,{gy,cup:1,drvZ:1.8,glL:.5}); t.topH=deck+1.0; joinGun(t); sinPasta(t,root,G,mat); }
 
   // =================================== Panther Ausf. A ===================================
   function panb(t,M,mat,root,lkL,lkR){ const H=U44, I=M.w2, deck=I.deck, tw=.66, tx=1.31, hb=.92, sb=1.63, sT=1.3, fy=1.34, tz=M.tz;
@@ -185,7 +188,7 @@
     for(const s of [-1,1]){ gancho(root,s*.7,.86,3.24,1,mat); gancho(root,s*.7,.74,-2.62,-1,mat);
       cinta(root,[[2.55,1.4],[2.95,1.38],[3.2,1.28],[3.36,1.1],[3.42,.88]],s*(hb+.02),s*1.68,mat,.02); 
       // costado de abajo: faldones de 5 mm con sus ganchos; costado inclinado: tubo, herramientas y repuestos
-      rbox(root,.03,.03,5.4,s*1.69,1.38,-.05,mat,.008); for(let i=0;i<6;i++){ const p=st(rbox(root,.016,.54,.92,s*1.71,1.13,2.42-i*.94,mat,.005)); p.userData.hullSide=1; for(const q of [-.3,.3]) ns(rbox(p,.03,.08,.05,s*.014,.17,q,mat,.006)); } for(const z of [2.2,.6,-1.0,-2.5]) rbox(root,.2,.03,.04,s*1.6,1.38,z,mat,.006);
+      rbox(root,.03,.03,5.4,s*1.69,1.38,-.05,mat,.008); for(let i=0;i<6;i++){ const p=st(rbox(root,.016,.54,.92,s*1.71,1.13,2.42-i*.94,mat,.005)); p.userData.hullSide=1; p.userData.chapa=1; for(const q of [-.3,.3]) ns(rbox(p,.03,.08,.05,s*.014,.17,q,mat,.006)); } for(const z of [2.2,.6,-1.0,-2.5]) rbox(root,.2,.03,.04,s*1.6,1.38,z,mat,.006);
       const X=(y,e=0)=>s*(sb-(y-fy)/(deck-fy)*(sb-sT)+e), sA=Math.atan((sb-sT)/(deck-fy)), L0=(y,z)=>{ const g=grp(root,X(y),y,z); g.rotation.z=s*sA; return g; };
       if(s>0){ const g=L0(1.68,-.35); rx(cyl(g,.095,.095,1.5,.12,0,0,24,mat),Math.PI/2); for(const q of [-.76,.76]) rx(cyl(g,.105,.105,.05,.12,0,q,24,mat),Math.PI/2); for(const q of [-.5,.5]) rbox(g,.12,.1,.05,.05,0,q,mat,.012); }
       { const g=L0(1.68,1.35); rbox(g,.02,.3,1.1,s*.03,0,0,mat,.008); for(const [y,l] of [[.1,1.0],[-.02,.85],[-.1,.85]]) rx(cyl(g,.017,.017,l,s*.07,y,.02,10,y>0?_steel:_wd),Math.PI/2); rbox(g,.05,.16,.1,s*.07,.03,-.42,_steel,.015); for(const q of [-.3,.3]) rbox(g,.05,.28,.035,s*.055,0,q,mat,.008); }
@@ -209,7 +212,7 @@
       { const v=grp(tur,0,T(2.63),Z(.0)); cyl(v,.17,.19,.05,0,.02,0,30,mat); cyl(v,.12,.15,.03,0,.055,0,28,mat); } epis(tur,-.4,T(2.68),Z(.12),-.0,mat); cyl(tur,.07,.08,.05,-.55,T(2.64),Z(-.35),18,mat); rbox(tur,.4,.03,.34,-.38,T(2.645),Z(-.55),mat,.03); for(const [x,z] of [[.6,.38],[-.6,.38],[0,-.9]]) lift(tur,x*.9,T(2.6),Z(z),mat,x);
       { const e=grp(tur,0,T(2.27),Z(-1.17)); e.rotation.x=.52; rx(cyl(e,.27,.28,.05,0,0,-.005,34,mat),Math.PI/2); rz(cyl(e,.03,.03,.22,0,.29,-.01,14,mat),Math.PI/2); lift(e,0,0,-.03,_steel).rotation.x=-Math.PI/2; } for(const s of [-1,1]){ const v=grp(tur,s*.975,T(2.3),Z(-.12)); v.rotation.z=s*.41; rz(cyl(v,.05,.065,.05,s*.012,0,0,18,mat),Math.PI/2); } }
     H.antenna(t,root,.0+.95,deck,-2.95,2.0);
-    H.finish(t,M,I,tur,G,deck,{gy,cup:1,drvZ:1.6,glL:1.5}); t.topH=deck+1.1; joinGun(t); }
+    H.finish(t,M,I,tur,G,deck,{gy,cup:1,drvZ:1.6,glL:1.5}); t.topH=deck+1.1; joinGun(t); sinPasta(t,root,G,mat); }
 
   // =================================== Nahuel DL-43 ===================================
   const nMat={};
@@ -263,4 +266,5 @@
   copias((k,w)=>w.ref==='pan',{L:6.87,W:3.42,H:2.99,tz:-.12,tw:2.2,th:.76,tl:2.3,gl:4.28,gr:.066,numZ:.3},{deck:1.87,trW:.66,ref:'panb'});
   copias((k,w)=>w.det==='nahuel',{L:6.23,W:2.63,H:2.95,tz:.15,tw:1.84,th:.88,tl:2.05,gl:1.27,gr:.06,numZ:.1},{deck:1.99,trW:.42,ref:'nahb'});
   Object.assign(R,{t34b,m4b,tigb,panb,nahb});
+  window.T7={sinPasta,wheel,casco,torre,oval,mgCasco,eslabon,cable,herr,freno,disco,interc,V2,T2};   // ayudas para tanda8.js
 })();

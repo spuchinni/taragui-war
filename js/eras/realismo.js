@@ -9,7 +9,7 @@
 // [depresión, elevación] en grados
 const GUN_ARC_NAT={de:[8,20],ru:[5,25],us:[10,20],uk:[12,20],fr:[10,20],it:[10,20],jp:[9,20],cn:[8,20],ar:[8,20]};
 const GUN_ARC={
-  pz3j:[10,20],pz4f2:[8,20],pz4h:[8,20],stug3g:[6,20],panther:[8,20],tiger1:[7,16],tiger2:[8,15],jagdpanther:[8,14],pz38t:[10,25],
+  pz3j:[10,20],pz4f2:[10,20],pz4h:[10,20],stug3g:[6,20],panther:[8,20],tiger1:[7,16],tiger2:[8,15],jagdpanther:[8,14],pz38t:[10,25],
   t70:[6,20],t34:[5,25],t3485:[5,22],kv1:[5,25],kv2:[3,18],is2:[3,20],su100:[2,17],bt7:[6,25],t26cn:[6,22],
   m3stuart:[10,20],m4a1:[10,25],m4a3e8:[10,25],m10:[10,19],m18:[10,19],m24:[10,15],m26:[10,20],m36:[10,20],
   matilda2:[15,20],crusader3:[12,20],cromwell:[12,20],churchill7:[12,20],firefly:[5,20],repot:[5,20],comet:[12,20],valentine:[8,20],achilles:[10,19],

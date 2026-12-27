@@ -6,7 +6,9 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
-    {id:'2026-12-27q',fecha:'27/12/2026',
+    {id:'2026-12-27r',fecha:'27/12/2026',es:['Cinco tanques más de la 2ª Guerra rehechos con sus medidas reales: Panzer IV (F2 y H, con sus faldones colgados), Tiger II, T-34-85, IS-2 y Sherman «Easy Eight».','El cañón y los faldones de los tanques alemanes ya no llevan la pasta antimagnética: en la realidad solo se untaba el blindaje.','El Panzer IV ahora baja el cañón hasta 10°, como el de verdad.'],
+   en:['Five more WWII tanks rebuilt to their real measurements: Panzer IV (F2 and H, with its hanging side skirts), Tiger II, T-34-85, IS-2 and the Sherman "Easy Eight".','The guns and side skirts of German tanks no longer carry anti-magnetic paste: in reality only the armour was coated.','The Panzer IV can now lower its gun to 10°, like the real one.']},
+  {id:'2026-12-27q',fecha:'27/12/2026',
       es:['Soldados y civiles rehechos: caras con ojos, nariz y boca, manos con dedos, ropa con pliegues, camuflaje, botas, mochilas y cascos con la forma de cada país.',
         'Ahora doblan las rodillas: caminan, corren, se arrodillan y se tiran al suelo apoyando los pies.',
         'Armas de infantería nuevas: FAL, AK, M16 y G3, ametralladoras MAG, MG 34, Bren, BAR y Lewis, y lanzacohetes RPG-7, Carl Gustaf y bazooka.'],
