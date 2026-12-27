@@ -6,6 +6,9 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-27m',fecha:'27/12/2026',
+     es:['🇦🇷 <b>TAM VCTP rehecho</b> con fotos del Ejército y sus medidas reales: casco más alto, torre biplaza de chapas planas, tres troneras y cuatro lanzahumos por lado, puerta trasera y la ametralladora a control remoto atrás. El cañón de 20 mm ahora sube hasta 60°: sirve contra aviones y pisos altos.'],
+     en:['🇦🇷 <b>TAM VCTP rebuilt</b> from Army photos and its real measurements: taller hull, flat-plate two-man turret, three firing ports and four smoke launchers per side, rear door and the remote-controlled machine gun at the back. The 20 mm gun now elevates to 60°: handy against aircraft and upper floors.']},
     {id:'2026-12-27l',fecha:'27/12/2026',
      es:['🇬🇧 <b>Chieftain Mk.3 rehecho</b> con sus medidas reales: torre fundida en punta y sin mantelete, el cañón de 120 mm con su funda térmica, la caja del reflector, faldones de cuatro paños y el conductor casi acostado. El cañón sube 20° y baja 10°, como el de verdad.'],
      en:['🇬🇧 <b>Chieftain Mk.3 rebuilt</b> with its real measurements: pointed cast turret with no mantlet, the 120 mm gun with its thermal sleeve, the searchlight box, four-piece side skirts and the driver lying almost flat. The gun elevates 20° and depresses 10°, like the real one.']},
