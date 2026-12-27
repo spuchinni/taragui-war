@@ -3,7 +3,7 @@
    Lo que estaba mal en el de gfria-modelos2.js: el casco era una rampa de punta a punta (el de verdad tiene el glacis casi acostado y una chapa
    baja alta y lisa), la torre era una pirámide alta y corta (es baja, larga y con las mejillas en cuña) y los faldones pasaban por arriba del
    casco. Rueda motriz atrás, a la vista por el recorte del faldón. Las z de este archivo son del casco; q(z) las pasa a la torre.
-   El «Alejandro» (alejandro.js) usa este mismo modelo con w2.jug y suma lo suyo por window.ABR_JUG. */
+   El «AJRM» (alejandro.js) usa este mismo modelo con w2.jug y suma lo suyo por window.ABR_JUG. */
 (()=>{
   if(!window.DET3||!window.GF44||!DET3.polyMesh) return;
   const {gear,rbox,add,geo,pipe,bolts,weld,epis,joinGun,roundPoly,polyMesh}=DET3, {_steel,_rub,_cv,_red,lens}=DET3.M;

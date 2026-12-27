@@ -6,9 +6,12 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-27c',fecha:'27/12/2026',
+     es:['⬇ <b>Instalá el juego en tu compu</b>: botón «Instalar» al pie de la portada. Queda con su ícono y se abre en su propia ventana.','🇦🇷 El Abrams homenaje ahora se llama <b>AJRM</b>, también en la torre.'],
+     en:['⬇ <b>Install the game on your computer</b>: “Install” button at the bottom of the title screen. It gets its own icon and opens in its own window.','🇦🇷 The tribute Abrams is now called <b>AJRM</b>, on the turret too.']},
     {id:'2026-12-27b',fecha:'27/12/2026',
-     es:['🇺🇸 <b>M1 Abrams rehecho</b> con las medidas del plano: torre baja y larga con las mejillas en cuña, faldones por paños con la rueda motriz a la vista, rejillas del escape atrás, lanzafumígenos, cajones, barandas y canasto cargado. El «Alejandro» también estrena modelo.'],
-     en:['🇺🇸 <b>M1 Abrams rebuilt</b> to the blueprint: long, low turret with wedge cheeks, panelled skirts with the drive sprocket showing, rear exhaust grilles, smoke launchers, stowage boxes, rails and a loaded bustle rack. The “Alejandro” gets the new model too.']},
+     es:['🇺🇸 <b>M1 Abrams rehecho</b> con las medidas del plano: torre baja y larga con las mejillas en cuña, faldones por paños con la rueda motriz a la vista, rejillas del escape atrás, lanzafumígenos, cajones, barandas y canasto cargado. El «AJRM» también estrena modelo.'],
+     en:['🇺🇸 <b>M1 Abrams rebuilt</b> to the blueprint: long, low turret with wedge cheeks, panelled skirts with the drive sprocket showing, rear exhaust grilles, smoke launchers, stowage boxes, rails and a loaded bustle rack. The “AJRM” gets the new model too.']},
     {id:'2026-12-26f',fecha:'26/12/2026',
      es:['🔥 <b>Tanques destruidos de verdad</b>: la pintura se quema de a poco y quedan óxido, hollín y ceniza; el casco se asienta y a veces pierde la oruga. Si explota la munición, la torre cae dada vuelta, de costado o apoyada sobre el casco, y se ve el agujero que deja. Vale para todos los tanques, y cada familia tiene su final más común.'],
      en:['🔥 <b>Proper tank wrecks</b>: paint burns away bit by bit, leaving rust, soot and ash; the hull settles and sometimes throws a track. If the ammo goes off, the turret lands upside down, on its side or slumped across the hull, and you can see the hole it left. It works for every tank, and each family has its most common ending.']},

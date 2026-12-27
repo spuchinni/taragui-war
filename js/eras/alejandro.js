@@ -1,15 +1,15 @@
-/* ---------- M1 Abrams «Alejandro»: tanque homenaje (pedido de Sebastián, 22/11/2026) ----------
+/* ---------- M1 Abrams «AJRM»: tanque homenaje (pedido de Sebastián, 22/11/2026) ----------
    Versión del Abrams de juguete que le regaló su amigo Alejandro (sacada del video que pasó): gris azulado con manchas blancas y gris
    oscuro y cuadraditos "digitales", orugas negras, luces de atrás violetas, rollos atrás en la popa y freno de boca en el cañón.
    Argentina, Guerra Fría (época 5). Mismos números que el M1 Abrams (como los tanques especiales de diario.js), fuera del árbol:
    se regala y va directo al garaje argentino de la época 5. En lugar de las cruces del juguete lleva escarapelas argentinas
-   y el nombre ALEJANDRO a los costados de la torre. Va después de diario.js. */
+   y el nombre AJRM (27/12/2026; antes decía el nombre completo) a los costados de la torre. Va después de diario.js. */
 (()=>{
   if(!VEH.abrams) return;
   const K='abr_ale', B=VEH.abrams;
-  const ES='M1 Abrams «Alejandro»';
+  const ES='M1 Abrams «AJRM»';
   VEH[K]={...B,nation:'ar',era:5,special:1,br:B.br||10.3,year:1980,label:ES,
-    desc:'Tanque homenaje a Alejandro, que regaló el Abrams de juguete en el que está inspirado: camuflaje digital gris azulado, escarapelas argentinas y su nombre en la torre. Mismos números que el M1 Abrams.',
+    desc:'Tanque homenaje a AJRM, que regaló el Abrams de juguete en el que está inspirado: camuflaje digital gris azulado, escarapelas argentinas y sus iniciales en la torre. Mismos números que el M1 Abrams.',
     camo:['#66758a','#e4e8ec','#363d48'],camoMode:'jug',
     m:Object.assign({},B.m,{w2:Object.assign({},B.m.w2,{jug:1})})};
   if(typeof AMMO_DEF!=='undefined'&&AMMO_DEF.abrams) AMMO_DEF[K]=AMMO_DEF.abrams;
@@ -34,7 +34,7 @@
   let nameMat=null;
   const nameMatOf=()=>{ if(nameMat) return nameMat; const c=document.createElement('canvas'); c.width=512; c.height=96; const x=c.getContext('2d');
     x.font='bold 70px "Arial Black", Arial, sans-serif'; x.textAlign='center'; x.textBaseline='middle';
-    x.lineWidth=8; x.strokeStyle='rgba(30,34,40,.85)'; x.strokeText('ALEJANDRO',256,52); x.fillStyle='#eef1f4'; x.fillText('ALEJANDRO',256,52);
+    x.lineWidth=8; x.strokeStyle='rgba(30,34,40,.85)'; x.strokeText('AJRM',256,52); x.fillStyle='#eef1f4'; x.fillText('AJRM',256,52);
     const t=new THREE.CanvasTexture(c); t.anisotropy=4;
     return nameMat=new THREE.MeshLambertMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}); };
   const purple=new THREE.MeshBasicMaterial({color:0x8a3cff});
