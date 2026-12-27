@@ -28,7 +28,7 @@
   // ---- casillas bloqueadas: 🔒 y el nivel; la tecla avisa en vez de elegirla ----
   const _ub=updateAmmoBar; updateAmmoBar=function(t){ const r=_ub.apply(this,arguments);
     try{ const E=$('ammoSlots')&&$('ammoSlots')._els; if(E&&t.ammoLock) t.ammoLock.forEach((lk,i)=>{ const o=E['a'+i]; if(!o) return;
-      if(lk){ if(o.el._c!=='as off lock'){ o.el._c='as off lock'; o.el.className='as off lock'; } const txt='🔒'; if(o.n.textContent!==txt) o.n.textContent=txt;
+      if(lk){ if(o.el._c!=='as off lock'){ o.el._c='as off lock'; o.el.className='as off lock'; } if(o.n.textContent) o.n.textContent=''; const c=o.el.querySelector('.ic'); if(!c.classList.contains('lk')) c.classList.add('lk');
         o.el.title=T2('Se investiga en Mejoras, en el garaje','Research it in Upgrades, in the garage'); } }); }catch(e){}
     return r; };
   document.addEventListener('keydown',e=>{ if(typeof state==='undefined'||state!=='play'||!player||!player.ammoLock) return;

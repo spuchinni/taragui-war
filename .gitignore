@@ -13,3 +13,6 @@ herramientas/trincheras/fotos/
 pruebas/node_modules/
 pruebas/test-results/
 pruebas/playwright-report/
+herramientas/cine/frames3/
+herramientas/cine/tmp3/
+herramientas/cine/sonido3.json

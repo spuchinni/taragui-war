@@ -128,7 +128,7 @@ if(MOVIL){
     }
   // tutorial y carteles: nombran los botones de la pantalla en vez de las teclas
   const TLBL={fwd:'palanca ↑',back:'palanca ↓',left:'palanca ←',right:'palanca →',scope:'◎',mg:'⁞⁞',ammo1:'la 1.ª munición (abajo)',ammo2:'la 2.ª munición (abajo)',ammo3:'la 3.ª munición (abajo)',
-    ammoAuto:'AUTO (abajo)',arty:'✸ (abajo)',air:'✈ (abajo)',inf:'⛑ (abajo)',nuke:'☢ (abajo)',repair:'🔧 (abajo)',crewSwap:'👤 (abajo)',smoke:'☁ (abajo)',ext:'🧯 (abajo)',thermal:'◐ (abajo)',troops:'⇩ (abajo)',ping:'❗'};
+    ammoAuto:'AUTO (abajo)',arty:'ARTILLERÍA (abajo)',air:'AVIÓN (abajo)',inf:'INFANTERÍA (abajo)',nuke:'NUKE (abajo)',repair:'REPARAR (abajo)',crewSwap:'TRIPULANTE (abajo)',smoke:'HUMO (abajo)',ext:'EXTINTOR (abajo)',thermal:'TÉRMICA (abajo)',troops:'BAJAR TROPA (abajo)',ping:'❗'};
   const _kn=keyName; keyName=function(c){ const a=Object.keys(binds).find(k=>binds[k]===c); return a&&TLBL[a]?TLBL[a]:_kn(c); };
   const TUT_TXT=[[/Mové el mouse para mirar/g,'Deslizá el dedo para mirar'],[/la rueda cambia el aumento, clic derecho pone y saca el zoom/g,'🔍 hace zoom'],[/Clic izquierdo dispara/g,'🔥 dispara'],
     [/mantené el clic/g,'mantené apretado 🔥'],[/hacé clic sobre/g,'tocá'],[/hacé clic donde/g,'tocá donde'],[/hacé clic/gi,'tocá']];

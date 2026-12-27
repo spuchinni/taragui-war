@@ -16,6 +16,7 @@
     #prbBox .ck{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px} #prbBox .ck label{display:flex;gap:6px;align-items:center;margin:0;color:#fff}
     #prbBox .row{display:flex;gap:10px;justify-content:center;margin-top:12px}
     #prbBar{position:fixed;left:8px;top:64px;z-index:40;display:none;flex-direction:column;gap:4px;background:rgba(10,14,18,.82);border:1px solid #7fd0ff;border-radius:8px;padding:6px;font:600 13px 'Saira Condensed',system-ui,sans-serif;color:#fff;max-width:230px}
+    #panel:has(#prbMapR){box-sizing:border-box;padding-left:var(--prbL,0px)!important} #prbBar{box-sizing:border-box;max-height:calc(100vh - 76px);overflow:auto}
     #prbBar select,#prbBar button{font:600 13px 'Saira Condensed',system-ui,sans-serif;background:#1c2228;color:#fff;border:1px solid #456;border-radius:5px;padding:3px 5px}
     #prbBar .r{display:flex;gap:4px;flex-wrap:wrap} #prbBar b{color:#7fd0ff} #prbBar button.on{background:#2f6a3a;border-color:#7c7}
     body.prb #tutbox{display:none!important}`;
@@ -222,6 +223,8 @@
             d.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;font:600 15px "Saira Condensed",system-ui,sans-serif;color:#cfc6b0';
             d.innerHTML=`<span>🗺 Mapa</span><select id="prbMapS" style="flex:1;min-width:220px;background:#0e0f12;color:#fff;border:1px solid #555;border-radius:6px;padding:5px;font:500 15px system-ui">${mapOpts(builtKey||CFG.map)}</select><button class="go alt" id="prbMapG">Cambiar mapa</button>`;
             const q=$('resume'); if(q&&q.parentNode===p) p.insertBefore(d,q); else p.appendChild(d);
+            // el menú se corre a la derecha de la barra de pruebas (27/12/2026: se pisaban)
+            const aco=()=>{ if(!d.isConnected){ removeEventListener('resize',aco); return; } p.style.setProperty('--prbL','0px'); const B=bar.getBoundingClientRect(), L=p.getBoundingClientRect().left; p.style.setProperty('--prbL',Math.max(0,Math.ceil(B.right+24-L))+'px'); }; aco(); requestAnimationFrame(aco); addEventListener('resize',aco);
             d.querySelector('#prbMapG').onclick=()=>{ const m=d.querySelector('#prbMapS').value; if(!WORLDS[m]) return; CFG.map=m; CFG.tank=tut.key; save(); changeMap(); }; } } }catch(e){ console.warn('prb menú',e); }
       return r; }; }
   // rearma la batalla de pruebas en el mapa nuevo con el mismo tanque, clima y trucos (los blancos y lo agregado se van)

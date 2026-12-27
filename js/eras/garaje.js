@@ -60,7 +60,7 @@
     if(!owned(hgSel)){ const G=garageOf(chosenNation); if(!G.length){ cb(); return; } hgSel=G[0]; renderHangar(); }                  // mirabas uno que no tenés: sale el primero del garaje
     { const G=garRef(chosenNation); if(!G.includes(hgSel)){ if(G.length>=garMax()) G.shift(); G.push(hgSel); saveProg(); } }
     if(!hg||!hg.obj||busy()){ ini=hgSel; cb(); return; }
-    const t=hg.obj; ini=hgSel; Object.assign(S,{on:true,t,cb,T:0,x:0,v:0,cp:hg.cam.position.clone(),cl:new THREE.Vector3(0,t.T.m.H*.45,0),snd:snd(),to:setTimeout(end,12000)});
+    const t=hg.obj; ini=hgSel; Object.assign(S,{on:true,t,cb,T:0,x:0,v:0,cp:hg.cam.position.clone(),cl:new THREE.Vector3(0,t.T.m.H*.45,0),snd:snd(),to:setTimeout(end,25000)});
     crewShow(t,true); if(ST) ST.g.visible=false; document.body.classList.add('llega'); veil.style.display='block'; veil.style.opacity=0; tag.style.display='block';
     tag.innerHTML=`<div style="font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#ffd47a">${T2('Sale a la misión','Off to the mission')}</div><div style="font-size:30px;font-weight:800">${VEH[ini].label}</div><div style="font-size:12px;opacity:.75;margin-top:4px">${T2('Tocá para saltear','Click to skip')}</div>`; };
   function step(dt){ const t=S.t, M=t.T.m; if(!hangarOn()||hg.obj!==t){ end(); return; } S.T+=dt; const T=S.T, TG=1.7, a=ease(cl((T-.35)/TG)), yaw=-Math.PI/2*a, w=innerWidth, h=innerHeight;

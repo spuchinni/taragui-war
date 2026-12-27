@@ -476,3 +476,11 @@ body.movil #hcBox.kill{width:min(300px,40vw);height:min(188px,34vh);bottom:calc(
 .hgSl{display:flex;gap:4px;margin-top:8px} .hgSl button{flex:1 1 0;min-width:0;height:40px;padding:0;background:#262b33;border:1px solid #4d5562;color:#e8e4da;font:600 11px system-ui,sans-serif;cursor:pointer;overflow:hidden;line-height:1.15} .hgSl button.on{border-color:var(--khaki);background:#4a4632} .hgSl .vmini{width:100%;height:100%;object-fit:contain} .hgSl .buy{border-style:dashed;color:var(--khaki)} .hgSl .vac{opacity:.55}
 #hgModal .amM p.amD{max-width:none} .amBt{position:sticky;bottom:-16px;background:rgba(18,20,23,.96);padding:8px 0 6px;margin-bottom:-10px} .amBt .go{margin:0;font-size:16px;padding:8px 20px}
 .hgHint{bottom:84px} body.movil .hgHint{bottom:auto;top:104px}
+/* Barra de batalla con íconos propios y foto del proyectil (iconos.js, 27/12/2026) */
+#ammoSlots .as .ic{background:linear-gradient(180deg,rgba(38,46,58,.86),rgba(13,17,24,.86))} #ammoSlots .as .ic .icb{width:31px;height:31px;fill:#e9e4d2;filter:drop-shadow(0 1px 1px #000)}
+#ammoSlots .as .ic .mfo{width:56px;height:48px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.9)) brightness(1.15)} #ammoSlots .as .aut{position:absolute;left:0;right:0;bottom:1px;text-align:center;font:700 9px system-ui,sans-serif;letter-spacing:.08em}
+#ammoSlots .as[data-id=auto] .icb{width:29px;height:29px;margin-bottom:9px} #ammoSlots .as[data-id=ext] .icb{fill:#ff6b57} #ammoSlots .as[data-id=nuke] .icb{fill:#ffd23c} #ammoSlots .as[data-id=th] .icb{fill:#ffb35a}
+#ammoSlots .as.sel .ic{border-color:#e8d9a0;box-shadow:inset 0 0 0 1px #e8d9a0,inset 0 -12px 16px -8px rgba(232,217,160,.45)}
+#ammoSlots .as .ic.lk::after{content:'';position:absolute;right:3px;bottom:3px;width:14px;height:14px;background:#e8d9a0;-webkit-mask:var(--lk) center/contain no-repeat;mask:var(--lk) center/contain no-repeat}
+#ammoSlots{--lk:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill-rule='evenodd' d='M9 14v-3.5a7 7 0 0 1 14 0V14h1.5a1.500 1.500 0 0 1 1.500 1.500v13a1.500 1.500 0 0 1-1.500 1.500h-17A1.500 1.500 0 0 1 6 28.500v-13A1.500 1.500 0 0 1 7.500 14zm3.200 0h7.600v-3.500a3.800 3.800 0 0 0-7.600 0z'/%3E%3C/svg%3E")}
+#ammobar .wt-wpn svg.icb{width:40px;height:12px;fill:#e9e4d2}

@@ -117,9 +117,12 @@
   window.munAnim=(cv,A)=>{ ammoTy(A); const id=cv._an=(cv._an||0)+1; let t0=null; const loop=n=>{ if(!cv.isConnected||cv._an!==id) return; if(t0==null) t0=n; munCuadro(cv,A.t,((n-t0)/1000)%TOT); requestAnimationFrame(loop); }; requestAnimationFrame(loop); };
   window.munCuadro.TOT=TOT;
   // el mismo proyectil en 3D, parado con la punta para arriba: largo L metros, base en y=0 (para el garaje)
-  window.mun3D=(A,cal)=>{ const ty=(ammoTy(A),A.t), S=SH[ty], R=Math.max(...S.flatMap(P=>P.p.map(q=>q[1]))), L=cal/(2*R), g=new THREE.Group();
-    for(const P of S){ if(P.ring||P.one===1) continue; const m=new THREE.MeshStandardMaterial({color:P.c,metalness:.45,roughness:.45,side:THREE.DoubleSide});
+  window.mun3D=(A,cal,PN)=>{ // PN: pintura de guerra {b cuerpo, n punta, k franja} (iconos.js)
+     const ty=(ammoTy(A),A.t), S=SH[ty], R=Math.max(...S.flatMap(P=>P.p.map(q=>q[1]))), L=cal/(2*R), g=new THREE.Group();
+    for(const P of S){ if(P.ring||P.one===1) continue; const m=new THREE.MeshStandardMaterial({color:PN?(P.c===C.cu&&P.n===N.band?0xc98a4c:P.n===N.bal||P.n===N.probe||P.n===N.fz?PN.n:P.c===C.al&&ty!=='apcr'?0xb4bac1:P.c===C.tu&&ty!=='mg'?0x4b525a:PN.b):P.c,metalness:PN?.25:.45,roughness:.45,side:THREE.DoubleSide});
       if(P.one===-1&&!P.nf){ const sh=new THREE.Shape(); P.p.forEach(([a,r],i)=>sh[i?'lineTo':'moveTo'](r*L,a*L)); for(let i=0;i<6;i++){ const f=new THREE.Mesh(new THREE.ShapeGeometry(sh),m); f.rotation.y=i*Math.PI/3; g.add(f); } continue; }
       const pts=P.p.map(([a,r])=>new THREE.Vector2(Math.max(.0001,r*L),a*L)); if(!P.nf) pts.unshift(new THREE.Vector2(.0001,P.p[0][0]*L)); else pts.push(pts[0].clone()); const e=new THREE.Mesh(new THREE.LatheGeometry(pts,28),m); e.castShadow=true; g.add(e); }
+    if(PN&&PN.k){ const r=S.find(P=>P.n===N.body||P.n===N.wall||P.n===N.thin)||S[0], at=ty==='hesh'?.62:.46, h=.035; let i=r.p.findIndex(q=>q[0]>=at); i=Math.max(1,i); const [a0,r0]=r.p[i-1],[a1,r1]=r.p[i], f=a=>r0+(r1-r0)*Math.min(1,(a-a0)/((a1-a0)||1));
+      const b=new THREE.Mesh(new THREE.CylinderGeometry(f(at+h)*L*1.012,f(at)*L*1.012,h*L,28,1,true),new THREE.MeshStandardMaterial({color:PN.k,roughness:.6,side:THREE.DoubleSide})); b.position.y=(at+h/2)*L; g.add(b); }
     return {g,L}; };
 })();

@@ -47,7 +47,7 @@ function opPose(P,M){ const b=M.base.position, f=P.g.position, yaw=M.base.rotati
     const L=(t.mgs||[]).filter(M=>M&&M.muz), G=[]; for(const hv of [0,1]){ const g=L.filter(M=>(M.cal>=11?1:0)===hv); if(g.length) G.push({hv,g}); }
     let ex=box.querySelectorAll('.w.mgx'); const sig=G.map(x=>x.hv+':'+x.g.length).join(',');
     if(ex.length!==G.length||box._t!==t||box._sig!==sig){ ex.forEach(e=>e.remove()); box._t=t; box._sig=sig;
-      G.forEach(({hv,g})=>{ const s=document.createElement('span'); s.className='w mgx'; s.innerHTML=`<small style="font-size:10px;opacity:.7">${hv?'12,7':'MG'}${g.length>1?' ×'+g.length:''}</small><svg viewBox="0 0 40 10"><rect x="0" y="4" width="24" height="2"/><rect x="22" y="2" width="16" height="6"/></svg><b>-</b><i class="bar"><i></i></i>`; box.appendChild(s); });
+      G.forEach(({hv,g})=>{ const s=document.createElement('span'); s.className='w mgx'; s.innerHTML=`<small style="font-size:10px;opacity:.7">${hv?'12,7':'MG'}${g.length>1?' ×'+g.length:''}</small>${hv?ICO.hmg:ICO.mg}<b>-</b><i class="bar"><i></i></i>`; box.appendChild(s); });
       ex=box.querySelectorAll('.w.mgx'); }
     G.forEach(({g},i)=>{ const s=ex[i]; if(!s) return; const b=s.querySelector('b'); if(!b) return; const inf=g.some(M=>M.belts==null), v=inf?'∞':String(g.reduce((a,M)=>a+(M.belts||0),0)); if(b.textContent!==v) b.textContent=v;
       const f=Math.min(...g.map(M=>M.rel>0?0:(M.belt??250)/250)), w=Math.round(f*100)+'%', bar=s.querySelector('.bar i'); if(bar&&bar._w!==w){ bar._w=w; bar.style.width=w; } });
