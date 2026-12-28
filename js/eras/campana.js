@@ -42,9 +42,8 @@ const missionById=id=>allMissions().find(m=>m.id===id);
 const missionDone=id=>!!(PROG&&PROG.camp&&PROG.camp[id]);
 // Una misión se juega si tenés comprado alguno de sus tanques (y cumpliste la anterior del capítulo)
 // la primera misión de cada capítulo se juega con el tanque que presta la campaña (así se puede empezar enseguida)
-// (presta:1 en el capítulo = lo presta en todas sus misiones)
 const chapterOf=id=>CAMPAIGN.find(ch=>ch.missions.some(m=>m.id===id));
-const missionTank=M=>M.plu.some(owned)||CAMPAIGN.some(ch=>ch.missions[0]&&ch.missions[0].id===M.id)||!!(chapterOf(M.id)||{}).presta;
+const missionTank=M=>M.plu.some(owned)||CAMPAIGN.some(ch=>ch.missions[0]&&ch.missions[0].id===M.id);
 const missionNeed=M=>`comprar el ${M.plu.map(k=>VEH[k].label).join(' o el ')}`;
 // la anterior y la próxima se buscan dentro del capítulo (una época puede tener más de uno: Entreguerras y la Guerra del Chaco)
 function missionPrevDone(id){ const ch=chapterOf(id); if(!ch) return true; if(!PROG.eraOpen[ch.era]) return allMissions()[0].id===id;

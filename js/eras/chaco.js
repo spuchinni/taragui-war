@@ -42,9 +42,9 @@
   { const k='chaco2', C=ww1Big(WW1_CFG[k]); WORLDS[k]={key:k,label:C.label,desc:C.desc,era:2,ww1:true,bx:C.bx,bz:C.bz,sky:C.sky,fog:C.fog,dust:0x9a7a55,cfg:C,h:(x,z)=>ww1Sample(WORLDS[k],x,z),zones:C.zones,
       spawns:{0:[{label:'Base oeste',x:-90,z:-C.spawnZ},{label:'Base este',x:90,z:-C.spawnZ}],1:[{label:'Retaguardia oeste',x:-90,z:C.spawnZ},{label:'Retaguardia este',x:90,z:C.spawnZ}]}}; }
 
-  // ---- el capítulo (los tanques los presta la campaña: son de una nación que se abre más tarde) ----
+  // ---- el capítulo (se desbloquea como los demás: solo la primera misión presta el tanque) ----
   const lu={0:['v6_bo','v6a_bo'],1:['v6_bo']}, plu=['v6_bo','v6a_bo'];   // Paraguay no tenía tanques (nFoe 0): defienden sus cañones y su infantería
-  CAMPAIGN.splice(CAMPAIGN.findIndex(c=>c.era===2),0,{era:2,title:'La Guerra del Chaco',anios:'1932–1935',presta:1,missions:[
+  CAMPAIGN.splice(CAMPAIGN.findIndex(c=>c.era===2),0,{era:2,title:'La Guerra del Chaco',anios:'1932–1935',missions:[
     {id:'nanawa',date:'4 de julio de 1933',title:'Nanawa',map:'chaco',ally:'la',foe:'py',plu,lu,nAlly:2,nFoe:0,guns:[1,4],squads:[4,6],tickets:[400,400],wx:'dia',
       ctx:'El general Kundt lanza a unos 7.000 bolivianos contra el fortín Nanawa, defendido por el coronel Luis Irrazábal. Por primera vez en Sudamérica atacan tanques: los Vickers de 6 toneladas y las tanquetas Carden-Loyd. Las trincheras, la artillería y el calor los frenan; uno de los Vickers queda destruido frente al fortín.',
       goal:'Tomá el fortín Nanawa y sostenelo un minuto. Acá Bolivia perdió: abrí el camino por las picadas, callá los cañones Schneider y no te separes de la infantería.',
