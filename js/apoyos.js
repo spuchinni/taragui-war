@@ -199,14 +199,14 @@
   }
   function airCine(by,point,n0,short){ const P=planes[planes.length-1]; if(!P||planes.length<=n0) return;
     const dir=P.dir.clone(), sd=new THREE.Vector3(-dir.z,0,dir.x), gh=heightAt(point.x,point.z); let last=null;
-    const F=P._hold&&P._ferry, ex=F?Math.max(0,F.T-(now-F.t0)):0;   // avión que viene del aeródromo (apoyo-bases.js)
-    cineStart({dur:short?3+ex:8+ex,title:short?(EN()?'⚠ Enemy aircraft!':'⚠ ¡Aviones enemigos!'):(EN()?'✈ Air support is coming in':'✈ Llega el apoyo aéreo'),
+    const F=P._hold&&P._ferry, ex=F?Math.max(0,F.T-(now-F.t0)):0, tV=P.caza?6.6:4.4;   // avión que viene del aeródromo (apoyo-bases.js)
+    cineStart({dur:short?3+ex:(P.caza?11.5:8)+ex,title:short?(EN()?'⚠ Enemy aircraft!':'⚠ ¡Aviones enemigos!'):P.caza?(EN()?'✈ Fighters diving in':'✈ Llegan los cazas'):(EN()?'✈ Air support is coming in':'✈ Llega el apoyo aéreo'),
       upd:(k,t,c)=>{ const pp=(P._hold&&P._ferry?P._ferry.g:P.g).position;
-        if(t<4.4+ex&&planes.includes(P)){ const FF=P._hold&&P._ferry, d2=FF&&FF.yaw!=null?new THREE.Vector3(Math.sin(FF.yaw),0,Math.cos(FF.yaw)):dir, s2=new THREE.Vector3(-d2.z,0,d2.x), tt=Math.min(t,4.4);
+        if(t<tV+ex&&planes.includes(P)){ const FF=P._hold&&P._ferry, d2=FF&&FF.yaw!=null?new THREE.Vector3(Math.sin(FF.yaw),0,Math.cos(FF.yaw)):dir, s2=new THREE.Vector3(-d2.z,0,d2.x), tt=Math.min(t,4.4);
           const p=pp.clone().addScaledVector(d2,-30+tt*3).addScaledVector(s2,12).setY(pp.y+5);
           c.position.copy(p); c.lookAt(pp.clone().addScaledVector(d2,14+tt*4)); last=p.clone(); }
         else { const w=point.clone().addScaledVector(dir,-110).addScaledVector(sd,55); w.y=gh+30;
-          const f=Math.min(1,(t-4.4-ex)/1.2), s=f*f*(3-2*f); c.position.copy(last?last.clone().lerp(w,s):w);
+          const f=Math.min(1,(t-tV-ex)/1.2), s=f*f*(3-2*f); c.position.copy(last?last.clone().lerp(w,s):w);
           c.lookAt(new THREE.Vector3(point.x,gh+4,point.z)); } } });
   }
 

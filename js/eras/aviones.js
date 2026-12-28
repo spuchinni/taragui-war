@@ -66,6 +66,33 @@
     for(const sx of [-1,1]){ decal(g,lowStar,2,1,sx*5.5,-.2,.6,-Math.PI/2,0,sx>0?Math.PI:0); decal(g,lowStar,1.5,.75,sx*.78,.1,-3.2,0,sx*Math.PI/2); }
     return done(g); };
 
+  // ---------------- FMA IA-58 Pucará (14,25 × 14,5 m; 28/12/2026): fuselaje fino, cabina en tándem, ala recta, dos turbohélices Astazou y cola en T ----------------
+  let pucT=null; const pucTex=()=>{ if(pucT) return pucT; const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); x.fillStyle='#8a7a52'; x.fillRect(0,0,256,256); let s=7; const r=()=>(s=(s*16807)%2147483647)/2147483647;
+    for(let i=0;i<16;i++){ const cx=r()*256, cy=r()*256, R=22+r()*34; x.fillStyle=i%3?'#4a5a34':'#5e4a30'; for(const ox of [-256,0,256]) for(const oy of [-256,0,256]){ x.beginPath(); for(let k=0;k<10;k++){ const a=k/10*Math.PI*2, q=R*(.7+.4*Math.sin(k*2.3+i)); x.lineTo(cx+ox+Math.cos(a)*q*1.5,cy+oy+Math.sin(a)*q); } x.fill(); } }
+    pucT=new THREE.CanvasTexture(c); pucT.wrapS=pucT.wrapT=THREE.RepeatWrapping; return pucT; };
+  function makePucara(){
+    const g=new THREE.Group(), m=mat(0xffffff,{map:pucTex()}), wt=pucTex().clone(); wt.needsUpdate=true; wt.repeat.set(.16,.16); const wm=mat(0xffffff,{map:wt}), u=mat(0x9fb0b8), k=mat(0x1c1c1c), gl=glassM({opacity:.5}), fr=mat(0x3c4630), rk=mat(0x6a6e5a);
+    M(g,fus([[-6.9,.12],[-5.6,.3],[-3,.5],[-.5,.64],[2,.68],[4,.6],[5.6,.42],[6.6,.24],[7.1,.08]],.85,1.12,18),m);
+    M(g,fus([[-3,.4],[0,.56],[3.5,.56],[5.6,.34]],.82,.6,14),u,0,-.32,0);                                              // panza celeste
+    // cabina en tándem: burbuja larga con sus marcos y los dos asientos
+    const cb=M(g,new THREE.SphereGeometry(.5,16,10,0,Math.PI*2,0,Math.PI/2),gl,0,.5,2.6); cb.scale.set(.86,1.15,3.6);
+    for(const [z,s] of [[3.7,.95],[2.7,1.12],[1.7,1.08]]) M(g,new THREE.TorusGeometry(.42*s,.025,4,16,Math.PI),fr,0,.52,z).scale.y=1.2;
+    for(const z of [3.1,1.95]){ M(g,new THREE.BoxGeometry(.4,.6,.14),k,0,.62,z-.3); M(g,new THREE.SphereGeometry(.15,10,8),mat(0xe8e8e4),0,.88+(z<2.5?.08:0),z-.08); }
+    M(g,fus([[-2.6,.05],[-1,.26],[.9,.36]],.8,1,12),m,0,.52,0);                                                         // lomo
+    // ala baja recta: centro plano y puntas con diedro
+    wing(g,wm,{x0:.4,span:5.4,cr:2.3,ct:2.3,zle:1.3,th:.3,y:-.35}); for(const sd of [-1,1]){ const w=new THREE.Mesh(plan([[0,1.3],[4.55,1.05],[4.6,-.2],[4.55,-.45],[0,-1]],.24),wm); w.scale.x=sd; w.position.set(sd*2.7,-.35,0); w.rotation.z=sd*.12; g.add(w); }
+    for(const sd of [-1,1]){ const x=sd*2.35, y=-.12;
+      M(g,fus([[-2.2,.1],[-1.4,.3],[.6,.42],[2.4,.4],[3.0,.3]],.95,1.1,14),wm,x,y,0); M(g,new THREE.TorusGeometry(.26,.05,6,16),k,x,y,3.0); prop(g,x,y,3.15,1.3,3,k); M(g,new THREE.ConeGeometry(.22,.6,12),k,x,y,3.4).rotation.x=Math.PI/2;
+      M(g,cylZ(.07,.07,.5,8),k,x+sd*.36,y+.1,-.7);
+      // coheteras de 70 mm bajo el ala
+      M(g,cylZ(.2,.2,1.5,14),rk,sd*3.6,-.72,.3); M(g,new THREE.CircleGeometry(.18,14),k,sd*3.6,-.72,1.06); M(g,new THREE.BoxGeometry(.06,.25,.8),k,sd*3.6,-.5,.3);
+      M(g,cylZ(.03,.03,.9,6),k,sd*.5,-.35,4.6);                                                                          // cañones de 20 mm
+      try{ const I=window.AV2&&AV2.insignia('ar'); if(I){ decal(g,I,1.1,1.1,sd*5.6,-.35+2.9*.12+.14,.2,-Math.PI/2); decal(g,I,.7,.7,sd*.56,.05,-2.2,0,sd*Math.PI/2); } const Rd=window.AV2&&AV2.insignia('arRud'); if(Rd) decal(g,Rd,.7,1.5,sd*.1,1.7,-6.75,0,sd*Math.PI/2); }catch(e){} }
+    // cola en T
+    M(g,fin([[-4.3,.25],[-5.7,2.75],[-7.0,2.75],[-7.1,.3]],.16),m); M(g,plan([[-2.35,-5.75],[0,-5.45],[2.35,-5.75],[2.35,-6.75],[-2.35,-6.75]],.13),wm,0,2.78,0); M(g,fus([[-.9,.03],[-.2,.12],[.8,.04]],1,1,10),m,0,2.8,-6.1);
+    return done(g); }
+  window.makePucara=makePucara;
+
   // ---------------- B-17G ----------------
   function makeB17(olive){
     const g=new THREE.Group(), c=olive?0x4f5236:0xb8bdc2, m=mat(c), d=mat(olive?0x3e402a:0x9aa0a6), k=mat(0x2a2a2a), gl=glassM(), dk=mat(0x1a1a1a);
@@ -402,7 +429,7 @@
   const _ap=airPass;
   airPass=function(by,point,dir){ const n=planes.length; _ap.apply(this,arguments); if(planes.length<=n) return; const P=planes[planes.length-1], era=W.era||5;
     const nat=(by&&by.crew&&by.crew.nation)||(typeof teamNation==='function'&&by?teamNation(by.team):by&&by.team===0?allyNation:foeNation), axis=['de','it','jp'].includes(nat);
-    const mk=era>=5?((window.SUPPORT_PLANE5||{})[nat]||window.makeA10):(SUPPORT_PLANE[nat]||(axis?makeJu87:makeP47)); const nm=window.fundirAvion?fundirAvion(mk()):mk();
+    const mk=P.caza&&window.cazaMaker?cazaMaker(nat,era):era>=5?((window.SUPPORT_PLANE5||{})[nat]||window.makeA10):(SUPPORT_PLANE[nat]||(axis?makeJu87:makeP47)); const nm=window.fundirAvion?fundirAvion(mk()):mk();
     for(const ch of P.g.children.slice()) if(ch!==P.hit) P.g.remove(ch); for(const ch of nm.children.slice()) P.g.add(ch); };
   // B-29 de la nuke: abre las compuertas unos 3 s antes de soltar y la bomba de adentro desaparece al caer
   if(typeof updateNuke==='function'){ const _un=updateNuke; updateNuke=function(dt){ const PL=typeof nuke!=='undefined'&&nuke&&nuke.plane, U=PL&&PL.g.userData;

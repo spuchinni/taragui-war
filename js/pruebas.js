@@ -144,7 +144,7 @@
           if(CFG.ammo&&player.ammoCount&&player.ammoMax){ for(let i=0;i<player.ammoCount.length;i++) player.ammoCount[i]=player.ammoMax[i]; player.mgBelt=250; }
           if(CFG.rel&&player.reloadT>0) player.reloadT=0;
           if(CFG.smk&&player.lv>=2&&!player.noSmk) player.smoke=Math.max(player.smoke||0,player.smokeMax!=null?player.smokeMax:2);   // humo infinito
-          if(CFG.sup){ playerCrew.sp=9999; playerCrew.artyCD=0; playerCrew.airCD=0; try{ if(typeof teamSup!=='undefined'&&teamSup[0]){ teamSup[0].arty=0; teamSup[0].air=0; } }catch(e){} } }
+          if(CFG.sup){ playerCrew.sp=9999; playerCrew.artyCD=0; playerCrew.airCD=0; playerCrew.cazaCD=0; try{ if(typeof teamSup!=='undefined'&&teamSup[0]){ teamSup[0].arty=0; teamSup[0].air=0; } }catch(e){} } }
         for(const D of tut.pd){ if(D.t&&D.t.dead){ D.rt=(D.rt||0)+dt; if(D.rt>6){ removeTank(D.t); crews=crews.filter(c=>c!==D.t.crew); D.t=addTarget(D.x,D.z,D.k,true); D.rt=0; } } else if(D.t) D.t.spottedT=3; }
         if((tut.barT=(tut.barT||0)+dt)>1){ tut.barT=0; paintBar(true); } } }
   // ---- barra adentro ----
@@ -163,7 +163,7 @@
         <select id="aK"><option value="var">Tanque variado de la época</option>${tankOpts(CFG.addK)}</select>
         <select id="aM">${[['quieto','Quieto'],['mueve','Se mueve, no tira'],['combate','Pelea']].map(([v,t])=>`<option value="${v}"${v===CFG.addM?' selected':''}>${t}</option>`).join('')}</select>
         <div class="r"><button id="aT">${I.tanque} Tanque</button><button id="aI">${I.esc} Escuadra</button><button id="aP">${I.para} Paracaidistas</button><button id="aH">${I.semi} Semioruga</button></div>
-        <div class="r"><button id="aA">${J('arty')} Artillería</button><button id="aB">${J('air')} Bombardeo</button><button id="aS">${J('air')} Ataque P-47/A-10</button><button id="aN">${J('nuke')} Nuke</button></div>
+        <div class="r"><button id="aA">${J('arty')} Artillería</button><button id="aB">${J('air')} Bombardeo</button><button id="aC">${J('caza')} Cazas</button><button id="aS">${J('air')} Ataque P-47/A-10</button><button id="aN">${J('nuke')} Nuke</button></div>
         <div class="r"><button id="aX">${I.sacar} Sacar todo</button><button id="aU" class="${CFG.auto?'on':''}" title="Si está prendido, los bots piden apoyos y los puntos traen refuerzos solos">Automático</button></div>
       </div>`;
     bar.scrollTop=sy; const q=s=>bar.querySelector(s);
@@ -177,7 +177,7 @@
     q('#sF').onclick=()=>{ CFG.side='foe'; save(); paintBar(); }; q('#sA').onclick=()=>{ CFG.side='ally'; save(); paintBar(); };
     q('#aK').value=CFG.addK in VEH?CFG.addK:'var'; q('#aK').onchange=e=>{ e.target.blur(); CFG.addK=e.target.value; save(); }; q('#aM').onchange=e=>{ e.target.blur(); CFG.addM=e.target.value; save(); setModeAll(CFG.addM); };
     q('#aT').onclick=()=>addTank(); q('#aI').onclick=()=>addSquad(); q('#aP').onclick=()=>addRef('para'); q('#aH').onclick=()=>addRef('ht');
-    q('#aA').onclick=()=>addSup('arty'); q('#aB').onclick=()=>addSup('air'); q('#aS').onclick=()=>addSup('strike'); q('#aN').onclick=()=>addSup('nuke');
+    q('#aA').onclick=()=>addSup('arty'); q('#aB').onclick=()=>addSup('air'); q('#aC').onclick=()=>addSup('caza'); q('#aS').onclick=()=>addSup('strike'); q('#aN').onclick=()=>addSup('nuke');
     q('#aX').onclick=clearAll; q('#aU').onclick=()=>{ CFG.auto=CFG.auto?0:1; save(); paintBar(); }; q('#bX').onclick=()=>{ try{ clearBattle(); mainMenu(); }catch(e){ location.reload(); } }; }
   // el modo (Quieto / Se mueve, no tira / Pelea) se aplica en el acto a todos los tanques de prueba del bando elegido, no solo a los que se agreguen
   // después (pedido de Sebastián: "está en quieto y se siguen moviendo, además disparan"); los blancos del arranque que reaparecen siguen el modo nuevo
@@ -207,7 +207,7 @@
       crew:{sp:1e7,score:0,artyCD:0,airCD:0,infCD:0,st:null,name:'Pruebas',team}}; by.crew.tank=by; return by; }
   function addSup(k){ const p=lookPoint(), team=teamOf(), by=fakeBy(team,p);
     try{ if(k==='arty') callArtillery(by,p);
-      else if(k==='air'){ const S=RULE().sup, o=S.air; S.air=1; try{ callAirstrike(by,p); } finally{ S.air=o; } }
+      else if(k==='air'||k==='caza'){ by._ak=k==='caza'?'caza':'air'; const S=RULE().sup, o=S.air; S.air=1; try{ callAirstrike(by,p); } finally{ S.air=o; } }
       else if(k==='strike'){ // el tanque más cercano a donde mirás que no seas vos (antes iba contra el bando contrario al elegido: con "Enemigo" te atacaba a vos)
         let best=null, bd=1e9; for(const t of tanks){ if(t.dead||t===player) continue; const d=t.pos.distanceTo(p); if(d<bd){ bd=d; best=t; } }
         if(best&&bd<400) a10Strike(best); else banner('Ataque aéreo','No hay ningún tanque cerca de donde mirás (a menos de 400 m)',2.5); }

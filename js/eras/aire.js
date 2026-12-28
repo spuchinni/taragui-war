@@ -112,7 +112,7 @@
     for(const P of L){ const tm=teamOf(P); let best=null, bd=650; for(const T of L){ if(T===P||teamOf(T)===tm) continue; const d=T.g.position.distanceTo(P.g.position); if(d<bd){ bd=d; best=T; } }
       if(!best){ P._df=0; continue; }
       const p=P.g.position, to=tmpT.copy(best.g.position).sub(p), d=to.length(); to.normalize(); const dir=P.dir, cosA=dir.dot(to);
-      if(fighter(P)){ const free=!P.drops.some(x=>!x.done);
+      if(fighter(P)){ const free=!P.drops.some(x=>!x.done)&&!(P.caza&&P.caza.ph<2);
         if(free){ P._dfT=(P._dfT||0)+dt; if(P._dfT<14){ P.life=Math.max(P.life,3);                                       // vira hacia el enemigo
             const yw=Math.atan2(dir.x,dir.z), yt=Math.atan2(to.x,to.z); let dy=((yt-yw+Math.PI*3)%(Math.PI*2))-Math.PI; const tr=Math.max(-.7,Math.min(.7,dy*1.5))*dt;
             const ny=yw+tr, cp=Math.max(-.35,Math.min(.35,Math.asin(Math.max(-1,Math.min(1,dir.y)))+Math.max(-.25,Math.min(.25,(to.y-dir.y)))*dt));

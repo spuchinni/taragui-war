@@ -276,7 +276,7 @@ function renderTab(){
   const tb=tm=>{ const rows=R.filter(r=>r.team===tm).sort((a,b)=>b.score-a.score);
     return `<div><h2 class="${tm===0?'ally':'foe'}"><span>${NATIONS[tm===0?allyNation:foeNation].label}</span><span>${Math.max(0,Math.round(tickets[tm]))} tickets</span></h2><table class="sum"><colgroup><col style="width:27%"><col><col style="width:9.5%"><col style="width:9.5%"><col style="width:11%"><col style="width:9%"><col style="width:11%"></colgroup><thead><tr><th>Jugador</th><th>Tanque</th><th class="n">Bajas</th><th class="n">Asist.</th><th class="n">Muertes</th><th class="n">Capt.</th><th class="n">Puntos</th></tr></thead><tbody>${
       rows.map(r=>`<tr class="${r.me?'me':''} ${r.alive?'':'dead'}"><td title="${esc(r.name)}">${esc(r.name)}</td><td>${r.tk&&VEH[r.tk]?VEH[r.tk].label:'—'}</td><td class="n">${r.kills}</td><td class="n">${r.assists}</td><td class="n">${r.deaths}</td><td class="n">${r.caps}</td><td class="n">${r.score}</td></tr>`).join('')}</tbody></table></div>`; };
-  $('tabB').innerHTML=`<div class="cols">${tb(0)}${tb(1)}</div><div class="ft">${W.label} · Artillería del equipo: ${sup(playerCrew?playerCrew.artyCD:0)} · Bombardeo: ${sup(playerCrew?playerCrew.airCD:0)} · Nuke: ${NUKE_COST} pts (gana la partida)</div>`;
+  $('tabB').innerHTML=`<div class="cols">${tb(0)}${tb(1)}</div><div class="ft">${W.label} · Artillería del equipo: ${sup(playerCrew?playerCrew.artyCD:0)} · Bombardeo: ${sup(playerCrew?playerCrew.airCD:0)} · Cazas: ${sup(playerCrew?playerCrew.cazaCD||0:0)} · Nuke: ${NUKE_COST} pts (gana la partida)</div>`;
 }
 function tabBoard(on){ tabOn=on&&battleOn(); $('tabB').classList.toggle('on',tabOn); if(tabOn) renderTab(); }
 document.addEventListener('keydown',e=>{
@@ -344,7 +344,7 @@ function frame(dt){
   const sim=['play','deploy','spectate','end','paused'].includes(state)||(net.on&&state==='brief');   // el menú de Esc no pausa
   camera.up.set(0,1,0); boardMode=false; infAmbTick(dt);
   if(sim){
-    now+=dt; mgMsgT-=dt; for(const c of crews){c.artyCD=Math.max(0,c.artyCD-dt);c.airCD=Math.max(0,c.airCD-dt);if(c.infCD) c.infCD=Math.max(0,c.infCD-dt);}
+    now+=dt; mgMsgT-=dt; for(const c of crews){c.artyCD=Math.max(0,c.artyCD-dt);c.airCD=Math.max(0,c.airCD-dt);if(c.cazaCD) c.cazaCD=Math.max(0,c.cazaCD-dt);if(c.infCD) c.infCD=Math.max(0,c.infCD-dt);}
     if(tabOn){ tabT-=dt; if(tabT<=0){ tabT=.5; if(!battleOn()) tabBoard(false); else renderTab(); } }
     const gone=[];
     for(const t of tanks){
@@ -416,20 +416,23 @@ function supKey(k){ const c=playerCrew; if(!c) return;
     if(c.sp<INF_COST){ hitMsg(`Te faltan puntos: la infantería cuesta ${INF_COST}`,'var(--paper)'); return; }
     if(artyPick==='inf') artyFire(lastAim); else artyMap('inf'); return; }
   if(k==='air'&&!RULE().sup.air){ hitMsg('En esta época todavía no hay aviones de ataque a tierra','var(--paper)'); return; }
-  const cd=k==='arty'?c.artyCD:c.airCD;
-  if(cd>0&&!net.guest){ hitMsg(`${k==='arty'?'Artillería':'Bombardeo'} del equipo en espera: ${Math.ceil(cd)} s`,'var(--paper)'); return; }
+  const A=airInfo(player), nm=k==='arty'?'Artillería':A.caza?'Cazas':'Bombardeo';
+  if(!supCan(player,k)){ const id=supOf(player.key).find(i=>k==='arty'?i==='art':i!=='art');
+    hitMsg(id?`${nm}: investigalo en las Mejoras de este tanque`:k==='arty'?'Este tanque no pide artillería':'Este tanque no pide apoyo aéreo','var(--paper)'); return; }
+  const cd=k==='arty'?c.artyCD:c[A.f]||0;
+  if(cd>0&&!net.guest){ hitMsg(`${nm} del equipo en espera: ${Math.ceil(cd)} s`,'var(--paper)'); return; }
   if(artyPick===k) artyFire(lastAim); else artyMap(k); }
 function artyMap(on){ artyPick=on; artyHover=null; document.body.classList.toggle('artyPick',!!on);
   if(on){ if(document.pointerLockElement) document.exitPointerLock(); const K=keyName(on==='air'?binds.air:on==='inf'?binds.inf:binds.arty);
     if(on==='inf') banner('Pedir infantería',`Clic en el mapa: a qué punto va · ${K}: el punto más cerca de donde apuntás · Esc: cancelar`,3);
-    else banner(on==='air'?'Bombardeo':'Artillería',`Clic en el mapa: dónde cae · ${K}: donde apuntás · Esc: cancelar`,3); }
+    else banner(on==='air'?(airInfo(player).caza?'Cazas':'Bombardeo'):'Artillería',`Clic en el mapa: dónde cae · ${K}: donde apuntás · Esc: cancelar`,3); }
   else if(state==='play'&&!freeAim&&!document.pointerLockElement) lock(); }
 function mmWorld(e){ const r=mm.getBoundingClientRect(), S=400, k=S/(Math.max(W.bx,W.bz)*2+20), px=(e.clientX-r.left)/r.width*S, py=(e.clientY-r.top)/r.height*S;
   const x=(S/2-px)/k, z=(S/2-py)/k; return new THREE.Vector3(x,heightAt(x,z),z); }
 function artyFire(p){ const k=artyPick||'arty'; artyMap(false); if(!player||player.dead||!p) return;
   if(net.guest){ hostSend({t:'sup',k,p:[p.x,p.y,p.z]}); return; }
   if(k==='inf'){ callInfantry(player,p); return; }
-  if(k==='air'){ if(callAirstrike(player,p)) teamSup[0].air=Math.max(teamSup[0].air,TEAM_AIR_CD*.6); }
+  if(k==='air'){ const cz=airInfo(player).caza; if(callAirstrike(player,p)) teamSup[0].air=Math.max(teamSup[0].air,(cz?TEAM_CAZA_CD:TEAM_AIR_CD)*.6); }
   else if(callArtillery(player,p)) teamSup[0].arty=Math.max(teamSup[0].arty,TEAM_ARTY_CD*.6); }
 mm.addEventListener('mousemove',e=>{ if(artyPick) artyHover=mmWorld(e); });
 mm.addEventListener('mouseleave',()=>{ artyHover=null; });

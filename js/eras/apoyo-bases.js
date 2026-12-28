@@ -312,6 +312,8 @@
     const g=window.fundirAvion?fundirAvion(mk()):mk(); scene.add(g); const bb=new THREE.Box3().setFromObject(g);
     const F={by,point:point.clone(),dir,g,t0:now,endDir:dir,yaw:null,done:false,P:null,path:flightPath(A,end,dir,{gy:-bb.min.y+.05,acc:16,vLift:45,climb0:24,tc:3,v:130,vMin:70,minT:AIR_DELAY+.4,hang:1,doorT:2.6})};
     F.T=F.path.T; F.A=A; FERRY.push(F);
+    // el cartel y las bengalas, con lo que tarda de verdad (antes decía 13 s y desde el aeródromo son unos 30)
+    { const M=marks[marks.length-1], tt=F.T+420/105; if(M&&Math.hypot(M.p.x-point.x,M.p.z-point.z)<1) M.until=Math.max(M.until,now+tt+4); if(by.isPlayer) banner('Bombardeo pedido',`El avión está en camino: llega en unos ${Math.round(tt)} s`,2.5); }
     const H=F.path.H; if(H){ H.want=1; F.H=H; g.position.copy(F.path.pts[0]); g.rotation.set(0,A.ra,0); F.yaw=A.ra; }
     // la animación entera para tu bando (antes empezaba cuando el avión ya estaba en el aire): portones, salida, carreteo, despegue y llegada
     // (apoyos.js envuelve callAirstrike por fuera de este archivo y marca by._airCine después: se mira en el primer cuadro, stepFerry)
@@ -327,7 +329,8 @@
       else { const w=F.point.clone().addScaledVector(F.dir,-110).addScaledVector(new THREE.Vector3(-F.dir.z,0,F.dir.x),55); w.y=gh+30;
         if(!last) last=c.position.clone(); const f=Math.min(1,(t-PT.T)/1.4), e=f*f*(3-2*f); c.position.copy(last.clone().lerp(w,e)); c.lookAt(new THREE.Vector3(F.point.x,gh+4,F.point.z)); } } }); }
   const _cs=callAirstrike;
-  callAirstrike=function(by,point){ const ok=_cs.apply(this,arguments); try{ if(ok&&by&&by.pos) launchStrike(by,point); }catch(e){ console.warn('aeródromo',e); } return ok; };
+  callAirstrike=function(by,point){ const ok=_cs.apply(this,arguments); try{ if(ok&&by&&by.pos&&!airInfo(by).caza) launchStrike(by,point); }   // los cazas ya están en el aire (cazas.js)
+    catch(e){ console.warn('aeródromo',e); } return ok; };
   const _ap=airPass;
   airPass=function(by,point,dir){ const n=planes.length, r=_ap.apply(this,arguments);
     try{ if(planes.length>n){ const P=planes[planes.length-1], F=FERRY.find(f=>!f.P&&f.by===by&&f.point.distanceTo(point)<1);

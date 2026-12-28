@@ -93,7 +93,7 @@ function updatePlayer(dt){
   col('mgT',t.mgLock?'var(--enemy)':t.mgHeat>.6?'var(--amber)':'');
   const sup=(cd,cost)=>cd>0?Math.ceil(cd)+' s':playerCrew.sp<cost?`${cost} pts`:'Lista';
   txt('artT',sup(playerCrew.artyCD,ARTY_COST)); col('artT',$('artT').textContent==='Lista'?'var(--ally)':'');
-  txt('airT',sup(playerCrew.airCD,AIR_COST)); col('airT',$('airT').textContent==='Lista'?'var(--ally)':'');
+  { const A=airInfo(t); txt('airT',sup(A.cd,A.cost)); } col('airT',$('airT').textContent==='Lista'?'var(--ally)':'');
   oobCheck(t,dt);
   if(t.dead&&state==='play'){ playerDeadT-=dt; if(playerDeadT<=0) openDeploy(); }
 }
@@ -168,13 +168,13 @@ function hitMsg(msg,color){const h=$('hitmsg');h.textContent=msg;h.style.color=c
 const SHELL_COL={ke:'#e6dcb4',heat:'#5aa6e6',hesh:'#e08a3a',he:'#e0603a'};
 const shellIcon=k=>`<svg viewBox="0 0 26 40"><path d="M9 38V15l4-12 4 12v23z" fill="#c9a24a"/><path d="M9 15l4-12 4 12z" fill="${SHELL_COL[k]||'#ccc'}"/><rect x="8" y="34" width="10" height="4" fill="#8a6d2c"/></svg>`;
 function updateAmmoBar(t){
-  const box=$('ammoSlots'), L=t.T.ammo, c=playerCrew;
+  const box=$('ammoSlots'), L=t.T.ammo, c=playerCrew, AI=airInfo(t), okA=supCan(t,'arty'), okV=!!RULE().sup.air&&supCan(t,'air');   // solo aparecen los apoyos que pide este tanque
   const slots=[...L.map((A,i)=>({id:'a'+i,key:binds['ammo'+(i+1)],ic:window.munFotoHTML?munFotoHTML(A):shellIcon(A.kind),title:`${A.n} (${KIND_ES[A.kind]})`})),
     ...(L.length>1?[{id:'auto',key:binds.ammoAuto,ic:ICO.auto+'<small class="aut">AUTO</small>',title:'Munición automática'}]:[]),{gap:1},
-    {id:'arty',key:binds.arty,ic:ICO.arty,title:'Artillería'},...(RULE().sup.air?[{id:'air',key:binds.air,ic:ICO.air,title:'Ataque aéreo'}]:[]),...(infOK()?[{id:'inf',key:binds.inf,ic:ICO.inf,title:'Pedir infantería'}]:[]),...(RULE().sup.nuke?[{id:'nuke',key:binds.nuke,ic:ICO.nuke,title:'Nuke'}]:[]),
+    ...(okA?[{id:'arty',key:binds.arty,ic:ICO.arty,title:'Artillería'}]:[]),...(okV?[{id:'air',key:binds.air,ic:AI.caza&&ICO.caza||ICO.air,title:AI.caza?'Cazas con cohetes':'Bombardeo'}]:[]),...(infOK()?[{id:'inf',key:binds.inf,ic:ICO.inf,title:'Pedir infantería'}]:[]),...(RULE().sup.nuke?[{id:'nuke',key:binds.nuke,ic:ICO.nuke,title:'Nuke'}]:[]),
     {id:'rep',key:binds.repair,ic:ICO.rep,title:'Reparar'},{id:'crew',key:binds.crewSwap,ic:ICO.crew,title:'Reemplazar tripulante con infantería'},...(t.noSmk?[]:[{id:'smk',key:binds.smoke,ic:ICO.smk,title:'Granadas de humo (nivel 2)'}]),{id:'ext',key:binds.ext,ic:ICO.ext,title:'Extintor'},
     ...(t.T.thermal?[{id:'th',key:binds.thermal,ic:ICO.th,title:'Visión térmica'}]:[]),...(t.troops?[{id:'tr',key:binds.troops,ic:ICO.tr,title:'Bajar infantería'}]:[])];
-  const sig=t.T.label+'|'+(W.era||5)+'|'+JSON.stringify(binds);
+  const sig=t.T.label+'|'+okA+okV+AI.caza+'|'+(W.era||5)+'|'+JSON.stringify(binds);
   if(box._sig!==sig){ box._sig=sig; box.innerHTML=slots.map(S=>S.gap?'<span class="gap"></span>':`<div class="as" data-id="${S.id}" title="${S.title}"><div class="k">${keyName(S.key)}</div><div class="ic">${S.ic}<span class="n"></span><span class="cd"></span></div></div>`).join('');
     box._els=Object.fromEntries([...box.querySelectorAll('.as')].map(el=>[el.dataset.id,{el,n:el.querySelector('.n'),cd:el.querySelector('.cd')}])); }
   const E=box._els, set=(id,cls,n,cd)=>{ const o=E[id]; if(!o) return; const C='as'+cls; if(o.el._c!==C){o.el._c=C;o.el.className=C;} n=String(n??''); if(o.n.textContent!==n) o.n.textContent=n; const h=Math.round(clamp(cd||0,0,1)*100)+'%'; if(o.cd._h!==h){o.cd._h=h;o.cd.style.height=h;} };
@@ -182,7 +182,7 @@ function updateAmmoBar(t){
   L.forEach((A,i)=>{ const n=t.ammoCount?t.ammoCount[i]:'∞', sel=i===t.ammoIdx; set('a'+i,(sel?' sel':'')+(n===0?' empty':''),n,sel&&t.reloadT>0?t.reloadT/full:0); });
   set('auto',t.ammoManual==null?' sel':'','',0);
   set('arty',c.artyCD>0||c.sp<ARTY_COST?' off':'',c.artyCD>0?Math.ceil(c.artyCD):c.sp<ARTY_COST?ARTY_COST:'',c.artyCD/ARTY_CD);
-  set('air',c.airCD>0||c.sp<AIR_COST?' off':'',c.airCD>0?Math.ceil(c.airCD):c.sp<AIR_COST?AIR_COST:'',c.airCD/AIR_CD);
+  set('air',AI.cd>0||c.sp<AI.cost?' off':'',AI.cd>0?Math.ceil(AI.cd):c.sp<AI.cost?AI.cost:'',AI.cd/AI.max);
   set('inf',(c.infCD||0)>0||c.sp<INF_COST?' off':'',(c.infCD||0)>0?Math.ceil(c.infCD):INF_COST,(c.infCD||0)/INF_CD);
   set('nuke',nuke||c.sp<NUKE_COST?' off':'',c.sp<NUKE_COST?NUKE_COST:'',0);
   set('rep',t.repairT>0?' sel':needsRepair(t)?'':' off',t.repairT>0?Math.ceil(t.repairT):'',t.repairT>0?t.repairT/t.repairMax:0);

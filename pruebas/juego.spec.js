@@ -113,3 +113,24 @@ test('cámara de muerte: va hasta el que te destruyó', async ({ page }) => {
   await page.waitForFunction(() => !KILLCAM.on, null, { timeout: 15_000 });
   sinErrores(errores);
 });
+
+// Apoyos como mejoras: cada clase pide lo suyo, sin la mejora no se puede, y los cazas llegan y tiran sus cohetes.
+test('apoyos: cada tanque pide lo suyo y los cazas atacan', async ({ page }) => {
+  const errores = await abrir(page);
+  // con más de 3 batallas: a los nuevos el juego les bloquea los apoyos
+  await page.evaluate(() => { PROG.stats = PROG.stats || {}; PROG.stats.battles = 9; startBattle(true, eraMaps(3)[0]); });
+  await page.waitForFunction(() => state === 'brief', null, { timeout: 90_000 });
+  await page.click('#briefGo');
+  await page.waitForFunction(() => state === 'spectate');
+  const r = await page.evaluate(() => {
+    const T = (key, mods) => ({ key, isPlayer: true, mods, crew: {} });
+    const e = tanks.find(t => t.team === 1 && !t.dead), n = planes.length;
+    const by = { team: 0, name: 'Prueba', _ak: 'caza', T: { label: '' }, pos: e.pos.clone().add(new THREE.Vector3(300, 0, 0)), crew: { sp: 200, nation: 'us' } };
+    const pidio = callAirstrike(by, e.pos.clone()), otra = callAirstrike(by, e.pos.clone());
+    let tiros = 0;
+    for (let i = 0; i < 700; i++) { now += 1 / 30; updateArty(1 / 30); const P = planes.find(p => p.by === by); if (P) tiros = Math.max(tiros, P.caza.n | 0); }
+    return { ligero: supOf('t70'), medio: supOf('m4a1'), pesado: supOf('tiger1'), cazat: supOf('su100'), sin: supCan(T('tiger1', 0), 'air'), con: supCan(T('tiger1', 256), 'air'), arty: supCan(T('tiger1', 511), 'arty'), pidio, otra, sp: by.crew.sp, tiros };
+  });
+  expect(r).toEqual({ ligero: ['art'], medio: ['art', 'caz'], pesado: ['bom'], cazat: ['caz'], sin: false, con: true, arty: false, pidio: true, otra: false, sp: 0, tiros: 8 });
+  sinErrores(errores);
+});

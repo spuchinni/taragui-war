@@ -108,7 +108,7 @@ function updateSkill(me,win){ if(!PROG||!me) return; const perf=clamp(.25+.12*me
 // Cupo por bando: los bots de cada bando comparten una espera de 60 s para artillería y 120 s para ataque aéreo
 // (más larga para los enemigos en Fácil y Normal), y nadie pide apoyo en el primer minuto.
 // Lo que pide el jugador también cuenta para su bando, así los dos bandos tienen el mismo ritmo.
-const TEAM_ARTY_CD=60, TEAM_AIR_CD=120, SUP_START={arty:60,air:90}, teamSup={0:{...SUP_START},1:{...SUP_START}};
+const TEAM_ARTY_CD=60, TEAM_AIR_CD=120, TEAM_CAZA_CD=75, SUP_START={arty:60,air:90}, teamSup={0:{...SUP_START},1:{...SUP_START}};
 function botSupport(dt){
   for(const tm of [0,1]){ teamSup[tm].arty=Math.max(0,teamSup[tm].arty-dt); teamSup[tm].air=Math.max(0,teamSup[tm].air-dt); }
   for(const t of tanks){ if(t.dead||t.isPlayer||t.dummy) continue; const c=t.crew;
@@ -120,8 +120,9 @@ function botSupport(dt){
     // el observador no da la posición exacta: el error crece cuanto menos hábil es el bot
     const e=4+14*(1-(t.sk||.6)), p=tg.pos.clone().add(new THREE.Vector3(rand(-e,e),0,rand(-e,e))), S=teamSup[t.team], k=t.team===1?difOf().sup:1;
     if(c.sp>=NUKE_COST&&callNuke(t)) continue;
-    if(RULE().sup.air&&S.air<=0&&c.sp>=AIR_COST&&c.airCD<=0&&Math.random()<.4){ if(callAirstrike(t,p)) S.air=TEAM_AIR_CD*k; }
-    else if(S.arty<=0&&c.sp>=ARTY_COST&&c.artyCD<=0&&Math.random()<.5){ if(callArtillery(t,p)) S.arty=TEAM_ARTY_CD*k; }
+    const A=airInfo(t);   // los bots siguen la misma regla: cada clase pide lo suyo
+    if(RULE().sup.air&&supCan(t,'air')&&S.air<=0&&c.sp>=A.cost&&(c[A.f]||0)<=0&&Math.random()<.4){ if(callAirstrike(t,p)) S.air=(A.caza?TEAM_CAZA_CD:TEAM_AIR_CD)*k; }
+    else if(supCan(t,'arty')&&S.arty<=0&&c.sp>=ARTY_COST&&c.artyCD<=0&&Math.random()<.5){ if(callArtillery(t,p)) S.arty=TEAM_ARTY_CD*k; }
   }
 }
 

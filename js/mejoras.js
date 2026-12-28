@@ -7,18 +7,36 @@
 const MOD_DEF=[
   {id:'smk',bit:1,xp:1500,n:'Lanzahumos',en:'Smoke launchers',d:'2 granadas de humo por salida (tecla de humo)',de:'2 smoke grenades per sortie'},
   {id:'am2',bit:2,xp:1500,n:'2ª munición',en:'2nd ammo',d:'Podés cargar la segunda munición',de:'You can carry the second ammo type'},
+  {id:'art',bit:64,xp:2500,n:'Pedir artillería',en:'Call artillery',d:'Pedís artillería por radio: 150 puntos cada vez',de:'Call artillery by radio: 150 points each time'},
   {id:'rep',bit:4,xp:2500,n:'Reparación rápida',en:'Fast repair',d:'Reparás un 40 % más rápido',de:'Repairs 40 % faster'},
+  {id:'caz',bit:128,xp:4000,n:'Pedir cazas',en:'Call fighters',d:'Un caza baja, ametralla y tira cohetes a los tanques: 200 puntos cada vez',de:'A fighter dives, strafes and fires rockets at tanks: 200 points each time'},
   {id:'am3',bit:8,xp:4000,n:'3ª munición',en:'3rd ammo',d:'Podés cargar la tercera munición',de:'You can carry the third ammo type'},
   {id:'pen',bit:16,xp:4500,n:'Munición mejorada',en:'Improved ammo',d:'+8 % de penetración',de:'+8 % penetration'},
-  {id:'fcs',bit:32,xp:6000,n:'Control de tiro',en:'Fire control',d:'Telémetro (o recarga 10 % más rápida si ya lo tenía)',de:'Rangefinder (or 10 % faster reload if it had one)'}];
+  {id:'fcs',bit:32,xp:6000,n:'Control de tiro',en:'Fire control',d:'Telémetro (o recarga 10 % más rápida si ya lo tenía)',de:'Rangefinder (or 10 % faster reload if it had one)'},
+  {id:'bom',bit:256,xp:6000,n:'Pedir bombardeo',en:'Call a bombing run',d:'Un avión suelta cuatro bombas pesadas: 400 puntos cada vez',de:'A plane drops four heavy bombs: 400 points each time'}];
+// ---- Apoyos como mejoras (28/12/2026, pedido de Sebastián): cada clase pide lo suyo ----
+//   2ª Guerra: livianos → artillería · medios → artillería y cazas · cazatanques → cazas · pesados → bombardeo
+//   actualidad: livianos → artillería · medios → artillería y cazas · principales y de élite → artillería y bombardeo
+//   1ª Guerra y Entreguerras (sin aviones de ataque): todos los tanques, solo artillería. Cañones, antiaéreos y vehículos de apoyo no piden nada.
+const SUP_CLS={3:{ligero:['art'],medio:['art','caz'],cazatanques:['caz'],pesado:['bom']},5:{ligero:['art'],medio:['art','caz'],principal:['art','bom'],'de élite':['art','bom']}}, SUP_K={sherman:['art','caz'],tiran:['art','caz']};
+const SUP_BIT={art:64,caz:128,bom:256};
+function supOf(k){ const V=VEH[k]; if(!V||V.support||V.cls==='cañón'||V.cls==='antiaéreo') return []; const e=V.era||5, E=ERAS[e];
+  if(!(E&&E.sup&&E.sup.air)) return ['art']; return SUP_K[k]||(SUP_CLS[e<5?3:5][V.cls])||[]; }
+// ¿este tanque puede pedir 'arty' o 'air'? Los bots, según su clase; las personas, si tienen la mejora. En entrenamiento y pruebas, todos.
+function supCan(t,w){ if(!t||!t.key||!VEH[t.key]||tut||(window._supTeach&&window._supTeach===W)) return true;
+  const id=supOf(t.key).find(i=>w==='arty'?i==='art':i!=='art'); if(!id) return false; if(!t.isPlayer&&!t.net) return true;
+  const l=t.net&&t.crew&&t.crew.lvs&&t.crew.lvs[t.key]|0, m=l?(l>=100?l-100:511):t.mods|0; return !!(m&SUP_BIT[id]); }
+// qué ataque aéreo pide: cazas o bombardeo, con su costo y su recarga (f = campo de la recarga en la tripulación)
+function airInfo(t){ const cz=t&&(t._ak?t._ak==='caza':!!t.key&&supOf(t.key).includes('caz')), f=cz?'cazaCD':'airCD', c=t&&t.crew; return {caza:!!cz,f,cost:cz?CAZA_COST:AIR_COST,max:cz?CAZA_CD:AIR_CD,cd:c&&c[f]||0}; }
 const MOD_MG={id:'smk',bit:1,xp:1500,n:'Cintas extra',en:'Extra belts',d:'2 cintas más de ametralladora por salida',de:'2 more MG belts per sortie'};
-function modsOf(k){ const V=VEH[k]; if(!V) return []; const nA=(V.ammo||[]).length;
-  return MOD_DEF.filter(m=>!(m.id==='am2'&&nA<2)&&!(m.id==='am3'&&nA<3)).map(m=>{ let o=m.id==='smk'&&noSmokeEra(k)?MOD_MG:m;
+function modsOf(k){ const V=VEH[k]; if(!V) return []; const nA=(V.ammo||[]).length, SO=supOf(k);
+  return MOD_DEF.filter(m=>!(SUP_BIT[m.id]&&!SO.includes(m.id))&&!(m.id==='am2'&&nA<2)&&!(m.id==='am3'&&nA<3)).map(m=>{ let o=m.id==='smk'&&noSmokeEra(k)?MOD_MG:m;
     if(m.id==='am2'||m.id==='am3'){ const A=V.ammo[m.id==='am2'?1:2]; o={...m,n:A.n,en:A.n,sh:m.n,she:m.en,d:`${A.n} (${(typeof KIND_ES!=='undefined'&&KIND_ES[A.kind])||A.kind}, ${A.pen} mm)`,de:`${A.n} (${A.kind}, ${A.pen} mm)`}; }
     return o; }); }
 function modState(k){ if(!PROG||!VEH[k]) return {d:[],c:null,x:0}; PROG.mods=PROG.mods||{}; let S=PROG.mods[k];
   if(!S){ const lv=tankLv(k), d=[]; if(lv>=2) d.push('smk','am2'); if(lv>=3) d.push('rep','am3'); if(lv>=4) d.push('pen'); if(lv>=5) d.push('fcs');   // lo que ya tenía por su nivel viejo
     S=PROG.mods[k]={d:d.filter(id=>modsOf(k).some(m=>m.id===id)),c:null,x:0}; }
+  if(!S.sp&&!window._modAll){ S.sp=1; const a=supOf(k)[0]; if(a&&tankXP(k)>0&&!S.d.includes(a)) S.d.push(a); }   // los tanques ya usados arrancan con su primer apoyo: nadie pierde lo que tenía
   if(S.c&&(S.d.includes(S.c)||!modsOf(k).some(m=>m.id===S.c))) S.c=null;
   // automático (26/11/2026, pedido de Sebastián: "que me deje poner automático o elegir qué mejorar"): elige solo la próxima que falte;
   // sin automático, al terminar una mejora la experiencia queda guardada (S.pool) hasta que elijas otra
@@ -43,7 +61,7 @@ function modGain(k,xp){ const S=modState(k), L=modsOf(k), done=[]; let left=xp|0
 
 // ---- efectos en el tanque ----
 { const _al=applyLevel; applyLevel=function(t,lv){
-    let mask; if(lv>=100) mask=lv-100; else { lv=lv|0; mask=(lv>=2?3:0)|(lv>=3?12:0)|(lv>=4?16:0)|(lv>=5?32:0); }   // número viejo (invitados con la versión anterior)
+    let mask; if(lv>=100) mask=lv-100; else { lv=lv|0; mask=(lv>=2?3:0)|(lv>=3?12:0)|(lv>=4?16:0)|(lv>=5?32|448:0); }   // número viejo (invitados con la versión anterior)
     const r=_al.call(this,t,1); const has=b=>!!(mask&b);
     t.mods=mask; t.lv=has(1)?2:1;                                                                                 // t.lv>=2 = tiene lanzahumos (lo miran el HUD y la IA)
     t.smoke=has(1)&&!t.noSmk?2:0; t.mgX=has(1)&&t.noSmk; t.repairK=has(4)?.6:1; t.penK=has(16)?1.08:1; t.fcsX=has(32)&&!t.T.fcs;

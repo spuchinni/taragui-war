@@ -412,7 +412,8 @@ function fireMG(t){
 
 /* ---------- Apoyo: artillería y ataque aéreo ---------- */
 // Pedido de Sebastián: artillería 150 puntos y bombardeo 300 (antes gratis), y además se recargan (artillería cada 45 s, bombardeo cada 1:30)
-const ARTY_COST=150, AIR_COST=300, ARTY_CD=45, AIR_CD=90;
+// 28/12/2026 (pedido de Sebastián): dos ataques aéreos, el bombardeo (caro) y los cazas con cohetes (baratos); quién pide cada uno lo dice supOf/supCan (mejoras.js)
+const ARTY_COST=150, AIR_COST=400, ARTY_CD=45, AIR_CD=120, CAZA_COST=200, CAZA_CD=60;
 // Demora desde que se pide hasta que llega (pedido de Sebastián): la batería calcula y carga, el avión tiene que venir.
 // Fija, sin azar, para que el anfitrión y los invitados la vean igual. En la 1ª Guerra y Entreguerras, por teléfono de campaña, tarda más.
 const artyDelay=()=>W.era<=2?14:10, AIR_DELAY=9;
@@ -468,7 +469,7 @@ function splash(p,by,r,power,bldDmg){
   grassNear(p.x,p.z,r*.7,G=>{ if(!G.flat&&Math.hypot(G.x-p.x,G.z-p.z)<r*.7){ G.flat=1; setGrass(G); } });
 }
 function callArtillery(by,point){
-  const c=by.crew; if(c.sp<ARTY_COST||c.artyCD>0) return false;
+  const c=by.crew; if(!supCan(by,'arty')||c.sp<ARTY_COST||c.artyCD>0) return false;
   if(tut&&by.isPlayer) tut.arty=true;
   c.sp-=ARTY_COST; c.artyCD=ARTY_CD; teamCD(by.team,'artyCD',ARTY_CD); if(c.isPlayer) $('spT').textContent=c.sp;
   const ww=W.era<=2, nS=ww?10:7, sp=ww?14:10, D=artyDelay();
@@ -480,25 +481,25 @@ function callArtillery(by,point){
   supNet('arty',by,point); feed(`${by.name} pidió artillería`,by.team===0?'var(--amber)':'var(--enemy)'); return true;
 }
 function callAirstrike(by,point){
-  const c=by.crew; if(!RULE().sup.air||c.sp<AIR_COST||c.airCD>0) return false;
+  const c=by.crew, A=airInfo(by), cz=A.caza; if(!RULE().sup.air||!supCan(by,'air')||c.sp<A.cost||(c[A.f]||0)>0) return false;
   if(tut&&by.isPlayer) tut.air=true;
-  c.sp-=AIR_COST; c.airCD=AIR_CD; teamCD(by.team,'airCD',AIR_CD); if(c.isPlayer) $('spT').textContent=c.sp;
+  c.sp-=A.cost; c[A.f]=A.max; teamCD(by.team,A.f,A.max); if(c.isPlayer) $('spT').textContent=c.sp;
   const dir=new THREE.Vector3(point.x-by.pos.x,0,point.z-by.pos.z); if(dir.lengthSq()<1) dir.set(0,0,1); dir.normalize();
   const tf=Math.sqrt(2*65/G);
-  markZone(point.clone(),20,0xff4b32,now+AIR_DELAY+420/105+tf+1);
-  if(by.isPlayer) banner('Bombardeo pedido',`El avión está en camino: llega en unos ${AIR_DELAY+4} s`,2.5);
-  supQ.push({t:now+AIR_DELAY,f:()=>airPass(by,point,dir)});
-  supNet('air',by,point); feed(`${by.name} pidió un ataque aéreo`,by.team===0?'var(--amber)':'var(--enemy)');
+  markZone(point.clone(),cz?14:20,cz?0xff8a2a:0xff4b32,now+AIR_DELAY+(cz?6:420/105+tf+1));
+  if(by.isPlayer) banner(cz?'Cazas pedidos':'Bombardeo pedido',`El avión está en camino: llega en unos ${AIR_DELAY+4} s`,2.5);
+  supQ.push({t:now+(cz?AIR_DELAY-5:AIR_DELAY),f:()=>airPass(by,point,dir)});   // los cazas entran desde más lejos: llegan igual en unos 13 s
+  supNet(cz?'caza':'air',by,point); feed(cz?`${by.name} pidió cazas`:`${by.name} pidió un bombardeo`,by.team===0?'var(--amber)':'var(--enemy)');
   return true;
 }
 function airPass(by,point,dir){
   const g=new THREE.Group(), pm=new THREE.MeshLambertMaterial({color:by.team===0?0x4b5440:0x5a5348});
   box(g,1.3,1.3,10,0,0,0,pm); box(g,13,.25,2.4,0,0,.5,pm); box(g,4.6,.2,1.3,0,.1,-4.3,pm); box(g,.2,1.8,1.4,0,1,-4.3,pm);
   cyl(g,.5,.7,1.2,0,0,5.3,8,darkMat).rotation.x=Math.PI/2;
-  const alt=heightAt(point.x,point.z)+65, start=point.clone().addScaledVector(dir,-420); start.y=alt;
+  const cz=airInfo(by).caza, alt=heightAt(point.x,point.z)+(cz?95:65), start=point.clone().addScaledVector(dir,cz?-1000:-420); start.y=alt;
   g.position.copy(start); g.lookAt(start.clone().add(dir)); scene.add(g);
-  const drops=[-16,-5,6,17].map(o=>point.clone().addScaledVector(dir,o)), tf=Math.sqrt(2*65/G);
-  planes.push({g,dir,v:105,by,drops:drops.map(d=>({at:d.clone().addScaledVector(dir,-105*tf),hit:d,done:false})),life:9,snd:movingLoop(SFX.plane&&SFX.plane.length?'plane':'prop',2.6,{rate:1,start:rand(0,15),ref:80})});
+  const drops=(cz?[]:[-13,-4,5,14]).map(o=>point.clone().addScaledVector(dir,o)), tf=Math.sqrt(2*65/G);
+  planes.push({g,dir,v:105,by,drops:drops.map(d=>({at:d.clone().addScaledVector(dir,-105*tf),hit:d,done:false})),caza:cz?{ph:0,p:point.clone()}:null,life:cz?19:9,snd:movingLoop(SFX.plane&&SFX.plane.length?'plane':'prop',2.6,{rate:1,start:rand(0,15),ref:80})});
   if(AC&&SFX.prop&&SFX.prop.length){ /* el sonido viaja con el avión (ver updateArty) */ }
   else if(AC){const t=AC.currentTime,o=AC.createOscillator(),gn=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(70,t);o.frequency.linearRampToValueAtTime(140,t+4);o.frequency.linearRampToValueAtTime(60,t+7);
     gn.gain.setValueAtTime(.001,t);gn.gain.linearRampToValueAtTime(.05,t+3.8);gn.gain.exponentialRampToValueAtTime(.001,t+7.5);o.connect(gn).connect(master);o.start(t);o.stop(t+7.6);}
@@ -509,15 +510,15 @@ function updateArty(dt){
   for(let i=arty.length-1;i>=0;i--){ const a=arty[i]; if(!a.fl&&now>=a.t-3.2){ a.fl=true; gunFlash(a.by.team,a.p); } // fogonazo de la batería, 3 s antes de caer
     if(!a.w&&now>=a.t-1.6){ a.w=true; incoming(a.p.clone().setY(heightAt(a.p.x,a.p.z)),a.t-now,.5,'shell'); } if(now<a.t) continue;
     a.p.y=heightAt(a.p.x,a.p.z); blast(a.p,1); addCrater(a.p,3.4,1.1); splash(a.p,a.by,13,1.25,120); arty.splice(i,1); }
-  for(let i=planes.length-1;i>=0;i--){ const P=planes[i]; if(P.down){ if(planeFall(P,dt)){ if(P.snd) P.snd.stop(); scene.remove(P.g); unhit(P); planes.splice(i,1); } continue; } P.g.position.addScaledVector(P.dir,P.v*dt); P.life-=dt; if(P.snd) P.snd.set(P.g.position);
+  for(let i=planes.length-1;i>=0;i--){ const P=planes[i]; if(P.down){ if(planeFall(P,dt)){ if(P.snd) P.snd.stop(); scene.remove(P.g); unhit(P); planes.splice(i,1); } continue; } if(P.caza&&window.cazaStep) cazaStep(P,dt); else P.g.position.addScaledVector(P.dir,P.v*dt); P.life-=dt; if(P.snd) P.snd.set(P.g.position);
     for(const d of P.drops){ if(d.done) continue; const rel=P.g.position.clone().sub(d.at); rel.y=0;
       if(rel.dot(P.dir)>=0){ d.done=true; const m=new THREE.Mesh(bombGeo,darkMat); m.position.copy(P.g.position).setY(P.g.position.y-1); m.lookAt(m.position.clone().add(P.dir));
-        scene.add(m); bombs.push({m,v:P.dir.clone().multiplyScalar(P.v),by:P.by});
+        scene.add(m); const tb=Math.sqrt(Math.max(1,2*(m.position.y-heightAt(d.hit.x,d.hit.z))/G)); bombs.push({m,v:new THREE.Vector3((d.hit.x-m.position.x)/tb,0,(d.hit.z-m.position.z)/tb),by:P.by});   // apunta a su lugar según la altura real (antes caían cortas)
         { const gh=heightAt(d.hit.x,d.hit.z), tf=Math.sqrt(Math.max(1,2*(m.position.y-gh)/G)); incoming(d.hit.clone().setY(gh),tf,.6,'bomb'); } } }
     if(P.life<=0){ if(P.snd) P.snd.stop(); scene.remove(P.g); unhit(P); planes.splice(i,1); } }
   for(let i=bombs.length-1;i>=0;i--){ const B=bombs[i]; B.v.y-=G*dt; B.m.position.addScaledVector(B.v,dt); B.m.lookAt(B.m.position.clone().add(B.v));
     const p=B.m.position, gh=heightAt(p.x,p.z);
-    if(p.y<=gh+.3){ const q=p.clone().setY(gh); scene.remove(B.m); bombs.splice(i,1); blast(q,1.6); addCrater(q,5.2,1.7); splash(q,B.by,19,2.4,300); } }
+    if(p.y<=gh+.3){ const q=p.clone().setY(gh); scene.remove(B.m); bombs.splice(i,1); blast(q,1.6); addCrater(q,5.2,1.7); splash(q,B.by,20,3,300); } }
   for(let i=marks.length-1;i>=0;i--){ const M=marks[i];
     if(now>M.until){ scene.remove(M.g); M.fl.forEach(F=>F.glow.material.dispose()); marks.splice(i,1); continue; }
     for(const F of M.fl){ const k=.75+.25*Math.sin(now*23+F.ph)*Math.sin(now*7.3+F.ph*2); F.glow.material.opacity=.6+.35*k; F.glow.scale.setScalar(1.6+1.2*k);

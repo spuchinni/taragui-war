@@ -87,7 +87,7 @@ function hostData(conn,d){
     conn.name=n; conn.ready=true; conn.side=d.side?1:0;
     if(net.quick){ const hum=tm=>crews.filter(c=>c.team===tm&&!c.out&&(c.isPlayer||c.peer)).length+net.conns.filter(c=>c.ready&&c!==conn&&!c.crew&&c.side===tm).length; conn.side=hum(1)<=hum(0)?1:0; } conn.nation=normalNations()[d.nation]?d.nation:chosenNation;
     conn.garage=(Array.isArray(d.garage)?d.garage:[]).filter(k=>typeof k==='string'&&VEH[k]).slice(0,GAR_TOPE);
-    conn.lvs={}; if(d.lvs&&typeof d.lvs==='object') for(const k of conn.garage) conn.lvs[k]=clamp((+d.lvs[k])|0,1,5);
+    conn.lvs={}; if(d.lvs&&typeof d.lvs==='object') for(const k of conn.garage) { const v=(+d.lvs[k])|0; conn.lvs[k]=v>=100?Math.min(v,100+511):clamp(v,1,5); }
     conn.cams={}; if(d.cams&&typeof d.cams==='object') for(const k of conn.garage) if(CAMOS[d.cams[k]]) conn.cams[k]=d.cams[k];
     salaPublicar();
     if(net.inBattle&&battleOn()){ const c=joinBattle(conn,n); conn.send({...net.startMsg,side:c.team,sw:c.team^(net.o|0)}); }
@@ -117,8 +117,9 @@ function hostData(conn,d){
     fireGun(t,{mp,dir});
   } else if(d.t==='sup'){
     const t=c.tank; if(!t||t.dead||!Array.isArray(d.p)) return; const P=new THREE.Vector3(...d.p.map(Number)); if(!isFinite(P.x+P.y+P.z)) return;
-    if(d.k==='arty'){ if(!callArtillery(t,P)) tell(t,c.artyCD>0?`Artillería del equipo en espera: ${Math.ceil(c.artyCD)} s`:`Artillería: te faltan ${ARTY_COST-c.sp} puntos`,'var(--paper)'); }
-    else if(d.k==='air'){ if(!callAirstrike(t,P)) tell(t,c.airCD>0?`Bombardeo del equipo en espera: ${Math.ceil(c.airCD)} s`:`Ataque aéreo: te faltan ${AIR_COST-c.sp} puntos`,'var(--paper)'); }
+    if((d.k==='arty'||d.k==='air')&&!supCan(t,d.k)) tell(t,'Este tanque no tiene ese apoyo','var(--paper)');
+    else if(d.k==='arty'){ if(!callArtillery(t,P)) tell(t,c.artyCD>0?`Artillería del equipo en espera: ${Math.ceil(c.artyCD)} s`:`Artillería: te faltan ${ARTY_COST-c.sp} puntos`,'var(--paper)'); }
+    else if(d.k==='air'){ const A=airInfo(t); if(!callAirstrike(t,P)) tell(t,A.cd>0?`${A.caza?'Cazas':'Bombardeo'} del equipo en espera: ${Math.ceil(A.cd)} s`:`Ataque aéreo: te faltan ${A.cost-c.sp} puntos`,'var(--paper)'); }
     else if(d.k==='nuke'){ if(!callNuke(t)) tell(t,nuke?'Ya hay un ataque nuclear en curso':`Nuke: te faltan ${NUKE_COST-c.sp} puntos`,'var(--paper)'); }
   } else if(d.t==='ping'){
     if(!Array.isArray(d.p)) return; const P=d.p.map(Number); if(!P.every(isFinite)) return; makePing(c.team,P[0],P[1],P[2],d.k,c.name,d.zid,true);
@@ -169,7 +170,7 @@ function netTick(dt){
     const base={t:'s',tk,inf,tr,pl,z:zones.map(Z=>[Math.round(Z.cap),Z.owner]),k:[r2(tickets[0]),r2(tickets[1])]};
     net.sbT=(net.sbT||0)-1/15; if(net.sbT<=0){ net.sbT=1; base.sb=crews.map(c=>[c.name,c.team,c.kills|0,c.assists|0,c.deaths|0,c.caps|0,c.score|0,c.tank&&!c.tank.dead?c.tank.key:0,c.tank&&!c.tank.dead?1:0]); }
     for(const conn of net.conns){ if(!conn.ready||!conn.open||!conn.crew) continue; const c=conn.crew, t=c.tank;
-      const me={sp:c.sp,uses:c.uses,spawns:c.spawns,ac:r2(c.artyCD),aic:r2(c.airCD)};
+      const me={sp:c.sp,uses:c.uses,spawns:c.spawns,ac:r2(c.artyCD),aic:r2(c.airCD),czc:r2(c.cazaCD||0)};
       if(t) Object.assign(me,{id:t.id,crew:t.crewM.map(m=>[m.seat,Math.round(m.hp),m.alive?1:0]),eng:Math.round(t.mod.engine),br:Math.round(t.mod.breech),bl:Math.round(t.mod.barrel??100),th:t.trkHP?t.trkHP.map(Math.round):[100,100],eh:t.engN|0,tm:Math.round(t.mod.trans),tr:r2(t.trackT),et:r2(t.engT),bt:r2(t.breechT),ft:r2(t.fireT),rp:r2(t.repairT||0),rpm:r2(t.repairMax||1),ex:t.ext|0,cr:r2(t.crT||0)});
       conn.send({...base,me}); }
   } else if(net.guest){
@@ -283,7 +284,7 @@ function guestSnap(m){
     const el=$('zb'+Z.id); if(el){const f=el.firstChild; f.style.height=Math.abs(Z.cap)+'%'; f.style.background=Z.cap>=0?'var(--ally)':'var(--enemy)'; el.style.outlineColor=Z.owner===1?'var(--ally)':Z.owner===-1?'var(--enemy)':'var(--paper)';} });
   if(m.k){ tickets=net.swap?[+m.k[1],+m.k[0]]:[+m.k[0],+m.k[1]]; $('tkA').textContent=Math.max(0,Math.ceil(tickets[0])); $('tkE').textContent=Math.max(0,Math.ceil(tickets[1])); }
   const me=m.me; if(me&&playerCrew){
-    playerCrew.sp=me.sp|0; playerCrew.uses=me.uses||{}; playerCrew.spawns=me.spawns|0; playerCrew.artyCD=+me.ac||0; playerCrew.airCD=+me.aic||0; $('spT').textContent=playerCrew.sp;
+    playerCrew.sp=me.sp|0; playerCrew.uses=me.uses||{}; playerCrew.spawns=me.spawns|0; playerCrew.artyCD=+me.ac||0; playerCrew.airCD=+me.aic||0; playerCrew.cazaCD=+me.czc||0; $('spT').textContent=playerCrew.sp;
     if(player&&me.id===player.id&&me.crew){ const before=player.crewM.reduce((a,x)=>a+Math.max(0,x.hp),0);
       player.crewM=me.crew.map(([seat,hp,al])=>({seat,hp,alive:!!al})); player.mod.engine=me.eng; player.mod.breech=me.br; player.mod.barrel=me.bl??100; if(Array.isArray(me.th)) player.trkHP=me.th.map(Number); player.engN=me.eh|0; setBarrelLook(player); player.mod.trans=me.tm??100;
       player.trackT=me.tr; player.engT=me.et; player.breechT=me.bt; player.fireT=me.ft; player.repairT=+me.rp||0; player.repairMax=+me.rpm||1; player.ext=me.ex|0; player.crT=+me.cr||0;
@@ -341,7 +342,7 @@ function supNet(k,by,p){ if(!net.host||!p) return; netAll({t:'sup',k,x:p.x,y:p.y
 function supFx(d){
   const P=new THREE.Vector3(+d.x||0,+d.y||0,+d.z||0), tm=(d.team?1:0)^net.swap;
   const by={team:tm,name:String(d.name||'').slice(0,24),pos:new THREE.Vector3(+d.bx||0,0,+d.bz||0),isPlayer:false,crew:{sp:1e9,artyCD:0,airCD:0,isPlayer:false}};
-  if(d.k==='arty') callArtillery(by,P); else if(d.k==='air') callAirstrike(by,P); else if(d.k==='nuke'){ if(!nuke) callNuke(by); }
+  if(d.k==='arty') callArtillery(by,P); else if(d.k==='air') callAirstrike(by,P); else if(d.k==='caza'){ by._ak='caza'; callAirstrike(by,P); } else if(d.k==='nuke'){ if(!nuke) callNuke(by); }
 }
 function netLeave(silent){
   const p=net.peer;
