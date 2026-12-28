@@ -38,7 +38,7 @@
   function step(dt){ for(let i=RK.length-1;i>=0;i--){ const R=RK[i]; R.t+=dt; const s=Math.min(R.L,R.t*R.sp*(R.g37?1:Math.min(1,.45+R.t))), q=R.o.clone().addScaledVector(R.v,s);
       if(R.m){ R.m.position.copy(q); R.sm-=dt; if(R.sm<=0){ R.sm=.035; puff(q.clone().addScaledVector(R.v,-1.2),0xd6d2c8,.9,.8,.15,.5); puff(q.clone().addScaledVector(R.v,-.9),0xffa040,.6,.06,0,1,true); } }
       if(s>=R.L){ if(R.m) scene.remove(R.m); RK.splice(i,1); const h=R.q.clone().setY(heightAt(R.q.x,R.q.z)); blast(h,R.g37?.45:.75); if(!R.g37) addCrater(h,2.4,.7); splash(h,R.by,R.g37?5:7.5,R.g37?PW.g37:PW.rk,R.g37?50:110); } } }
-  const PW={rk:.58,g37:.62}; window.CAZAS={PW,RK};
+  const PW={rk:.32,g37:.27}; window.CAZAS={PW,RK};
   const _ua=updateArty; updateArty=function(dt){ const r=_ua.apply(this,arguments); try{ step(dt); }catch(e){ if(!window._czErr){ window._czErr=1; console.warn('cazas',e); } } return r; };
   const _cb=clearBattle; clearBattle=function(){ for(const R of RK) if(R.m) scene.remove(R.m); RK.length=0; return _cb.apply(this,arguments); };
 })();
