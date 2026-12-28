@@ -28,20 +28,24 @@ const ORUGAS_LUZ={links:true,near:true,env:true,dist:60,cada:2};
 // ---- eslabones de verdad ----
 const trkLinkMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.6,metalness:.2});
 const _tlGeo=new Map();
-function trkLinkGeo(w,pitch,th){ const k=w.toFixed(3)+'|'+pitch.toFixed(2)+'|'+th; let g=_tlGeo.get(k); if(g) return g;
+function trkLinkGeo(w,pitch,th,ww){ const k=w.toFixed(3)+'|'+pitch.toFixed(2)+'|'+th+(ww?'|1':''); let g=_tlGeo.get(k); if(g) return g;
   const L=[], b=(a,h,d,px,py,pz)=>{ const q=new THREE.BoxGeometry(a,h,d); q.translate(px,py,pz); L.push(q); };            // y = afuera, z = a lo largo
+  if(ww){ // 1ª Guerra: chapas prensadas de lado a lado que se pisan, con el borde levantado y una hilera de remaches por lado
+    b(w*1.02,.03,pitch*.95,0,-.004,0); b(w*1.02,.026,pitch*.14,0,.02,pitch*.4); b(w*.98,th*.6,pitch*.5,0,-th*.4,0); for(const s of [-1,1]){ b(w*.07,.02,pitch*.62,s*w*.455,.018,-pitch*.08); for(const z of [-.3,-.02,.24]) b(.03,.016,.03,s*w*.33,.016,pitch*z); }
+    g=THREE.BufferGeometryUtils.mergeBufferGeometries(L); g.computeBoundingBox(); g.computeBoundingSphere(); _tlGeo.set(k,g); return g; }
   b(w*1.02,th*.9+.012,pitch*.74,0,.006-th*.45,0); b(w*.92,.028,pitch*.18,0,.024,0);                                       // teja (se ve también de costado) y garra
   for(const s of [-1,1]) b(w*.1,th*.55,pitch*.42,s*w*.485,-th*.45,pitch*.5);                                              // conectores entre tejas
   g=THREE.BufferGeometryUtils.mergeBufferGeometries(L); g.computeBoundingBox(); g.computeBoundingSphere(); _tlGeo.set(k,g); return g; }
 { const _tl=trackLoop; trackLoop=function(parent,prof,w,x0,linkMat,sideMat,th){ const m=_tl.apply(this,arguments);
     if(linkMat&&linkMat.map) m.userData.tl={prof,w,th:th||.1,ww1:linkMat.map.image===ww1LinkCanvas,mat:linkMat}; return m; }; }
 const _tlc=[0x94705a,0x857a6e,0xb8a07c,0x675d54,0x9c8c78].map(h=>new THREE.Color(h));
+const _tlg=new THREE.Color(0x6f675a);   // las tejas anchas se ven mucho: tono más parejo
 function trkLinksMake(band){ const D=band.userData.tl, P=chaikin(D.prof,3), N=P.length, S=[0]; let s=0;
   for(let i=1;i<=N;i++){ const a=P[i-1], b=P[i%N]; s+=Math.hypot(b[0]-a[0],b[1]-a[1]); S.push(s); }
-  const base=1/.42/(D.ww1?8:16), n=Math.max(8,Math.round(s/base)), pitch=s/n, im=new THREE.InstancedMesh(trkLinkGeo(D.w,base,D.th),trkLinkMat,n);
+  const base=1/.42/(D.ww1?8:16), n=Math.max(8,Math.round(s/base)), pitch=s/n, im=new THREE.InstancedMesh(trkLinkGeo(D.w,base,D.th,D.ww1),trkLinkMat,n);
   im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled=false; im.castShadow=false; im.receiveShadow=true; im.userData.noMerge=1; im.userData.skP=1;   // skP: la cámara de impacto no la copia
   const c=new THREE.Color(), R=mulberry0(n*31+(band.position.x>0?7:0)); let run=0, k=0;
-  for(let i=0;i<n;i++){ if(run--<=0){ run=2+(R()*4|0); k=(k+1+(R()*(_tlc.length-1)|0))%_tlc.length; } c.copy(_tlc[k]).multiplyScalar(.72+R()*.3); im.setColorAt(i,c); }
+  for(let i=0;i<n;i++){ if(run--<=0){ run=2+(R()*4|0); k=(k+1+(R()*(_tlc.length-1)|0))%_tlc.length; } c.copy(_tlc[k]).multiplyScalar(.72+R()*.3); if(D.ww1) c.lerp(_tlg,.72); im.setColorAt(i,c); }
   im.position.copy(band.position); band.parent.add(im);
   return {im,band,P,S,len:s,n,pitch,mat:D.mat,off:null,ph:0,last:null}; }
 function trkLinksPose(K){ const A=K.im.instanceMatrix.array, {P,S,n,pitch}=K, N=P.length; let ph=K.ph%pitch; if(ph<0) ph+=pitch; const sh=Math.round((K.ph-ph)/pitch);
