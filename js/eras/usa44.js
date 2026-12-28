@@ -51,7 +51,7 @@
     const f=cyl(g,.085,.07,.13,0,.13,.03,12,p.userData.mat||darkMat); f.rotation.x=Math.PI/2; cyl(g,.065,.065,.01,0,.13,.1,12,lens).rotation.x=Math.PI/2;
     if(guard){ const gd=new THREE.Mesh(new THREE.TorusGeometry(.13,.014,4,12,Math.PI),darkMat); gd.position.set(0,.13,.07); g.add(gd); } return g; }
   function periscope(p,x,y,z,mat,ry=0){ const g=rbox(p,.13,.11,.15,x,y,z,mat,.02); g.rotation.y=ry; box(g,.1,.035,.02,0,.015,.08,lens); return g; }
-  function hatch(p,x,y,z,w,l,mat,round){ if(round){ cyl(p,w/2,w/2+.02,.06,x,y+.03,z,16,mat); box(p,w*.8,.03,.05,x,y+.07,z,darkMat); }
+  function hatch(p,x,y,z,w,l,mat,round){ window.HATS&&HATS(p,x,y,z,Math.min(w,l||w)/2); if(round){ cyl(p,w/2,w/2+.02,.06,x,y+.03,z,16,mat); box(p,w*.8,.03,.05,x,y+.07,z,darkMat); }
     else { rbox(p,w,.05,l,x,y+.025,z,mat,.02); box(p,w*.9,.02,.04,x,y+.055,z-l*.35,darkMat); } }
   function grille(p,x,y,z,w,l,n,mat){ box(p,w,.02,l,x,y,z,darkMat); for(let i=0;i<n;i++) box(p,w-.04,.025,.035,x,y+.015,z-l/2+.05+i*(l-.1)/(n-1),mat); }
   function tools(p,x,y,z0,mat){ const h=cyl(p,.022,.022,1.25,x,y,z0,6,_wd); h.rotation.x=Math.PI/2; box(p,.06,.04,.3,x,y,z0-.75,darkMat);
@@ -126,7 +126,7 @@
     const tr=(y,k,dz=0)=>plan.map(([x,z])=>[x*k,y,z*k+dz]);
     const m=fixW(loft(tur,[tr(0,1),tr(th*.45,1.01),tr(th*.82,.95,-.02),tr(th,taper,-.05)],mat,true)); m.userData.turShell=1;
     cyl(tur,hw*.86,hw*.9,.08,0,-.02,0,22,darkMat); return m; }
-  function cupola(p,x,y,z,mat,n=6,r=.3){ cyl(p,r,r+.03,.2,x,y+.1,z,18,mat);
+  function cupola(p,x,y,z,mat,n=6,r=.3){ window.HATS&&HATS(p,x,y,z,r); cyl(p,r,r+.03,.2,x,y+.1,z,18,mat);
     for(let i=0;i<n;i++){ const a=i/n*Math.PI*2+.3, b=rbox(p,.13,.11,.06,x+Math.sin(a)*(r+.0),y+.14,z+Math.cos(a)*(r+.0),mat,.015); b.rotation.y=a; box(b,.1,.05,.02,0,.01,.03,lens); }
     const d=new THREE.Mesh(new THREE.SphereGeometry(r*.85,14,6,0,Math.PI*2,0,Math.PI/2),mat); d.scale.y=.35; d.position.set(x,y+.2,z); p.add(d);
     box(p,.06,.05,.12,x,y+.29,z-r*.5,darkMat); }

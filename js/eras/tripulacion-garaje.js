@@ -1,102 +1,211 @@
-/* ---------- La tripulación en el garaje (28/12/2026, pedido de Sebastián) ----------
-   "Cuando escojamos tripulación que haya una animación de la tripulación yendo al tanque y equipándolo; al salir a la batalla, que muestre
-   cuando suben y ahí se marcha a ella." Va después de hangar-vida.js (personas y poses) y antes de garaje.js.
-   · TRIPGAR.equipar(t): vienen caminando desde el taller con munición, herramientas y la planilla; uno le pasa los proyectiles al que está
-     arriba de la torre, otro revisa las orugas, otro controla; al final forman al frente del tanque. ~12 s, se saltea con un toque o Esc.
-     Sale al entrenar la tripulación de un tanque nuevo, al mejorarla y la primera vez que tocás "Listo" con cada tanque.
-   · TRIPGAR.subir(t): corren al tanque, trepan por el costado y entran por las escotillas; lo usa la salida a la misión (garaje.js).
-   La altura del tanque bajo los pies se mide con rayos sobre la malla (sirve para todos los modelos). */
+/* ---------- La tripulación en el garaje (28/12/2026, pedidos de Sebastián) ----------
+   Va después de hangar-vida.js (personas y poses) y antes de garaje.js. Rehecha el 28/12 ("los proyectiles no los agarra de la caja, el de
+   arriba no se ve dónde lo pone, la caja no se vacía, tiene que estar la cantidad correspondiente al tanque y al salir a la batalla deberían
+   entrar desde donde están, cada uno por donde le corresponde"):
+   · TRIPGAR.trabajar(t): alrededor del tanque está la tripulación REAL (crewReal o crew), los mismos todo el tiempo. Uno saca los proyectiles
+     del cajón y los pasa; el de arriba los recibe y los baja por la escotilla abierta; el cajón se vacía y va a buscar otro a la tarima.
+     Los demás ajustan la oruga, controlan con la planilla, el conductor asoma por su escotilla…
+   · TRIPGAR.equipar(t): llegan caminando, equipan el tanque, forman y saludan. Se saltea con un toque o Esc.
+   · TRIPGAR.subir(t): cada uno deja lo suyo, trepa desde donde está y entra por SU escotilla, que se cierra (la usa la salida, garaje.js).
+   Las manos van con codo (armIK) al lugar exacto del proyectil o de la caja: `agarra` agacha a la persona lo justo para llegar.
+   Las alturas salen de un mapa del techo del tanque (`mapa`, un solo recorrido de los triángulos) y las escotillas de HATS (las anotan los
+   modelos) o, si no hay, de lo que sobresale del techo de la torre. */
 (()=>{
-  const T2=(es,en)=>window.LANG==='en'?en:es, cl=u=>u<0?0:u>1?1:u, ease=u=>u*u*(3-2*u), HV=()=>window.HANGAR_VIDA;
-  const rc=new THREE.Raycaster(), dn=new THREE.Vector3(0,-1,0), v0=new THREE.Vector3();
-  // altura de lo que hay en (x,z): el tanque (sin antenas ni caños: se toma el más alto de un pie de 24 cm salvo puntas) o el piso
-  const visto=o=>{ for(let q=o;q&&q!==hg.sc;q=q.parent) if(!q.visible||q.userData&&(q.userData.crewFig||q.userData.decal||q.userData.tank)&&q!==E.t&&q.isMesh) return false; return !(o.material&&o.material.visible===false); };
-  function alto(t,x,z){ const L=[]; for(const [a,b] of [[0,0],[.12,0],[-.12,0],[0,.12],[0,-.12]]){ rc.set(v0.set(x+a,9,z+b),dn); rc.far=9; const h=rc.intersectObject(t.root,true).find(q=>visto(q.object)); L.push(h?h.point.y:0); } L.sort((a,b)=>a-b); return L[2]; }
-  const nMax=t=>Math.max(2,Math.min(4,(t.crewM||[]).length||4));
-  function gente(t,nat,n){ const H=HV(); if(!H||!H.V.root||!H.person) return null; const L=[]; for(let i=0;i<n;i++){ const P=H.person('crew',nat); if(!P) break; const q=H.V.people.indexOf(P); if(q>=0) H.V.people.splice(q,1); H.V.root.remove(P.g); hg.sc.add(P.g); P.ph=i*1.7; L.push(P); } if(L.length) baston(0); return L.length?L:null; }
-  const baston=v=>{ try{ const b=hg.sc.getObjectByName('bastones'); if(!b) return; if(!v) b.userData.v=b.visible; b.visible=v?b.userData.v!==false&&b.userData.v:false; }catch(e){} };   // los bastones de Navidad quedan delante de la cámara
-  const sacar=L=>{ baston(1); for(const P of L) if(P.g.parent) P.g.parent.remove(P.g); };
-  const mira=(P,a,dt)=>{ let d=a-P.g.rotation.y; d=Math.atan2(Math.sin(d),Math.cos(d)); P.g.rotation.y+=d*Math.min(1,dt*8); };
-  // un paso hacia (x,z) por el piso; true al llegar
-  function ir(P,x,z,v,dt){ const g=P.g.position, dx=x-g.x, dz=z-g.z, d=Math.hypot(dx,dz); if(d<.06) return true; const q=Math.min(d,v*dt); g.x+=dx/d*q; g.z+=dz/d*q; mira(P,Math.atan2(dx,dz),dt); P.mode='walk'; HV().pose(P,dt,v); return false; }
-  // trepar: del costado al destino por arriba del tanque. C = {pts:[[x,y,z]…]} medido una vez
-  function camino(t,x0,z0,x1,z1){ t.root.updateMatrixWorld(true); const pts=[], N=9; let y=0; for(let i=0;i<=N;i++){ const u=i/N, x=x0+(x1-x0)*u, z=z0+(z1-z0)*u; y=alto(t,x,z); pts.push([x,y,z]); }
-    let L=0; pts.forEach((p,i)=>{ if(i) L+=Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1],p[2]-pts[i-1][2]); p[3]=L; }); return {pts,L}; }
-  function trepar(P,C,s,dt){ const Q=C.pts; let i=1; while(i<Q.length-1&&Q[i][3]<s) i++; const a=Q[i-1], b=Q[i], u=cl((s-a[3])/Math.max(.001,b[3]-a[3])); P.g.position.set(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u); mira(P,Math.atan2(Q[Q.length-1][0]-Q[0][0],Q[Q.length-1][2]-Q[0][2]),dt);
-    const sube=b[1]-a[1]>.25, p=P.p; P.mode='walk'; HV().pose(P,dt,sube?0:1.5);
-    if(sube&&p.legL){ P.ph+=dt*7; const k=Math.sin(P.ph); p.armL.rotation.x=-2.3+k*.5; p.armR.rotation.x=-2.3-k*.5; p.legL.rotation.x=-.75+k*.6; p.legR.rotation.x=-.75-k*.6; if(p.torso) p.torso.rotation.x=.25; } }
-  const datos=t=>{ const M=t.T.m, tp=t.turret?t.turret.position:{x:0,z:0}; return {M,W:M.W/2,tz:tp.z||0,L:M.L}; };
+  const T2=(es,en)=>window.LANG==='en'?en:es, cl=u=>u<0?0:u>1?1:u, ease=u=>u*u*(3-2*u), HV=()=>window.HANGAR_VIDA, V3=(x,y,z)=>new THREE.Vector3(x,y,z), UP=V3(0,1,0), med=L=>{ L.sort((a,b)=>a-b); return L[L.length>>1]; };
+  // ---------------- mapa de alturas del tanque (celdas de 4 cm) ----------------
+  const CE=.04;
+  function mapa(t){ if(t._mapaG) return t._mapaG; const M=t.T.m, X=M.W/2+.6, Z=Math.max(M.L/2,3)+1, nx=Math.ceil(2*X/CE), nz=Math.ceil(2*Z/CE), H=new Float32Array(nx*nz), no=new Set([t.barrel,t.gunPivot,...(t.mgs||[]).map(m=>m&&m.base)]), m4=new THREE.Matrix4(), v=V3(0,0,0);
+    const malla=(g,mw)=>{ const P=g.attributes.position, I=g.index, n=P.count, W=new Float32Array(n*3); for(let i=0;i<n;i++){ v.fromBufferAttribute(P,i).applyMatrix4(mw); W[i*3]=(v.x+X)/CE; W[i*3+1]=v.y; W[i*3+2]=(v.z+Z)/CE; }
+      const q=I?I.count:n; for(let i=0;i<q;i+=3){ const a=(I?I.getX(i):i)*3, b=(I?I.getX(i+1):i+1)*3, c=(I?I.getX(i+2):i+2)*3, ax=W[a], az=W[a+2], bx=W[b], bz=W[b+2], cx=W[c], cz=W[c+2], d=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz); if(Math.abs(d)<1e-6) continue;
+        const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx)-.5)), x1=Math.min(nx-1,Math.floor(Math.max(ax,bx,cx)-.5)), z0=Math.max(0,Math.ceil(Math.min(az,bz,cz)-.5)), z1=Math.min(nz-1,Math.floor(Math.max(az,bz,cz)-.5));
+        for(let z=z0;z<=z1;z++) for(let x=x0;x<=x1;x++){ const px=x+.5, pz=z+.5, u=((bz-cz)*(px-cx)+(cx-bx)*(pz-cz))/d, w=((cz-az)*(px-cx)+(ax-cx)*(pz-cz))/d; if(u<-.001||w<-.001||u+w>1.001) continue; const y=u*W[a+1]+w*W[b+1]+(1-u-w)*W[c+1], k=z*nx+x; if(y>H[k]) H[k]=y; } } };
+    t.root.updateMatrixWorld(true);
+    (function walk(o){ if(!o||!o.visible||no.has(o)) return; const u=o.userData||{}; if(u.crewFig||o.isMesh&&(u.tank||u.decal||u.collider)) return;
+      if(o.isMesh&&!o.isSkinnedMesh&&o.geometry&&o.geometry.attributes.position&&!(o.material&&(o.material.visible===false||o.material.transparent&&o.material.opacity<.3))){ if(o.isInstancedMesh){ if(!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if(o.geometry.boundingSphere.radius>.12) for(let i=0;i<o.count;i++){ o.getMatrixAt(i,m4); malla(o.geometry,m4.premultiply(o.matrixWorld)); } } else malla(o.geometry,o.matrixWorld); }
+      for(const c of o.children) walk(c); })(t.root);
+    const h=(x,z)=>{ const i=Math.floor((x+X)/CE), k=Math.floor((z+Z)/CE); return i<0||k<0||i>=nx||k>=nz?0:H[k*nx+i]; };
+    return t._mapaG={h,alto:(x,z)=>med([h(x,z),h(x+.1,z),h(x-.1,z),h(x,z+.1),h(x,z-.1)])}; }
+  const alto=(t,x,z)=>mapa(t).alto(x,z);
+  // disco de radio r: altura del medio y cuánto varía
+  const RINGS=[[0,0]]; for(const r of [.09,.18]) for(let i=0;i<8;i++) RINGS.push([Math.cos(i*Math.PI/4)*r,Math.sin(i*Math.PI/4)*r]);
+  function disco(m,x,z,k=1){ const L=RINGS.map(q=>m.h(x+q[0]*k,z+q[1]*k)).sort((a,b)=>a-b); return {y:L[8],s:L[14]-L[2]}; }
+  const borde=(m,x,z,r)=>{ const L=[]; for(let i=0;i<10;i++) L.push(m.h(x+Math.cos(i*.628)*r,z+Math.sin(i*.628)*r)); return med(L); };
+  const datos=t=>{ const M=t.T.m, tp=t.turret?t.turret.position:{z:0}; return {M,W:M.W/2,tz:tp.z||0,L:M.L}; };
 
-  // ---- subir ----
-  function subir(t,nat){ noTrab(); try{ if(!t||t.T.static||t.T.support) return null; const D=datos(t), P=gente(t,nat,nMax(t)); if(!P) return null;
-      const G=P.map((p,i)=>{ const con=i===0&&P.length>1, zi=con?D.L*.22:D.tz+[0,.15,-.75,.75][i], x0=D.W+.42, hx=con?.42:[0,.36,-.36,.1][i], hz=con?D.L*.24:D.tz+[0,-.12,-.18,.3][i];
-        p.g.position.set(D.W+3.6+i*.55,0,D.L*.42+1.4-i*.95); p.g.rotation.y=-Math.PI/2; return {p,e:0,s:0,w:i*.32,x0,zi,C:camino(t,x0,zi,hx,hz),d:0}; });
-      const o={listo:0,T:0,step(dt){ o.T+=dt; let n=0; for(const g of G){ if(g.e===3){ n++; continue; } if(g.w>0){ g.w-=dt; HV().pose(g.p,dt,0); continue; }
-            if(g.e===0){ if(ir(g.p,g.x0,g.zi,2.6,dt)) g.e=1; } else if(g.e===1){ g.s+=dt*2.1; trepar(g.p,g.C,g.s,dt); if(g.s>=g.C.L) g.e=2; }
-            else { g.d+=dt*1.9; const q=g.C.pts[g.C.pts.length-1]; g.p.mode='idle'; HV().pose(g.p,dt,0); g.p.g.position.y=q[1]-g.d; if(g.d>1.75){ g.e=3; g.p.g.visible=false; } } }
-          o.listo=n/G.length; return n<G.length&&o.T<12; },fin(){ sacar(P); }}; return o; }catch(e){ console.warn('tripulación al tanque',e); return null; } }
+  // ---------------- escotillas: {x,y,z,r}. TC jefe y apuntador, TL cargador, HD conductor, HC ayudante ----------------
+  function escotillas(t){ if(t._escG) return t._escG; const m=mapa(t), D=datos(t), M=D.M, T=[], C=[], u=V3(0,0,0), abierta=!!(t.crewFig&&t.crewFig.some(c=>c.seat==='gunner')), tur=t.turret&&t.turret.children.length&&(M.tw||0)>.6;
+    t.root.traverse(o=>{ const hs=o.userData.hats; if(!hs) return; if(u.set(0,1,0).transformDirection(o.matrixWorld).y<.75) return; let ent=false; for(let q=o;q;q=q.parent) if(q===t.turret) ent=true;
+      for(const h of hs){ const w=o.localToWorld(V3(h[0],h[1],h[2])), d=disco(m,w.x,w.z), e={x:w.x,y:d.y,z:w.z,r:Math.max(.2,Math.min(.3,h[3]))}; if(d.y<.7) continue; const L=ent?T:C; if(!L.some(q=>Math.hypot(q.x-e.x,q.z-e.z)<.3)) L.push(e); } });
+    const tw=M.tw||D.W, tl=M.tl||D.L*.4, ry=t.turret?t.turret.rotation.y:0, cx=t.turret?t.turret.position.x:0, loc=(x,z)=>[cx+x*Math.cos(ry)+z*Math.sin(ry),D.tz-x*Math.sin(ry)+z*Math.cos(ry)];
+    let TC=null, TL=null; const R={abierta};
+    if(abierta){ const w=(sx)=>{ const [x,z]=loc(sx*tw*.24,-tl*.12); let y=0; for(let i=0;i<14;i++) y=Math.max(y,m.alto(x+Math.sign(sx)*i*.06,z)); return {x,y:Math.max(y,1.4),z,r:.3,ab:1}; }; TC=w(-1); TL=w(1); }
+    else { if(tur){ if(T.length) TC=T.slice().sort((a,b)=>b.y+b.r*.6-a.y-a.r*.6)[0];
+          else { let b=null; for(let lx=-tw*.42;lx<=tw*.42;lx+=.06) for(let lz=-tl*.45;lz<=tl*.3;lz+=.06){ const [x,z]=loc(lx,lz), d=disco(m,x,z); if(d.s>.07||d.y<1) continue; const bu=Math.min(.35,Math.max(0,d.y-borde(m,x,z,.42))), c=d.y+bu*2-Math.abs(lz)*.05; if(!b||c>b.c) b={c,x,y:d.y,z,r:.25}; } TC=b; }
+          if(TC){ TL=T.find(q=>q!==TC); if(!TL&&tw>1.35){ let b=null; const dx=TC.x-cx, s=Math.abs(dx)<.15?1:-Math.sign(dx); for(const ax of [.24,.18,.3,.12]) for(const dz of [0,-.15,.15,-.3,.3]){ const x=cx+s*tw*ax, z=TC.z+dz; if(Math.hypot(x-TC.x,z-TC.z)<.52) continue; const d=disco(m,x,z), c=d.s*6+Math.abs(dz)*.5+Math.abs(ax-.24); if(d.y<TC.y-.75||d.s>.12) continue; if(!b||c<b.c) b={c,x,y:d.y,z,r:.24}; } TL=b; } } }
+      if(!TC){ const q=C.filter(c=>c.z<D.L*.25).sort((a,b)=>b.y-a.y||Math.abs(a.z)-Math.abs(b.z))[0]; if(q) TC=q; else { let b=null; for(let x=-D.W*.55;x<=D.W*.55;x+=.08) for(let z=-D.L*.25;z<=D.L*.25;z+=.08){ const d=disco(m,x,z), c=d.y-d.s*5-Math.hypot(x+D.W*.3,z)*.12; if(d.y>.8&&(!b||c>b.c)) b={c,x,y:d.y,z,r:.25}; } TC=b; } } }
+    if(!TC) TC={x:0,y:Math.max(1,alto(t,0,D.tz)),z:D.tz,r:.25}; R.TC=TC; R.TL=TL||TC;
+    let F=C.filter(c=>c!==TC&&c.z>Math.max(0,D.tz-.2)&&c.y<TC.y+.05).sort((a,b)=>b.z-a.z).slice(0,2);
+    if(!F.length){ for(const s of [-1,1]){ let b=null; for(let ax=.14;ax<=.34;ax+=.05) for(let z=D.L*.14;z<=D.L*.4;z+=.06){ const x=s*ax*M.W, d=disco(m,x,z), c=d.s*8+Math.abs(ax-.24)-(tur?0:d.y*.6); if(tur){ const ex=x-cx, ez=z-D.tz, lx=ex*Math.cos(ry)-ez*Math.sin(ry), lz=ex*Math.sin(ry)+ez*Math.cos(ry); if(d.y>TC.y-.45||Math.abs(lx)<tw/2+.1&&lz<tl/2+.12) continue; } if(d.s>.09||d.y<.75||d.y>TC.y-.12||borde(m,x,z,.34)>d.y+.12) continue; if(!b||c<b.c) b={c,x,y:d.y,z,r:.22}; } if(b) F.push(b); } }
+    F.sort((a,b)=>a.x-b.x); R.HD=F[0]||TC; R.HC=F[1]||F[0]||R.TL; R.casco=!!F.length; return t._escG=R; }
+  // tapa abierta encima del modelo: aro, agujero oscuro y tapa con bisagra
+  const NEG=new THREE.MeshBasicMaterial({color:0x070605}), CG=new THREE.CylinderGeometry(1,1,1,22);
+  function abrir(t,H,ya){ if(H.ab) return H; if(H.g){ H.ob=1; return H; } const g=new THREE.Group(), r=H.r, c=(sx,sy,y,m,p)=>{ const q=new THREE.Mesh(CG,m); q.scale.set(sx,sy,sx); q.position.y=y; q.castShadow=q.receiveShadow=true; (p||g).add(q); return q; };
+      c(r+.035,.05,.02,t.mat); c(r-.01,.02,.04,NEG); const b=new THREE.Group(), s=Math.abs(H.x)>.12?Math.sign(H.x):0; b.position.set(0,.05,0); const ej=s>0?[-1,0]:s<0?[1,0]:[0,-1]; b.position.x=ej[0]*(r+.02); b.position.z=ej[1]*(r+.02); g.add(b); const l=c(r+.02,.045,.02,t.mat,b); l.position.x=-ej[0]*(r+.02); l.position.z=-ej[1]*(r+.02); const as=new THREE.Mesh(new THREE.TorusGeometry(.05,.011,6,14,Math.PI),t.mat); as.position.set(l.position.x,-.005,l.position.z); as.rotation.x=Math.PI; b.add(as);
+      g.position.set(H.x,H.y,H.z); hg.sc.add(g); H.g=g; H.b=b; H.ej=ej; H.ob=1; H.a=ya?1:0; giraTapa(H); return H; }
+  const giraTapa=H=>{ const a=1.9*ease(H.a); H.b.rotation.set(H.ej[1]*a,0,-H.ej[0]*a); };
+  const stepTapas=(t,dt)=>{ const R=t._escG; if(!R) return; for(const k of ['TC','TL','HD','HC']){ const H=R[k]; if(!H.g||H.f===W.fr) continue; H.f=W.fr; const d=H.ob-H.a; if(d){ H.a+=Math.sign(d)*Math.min(Math.abs(d),dt*1.8); giraTapa(H); } } };
+  const sacaTapas=t=>{ const R=t&&t._escG; if(R) for(const k of ['TC','TL','HD','HC']){ const H=R[k]; if(H.g){ if(H.g.parent) H.g.parent.remove(H.g); H.g=null; } } };
 
-  // ---- equipar ----
-  const E={on:false}; const tag=document.createElement('div'); tag.setAttribute('data-notr',''); tag.style.cssText='position:fixed;left:50%;top:9%;transform:translateX(-50%);z-index:60;text-align:center;color:#fff;pointer-events:none;text-shadow:0 2px 6px #000,0 0 2px #000;display:none'; document.body.appendChild(tag);
-  const MB=new THREE.MeshStandardMaterial({color:0xb8923e,metalness:.6,roughness:.35}), MP=new THREE.MeshStandardMaterial({color:0x3a3f36,roughness:.6});
-  function proyectil(){ const g=new THREE.Group(), a=new THREE.Mesh(new THREE.CylinderGeometry(.05,.055,.5,14),MB), b=new THREE.Mesh(new THREE.ConeGeometry(.048,.24,14),MP); b.position.y=.37; g.add(a,b); g.traverse(o=>o.castShadow=true); return g; }
-  function equipar(t){ if(E.on||!t||t.T.static||!hangarOn()||!hg||hg.obj!==t||/\b(llega|taller)\b/.test(document.body.className)) return false; let P=null; try{ const k=t.key, nat=VEH[k].nation, D=datos(t); P=gente(t,nat,4); if(!P||P.length<4){ if(P) sacar(P); return false; }
-      const H=HV(); H.hold(P[0],'crate'); H.hold(P[1],'wrench'); H.hold(P[2],'clip');
-      P.forEach((p,i)=>{ p.g.position.set(D.W+9.5+i*.9,0,D.L*.5+3.5-i*1.1); p.g.rotation.y=-Math.PI/2; });
-      const x0=D.W+.42, C=camino(t,x0,D.tz-.8,D.W*.45,D.tz-.2), pile=new THREE.Group(); for(let i=0;i<3;i++){ const q=proyectil(); q.position.set(D.W+1.35+i*.2,.25,D.tz+.75); pile.add(q); } pile.visible=false; hg.sc.add(pile); const sh=proyectil(); sh.visible=false; hg.sc.add(sh);
-      Object.assign(E,{on:true,t,P,D,C,T:0,st:[0,0,0,0],s:0,pile,sh,n:0,ct:0,cp:hg.cam.position.clone(),cl:new THREE.Vector3(0,D.M.H*.45,0)});
-      document.body.classList.add('llega'); tag.style.display='block'; tag.innerHTML=`<div style="font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#ffd47a">${T2('La tripulación equipa el tanque','The crew gets the tank ready')}</div><div style="font-size:30px;font-weight:800">${VEH[k].label}</div><div style="font-size:12px;opacity:.75;margin-top:4px">${T2('Tocá para saltear','Click to skip')}</div>`; return true; }
-    catch(e){ console.warn('equipar',e); if(P) sacar(P); return false; } }
-  function finE(){ if(!E.on) return; E.on=false; sacar(E.P); for(const o of [E.pile,E.sh]) if(o.parent) o.parent.remove(o); document.body.classList.remove('llega'); tag.style.display='none'; if(hg){ hg.idle=0; } }
-  const FORMA=8.6, FIN=12.2;
-  function stepE(dt){ const {t,P,D,C}=E, H=HV(); if(!hangarOn()||hg.obj!==t){ finE(); return; } E.T+=dt; const T=E.T, forma=T>FORMA, x0=D.W+.42;
-    const fila=i=>[D.W*.2+1.9-i*.95,D.L*.5+2.6+i*.15];
-    P.forEach((p,i)=>{ if(forma&&i!==3){ if(p.carry==='crate') p.carry=null; const [fx,fz]=fila(i); if(ir(p,fx,fz,2.2,dt)){ mira(p,.75,dt); p.mode='idle'; H.pose(p,dt,0); if(p.p.armR){ const u=cl((T-FORMA-2)/.4)*cl((FIN-.3-T)/.4); p.p.armR.rotation.x=-2.2*u; p.p.armR.rotation.z=-.5*u; } } return; }   // forman y saludan
-      if(i===0){ // munición: deja el cajón y pasa los proyectiles para arriba
-        if(!E.st[0]){ if(ir(p,x0+.75,D.tz+.35,1.9,dt)){ E.st[0]=1; p.carry=null; E.pile.visible=true; for(const c of [...p.p.torso.children]) if(c.type==='Group') { p.p.torso.remove(c); c.position.set(D.W+1.55,.17,D.tz+.75); c.scale.setScalar(1.25); E.pile.add(c); } } }
-        else { mira(p,-Math.PI/2,dt); p.mode='idle'; H.pose(p,dt,0); if(E.st[3]>=2&&E.n<3){ E.ct+=dt; const u=E.ct/1.25, a=ease(cl(u)); E.sh.visible=true; p.p.armL.rotation.x=p.p.armR.rotation.x=-.7-1.7*a; const up=P[3].g.position; E.sh.position.set(D.W+.95+(up.x+.3-D.W-.95)*a,.95+(up.y+.85-.95)*a,D.tz+.35+(up.z-D.tz-.35)*a); E.sh.rotation.z=.9*(1-a); if(u>=1){ E.n++; E.ct=0; if(E.pile.children[0]&&E.n<=3) E.pile.children[E.n-1].visible=false; } } else E.sh.visible=false; } }
-      else if(i===1){ if(!E.st[1]){ if(ir(p,D.W+.62,-D.L*.2,2,dt)) E.st[1]=1; } else { mira(p,-Math.PI/2,dt); p.mode='weld'; H.pose(p,dt,0); p.p.armR.rotation.x=-1.1+Math.sin(p.ph*4)*.35; } }          // ajusta la oruga
-      else if(i===2){ if(!E.st[2]){ if(ir(p,D.W+1.5,D.L*.5+.9,1.7,dt)) E.st[2]=1; } else { mira(p,-2.3,dt); p.mode='clip'; H.pose(p,dt,0); } }                                                       // controla
-      else { if(!E.st[3]){ if(ir(p,C.pts[0][0],C.pts[0][2],2.6,dt)) E.st[3]=1; } else if(E.st[3]===1){ E.s+=dt*2; trepar(p,C,E.s,dt); if(E.s>=C.L) E.st[3]=2; }                                          // arriba: recibe y guarda
-        else { mira(p,Math.PI/2,dt); p.mode=forma?'look':'work'; H.pose(p,dt,0); } } });
-    if(forma) E.sh.visible=false;
-    const M=D.M, R=M.L*.8+4.6, a=forma?.62:1.02-.1*Math.sin(T*.3), rr=forma?R*1.05:R, k=Math.min(1,dt*1.5), W=innerWidth, h=innerHeight, c=hg.cam;
-    E.cp.lerp(new THREE.Vector3(Math.sin(a)*rr+.8,forma?2.3:3.2,Math.cos(a)*rr),k); E.cl.lerp(new THREE.Vector3(forma?.6:1,M.H*.5,forma?D.L*.25:0),k); c.aspect=W/h; c.position.copy(E.cp); c.lookAt(E.cl); c.setViewOffset(W,h,0,h*.04,W,h); c.updateProjectionMatrix();
+  // ---------------- cuerpo: manos en un punto del mundo ----------------
+  const mira=(P,a,dt,v=7)=>{ let d=a-P.g.rotation.y; d=Math.atan2(Math.sin(d),Math.cos(d)); P.g.rotation.y+=d*Math.min(1,dt*v); return Math.abs(d); };
+  const base=(P,dt,m,v)=>{ P.mode=m||'idle'; HV().pose(P,dt,v||0); };
+  const L2W=(P,x,y,z)=>{ const a=P.g.rotation.y, c=Math.cos(a), s=Math.sin(a), g=P.g.position; return V3(g.x+x*c+z*s,g.y+y,g.z-x*s+z*c); };
+  const pL=V3(-.6,-1,-.25), pR=V3(.6,-1,-.25), hl=V3(0,0,0), hr=V3(0,0,0), HOM=.186, ALC=.545;
+  // manos en A (izquierda) y B (derecha): se agacha (cadera abajo y torso adelante) lo mínimo para llegar
+  function manos(P,A,B,fijo){ const p=P.p, a=P.g.rotation.y, c=Math.cos(a), s=Math.sin(a), g=P.g.position, loc=w=>{ const x=w.x-g.x, z=w.z-g.z; return [x*c-z*s,w.y-g.y,x*s+z*c]; }, l=loc(A), r=loc(B);
+    const en=(q,u,o)=>{ const y=q[1]-(.88-.4*u), e=1.05*u, k=Math.cos(e), n=Math.sin(e); o.set(q[0],y*k+q[2]*n,-y*n+q[2]*k); return o; };
+    const dist=u=>{ en(l,u,hl); en(r,u,hr); return Math.max(Math.hypot(hl.x+HOM,hl.y-.56,hl.z),Math.hypot(hr.x-HOM,hr.y-.56,hr.z)); };
+    let u=0; if(!fijo&&dist(0)>ALC){ let bu=0, bd=9, ok=-1; for(let i=1;i<=20;i++){ const d=dist(i/20); if(d<bd){ bd=d; bu=i/20; } if(d<=ALC){ ok=i/20; break; } } if(ok<0) u=bu; else { let a0=ok-.05, a1=ok; for(let i=0;i<6;i++){ const q=(a0+a1)/2; if(dist(q)<=ALC) a1=q; else a0=q; } u=a1; } }
+    dist(u); if(u>0||!fijo){ p.hip.position.y=.88-.4*u; p.hip.rotation.x=1.05*u; if(window.PIERNAS&&!P.anda) PIERNAS(p,'pie'); }
+    if(window.armIK){ armIK(p.armL,hl,pL); armIK(p.armR,hr,pR); } if(p.head&&!fijo){ const y=(hl.y+hr.y)/2-.75, z=Math.max(.15,(hl.z+hr.z)/2); p.head.rotation.x=Math.max(-.7,Math.min(.55,-Math.atan2(y,z))); } }
+  // agarra algo centrado en C a lo largo de X (unitario), con las manos a ±h
+  const _a=V3(0,0,0), _b=V3(0,0,0);
+  function agarra(P,C,X,h,baja=0,fijo){ const a=P.g.rotation.y, s=X.x*Math.cos(a)-X.z*Math.sin(a)>=0?1:-1; _a.copy(C).addScaledVector(X,-s*h); _b.copy(C).addScaledVector(X,s*h); _a.y-=baja; _b.y-=baja; manos(P,_a,_b,fijo); }
+  const ejeX=(P,s)=>{ const a=P.g.rotation.y; return V3(s*Math.cos(a),0,-s*Math.sin(a)); };
+
+  // ---------------- andar y trepar ----------------
+  function paso(P,x,z,v,dt){ const g=P.g.position, dx=x-g.x, dz=z-g.z, d=Math.hypot(dx,dz); if(d<.05) return true; const a=mira(P,Math.atan2(dx,dz),dt,9), q=Math.min(d,v*dt*(a>1?.35:1)); g.x+=dx/d*q; g.z+=dz/d*q; if(P.piso) g.y+=(P.piso(g.x,g.z)-g.y)*Math.min(1,dt*10); else g.y+=(0-g.y)*Math.min(1,dt*10); base(P,dt,'walk',v); return false; }
+  // camino por el piso rodeando el tanque
+  function ruta(D,x0,z0,x1,z1){ const X=D.W+.3, Z=D.L/2+.3, K=[[X+.35,Z+.35],[X+.35,-Z-.35],[-X-.35,-Z-.35],[-X-.35,Z+.35]], libre=(a,b)=>{ for(let i=1;i<30;i++){ const u=i/30, x=a[0]+(b[0]-a[0])*u, z=a[1]+(b[1]-a[1])*u; if(Math.abs(x)<X&&Math.abs(z)<Z) return false; } return true; }, A=[x0,z0], B=[x1,z1]; if(libre(A,B)) return [B];
+    let m=null; const lon=L=>L.reduce((s,p,i)=>i?s+Math.hypot(p[0]-L[i-1][0],p[1]-L[i-1][1]):0,0), va=L=>{ for(let i=1;i<L.length;i++) if(!libre(L[i-1],L[i])) return; const d=lon(L); if(!m||d<m.d) m={d,L:L.slice(1)}; };
+    for(let i=0;i<4;i++){ va([A,K[i],B]); for(const j of [1,3]){ const k=(i+j)%4; va([A,K[i],K[k],B]); va([A,K[i],K[k],K[(k+j)%4],B]); } } return m?m.L:[B]; }
+  function camino(t,x0,y0,z0,x1,y1,z1){ const pts=[], N=12; for(let i=0;i<=N;i++){ const u=i/N, x=x0+(x1-x0)*u, z=z0+(z1-z0)*u; pts.push([x,i===0?y0:i===N?y1:alto(t,x,z),z]); } let L=0; pts.forEach((p,i)=>{ if(i) L+=Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1],p[2]-pts[i-1][2]); p[3]=L; }); return {pts,L}; }
+  function trepar(P,C,s,dt,v=1.5){ const Q=C.pts; let i=1; while(i<Q.length-1&&Q[i][3]<s) i++; const a=Q[i-1], b=Q[i], u=cl((s-a[3])/Math.max(.001,b[3]-a[3])); P.g.position.set(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u); mira(P,Math.atan2(Q[Q.length-1][0]-Q[0][0],Q[Q.length-1][2]-Q[0][2]),dt);
+    const sube=Math.abs(b[1]-a[1])>.22, p=P.p; base(P,dt,'walk',sube?0:v); if(sube){ P.ph+=dt*6; const k=Math.sin(P.ph)*.16, y=b[1]>a[1]?1.55:1.0; manos(P,L2W(P,-.2,y+k,.3),L2W(P,.2,y-k,.3),1); p.legL.rotation.x=-.8+k*3; p.legR.rotation.x=-.8-k*3; if(p.shinL){ p.shinL.rotation.x=1.1-k*3; p.shinR.rotation.x=1.1+k*3; } p.hip.rotation.x=.18; } return s>=C.L; }
+
+  // ---------------- cosas: proyectil, cajón, tarima ----------------
+  const MB=new THREE.MeshStandardMaterial({color:0xb8923e,metalness:.6,roughness:.35}), MP=new THREE.MeshStandardMaterial({color:0x3a3f36,roughness:.6}), MF=new THREE.MeshStandardMaterial({color:0xc9b23a,roughness:.6}), WD=new THREE.MeshLambertMaterial({color:0x5b6238}), PAL=new THREE.MeshLambertMaterial({color:0x6e5a3c}), SOGA=new THREE.MeshLambertMaterial({color:0xb09a6a});
+  const caja=(p,w,h,d,x,y,z,m)=>{ const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m); b.position.set(x,y,z); b.castShadow=b.receiveShadow=true; p.add(b); return b; };
+  // tamaño según el calibre del tanque; hasta 25 mm van cajas de cintas
+  const CAL={m113:12.7,scorpion:76,chieftain:120,leo2a4:120,sheridan:152,pt76:76,t55:100,t55_pe:100,t62m:115,fk96:77,mk4f:7.7,whippet:7.7,pz1a:7.9};   // los que no lo dicen en el nombre de la munición; el resto de los modernos, 105
+  function medida(k){ const c=(parseFloat(String(gunCal(VEH[k])||'').replace(',','.'))||CAL[k]||105)/1000; if(c<.03) return {cinta:1,c,r:.075,L:.3,fila:3,capas:1}; const r=Math.max(.022,c*.6), L=Math.max(.24,Math.min(.72,c*8.6)); return {c,r,L,fila:Math.max(2,Math.min(5,Math.floor(.46/(r*2.25)))),capas:2}; }
+  function proyectil(q){ const g=new THREE.Group(); if(q.cinta){ caja(g,.13,.3,.17,0,0,0,WD); caja(g,.02,.14,.03,.075,0,0,MP); return g; } const h=q.L*.62, a=new THREE.Mesh(new THREE.CylinderGeometry(q.r*.93,q.r,h,16),MB), pr=new THREE.LatheGeometry([[q.r*.86,0],[q.r*.86,.3],[q.r*.7,.58],[q.r*.4,.84],[.001,1]].map(p=>new THREE.Vector2(p[0],p[1]*q.L*.4)),16), b=new THREE.Mesh(pr,MP), f=new THREE.Mesh(new THREE.CylinderGeometry(q.r*.875,q.r*.875,q.L*.03,16),MF), o=new THREE.Mesh(new THREE.CylinderGeometry(q.r*1.1,q.r*1.1,.012,16),MB);
+    a.position.y=-q.L/2+h/2; b.position.y=-q.L/2+h; f.position.y=b.position.y+q.L*.08; o.position.y=-q.L/2+.006; g.add(a,b,f,o); g.traverse(m=>m.castShadow=true); return g; }
+  const _q=new THREE.Quaternion(), nariz=(o,n)=>o.quaternion.setFromUnitVectors(UP,n);
+  function cajon(q){ const g=new THREE.Group(), w=q.L+.12, d=q.fila*q.r*2.25+.1, h=q.capas*q.r*2.1+.09; caja(g,w,.03,d,0,.015,0,WD); for(const s of [-1,1]){ caja(g,w,h,.03,0,h/2,s*(d/2-.015),WD); caja(g,.03,h,d,s*(w/2-.015),h/2,0,WD); caja(g,.025,.03,.2,s*(w/2+.02),h*.72,0,SOGA); } for(const x of [-w*.32,w*.32]) for(const s of [-1,1]) caja(g,.06,h,.015,x,h/2,s*(d/2+.006),PAL);
+    const tapa=new THREE.Group(); caja(tapa,w,.03,d+.02,0,0,0,WD); for(const x of [-w*.32,w*.32]) caja(tapa,.06,.015,d,x,.02,0,PAL); g.add(tapa); const T=[]; for(let c=0;c<q.capas;c++) for(let i=0;i<q.fila;i++){ const s=proyectil(q); s.position.set(0,.03+q.r*(1.05+c*2.05),(i-(q.fila-1)/2)*q.r*2.25); nariz(s,V3(-1,0,0)); if(q.cinta) s.rotation.set(0,Math.PI/2,Math.PI/2); g.add(s); T.push(s); }
+    const o={g,T,n:T.length,w,d,h,tapa,abre(v){ if(v){ tapa.position.set(0,d*.5+.0,-d/2-.09); tapa.rotation.x=Math.PI/2-.2; } else { tapa.position.set(0,h+.015,0); tapa.rotation.x=0; } o.ab=v; },llena(){ T.forEach(s=>s.visible=true); o.n=T.length; }}; o.abre(false); return o; }
+
+  // ---------------- la gente y los puestos ----------------
+  const W={t:null,P:null,fr:0,T:0}, E={on:false};
+  const conTrip=k=>typeof owned==='function'&&owned(k)&&trained(k)&&!(PROG&&PROG.train);
+  const cuantos=k=>{ const V=VEH[k], n=V.crewReal||V.crew||(V.seats||[]).length||4; return Math.max(1,Math.min(n,gfx==='baja'||gfx==='retro'?6:18)); };
+  const baston=v=>{ try{ const b=hg.sc.getObjectByName('bastones'); if(!b) return; if(!v){ b.userData.v=b.visible; b.visible=false; } else if(b.userData.v!=null){ b.visible=b.userData.v; b.userData.v=null; } }catch(e){} };   // los bastones de Navidad quedan delante de la cámara
+  function noTrab(){ if(!W.P) return; for(const p of W.P){ if(p.g.parent) p.g.parent.remove(p.g); const s=p.g.userData.sk; if(s) s.geometry.dispose(); } for(const o of W.cosas) if(o.parent) o.parent.remove(o); sacaTapas(W.t); W.P=W.t=null; W.sube=false; }
+  function trabajar(t,fuerza){ noTrab(); const k=t.key, H=HV(); if(!fuerza&&!conTrip(k)||t.T.static||t.T.support||!H||!H.V.root) return false; t.root.updateMatrixWorld(true); t._mapaG=t._escG=null; const D=datos(t), m=mapa(t), R=escotillas(t); if(R.TC.y<.75) return false;      // todavía se está armando: se reintenta
+    const n=cuantos(k), P=[]; for(let i=0;i<n;i++){ const p=H.person('crew',VEH[k].nation); if(!p) break; const q=H.V.people.indexOf(p); if(q>=0) H.V.people.splice(q,1); H.V.root.remove(p.g); hg.sc.add(p.g); p.ph=i*2.1; p.q=[]; p.i=i; P.push(p); } if(!P.length) return false;
+    Object.assign(W,{t,P,D,R,cosas:[],rep:null,quieto:false,apura:false,T:0,sube:false}); const q=W.q=medida(k);
+    // dónde se para el que carga: guardabarros o casco del costado izquierdo, cerca de la escotilla del cargador
+    const Hc=W.H=R.TL.x>=R.TC.x||R.TL===R.TC?R.TL:R.TC; let b=null; for(let x=D.W-.08;x>D.W*.2;x-=.07) for(let z=Hc.z-1;z<=Hc.z+1;z+=.1){ const y=m.alto(x,z); if(y<.6) continue; const d=[m.h(x+.12,z),m.h(x-.12,z),m.h(x,z+.14),m.h(x,z-.14)].reduce((s,v)=>s+Math.min(.4,Math.abs(v-y)),0), dh=Math.hypot(x-Hc.x,z-Hc.z), al=Hc.y-y, tapaC=Math.max(0,m.h(x-.2,z)-y-.35)+Math.max(0,m.h(x+.2,z)-y-.1);
+        const c=d*2.2+tapaC*.8+Math.max(0,.38-dh)*4+Math.max(0,dh-.7)*1.1+Math.max(0,al-1.15)*3+Math.max(0,-al)*2+(D.W-x)*.9+Math.max(0,y-1.6)*.9; if(!b||c<b.c) b={c,x,y,z}; }
+    if(!b){ noTrabP(P); W.P=null; W.cosas=[]; return false; } W.best=b; const X0=Math.max(b.x+.8,D.W+.36), h0=Math.max(0,b.y+.32-1.82); W.h0=h0<.05?0:Math.min(.75,h0); W.X=V3(X0-.31,Math.min(W.h0+1.82,b.y+1.05),b.z); W.A={x:X0,z:b.z};
+    // si la escotilla queda lejos, camina por arriba hasta ella
+    { const dx=b.x-Hc.x, dz=b.z-Hc.z, d=Math.hypot(dx,dz); if(d>.8||Hc.y-b.y>1.25){ let s=null; for(let a=0;a<16;a++) for(const r of [.48,.6]){ const x=Hc.x+Math.cos(a*.3927)*r, z=Hc.z+Math.sin(a*.3927)*r, y=m.alto(x,z), c=Math.abs(m.h(x+.1,z)-m.h(x-.1,z))*3+Math.abs(m.h(x,z+.1)-m.h(x,z-.1))*3+Math.max(0,Hc.y-y-.9)*4+Math.max(0,y-Hc.y)*2+Math.hypot(x-b.x,z-b.z)*.6; if(y>.6&&(!s||c<s.c)) s={c,x,y,z}; } if(s) W.cam=camino(t,b.x,b.y,b.z,s.x,s.y,s.z); else W.cam=null; } else W.cam=null; }
+    W.tw=W.cam?W.cam.L/1.15:0; W.C=6.9+2*W.tw;
+    // cajones: uno al lado del tanque y los otros en la tarima, lejos de donde gira el tanque
+    const zc=b.z-.36-(q.fila*q.r*2.25+.1)/2, R0=Math.hypot(D.L/2,D.W)+.7; W.zc=zc; W.k1=cajon(q); W.k2=cajon(q); W.k1.g.position.set(X0,W.h0,zc); W.k1.abre(true); W.pal=[Math.max(X0+2,R0+.55),b.z-1.1]; const pz=new THREE.Group(); pz.position.set(W.pal[0],0,W.pal[1]); const pw=q.L+.3, pd=1.5; for(let i=0;i<5;i++) caja(pz,pw,.025,.2,0,.135,(i-2)*pd*.235,PAL); for(const x of [-pw*.42,0,pw*.42]) caja(pz,.09,.12,pd,x,.06,0,PAL);
+    W.sitio=[W.pal[1]+pd*.27,W.pal[1]-pd*.27]; W.k2.g.position.set(W.pal[0],.15,W.sitio[0]); W.lib=1; hg.sc.add(W.k1.g,W.k2.g,pz); W.cosas.push(W.k1.g,W.k2.g,pz);
+    if(W.h0){ const ta=new THREE.Group(), za=b.z+.32, zb=zc-W.k1.d/2-.08, l=za-zb, w=Math.max(.75,W.k1.w+.1); caja(ta,w,.04,l,X0,W.h0-.02,(za+zb)/2,PAL); for(const x of [-w/2+.05,w/2-.05]) for(const z of [za-.05,zb+.05]) caja(ta,.08,W.h0-.04,.08,X0+x,(W.h0-.04)/2,z,PAL); caja(ta,w,.09,.03,X0,W.h0-.08,za-.02,PAL); hg.sc.add(ta); W.cosas.push(ta); if(W.h0>.32){ const es=caja(ta,.3,W.h0/2,l*.5,X0+w/2+.16,W.h0/4,b.z-.05,PAL); es.castShadow=true; } }
+    const plat=(x,z)=>W.h0&&Math.abs(x-X0)<.5&&z<b.z+.34&&z>zc-.4?W.h0:0; W.sh=proyectil(q); W.sh.visible=false; hg.sc.add(W.sh); W.cosas.push(W.sh);
+    abrir(t,Hc,true); if(Hc.ab) W.bajo=.9; else W.bajo=.62;
+    // puestos
+    P.forEach((p,i)=>{ const g=p.g.position; p.rol=['pasa','carga','oruga','planilla','conductor','oruga2','mira','atras'][i]||'charla';
+      if(n===1) p.rol='oruga'; if(p.rol==='pasa'){ p.puesto=[X0,b.z,-Math.PI/2]; p.piso=plat; } else if(p.rol==='carga'){ p.puesto=[b.x,b.z,Math.PI/2]; }
+      else if(p.rol==='oruga'){ { const m0=(b.z+zc)/2, z=[.24,-.27,.36,-.4].map(f=>f*D.L).find(z=>Math.abs(z-m0)>1.5); p.puesto=z==null?[-D.W-.72,D.L*.2,Math.PI/2]:[D.W+.72,z,-Math.PI/2]; } p.llave=H.llave(p); } else if(p.rol==='oruga2'){ p.puesto=[-D.W-.72,-D.L*.2,Math.PI/2]; p.llave=H.llave(p); }
+      else if(p.rol==='planilla'){ H.hold(p,'clip'); p.puesto=[-D.W*.15,D.L*.5+1.5,Math.PI]; p.pt=[p.puesto,[-D.W-1.5,D.L*.18,Math.PI/2],[-D.W-1.5,-D.L*.3,Math.PI/2],[-D.W-1.5,D.L*.18,Math.PI/2]]; p.k=0; p.w=5; }
+      else if(p.rol==='conductor'){ if(R.casco&&R.HD.y>1.2){ p.asoma=R.HD; p.puesto=[R.HD.x,R.HD.z,0]; abrir(t,R.HD,true); } else p.puesto=[D.W*.55,D.L*.5+.75,Math.PI]; } else if(p.rol==='mira') p.puesto=[-D.W-.62,D.L*.02+.9,Math.PI/2]; else if(p.rol==='atras') p.puesto=[.3,-D.L*.5-.75,0];
+      else { const j=i-8, a=j*.63; p.puesto=[-D.W-3.1+Math.cos(a)*.9,-1+(j>9?2.4:0)+Math.sin(a)*.9,Math.atan2(-Math.cos(a),-Math.sin(a))]; }
+      g.set(p.puesto[0],p.rol==='carga'?b.y:p.asoma?p.asoma.y-1.22:p.piso?p.piso(p.puesto[0],p.puesto[1]):0,p.puesto[1]); p.g.rotation.y=p.puesto[2]; });
+    return true; }
+  const noTrabP=P=>P.forEach(p=>p.g.parent&&p.g.parent.remove(p.g));
+
+  // ---- el ciclo del proyectil: P[0] lo saca del cajón y lo pasa; P[1] lo recibe y lo baja por la escotilla ----
+  const reposo=P=>L2W(P,0,1.0,.17), pecho=P=>L2W(P,0,1.16,.33), mez=(a,b,u)=>a.clone().lerp(b,ease(cl(u)));
+  function ciclo(dt){ const {P,q,k1,sh,H,X,D}=W, a=P[0], b=P[1], T0=W.T; W.T=Math.min(W.C,W.T+dt); const T=W.T, sg=(x,y)=>(T-x)/(y-x), hm=Math.min(.21,q.L*.3), tw=W.tw, i=k1.n-1, hay=T>=1.3?W.toma:i>=0;
+    if(T0<1.3&&T>=1.3&&i>=0){ W.toma=true; k1.n--; k1.T[i].visible=false; } if(T<1.3) W.toma=false; const S=W.toma?W.S:(W.S=i>=0?k1.T[i].getWorldPosition(V3(0,0,0)):null);
+    if(!S){ base(a,dt); base(b,dt); return; }
+    // abajo
+    const ya=T<1.75?Math.PI:-Math.PI/2; mira(a,ya,dt,6); a.g.position.y=W.h0; base(a,dt); let c; if(T<1.3) c=mez(reposo(a),S,sg(.45,1.2)); else if(T<2.05) c=mez(S,pecho(a),sg(1.35,2.05)); else if(T<3.55) c=mez(pecho(a),X,sg(2.45,3.15)); else c=mez(X,reposo(a),sg(3.6,4.2));
+    const ea=ejeX(a,1); agarra(a,c,ea,T<1.3?hm:T>3.55?hm+.05*cl(sg(3.6,4.2)):hm,q.r*.75);
+    const c2=c; let n=null, cs=null; if(hay&&T>=1.3&&T<3.45){ n=ea; cs=c2; }
+    // arriba
+    const lej=W.cam, ida=4.1, ph=4.35+tw, ir=lej?cl((T-ida)/tw):0, vu=lej?cl((T-(ph+1.75))/tw):0, k=ir*(1-vu); b.anda=lej&&k>0&&k<1; if(lej&&T>ida&&T<ph+1.75+tw){ if(k>0&&k<1) trepar(b,vu>0?(W.camV||(W.camV=alReves(lej))):lej,vu>0?vu*lej.L:ir*lej.L,dt); else { const f=k===1?lej.pts[lej.pts.length-1]:[W.best.x,W.best.y,W.best.z]; b.g.position.set(f[0],f[1],f[2]); mira(b,Math.atan2(H.x-f[0],H.z-f[2]),dt); base(b,dt); } }
+    else { b.g.position.set(W.best.x,W.best.y,W.best.z); mira(b,T>3.85&&T<ph+1.75?Math.atan2(H.x-W.best.x,H.z-W.best.z):Math.PI/2,dt,6); base(b,dt); }
+    const arr=V3(H.x,H.y+.36,H.z), bor=V3(H.x,H.y+.1,H.z), eb=ejeX(b,-1); let cb; if(T<3.45) cb=mez(reposo(b),X,sg(2.5,3.2)); else if(T<ph) cb=mez(X,pecho(b),sg(3.5,4.05)); else if(T<ph+.65) cb=mez(pecho(b),arr,sg(ph,ph+.6)); else if(T<ph+1.25) cb=mez(arr,bor,sg(ph+.65,ph+1.2)); else cb=mez(bor,reposo(b),sg(ph+1.3,ph+1.75));
+    let nb=eb; const ti=ease(cl(sg(ph+.15,ph+.7))); if(ti>0) nb=eb.clone().multiplyScalar(1-ti).add(V3(0,-ti,0)).normalize(); const suelta=T>ph+.95; agarra(b,cb,suelta?eb:nb,T<3.45?hm+.09:ti>0&&!suelta?Math.min(hm,.13):hm,ti>.5?0:q.r*.75);
+    if(hay&&T>=3.45&&T<ph+1.3){ n=nb; cs=cb; if(T>ph+.65){ const u=cl(sg(ph+.65,ph+1.25)); cs=arr.clone(); cs.y-=(.36+W.bajo)*u*u; } }
+    sh.visible=!!n; if(n){ sh.position.copy(cs); nariz(sh,n); } }
+  const alReves=C=>{ const p=C.pts.map(q=>q.slice()).reverse(); p.forEach(q=>q[3]=C.L-q[3]); return {pts:p,L:C.L}; };
+
+  // ---- acciones en cola: cada una devuelve true al terminar ----
+  const cargaCaja=(P,K)=>{ const c=L2W(P,0,.86,.2+K.d/2), a=P.g.rotation.y; K.g.position.copy(c); K.g.rotation.y=a; agarra(P,L2W(P,0,.95,.3),ejeX(P,1),Math.min(.3,K.w/2),0,1); };
+  function va(P,x,z,v,K,ang){ let R=null, f=0; return dt=>{ if(!R) R=ruta(W.D,P.g.position.x,P.g.position.z,x,z); if(!f){ if(R.length&&paso(P,R[0][0],R[0][1],v,dt)) R.shift(); if(!R.length) f=1; } if(f) base(P,dt); if(K) cargaCaja(P,K); if(f){ if(ang==null) return true; const d=mira(P,ang,dt,8); if(K) cargaCaja(P,K); return d<.06; } return false; }; }
+  function sube(P,x,y,z,v=2){ let C=null, s=0, G=null; const D=W.D; return dt=>{ if(!G){ if(P.g.position.y>.6&&P.rol==='carga'||P.arriba){ C=camino(W.t,P.g.position.x,P.g.position.y,P.g.position.z,x,y,z); G=1; } else { const l=P.g.position.x>=0?1:-1, z0=Math.max(-D.L*.4,Math.min(D.L*.4,z)); G=va(P,l*(D.W+.42),z0,2.5,null,-l*Math.PI/2); C=()=>camino(W.t,l*(D.W+.42),0,z0,x,y,z); } } if(typeof G==='function'){ if(!G(dt)) return false; G=1; } if(typeof C==='function') C=C(); s+=dt*v; P.arriba=1; return trepar(P,C,s,dt); }; }
+  const ponCaja=(P,K,c,abre)=>{ let T=0, p0=null, ok=0; return dt=>{ T+=dt; base(P,dt); if(!p0) p0=K.g.position.clone(); const u=ease(cl(T/.6)), fin=V3(c[0],c[1],c[2]); if(!ok){ K.g.position.lerpVectors(p0,fin,u); K.g.rotation.y=P.g.rotation.y; agarra(P,V3(K.g.position.x-Math.sin(P.g.rotation.y)*K.d*.4,K.g.position.y+K.h*.75,K.g.position.z-Math.cos(P.g.rotation.y)*K.d*.4),ejeX(P,1),Math.min(.3,K.w/2)); if(T>=.7){ ok=1; K.g.rotation.y=0; if(abre!=null) K.abre(abre); } } else { agarra(P,mez(V3(c[0]-Math.sin(P.g.rotation.y)*K.d*.4,c[1]+K.h*.75,c[2]-Math.cos(P.g.rotation.y)*K.d*.4),reposo(P),(T-.7)/.4),ejeX(P,1),.24); } return T>1.1; }; };
+  const tomaCaja=(P,K)=>{ let T=0, p0=null; return dt=>{ T+=dt; base(P,dt); if(!p0){ p0=K.g.position.clone(); K.abre(false); } const f=P.g.rotation.y, bo=V3(p0.x-Math.sin(f)*K.d*.4,p0.y+K.h*.75,p0.z-Math.cos(f)*K.d*.4); if(T<.5) agarra(P,mez(reposo(P),bo,T/.45),ejeX(P,1),Math.min(.3,K.w/2)); else { const u=(T-.5)/.6, c=L2W(P,0,.86,.2+K.d/2); K.g.position.copy(mez(p0,c,u)); agarra(P,mez(bo,L2W(P,0,.95,.3),u),ejeX(P,1),Math.min(.3,K.w/2)); } return T>1.1; }; };
+  // la tarima se atiende desde los dos extremos: sitio 0 por +z y sitio 1 por −z
+  function ladoT(j,K){ const dz=K.d/2+.36; return j?[W.pal[0],W.sitio[1]-dz,0]:[W.pal[0],W.sitio[0]+dz,Math.PI]; }
+  // deja el cajón vacío en la tarima y, si trae, vuelve con el lleno
+  function cambioCajon(P,trae){ const v=W.sube?2:1.35, K=W.k1, N=W.k2, j=W.lib, [xa,za,aa]=ladoT(j,K), [xb,zb,ab]=ladoT(1-j,N), X=W.pal[0]-W.q.L/2-.65, A=W.A, zF=W.zc+K.d/2+.36, Q=[];
+    Q.push(dt=>{ base(P,dt); return mira(P,Math.PI,dt,8)<.06; },tomaCaja(P,K),va(P,X,za,v,K),va(P,xa,za,v,K,aa),ponCaja(P,K,[W.pal[0],.15,W.sitio[j]],false),dt=>{ K.llena(); return true; });
+    if(trae) Q.push(va(P,X,za,v),va(P,X,zb,v),va(P,xb,zb,v,null,ab),tomaCaja(P,N),va(P,X,zb,v,N),va(P,A.x,A.z,v,N,Math.PI),ponCaja(P,N,[A.x,W.h0,W.zc],true),dt=>{ W.k1=N; W.k2=K; W.lib=1-j; W.T=0; return true; }); else Q.push(dt=>{ W.guardado=1; return true; },va(P,X,za,2.4)); return Q; }
+
+  const ROL={
+    oruga(P,dt){ P.g.position.y=0; mira(P,P.puesto[2],dt); base(P,dt,'aprieta'); }, mira(P,dt){ mira(P,P.puesto[2],dt); base(P,dt,'wrench'); }, atras(P,dt){ mira(P,P.puesto[2],dt); base(P,dt,'wrench'); }, charla(P,dt){ mira(P,P.puesto[2],dt); base(P,dt,'look'); },
+    conductor(P,dt){ mira(P,P.puesto[2],dt); base(P,dt,P.asoma?'look':'wrench'); if(P.asoma){ const H=P.asoma, y=H.y+.07; manos(P,L2W(P,-H.r-.05,y-P.g.position.y,.12),L2W(P,H.r+.05,y-P.g.position.y,.12),1); P.p.head.rotation.y=Math.sin(P.ph*.4)*.6; } },
+    planilla(P,dt){ const q=P.pt[P.k]; if(P.w>0){ P.w-=dt; mira(P,q[2],dt); base(P,dt,'clip'); if(P.w<=0) P.k=(P.k+1)%P.pt.length; } else { if(!P.v) P.v=va(P,q[0],q[1],1.05); if(P.v(dt)){ P.v=null; P.w=5+Math.random()*4; } } } }; ROL.oruga2=ROL.oruga;
+  function stepGente(dt){ W.fr++; const P=W.P, a=P[0], b=P[1], par=b&&!a.q.length&&!b.q.length;
+    if(par){ if(W.T<W.C) ciclo(Math.min(dt*(W.apura?2.4:1),.12)); else { base(a,dt); agarra(a,reposo(a),ejeX(a,1),.24); base(b,dt); mira(b,Math.PI/2,dt); agarra(b,reposo(b),ejeX(b,-1),.24); W.sh.visible=false; if(!W.quieto){ if(W.k1.n>0) W.T=0; else a.q.push(...cambioCajon(a,true)); } } }
+    P.forEach((p,i)=>{ if(p.q.length){ p.anda=0; while(p.q.length&&p.q[0](dt)){ p.q.shift(); if(p.q.length) break; } } else if(b&&i<2){ if(!par){ base(p,dt,i?'look':'idle'); if(i){ mira(p,Math.PI/2,dt); agarra(p,reposo(p),ejeX(p,-1),.24); } } } else (ROL[p.rol]||ROL.charla)(p,dt); });
+    stepTapas(W.t,dt); }
+  // vuelven a su puesto desde donde estén
+  const alPuesto=P=>{ if(P.rol==='carga') P.q.push(sube(P,W.best.x,W.best.y,W.best.z),dt=>{ base(P,dt); return mira(P,Math.PI/2,dt)<.1; }); else if(P.asoma) P.q.push(sube(P,P.asoma.x,P.asoma.y,P.asoma.z),entra(P,P.asoma,1.22)); else P.q.push(va(P,P.puesto[0],P.puesto[1],2.3,null,P.puesto[2])); };
+  // entrar por la escotilla H: baja con las manos en el aro. hasta = cuánto baja (1,85 = desaparece adentro)
+  function entra(P,H,hasta=1.85){ let d=0; const x=H.x, z=H.z; return dt=>{ d+=dt*(d<.25?.9:1.7); const g=P.g.position; g.x+=(x-g.x)*Math.min(1,dt*12); g.z+=(z-g.z)*Math.min(1,dt*12); g.y=H.y-Math.min(d,hasta); mira(P,0,dt); base(P,dt); const y=H.y+.07-Math.max(0,d-1.15); if(d>.35) manos(P,L2W(P,-H.r-.03,y-g.y,.1),L2W(P,H.r+.03,y-g.y,.1),1); else agarra(P,L2W(P,0,1.0,.2),ejeX(P,1),.26,0,1); if(d<.5&&P.p.legL){ P.p.legL.rotation.x=-.5*Math.sin(d*6.28); } return d>=hasta; }; }
+
+  // ---------------- subir: cada uno desde donde está, por su escotilla ----------------
+  function subir(t,nat){ try{ if(!t||t.T.static||t.T.support) return null; if(E.on) finE(); if(!W.P||W.t!==t) if(!trabajar(t,true)) return null; const P=W.P, R=W.R, n=P.length; W.sube=true; W.apura=true; W.quieto=true; W.guardado=0; baston(0);
+      const pu=n===1?['HD']:n===2?['HD','TC']:n===3?['TC','TL','HD']:n===4?['TL','TL','HD','TC']:['TL','TL','HC','TC','HD','HC','TL','HD']; P.forEach((p,i)=>{ p.H=R[pu[i]]||[R.TC,R.TL,R.HC,R.HD][i%4]; p.dentro=0; p.sale=0; });
+      // orden de entrada en cada escotilla: el que guarda el cajón, último
+      const cola=new Map(), ord=P.slice().sort((a,b)=>(a.rol==='pasa')-(b.rol==='pasa')||(a.rol==='planilla')-(b.rol==='planilla')||(b.g.position.y>.5)-(a.g.position.y>.5)); for(const p of ord){ const L=cola.get(p.H)||[]; L.push(p); cola.set(p.H,L); }
+      const rap=n>8?1.5:1, o={listo:0,T:0,step(dt){ o.T+=dt; let d=0; for(const p of P){ if(p.dentro){ d++; continue; } if(p.sale) continue; const i=p.i; if(i<2&&P[1]&&(W.T<W.C&&W.T>=1.3&&W.sh.visible||P[1].anda)) continue;   // termina de guardar el proyectil que tiene
+              const L=cola.get(p.H), k=L.indexOf(p); if(k>0&&(n>6?!L[k-1].sale||o.T-L[k-1].ts<.95:L[k-1].sale<2)){ if(i===0&&P[1]&&!W.guardado&&!p.q.length&&!p.guarda){ p.guarda=1; p.q.push(...cambioCajon(p,false)); } continue; }
+              if(i===0&&P[1]&&!p.guarda){ p.guarda=1; p.q.push(...cambioCajon(p,false)); } if(p.q.length&&i!==0) p.q.length=0; p.sale=1; p.ts=o.T; abrir(t,p.H); if(p.llave&&p.llave.parent){ const l=p.llave; hg.sc.attach(l); l.position.y=.03; l.rotation.set(0,1,0); W.cosas.push(l); }
+              const H=p.H; if(p.asoma===H) p.q.push(dt=>{ const g=p.g.position; g.y-=dt*1.3*rap; base(p,dt); manos(p,L2W(p,-H.r,Math.max(.8,H.y+.05-g.y),.1),L2W(p,H.r,Math.max(.8,H.y+.05-g.y),.1),1); p.sale=2; if(g.y<H.y-1.85){ fuera(p); return true; } return false; });
+              else p.q.push(sube(p,H.x,H.y,H.z,2.3*rap),dt=>{ p.sale=2; return true; },entra(p,H),dt=>{ fuera(p); return true; }); }
+            stepGente(dt*1.2); o.listo=d/n; for(const [H,L] of cola) if(L.every(p=>p.dentro)&&H.g) H.ob=0; if(d===n&&!o.fin0) o.fin0=o.T; return !(o.fin0&&o.T>o.fin0+.55)&&o.T<20; },fin(){ baston(1); noTrab(); }};
+      const fuera=p=>{ p.dentro=1; p.g.visible=false; p.sale=3; }; if(P[1]&&W.T>=W.C) W.T=0; return o; }catch(e){ console.warn('tripulación al tanque',e); noTrab(); return null; } }
+
+  // ---------------- equipar: llegan caminando, trabajan, forman y saludan ----------------
+  const tag=document.createElement('div'); tag.setAttribute('data-notr',''); tag.style.cssText='position:fixed;left:50%;top:9%;transform:translateX(-50%);z-index:60;text-align:center;color:#fff;pointer-events:none;text-shadow:0 2px 6px #000,0 0 2px #000;display:none'; document.body.appendChild(tag);
+  function equipar(t){ if(E.on||!t||t.T.static||!hangarOn()||!hg||hg.obj!==t||/\b(llega|taller)\b/.test(document.body.className)) return false; try{ if(!trabajar(t,true)) return false; const D=W.D, P=W.P; baston(0);
+      P.forEach((p,i)=>{ p.g.position.set(D.W+7.6+(i%3)*1.0,0,D.L*.5+3.2-i*.8+(i>8?6:0)); p.g.rotation.y=-Math.PI/2; p.arriba=0; if(i===0&&P[1]){ const K=W.k1; K.abre(false); p.q.push(va(p,W.A.x,W.A.z,2.3,K,Math.PI),ponCaja(p,K,[W.A.x,W.h0,W.zc],true)); } else alPuesto(p); });
+      Object.assign(E,{on:true,t,D,T:0,cp:hg.cam.position.clone(),cl:V3(0,D.M.H*.45,0),f:0});
+      document.body.classList.add('llega'); tag.style.display='block'; tag.innerHTML=`<div style="font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#ffd47a">${T2('La tripulación equipa el tanque','The crew gets the tank ready')}</div><div style="font-size:30px;font-weight:800">${VEH[t.key].label}</div><div style="font-size:12px;opacity:.75;margin-top:4px">${T2('Tocá para saltear','Click to skip')}</div>`; return true; }
+    catch(e){ console.warn('equipar',e); noTrab(); return false; } }
+  function finE(){ if(!E.on) return; E.on=false; baston(1); document.body.classList.remove('llega'); tag.style.display='none'; W.quieto=W.apura=false; if(W.P) for(const p of W.P) if(E.f||p.q.length){ if(p.i===0&&p.q.length&&!E.f&&W.P[1]){ noTrab(); break; } p.q.length=0; if(!(p.rol==='carga'&&E.f)&&!p.asoma) alPuesto(p); } if(hg) hg.idle=0; }
+  const FORMA=13, FIN=17;
+  function stepE(dt){ const {t,D}=E; if(!hangarOn()||hg.obj!==t||!W.P){ finE(); return; } E.T+=dt; const T=E.T, forma=T>FORMA, P=W.P;
+    if(T>FORMA-1.6&&!W.quieto) W.quieto=W.apura=true;
+    if(forma&&!E.f&&(!P[1]||W.T>=W.C||!W.sh.visible)){ E.f=1; const F=P.filter(p=>p.rol!=='carga'&&!p.asoma); F.forEach((p,i)=>{ p.q.length=0; const x=D.W*.2+1.9-(i%6)*.95, z=D.L*.5+2.6-Math.floor(i/6)*.9; let s=0; p.v=null; p.q.push(va(p,x,z,2.4,null,.75),dt=>{ s+=dt; base(p,dt); mira(p,.75,dt); const u=cl(s/.35)*cl((FIN-.3-E.T)/.4); if(u>0&&!p.llave) armIK(p.p.armR,V3(.186,.02,.02).lerp(V3(.1,.93,.1),ease(u)),V3(1,-.2,.1)); return false; }); }); }
+    stepGente(dt); const M=D.M, R=M.L*.8+4.6, a=forma?.62:1.02-.1*Math.sin(T*.3), rr=forma?R*1.05:R, k=Math.min(1,dt*1.5), w=innerWidth, h=innerHeight, c=hg.cam;
+    E.cp.lerp(V3(Math.sin(a)*rr+.8,forma?2.3:3.2,Math.cos(a)*rr),k); E.cl.lerp(V3(forma?.6:1,M.H*.5,forma?D.L*.25:0),k); c.aspect=w/h; c.position.copy(E.cp); c.lookAt(E.cl); c.setViewOffset(w,h,0,h*.04,w,h); c.updateProjectionMatrix();
     if(T>FIN) finE(); }
-  { const _r=hgRender; hgRender=function(dt){ if(E.on&&hg&&hg.obj){ try{ stepE(Math.min(dt,.1)); }catch(e){ console.warn('equipar',e); finE(); } if(E.on){ const sm=renderer.shadowMap.enabled; renderer.shadowMap.enabled=true; renderer.render(hg.sc,hg.cam); renderer.shadowMap.enabled=sm; return true; } } return _r.apply(this,arguments); }; }
+  { const _r=hgRender; hgRender=function(dt){ if(E.on&&hg&&hg.obj){ try{ stepE(Math.min(dt,.1)); }catch(e){ console.warn('equipar',e); finE(); noTrab(); } if(E.on){ const sm=renderer.shadowMap.enabled; renderer.shadowMap.enabled=true; renderer.render(hg.sc,hg.cam); renderer.shadowMap.enabled=sm; return true; } } return _r.apply(this,arguments); }; }
   const skip=e=>{ if(E.on&&E.T>.4){ e.preventDefault(); e.stopPropagation(); finE(); } };
   document.addEventListener('pointerdown',skip,true); document.addEventListener('keydown',e=>{ if(e.key==='Escape') skip(e); },true);
-  // ---- la tripulación trabajando alrededor del tanque que se muestra (28/12/2026, pedido de Sebastián: "que muestre con la tripulación como
-  // equipando el tanque, si la tuviera"): solo si el tanque es tuyo y tiene tripulación entrenada. Uno pasa la munición, el de arriba la recibe y la guarda,
-  // otro ajusta la oruga y el jefe controla con la planilla. Se esconden en las animaciones de garaje (camión, taller, equipar, salida).
-  const W={t:null,P:null,tp:0,u:0};
-  const conTrip=k=>typeof owned==='function'&&owned(k)&&trained(k)&&!(PROG&&PROG.train);
-  function noTrab(){ if(!W.P) return; for(const p of W.P) if(p.g.parent) p.g.parent.remove(p.g); for(const o of [W.caja,W.sh]) if(o&&o.parent) o.parent.remove(o); W.P=W.t=null; }
-  function trabajar(t){ noTrab(); const k=t.key; if(!conTrip(k)||t.T.static||t.T.support||!HV()||!HV().V.root) return false; const H=HV(), D=datos(t), n=Math.min(gfx==='baja'||gfx==='retro'?2:4,nMax(t)), P=[]; t.root.updateMatrixWorld(true);
-    for(let i=0;i<n;i++){ const p=H.person('crew',VEH[k].nation); if(!p) break; const q=H.V.people.indexOf(p); if(q>=0) H.V.people.splice(q,1); H.V.root.remove(p.g); hg.sc.add(p.g); p.ph=i*2.1; P.push(p); } if(P.length<2){ P.forEach(p=>hg.sc.remove(p.g)); return false; }
-    // arriba: el lugar más alto y parejo del costado izquierdo de la torre (o del casco)
-    let best=null; for(const fx of [.3,.42,.55,.7]) for(const dz of [-.5,-.2,.1,-.9]){ const x=D.W*fx, z=D.tz+dz, y=alto(t,x,z), y2=alto(t,x,z+.28), y3=alto(t,x-.22,z); if(y<.8) continue; const c=Math.abs(y-y2)*4+Math.abs(y-y3)*4-fx*.5+Math.abs(dz)*.2+(y>D.M.H*.97?.2:0); if(!best||c<best.c) best={c,x,y,z}; }
-    if(!best){ P.forEach(p=>hg.sc.remove(p.g)); return false; }                                    // el tanque todavía se está armando: se reintenta
-    P[1].g.position.set(best.x,best.y,best.z); P[1].g.rotation.y=Math.PI/2; P[0].g.position.set(D.W+1.0,0,best.z+.1); P[0].g.rotation.y=-Math.PI/2;
-    if(P[2]){ P[2].g.position.set(D.W+.72,0,Math.abs(best.z-.72+D.L*.27)<1.5?D.L*.24:-D.L*.27); P[2].g.rotation.y=-Math.PI/2; H.llave(P[2]); }
-    if(P[3]){ H.hold(P[3],'clip'); P[3].g.position.set(-D.W*.15,0,D.L*.5+1.5); P[3].pt=[[-D.W*.15,D.L*.5+1.5,Math.PI],[-D.W-1.5,D.L*.18,Math.PI/2],[-D.W-1.5,-D.L*.25,Math.PI/2],[-D.W-1.5,D.L*.18,Math.PI/2]]; P[3].i=0; P[3].w=5; }
-    const caja=new THREE.Group(), wd=new THREE.MeshLambertMaterial({color:0x5b6238}); for(const [w,h,d,x,y,z] of [[.9,.05,.62,0,.03,0],[.9,.34,.04,0,.19,.29],[.9,.34,.04,0,.19,-.29],[.04,.34,.62,.43,.19,0],[.04,.34,.62,-.43,.19,0]]){ const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wd); b.position.set(x,y,z); b.castShadow=b.receiveShadow=true; caja.add(b); }
-    for(let i=0;i<4;i++){ const q=proyectil(); q.rotation.z=Math.PI/2; q.position.set(.2,.12+(i>1?.12:0),-.15+(i%2)*.26); caja.add(q); } caja.position.set(D.W+1.2,0,best.z-.72); caja.rotation.y=.12; hg.sc.add(caja); const sh=proyectil(); sh.visible=false; hg.sc.add(sh);
-    Object.assign(W,{t,P,best,caja,sh,D,tp:2}); return true; }
-  function stepTrab(dt){ const {P,best,sh,D}=W, H=HV(), ver=!E.on&&!/\b(llega|taller)\b/.test(document.body.className); for(const p of P) p.g.visible=ver; W.caja.visible=ver; if(!ver){ sh.visible=false; return; }
-    if(hg.obj!==W.t||!H||!H.V.root){ noTrab(); return; } W.tp=(W.tp+dt)%6; const T=W.tp, a=P[0], b=P[1], z0=best.z, seg=(x,y)=>cl((T-x)/(y-x)), X0=D.W+1.0;
-    // el de abajo: se agacha al cajón (0–1,2), se para con el proyectil (1,2–2), lo pasa para arriba (2–3)
-    const ag=T<1.2?ease(seg(0,.7)):T<2?1-ease(seg(1.2,2)):0, su=T<2?0:T<3?ease(seg(2,2.9)):T<3.5?1-ease(seg(3,3.5)):0; a.mode='idle'; H.pose(a,dt,0); mira(a,-Math.PI/2-1.15*ag*-1,dt);
-    const br=T>.6&&T<3?1:Math.max(0,1-(T-3)*2)*(T>=3?1:0); a.p.armL.rotation.x=a.p.armR.rotation.x=-(.95*Math.max(ag,br))-1.35*su; if(ag>.02) H.bend(a.p,.85*ag); if(a.p.head) a.p.head.rotation.x=-.45*su;
-    // el de arriba: espera con las manos bajas, lo toma (2,8) y se agacha a guardarlo por la escotilla (3,2–4,6)
-    const es=T<2?ease(seg(1,2)):T<3.1?1:T<4.4?1:1-ease(seg(4.4,5.2)), gu=T<3.1?0:T<4.1?ease(seg(3.1,4.1)):1-ease(seg(4.4,5.2)); b.mode='idle'; H.pose(b,dt,0); mira(b,T<3.1||T>4.9?Math.PI/2:Math.PI/2+1.5,dt); b.p.armL.rotation.x=b.p.armR.rotation.x=-.85*es-.35*gu; H.bend(b.p,.62*Math.max(es*.75,gu)); 
-    // el proyectil va de mano en mano
-    sh.visible=T>.7&&T<4.3; if(sh.visible){ const h1=[X0-.42,1.12+.62*su,z0+.1], h0=[X0+.12,.3,z0-.6], u1=ease(seg(1.1,1.9)), u2=ease(seg(2.75,3.1)), u3=ease(seg(3.4,4.2)), h2=[best.x+.52,best.y+.92,z0+.02], h3=[best.x-.1,best.y+.15,z0-.35];
-      const m=(p,q,u)=>p.map((v,i)=>v+(q[i]-v)*u); let q=m(h0,h1,u1); if(T>2.75) q=m(q,h2,u2); if(T>3.4) q=m(h2,h3,u3); sh.position.set(...q); sh.rotation.set(0,0,Math.PI/2-(T>2?ease(seg(2,2.9)):0)*1.2+u3*.9); }
-    if(P[2]){ P[2].mode='aprieta'; H.pose(P[2],dt,0); }
-    if(P[3]){ const c=P[3], q=c.pt[c.i]; if(c.w>0){ c.w-=dt; mira(c,q[2],dt); c.mode='clip'; H.pose(c,dt,0); if(c.w<=0){ c.i=(c.i+1)%c.pt.length; } }
-      else { const n=c.pt[c.i], esq=c.i===1&&!c.e?[-D.W-1.4,D.L*.5+1.3]:c.i===0&&!c.e?[-D.W-1.4,D.L*.5+1.3]:null; if(esq){ if(ir(c,esq[0],esq[1],1.05,dt)) c.e=1; } else if(ir(c,n[0],n[1],1.05,dt)){ c.w=5+Math.random()*4; c.e=0; } } } }
-  { const _r=hgRender; let cad=0; hgRender=function(dt){ try{ if(hg&&hg.obj&&hangarOn()&&!E.on){ if(hg.obj!==W.t){ if(W.P) noTrab(); if(Math.hypot(hg.obj.root.position.x,hg.obj.root.position.z)<.1&&HV()&&HV().V.root&&!HV().V.want&&!/\b(llega|taller)\b/.test(document.body.className)&&(W.no!==hg.obj||(cad+=dt)>.6)){ cad=0; W.no=trabajar(hg.obj)?null:hg.obj; } } }
-        if(W.P) stepTrab(Math.min(dt||.016,.1)); }catch(e){ console.warn('equipar: trabajo',e); noTrab(); W.no=hg&&hg.obj; } return _r.apply(this,arguments); }; }
-  window.TRIPGAR={alto,trabajar,subir,equipar,E,fin:finE,trabajo:W,noTrab};
+  // ---- en el garaje, alrededor del tanque que se muestra (si es tuyo y tiene tripulación). Se esconden en las animaciones (camión, taller) ----
+  { const _r=hgRender; let cad=0; hgRender=function(dt){ try{ if(hg&&hg.obj&&hangarOn()&&!E.on&&!W.sube){ const oc=/\b(llega|taller)\b/.test(document.body.className); if(hg.obj!==W.t){ if(W.P) noTrab(); if(!oc&&Math.hypot(hg.obj.root.position.x,hg.obj.root.position.z)<.1&&HV()&&HV().V.root&&!HV().V.want&&(W.no!==hg.obj||(cad+=dt)>.6)){ cad=0; W.no=trabajar(hg.obj)?null:hg.obj; } }
+          if(W.P){ if(W.oc!==oc){ W.oc=oc; for(const p of W.P) p.g.visible=!oc; for(const o of W.cosas) o.visible=!oc; const R=W.R; for(const k of ['TC','TL','HD','HC']) if(R[k].g) R[k].g.visible=!oc; } if(!HV()||!HV().V.root) noTrab(); else if(!oc) stepGente(Math.min(dt||.016,.1)); } } }catch(e){ console.warn('equipar: trabajo',e); noTrab(); W.no=hg&&hg.obj; } return _r.apply(this,arguments); }; }
+  window.TRIPGAR={alto,mapa,escotillas,trabajar,subir,equipar,E,fin:finE,trabajo:W,noTrab};
 })();

@@ -6,7 +6,9 @@
       quién frena: la placa (baja la resolución de a poco) o el procesador (menos detalle de lejos y sombras cada más cuadros). Cuando sobra, vuelve a subir.
       Se apaga en Ajustes (localStorage tw_fluidez='0'). fluidezInfo() muestra en qué anda. */
 (()=>{
-  const _i=new THREE.Matrix4(), _c=new THREE.Color();
+  const _i=new THREE.Matrix4(), _c=new THREE.Color(), _hv=new THREE.Vector3();
+  // dónde quedó cada escotilla (las anotan las funciones que las dibujan; las usa la tripulación del garaje): [x,y,z,radio] en el grupo que la contiene
+  window.HATS=(g,x,y,z,r)=>{ if(g&&g.userData) (g.userData.hats||(g.userData.hats=[])).push([x,y,z,r]); };
   const lisa=m=>!m.map&&!m.vertexColors&&!m.alphaMap&&(m.isMeshLambertMaterial||m.isMeshPhongMaterial||m.isMeshStandardMaterial||m.isMeshBasicMaterial);
   const propio=(m,k)=>Object.prototype.hasOwnProperty.call(m,k);
   function clave(o){ const m=o.material, h=c=>c&&c.isColor?c.getHex():''; if(propio(m,'onBeforeCompile')||m.vertexColors||m.alphaMap||m.normalMap||m.bumpMap) return m.uuid+'|'+o.castShadow+o.receiveShadow+o.renderOrder;
@@ -20,7 +22,7 @@
       if(lisa(mat)&&parts.some(p=>p.o.material.color.getHex()!==mat.color.getHex())){ const col=new Float32Array(geo.attributes.position.count*3); for(const p of parts){ _c.copy(p.o.material.color); for(let i=p.start;i<p.start+p.count;i++){ col[i*3]=_c.r; col[i*3+1]=_c.g; col[i*3+2]=_c.b; } } geo.setAttribute('color',new THREE.BufferAttribute(col,3)); mat=mat.clone(); mat.color.setHex(0xffffff); mat.vertexColors=true; }
       const m=new THREE.Mesh(geo,mat); m.castShadow=o.castShadow; m.receiveShadow=o.receiveShadow; m.renderOrder=o.renderOrder; m.userData.fundida=parts.length; for(const p of parts) p.o.parent.remove(p.o); R.add(m); n+=parts.length-1; }
     // grupos que quedaron vacíos: menos para recorrer en cada cuadro
-    const poda=o=>{ for(const c of [...o.children]){ if(no.has(c)) continue; poda(c); if(c.type==='Group'&&!c.children.length&&!(c.userData&&c.userData.noMerge)) o.remove(c); } }; poda(R); return n; };
+    const poda=o=>{ for(const c of [...o.children]){ if(no.has(c)) continue; poda(c); if(c.type==='Group'&&!c.children.length&&!(c.userData&&c.userData.noMerge)){ const q=c.userData&&c.userData.hats; if(q){ c.updateMatrix(); for(const h of q){ _hv.set(h[0],h[1],h[2]).applyMatrix4(c.matrix); HATS(o,_hv.x,_hv.y,_hv.z,h[3]); } } o.remove(c); } } }; poda(R); return n; };
 
   // aviones de apoyo: eran ~200 piezas sueltas cada uno (otro tanto en la sombra) justo cuando caen las bombas. Se prueba qué se mueve (tren, hélices, inclinación:
   // se corre un instante su animación y se compara) y cada parte móvil se junta por separado.

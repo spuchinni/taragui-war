@@ -59,9 +59,15 @@
   window.garajeRueda=roll;
   function snd(){ try{ if(!AC||!SFX.drive||!SFX.drive.length) return null; const s=AC.createBufferSource(), g=AC.createGain(); s.buffer=SFX.drive[0]; s.loop=true; g.gain.value=0; s.connect(g).connect(master); s.start(); return {set(v,r){ g.gain.setTargetAtTime(v,AC.currentTime,.2); s.playbackRate.setTargetAtTime(r,AC.currentTime,.25); },stop(){ g.gain.setTargetAtTime(0,AC.currentTime,.25); s.stop(AC.currentTime+1.2); }}; }catch(e){ return null; } }
   const veil=document.createElement('div'); veil.style.cssText='position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:65;display:none'; document.body.appendChild(veil);
+  // de la salida al mapa: negro (detrás de los carteles de la sala) hasta que la partida dibuja su primer cuadro; antes se volvía a ver el tanque en el garaje
+  const neg=document.createElement('div'); neg.id='salidaNeg'; neg.style.cssText='position:fixed;inset:0;background:#000;display:none'; { const o=document.getElementById('overlay'); o.parentNode.insertBefore(neg,o); }
+  { const st=document.createElement('style'); st.textContent='body.saliendo .hg,body.saliendo #amTip{display:none!important} body.saliendo:not(.deploy) #overlay{background:none!important}'; document.head.appendChild(st); }
+  let negT=0; const negOff=()=>{ negT=0; neg.style.display='none'; document.body.classList.remove('saliendo'); };
+  function negOn(){ neg.style.display='block'; document.body.classList.add('saliendo'); const id=negT=performance.now(); let n=0; const ve=()=>{ if(negT!==id) return; if(!['menu','lobby'].includes(state)) n++; if(n>=3||performance.now()-id>45000) return negOff(); requestAnimationFrame(ve); }; requestAnimationFrame(ve); }
+  { const _rh=renderHangar; renderHangar=function(){ if(negT) negOff(); return _rh.apply(this,arguments); }; } { const _mm=mainMenu; mainMenu=function(){ if(negT) negOff(); return _mm.apply(this,arguments); }; }
   const tag=document.createElement('div'); tag.setAttribute('data-notr',''); tag.style.cssText='position:fixed;left:50%;top:9%;transform:translateX(-50%);z-index:60;text-align:center;color:#fff;pointer-events:none;text-shadow:0 2px 6px #000,0 0 2px #000;display:none'; document.body.appendChild(tag);
-  function end(){ if(!S.on) return; S.on=false; if(S.cr){ S.cr.fin(); S.cr=null; } clearTimeout(S.to); if(S.snd) S.snd.stop(); const t=S.t; t.root.position.set(0,0,0); t.root.rotation.set(0,0,0); t.turret.rotation.y=-.25; crewShow(t,false); if(ST) ST.g.visible=true;
-    document.body.classList.remove('llega'); tag.style.display='none'; veil.style.display='none'; const f=S.cb; S.cb=null; if(f) f(); }
+  function end(){ if(!S.on) return; S.on=false; negOn(); if(S.cr){ S.cr.fin(); S.cr=null; } clearTimeout(S.to); if(S.snd) S.snd.stop(); const t=S.t; t.root.position.set(0,0,0); t.root.rotation.set(0,0,0); t.turret.rotation.y=-.25; crewShow(t,false); if(ST) ST.g.visible=true;
+    document.body.classList.remove('llega'); tag.style.display='none'; veil.style.display='none'; const f=S.cb; S.cb=null; if(f) setTimeout(f,60); }   // 60 ms: que el negro se llegue a dibujar antes de armar el mapa (traba la pantalla)
   window.salidaMision=cb=>{ if(S.on) return;
     if(!hangarOn()||!PROG||PROG.train||busy()){ ini=null; cb(); return; }
     if(!owned(hgSel)){ const G=garageOf(chosenNation); if(!G.length){ cb(); return; } hgSel=G[0]; renderHangar(); }                  // mirabas uno que no tenés: sale el primero del garaje
@@ -69,7 +75,7 @@
     if(owned(hgSel)&&window.pedirTrip&&pedirTrip(hgSel)) return;                                                                          // sin tripulación no sale
     if(!hg||!hg.obj||busy()){ ini=hgSel; cb(); return; }
     const t=hg.obj; ini=hgSel; Object.assign(S,{on:true,t,cb,T:0,t0:0,x:0,v:0,cp:hg.cam.position.clone(),cl:new THREE.Vector3(0,t.T.m.H*.45,0),snd:snd(),to:setTimeout(end,32000)});
-    if(window.TRIPGAR) TRIPGAR.noTrab(); S.cr=window.TRIPGAR?TRIPGAR.subir(t,VEH[ini].nation):null; if(!S.cr) crewShow(t,true); if(ST) ST.g.visible=false; document.body.classList.add('llega'); veil.style.display='block'; veil.style.opacity=0; tag.style.display='block';
+    S.cr=window.TRIPGAR?TRIPGAR.subir(t,VEH[ini].nation):null; if(!S.cr) crewShow(t,true); if(ST) ST.g.visible=false; document.body.classList.add('llega'); veil.style.display='block'; veil.style.opacity=0; tag.style.display='block';
     tag.innerHTML=`<div style="font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#ffd47a">${T2('Sale a la misión','Off to the mission')}</div><div style="font-size:30px;font-weight:800">${VEH[ini].label}</div><div style="font-size:12px;opacity:.75;margin-top:4px">${T2('Tocá para saltear','Click to skip')}</div>`; };
   function step(dt){ const t=S.t, M=t.T.m; if(!hangarOn()||hg.obj!==t){ end(); return; } 
     if(S.cr){ S.t0=(S.t0||0)+dt; if(S.cr.step(dt)){ const C=hg.cam, k=Math.min(1,dt*1.6), R=M.L*.75+4.2; S.cp.lerp(new THREE.Vector3(R*.95,3.3,R*.72),k); S.cl.lerp(new THREE.Vector3(.4,M.H*.55,0),k);

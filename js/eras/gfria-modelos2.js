@@ -15,9 +15,9 @@
   const plan=(hw,hl,P)=>P.map(([a,b])=>[a*hw,b*hl]);
   const lights=(root,x,y,z,s=1)=>{ const h=rbox(root,.26*s,.17*s,.16*s,x,y,z,darkMat,.03); cyl(h,.055*s,.055*s,.04,0,0,.08*s,10,lens()).rotation.x=Math.PI/2; const g=new THREE.Mesh(_shGuard,darkMat); g.position.set(x,y+.04,z+.08); root.add(g); };
   const shackles=(root,x,y,z)=>{ for(const sx of [-1,1]){ const k=new THREE.Mesh(_tgShackle,darkMat); k.scale.setScalar(.8); k.position.set(sx*x,y,z); k.rotation.y=Math.PI/2; root.add(k); } };
-  const hatchP=(root,x,y,z,r,n,mat,fz)=>{ cyl(root,r,r*1.04,.07,x,y+.03,z,14,mat); for(let k=0;k<n;k++) box(root,.1,.07,.06,x+(k-(n-1)/2)*.14,y+.07,z+(fz??r*.95),darkMat); };
+  const hatchP=(root,x,y,z,r,n,mat,fz)=>{ window.HATS&&HATS(root,x,y,z,r); cyl(root,r,r*1.04,.07,x,y+.03,z,14,mat); for(let k=0;k<n;k++) box(root,.1,.07,.06,x+(k-(n-1)/2)*.14,y+.07,z+(fz??r*.95),darkMat); };
   const grille=(root,w,l,x,y,z,mat,n)=>{ box(root,w,.03,l,x,y+.01,z,darkMat); for(let i=0;i<n;i++) box(root,w*.97,.04,.035,x,y+.03,z-l/2+(i+.5)*l/n,mat); };
-  const cupola=(tur,x,y,z,r,h,n,mat)=>{ cyl(tur,r,r*1.06,h,x,y+h/2,z,16,mat); for(let k=0;k<n;k++){ const a=k/n*Math.PI*2; box(tur,.09,.06,.03,x+Math.sin(a)*(r+.01),y+h*.6,z+Math.cos(a)*(r+.01),_shGlass).rotation.y=a; } cyl(tur,r*.86,r*.86,.06,x,y+h+.03,z,14,mat); };
+  const cupola=(tur,x,y,z,r,h,n,mat)=>{ window.HATS&&HATS(tur,x,y,z,r); cyl(tur,r,r*1.06,h,x,y+h/2,z,16,mat); for(let k=0;k<n;k++){ const a=k/n*Math.PI*2; box(tur,.09,.06,.03,x+Math.sin(a)*(r+.01),y+h*.6,z+Math.cos(a)*(r+.01),_shGlass).rotation.y=a; } cyl(tur,r*.86,r*.86,.06,x,y+h+.03,z,14,mat); };
   const basket=(tur,w,h,l,y,z,fill)=>{ const g=new THREE.Group(); g.position.set(0,y,z); tur.add(g);
     box(g,w,.04,l,0,-h/2,0,darkMat); for(const sx of [-1,1]) box(g,.04,h,l,sx*w/2,0,0,darkMat); box(g,w,h,.04,0,0,-l/2,darkMat);
     for(let k=1;k<4;k++) box(g,w,.03,.03,0,-h/2+k*h/4,-l/2,darkMat); if(fill) rbox(g,w*.8,h*.7,l*.7,0,-h*.12,.02,_wdMat,.06); return g; };

@@ -37,7 +37,8 @@
   function hold(P,what){ const p=P.p; if(!p.armR) return;
     if(what==='tool'){ const b=new THREE.Group(); B(.5,.22,.2,0,0,0,MAT.red,b); B(.3,.04,.04,0,.14,0,MAT.dk,b); b.position.set(0,-.66,.05); p.armR.add(b); P.carry='tool'; }
     if(what==='crate'&&p.torso){ const b=new THREE.Group(); B(.6,.3,.34,0,0,0,MAT.crate,b); B(.62,.03,.36,0,.1,0,MAT.dk,b); b.position.set(0,-.05,.38); p.torso.add(b); P.carry='crate'; }
-    if(what==='clip'&&p.armL){ const b=new THREE.Group(); B(.24,.32,.015,0,0,0,MAT.paper,b); B(.24,.06,.02,0,.15,0,MAT.dk,b); b.position.set(0,-.55,.12); b.rotation.x=-.9; p.armL.add(b); P.carry='clip'; }
+    // la planilla va apoyada en la mano izquierda (codo doblado, clipMano) y la derecha escribe: antes colgaba del brazo estirado y flotaba
+    if(what==='clip'&&p.hip){ const b=new THREE.Group(); B(.24,.32,.012,0,0,0,MAT.wood,b); B(.21,.28,.006,0,-.01,-.009,MAT.paper,b); B(.1,.035,.02,0,.145,-.01,MAT.steel,b); for(let i=0;i<6;i++) B(.16,.006,.002,0,.09-i*.035,-.013,MAT.dk,b); b.position.set(-.05,.27,.31); b.rotation.x=.85; p.hip.add(b); P.carry='clip'; P.clip=b; }
     if(what==='broom'&&p.armR){ const b=new THREE.Group(); C(.018,.018,1.35,0,0,0,MAT.wood,b); B(.45,.08,.1,0,-.7,0,MAT.dk,b); b.position.set(0,-.55,.25); b.rotation.x=.75; p.armR.add(b); P.carry='broom'; }
     if(what==='mate'&&p.armR){ const b=new THREE.Group(); const m=C(.045,.035,.1,0,0,0,MAT.mate,b); C(.004,.004,.14,.015,.08,0,MAT.brass,b); b.position.set(0,-.6,.08); p.armR.add(b); P.carry='mate'; }
     if(what==='wrench'&&p.armR){ const b=new THREE.Group(); B(.03,.3,.015,0,0,0,MAT.steel,b); b.position.set(0,-.66,.06); p.armR.add(b); P.carry='wrench'; } }
@@ -46,15 +47,18 @@
   // agacharse desde la cadera: torso, cabeza y brazos van juntos y las piernas compensan (antes se inclinaba solo el torso y la cabeza quedaba en el aire)
   function bend(p,a){ if(!p.hip){ return; } p.hip.rotation.x=a; p.legL.rotation.x-=a; p.legR.rotation.x-=a; }
   // brazos estirados hacia algo que está a la altura h (m sobre los pies) y a z metros adelante
+  const _hi=new THREE.Vector3(), _pi=new THREE.Vector3(-.7,-1,-.2), _pd=new THREE.Vector3(.8,-1,-.2), _hz=new THREE.Vector3();
+  function clipMano(P,esc){ const p=P.p; if(!P.clip||!window.armIK) return; P.clip.updateMatrix(); armIK(p.armL,_hi.set(-.09,-.1,.035).applyMatrix4(P.clip.matrix),_pi); if(esc) armIK(p.armR,_hz.set(.03+Math.sin(P.ph*5)*.035,.03-((P.ph*.12)%1)*.09,-.05).applyMatrix4(P.clip.matrix),_pd); }
   const alcanza=(p,h,z,b)=>-(Math.PI/2+Math.atan2(h-1.42,z||.45))-(b||0);
   function pose(P,dt,spd){ const p=P.p; if(!p.legL) return; P.ph+=dt*(spd>.1?spd*4.2:1.2);
     const set=(o,x,z)=>{ if(o){ o.rotation.x=x; if(z!=null) o.rotation.z=z; } };
     const m=P.mode, s=Math.sin(P.ph);
+    for(const A of [p.armL,p.armR]) if(A){ A.rotation.set(0,0,0); if(A.userData.fore) A.userData.fore.rotation.set(0,0,0); }
     if(p.hip){ p.hip.rotation.x=0; p.hip.position.y=.88; p.hip.rotation.z=0; } set(p.torso,0); if(p.head){ p.head.rotation.y=0; p.head.rotation.x=0; }
     if(spd>.1){ set(p.legL,s*.5); set(p.legR,-s*.5); if(p.hip) p.hip.position.y=.88+Math.abs(Math.cos(P.ph))*.025; if(window.PIERNAS) PIERNAS(p,'anda',spd,P.ph,spd*4.2);
       if(P.carry==='crate'){ set(p.armL,-1.25); set(p.armR,-1.25); }
       else if(P.carry==='tool'){ set(p.armL,-s*.4); set(p.armR,.05,-.12); }
-      else if(P.carry==='clip'){ set(p.armL,-.9); set(p.armR,s*.35); }
+      else if(P.carry==='clip'){ set(p.armR,s*.35); clipMano(P); }
       else { set(p.armL,-s*.38); set(p.armR,s*.38); }
       if(m==='guide'){ set(p.armL,-2.7+Math.sin(P.ph*.6)*.3); set(p.armR,-2.4-Math.sin(P.ph*.6)*.4); }
       return; }
@@ -73,7 +77,7 @@
     else if(m==='lie'){ if(p.hip){ p.hip.position.y=.16; p.hip.rotation.x=-Math.PI/2; } set(p.legL,.05); set(p.legR,-.25); set(p.armL,-2.9); set(p.armR,-2.7+Math.sin(P.ph*5)*.2); }
     else if(m==='sit'){ if(p.hip) p.hip.position.y=.5; set(p.legL,-1.45); set(p.legR,-1.35); if(window.PIERNAS) PIERNAS(p,'sit'); if(P.carry==='mate'){ const a=(Math.sin(P.ph*.5)+1)/2; set(p.armR,-1.0-a*1.2); set(p.armL,-.6); } else { set(p.armL,-.6+Math.sin(P.ph*.7)*.25); set(p.armR,-.5); } if(p.head) p.head.rotation.y=P.look||0; }
     else if(m==='sweep'){ set(p.armR,-.7+Math.sin(P.ph*2)*.35); set(p.armL,-.9+Math.sin(P.ph*2)*.35); bend(p,.22); }
-    else if(m==='clip'){ set(p.armL,-.9); set(p.armR,-.7+Math.sin(P.ph*3)*.1); if(p.head){ p.head.rotation.x=.35; } }
+    else if(m==='clip'){ clipMano(P,1); if(p.head){ const l=Math.sin(P.ph*.35)>.4; p.head.rotation.x=l?-.1:.42; p.head.rotation.y=l?Math.sin(P.ph*.7)*.3:0; } }
     else { set(p.armL,0); set(p.armR,0); } }
   // recorrido en lazo con paradas: pts = [[x,z,espera,modo,mira]]
   function walker(P,pts,spd){ P.route={pts,i:0,wait:0,spd:spd||1.25}; const [x,z]=pts[0]; P.g.position.set(x,0,z); }

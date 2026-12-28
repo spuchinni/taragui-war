@@ -15,7 +15,7 @@
       for(let i=0;i<(o.rayos||6);i++){ const a=i/(o.rayos||6)*T2; if(!o.lleno) ns(box(sp,r*.5,.03,r*.2,Math.cos(a)*r*.52,h,Math.sin(a)*r*.52,mat)).rotation.y=-a; else ns(cyl(sp,.018,.018,.02,Math.cos(a)*r*.7,h+q*.025,Math.sin(a)*r*.7,6,_steel)); } }
     cyl(sp,r*.34,r*.34,a0*2+.04,0,0,0,22,mat); cyl(sp,r*.2,r*.3,.06,0,q0*(a0+.05),0,20,mat); for(let i=0;i<8;i++){ const a=i/8*T2; ns(cyl(sp,.014,.014,.02,Math.cos(a)*r*.27,q0*(a0+.03),Math.sin(a)*r*.27,5,_steel)); } return sp; };
   // cúpula de jefe con periscopios alrededor
-  const cupula=(tur,x,y,z,r,h,n,mat,o={})=>{ const g=grp(tur,x,y,z); cyl(g,r,r+.05,h*.55,0,h*.27,0,42,mat); cyl(g,r-.05,r-.01,h*.45,0,h*.77,0,42,mat); for(let k=0;k<n;k++){ const a=k/n*T2, q=grp(g,Math.sin(a)*(r-.02),h*.55,Math.cos(a)*(r-.02)); q.rotation.y=a; rbox(q,o.wq||.17,.1,.08,0,0,0,mat,.025); ns(box(q,(o.wq||.17)*.65,.04,.012,0,0,.042,o.oscuro?negro:lens)); } return g; };
+  const cupula=(tur,x,y,z,r,h,n,mat,o={})=>{ window.HATS&&HATS(tur,x,y,z,r); const g=grp(tur,x,y,z); cyl(g,r,r+.05,h*.55,0,h*.27,0,42,mat); cyl(g,r-.05,r-.01,h*.45,0,h*.77,0,42,mat); for(let k=0;k<n;k++){ const a=k/n*T2, q=grp(g,Math.sin(a)*(r-.02),h*.55,Math.cos(a)*(r-.02)); q.rotation.y=a; rbox(q,o.wq||.17,.1,.08,0,0,0,mat,.025); ns(box(q,(o.wq||.17)*.65,.04,.012,0,0,.042,o.oscuro?negro:lens)); } return g; };
   // guardabarros: chapa a lo largo con su reborde
   const guarda=(root,P,x0,x1,mat)=>cinta(root,P,x0,x1,mat,.02);
   const pasam=(p,A,B,n,mat,r=.013)=>pipe(p,[A,[A[0]+n[0],A[1]+n[1],A[2]+n[2]],[B[0]+n[0],B[1]+n[1],B[2]+n[2]],B],r,mat,{n:16,s:6});

@@ -85,7 +85,8 @@ function videoFirst(){
   v.style.pointerEvents='auto'; v.onclick=()=>vidSound();
   let snd=$('iSnd'); if(!snd){ snd=document.createElement('button'); snd.id='iSnd'; snd.className='iSkip iSnd'; snd.textContent='🔊 Tocá para el sonido'; snd.onclick=e=>{ e.stopPropagation(); vidSound(); }; ui.appendChild(snd); }
   snd.hidden=true; $('iSkip').hidden=false;   // se puede saltear siempre, también la primera vez (22/11/2026: un jugador de itch.io dijo que el prólogo largo lo demoraba)
-  const bt=$('boot'); if(bt) bt.remove();
+  // el negro de la carga se saca recién cuando el video dibuja (sin mostrar antes la portada)
+  const bt=$('boot'); if(bt){ const sale=()=>bt.remove(); v.addEventListener('playing',sale,{once:true}); setTimeout(sale,6000); }
   if(typeof musStop==='function'&&AC) musStop(); musMode=null; v.currentTime=0; v.muted=false; v.volume=Math.min(1,volMaster);
   v.play().catch(()=>{ v.muted=true; snd.hidden=false; v.play().catch(()=>afterVideo()); });
 }
