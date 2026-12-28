@@ -128,7 +128,7 @@
     const tur=torre(root,deck,tz,.78), T=y=>y-deck, Z=z=>z-tz, gy=T(1.68), C=[[.56,.98],[.86,.32],[.88,-.3],[.56,-.76]], D=[[.52,.86],[.66,.26],[.68,-.2],[.42,-.46]], rf=z=>T(z+tz>.12?1.95-(z+tz-.12)*.105:1.95), tf=deCaja(tur,C,D,T(1.4),rf,Z); caja(tur,C,D,T(1.4),rf,mat,Z); cantos(tur,C,D,T(1.4),rf,mat,Z);
     const G=gunMount(t,tur,0,gy,Z(.82),M.gl,M.gr,mat,{shield:false}), end=M.gl+.12; G.bm.material=mat; huecoAl(tur,G,gy,Z(.9),.43,.42,.225,mat);
     { rbox(G.gp,.26,.24,.16,.08,0,.2,mat,.05); tubo(G,[[.2,.4,.095,.09,mat],[.39,.68,.062,.06,mat],[.67,.95,.047,.044,mat],[.94,end,.031,.027,mat],[end,end+.004,.0185,.0185,negro]],24); for(const x of [-.2,-.3]) mg34(G.gp,x,-.01,.34); G.coax.position.set(-.25,-.01,.64); ns(cilZ(G.gp,.02,.02,.012,.28,.05,.222,12,negro)); }
-    for(const s of [-1,1]){ const g=tf(1,s,.52,.5); puerta(g,.5,.4,mat,s>0?-1:1); { const v=grp(g,0,.05,.03); visor(v,.2,.12,mat); } rbox(g,.09,.035,.03,.0,-.1,.05,_steel,.008); visor(tf(0,s,.62,.56),.24,.14,mat); { const v=tf(2,s,.45,.5); rbox(v,.13,.14,.03,0,0,.01,mat,.02); ns(cilZ(v,.018,.018,.012,0,0,.028,12,negro)); } lift(tur,s*.5,rf(Z(.68)),Z(.68),mat,s*.9); }
+    for(const s of [-1,1]){ const g=tf(1,s,.52,.5); puerta(g,.5,.4,mat,s>0?-1:1); { const v=grp(g,0,.05,.03); visor(v,.2,.12,mat); } rbox(g,.09,.035,.03,.0,-.1,.05,_steel,.008); visor(tf(0,s,.78,.56),.2,.13,mat); { const v=tf(2,s,.45,.5); rbox(v,.13,.14,.03,0,0,.01,mat,.02); ns(cilZ(v,.018,.018,.012,0,0,.028,12,negro)); } lift(tur,s*.5,rf(Z(.68)),Z(.68),mat,s*.9); }
     { tacho(tur,0,T(1.86),Z(-.34),.31,.34,mat); for(const s of [-1,1]){ const g=grp(tur,s*.42,rf(Z(.3)),Z(.3)); cyl(g,.1,.12,.03,0,.01,0,24,mat); lift(g,0,.025,0,_steel); } const p=grp(tur,-.22,T(1.94),Z(.12)); cyl(p,.045,.07,.16,0,.08,0,18,mat); bolts(tur,fila(6,[-.36,rf(Z(.72))+.004,Z(.72)],[.36,rf(Z(.72))+.004,Z(.72)]),'y',.011); }
     H.finish(t,M,I,tur,G,deck,{gy,cup:1,drvZ:1.2,glL:.6}); t.seatPos.trans.z=1.9; t.topH=2.3; joinGun(t); }
 
@@ -151,7 +151,7 @@
     const tur=torre(root,deck,tz,.84), T=y=>y-deck, Z=z=>z-tz, gy=T(2.04), C=[[.62,.84],[.97,.3],[1.0,-.42],[.6,-1.12]], D=[[.58,.74],[.75,.25],[.77,-.32],[.44,-.7]], rf=z=>T(z+tz>0?2.38-(z+tz)*.12:2.38), tf=deCaja(tur,C,D,T(1.76),rf,Z); caja(tur,C,D,T(1.76),rf,mat,Z); cantos(tur,C,D,T(1.76),rf,mat,Z);
     const G=gunMount(t,tur,0,gy,Z(.68),M.gl,M.gr,mat,{shield:false}), end=M.gl+.12; G.bm.material=mat; huecoAl(tur,G,gy,Z(.77),.45,.42,.24,mat);
     { cilZ(G.gp,.16,.19,.12,0,0,.24,32,mat); bolts(G.gp,circ(10,a=>[Math.cos(a)*.15,Math.sin(a)*.15,.302]),'z',.012); tubo(G,[[.28,.7,.125,.122,mat],[.69,.75,.135,.135,mat],[.74,1.08,.1,.094,mat],[1.07,1.1,.094,.074,mat],[1.09,end,.064,.056,mat],[end,end+.004,.0375,.0375,negro]],30); bolts(G.barrel,circ(8,a=>[Math.cos(a)*.128,Math.sin(a)*.128,.754]),'z',.011); mg34(G.gp,-.3,.02,.3); G.coax.position.set(-.3,.02,.6); ns(cilZ(G.gp,.022,.022,.012,.3,.05,.236,12,negro)); }
-    for(const s of [-1,1]){ const g=tf(1,s,.62,.52); puerta(g,.56,.44,mat,s>0?-1:1); visor(grp(g,0,.05,.03),.22,.13,mat); rbox(g,.1,.035,.03,0,-.12,.05,_steel,.008); visor(tf(0,s,.62,.6),.24,.14,mat); { const v=tf(2,s,.4,.52); rbox(v,.14,.15,.03,0,0,.01,mat,.02); ns(cilZ(v,.018,.018,.012,0,0,.028,12,negro)); } { const v=grp(tur,s*.545,T(2.12),Z(.8)); v.rotation.x=-.16; rbox(v,.09,.16,.04,0,0,0,mat,.015); } lift(tur,s*.56,rf(Z(.55)),Z(.55),mat,s*.9); lift(tur,s*.55,T(2.37),Z(-.5),mat,s*.9); }
+    for(const s of [-1,1]){ const g=tf(1,s,.62,.52); puerta(g,.56,.44,mat,s>0?-1:1); visor(grp(g,0,.05,.03),.22,.13,mat); rbox(g,.1,.035,.03,0,-.12,.05,_steel,.008); visor(tf(0,s,.8,.6),.18,.13,mat); { const v=tf(2,s,.4,.52); rbox(v,.14,.15,.03,0,0,.01,mat,.02); ns(cilZ(v,.018,.018,.012,0,0,.028,12,negro)); } { const v=grp(tur,s*.545,T(2.12),Z(.8)); v.rotation.x=-.16; rbox(v,.09,.16,.04,0,0,0,mat,.015); } lift(tur,s*.56,rf(Z(.55)),Z(.55),mat,s*.9); lift(tur,s*.55,T(2.37),Z(-.5),mat,s*.9); }
     { tacho(tur,0,T(2.3),Z(-.6),.31,.35,mat); for(const s of [-1,1]){ const g=grp(tur,s*.44,rf(Z(.18)),Z(.18)); cyl(g,.12,.14,.03,0,.01,0,28,mat); lift(g,0,.025,0,_steel); } cyl(tur,.05,.08,.17,-.3,T(2.45),Z(-.1),20,mat); rbox(tur,.4,.02,.3,.1,rf(Z(.4))+.005,Z(.4),mat,.01).rotation.x=.12; }
     H.finish(t,M,I,tur,G,deck,{gy,cup:1,drvZ:1.45,glL:.6}); t.topH=2.75; joinGun(t); }
 
@@ -186,8 +186,8 @@
   const R=GF44.REFS, S=(k,D,W)=>{ const V=VEH[k]; if(V&&V.m) GF44.setM(k,{ww1:'w2',...D},{ins:V.m.iw&&V.m.iw.ins,...W}); }, igual=(k,j)=>{ const V=VEH[k], O=VEH[j]; if(!V||!O) return; const ins=V.m.iw&&V.m.iw.ins; V.m={...O.m,iw:V.m.iw,w2:{...O.m.w2,ins}}; };
   S('pz1a',{L:4.02,W:2.06,H:1.72,tz:-.14,tw:1.0,th:.36,tl:1.1,gl:1.05,gr:.012,numZ:-.03},{deck:1.32,trW:.28,tx:-.14,ref:'pz1n'});
   S('pz2a',{L:4.81,W:2.22,H:1.99,tz:.25,tw:1.45,th:.47,tl:1.35,gl:.96,gr:.014,numZ:-.05},{deck:1.46,trW:.3,tx:.07,ref:'pz2n'});
-  S('pz3a',{L:5.69,W:2.81,H:2.34,tz:.08,tw:1.7,th:.57,tl:1.75,gl:1.12,gr:.026,numZ:.72},{deck:1.39,trW:.36,ref:'pz3n'});
-  S('pz4a',{L:5.78,W:2.83,H:2.68,tz:-.1,tw:1.95,th:.64,tl:1.95,gl:1.2,gr:.05,numZ:.72},{deck:1.74,trW:.38,ref:'pz4n'});
+  S('pz3a',{L:5.69,W:2.81,H:2.34,tz:.08,tw:1.7,th:.57,tl:1.75,gl:1.12,gr:.026,numZ:.74},{deck:1.39,trW:.36,ref:'pz3n'});
+  S('pz4a',{L:5.78,W:2.83,H:2.68,tz:-.1,tw:1.95,th:.64,tl:1.95,gl:1.2,gr:.05,numZ:.79},{deck:1.74,trW:.38,ref:'pz4n'});
   S('r35',{L:4.02,W:1.87,H:2.13,tz:-.1,tw:1.14,th:.57,tl:1.3,gl:.38,gr:.03,numZ:0},{deck:1.31,trW:.26,ref:'r35n'});
   igual('b1bis','b1f'); igual('t26','t26cn');
   Object.assign(R,{pz1n,pz2n,pz3n,pz4n,r35n});
