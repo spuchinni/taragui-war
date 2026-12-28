@@ -134,3 +134,17 @@ test('apoyos: cada tanque pide lo suyo y los cazas atacan', async ({ page }) => 
   expect(r).toEqual({ ligero: ['art'], medio: ['art', 'caz'], pesado: ['bom'], cazat: ['caz'], sin: false, con: true, arty: false, pidio: true, otra: false, sp: 0, tiros: 8 });
   sinErrores(errores);
 });
+
+test('economía: tripulación, reparaciones y proyectiles', async ({ page }) => {
+  const errores = await abrir(page);
+  const r = await page.evaluate(() => {
+    PROG.train = 0; giveReserves(); PROG.unlocked.tiger1 = 1; delete PROG.owned.tiger1; PROG.crews = {}; PROG.ex = {};
+    PROG.yp = ypCost('tiger1'); const sinPlata = buyTank('tiger1');
+    PROG.yp = buyCost('tiger1'); const compra = buyTank('tiger1'), queda = PROG.yp;
+    crewOf('de').x = 1000; crewUp('de', 'car'); crewUp('de', 'car'); const tercero = crewUp('de', 'car');
+    const cuenta = (uses, gan) => gastosBatalla({ uses, score: 1000 }, Object.keys(uses), gan, true, 'de').total;
+    return { sinPlata, compra, queda, tercero, xp: crewOf('de').x, niveles: crewLvs('tiger1'), reserva: isReserve('pz3j') && repairCost('pz3j'), una: cuenta({ tiger1: 1 }, 3000) === repairCost('tiger1'), tope: cuenta({ tiger1: 20 }, 1000), sinPremio: cuenta({ tiger1: 2 }, 0) };
+  });
+  expect(r).toEqual({ sinPlata: false, compra: true, queda: 0, tercero: false, xp: 0, niveles: [0, 0, 2, 0, 0], reserva: 0, una: true, tope: 700, sinPremio: 0 });
+  sinErrores(errores);
+});

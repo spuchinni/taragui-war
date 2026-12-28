@@ -6,7 +6,7 @@ const SHELL_MAT={ke:new THREE.MeshBasicMaterial({color:0xfff6dc}),heat:new THREE
 // .0035 por m/s y a 40 km/h acertaba 8 % a 100 m. Los bots siguen con los valores de antes, para no cambiar la dificultad.
 function tiroDisp(t,v){ const T=t.T, bk=(t.mod.barrel??100)<60?1+(60-t.mod.barrel)/15:1;
   const k=t.isPlayer?(T.stab?((T.era||5)>=5?.0002:.0003):T.aa?.0007:.0014):(T.stab?.0003:T.aa?.0007:.0035);   // antiaéreos: montaje con motor, corrige a mano mientras anda
-  return (.0012+v*k)*bk; }
+  return (.0012+v*k)*bk*(t.punK||1); }
 function fireGun(t,F){
   if(!F&&(t.reloadT>0||t.dead||!canFire(t))) return false;
   t.firedT=now;
@@ -101,7 +101,7 @@ function spall(t,pointW,dirW,kind,by,sc=1,over=1){
     if(name==='trans'){ t.mod.trans-=dmg; hurt.push(t.mod.trans<=0?'transmisión rota':'transmisión'); continue; }
     if(name==='breech'){ t.mod.breech-=dmg; if(t.mod.breech<=0){t.breechT=12; hurt.push('cañón inutilizado');} continue; }
     const m=t.crewM.find(x=>x.alive&&x.seat===name); if(!m) continue;
-    m.hp-=dmg*1.3; if(m.hp<=0){m.alive=false; hurt.push(SEAT_ES[name]+' muerto');} else hurt.push(SEAT_ES[name]+' herido');
+    m.hp-=dmg*1.3*(t.vitK||1); if(m.hp<=0){m.alive=false; hurt.push(SEAT_ES[name]+' muerto');} else hurt.push(SEAT_ES[name]+' herido');
   }
   afterHit(t,by,rack);
   return hurt;
@@ -250,7 +250,7 @@ function damage(t,dmg,by,rack){
   noteHit(t,by);
   const live=t.crewM.filter(m=>m.alive); if(!live.length) return;
   const n=dmg>12?2:1;
-  for(let i=0;i<n;i++){const m=live[(Math.random()*live.length)|0]; m.hp-=dmg*2.2/n; if(m.hp<=0) m.alive=false;}
+  for(let i=0;i<n;i++){const m=live[(Math.random()*live.length)|0]; m.hp-=dmg*2.2/n*(t.vitK||1); if(m.hp<=0) m.alive=false;}
   if(dmg>10&&Math.random()<dmg/80) t.trackT=Math.max(t.trackT,8);
   if(dmg>15&&Math.random()<.25){t.mod.engine-=dmg*1.5; if(t.mod.engine<=0)t.engT=20;}
   afterHit(t,by,rack);
@@ -453,7 +453,7 @@ function splash(p,by,r,power,bldDmg){
     if(t.immuneT<=0){ if(Math.random()<k*.85) t.trackT=Math.max(t.trackT,10); if(Math.random()<k*.5){t.mod.engine-=60*k*power; if(t.mod.engine<=0)t.engT=20;}
       if(d<2.5&&top<=power*25&&Math.random()<.5) t.fireT=Math.max(t.fireT,30);
       // Esquirlas: atraviesan blindaje fino y hieren a la tripulación (más si el tanque es liviano o la explosión fue cerca)
-      const sh=clamp(25/Math.max(side,8),.15,2.5)*k*power*.55; for(const m of t.crewM) if(m.alive&&Math.random()<sh){ m.hp-=rand(25,55)*k*power; if(m.hp<=0){m.alive=false; if(t.isPlayer) hitMsg('Esquirlas: tripulante herido','var(--enemy)');} }
+      const sh=clamp(25/Math.max(side,8),.15,2.5)*k*power*.55; for(const m of t.crewM) if(m.alive&&Math.random()<sh){ m.hp-=rand(25,55)*k*power*(t.vitK||1); if(m.hp<=0){m.alive=false; if(t.isPlayer) hitMsg('Esquirlas: tripulante herido','var(--enemy)');} }
       if(Math.random()<k*.35*power) { t.mod.breech-=40*k; if(t.mod.breech<=0){t.mod.breech=0;t.breechT=12;} } }
     if(t.mech&&t.mech.g.position.distanceTo(p)<r+2&&t.immuneT<=0) mechKill(t,by);
     if(Math.random()<k*.3) { t.mod.barrel=Math.max(0,(t.mod.barrel??100)-50*k*power); setBarrelLook(t); }

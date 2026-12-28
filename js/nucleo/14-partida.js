@@ -313,12 +313,12 @@ function summary(winner){
     const nx0=nextResearch(n), rp0=nx0?(PROG.rp[nx0]||0):0;
     // línea única: los tanques de rango más bajo que lo que investigás rinden menos; los eventos dan doble PI en los mapas de su época
     const rp=Math.round(R.rp*rpLowK(rk,nx0)*eraBonus((W&&W.era)||curEra));
-    PROG.stats.battles++; if(win) PROG.stats.wins++; updateSkill(me,win); PROG.yp=(PROG.yp||0)+R.yp; const un=addRP(n,rp).concat(mres&&mres.un||[]), nx=nextResearch(n); unl=un;
+    PROG.stats.battles++; if(win) PROG.stats.wins++; updateSkill(me,win); const GB=gastosBatalla(me,used,R.yp,win,n), neto=R.yp-GB.total; PROG.yp=(PROG.yp||0)+neto; const un=addRP(n,rp).concat(mres&&mres.un||[]), nx=nextResearch(n); unl=un;
     let gx=0, r0=0, r1=0, dn=[];
     { const st=me.st||{}, v={kills:me.kills|0,side:st.side|0,caps:me.caps|0,assists:me.assists|0,inf:st.inf|0,wins:win?1:0,badwx:['noche','niebla','lluvia','tormenta'].includes(wxKey)?1:0,smoke:st.smoke|0};
       gx=Math.max(0,Math.round(me.score*2+(win?500:200))); r0=rankIdx(PROG.pxp||0); PROG.pxp=(PROG.pxp||0)+gx; dn=progressDaily(v,n); r1=rankIdx(PROG.pxp);
       PROG.tstat=PROG.tstat||{}; for(const k of used){ const S=PROG.tstat[k]||(PROG.tstat[k]={b:0,w:0,k:0,d:0}); S.b++; if(win) S.w++; const tk=(me.tk||{})[k]; if(tk){ S.k+=tk.k|0; S.d+=tk.d|0; } } saveProg(); }
-    chips=`<span class="wchip rp" title="Puntos de investigación">+${fmt(rp)} <small>PI</small></span><span class="wchip yp" title="Yaguaretés: para comprar tanques">+${ypTxt(R.yp)}</span><span class="wchip xp" title="Experiencia de jugador">+${fmt(gx)} <small>XP</small></span><span class="wchip have">Tenés ${ypTxt(PROG.yp)}</span>`;
+    chips=`<span class="wchip rp" title="Puntos de investigación">+${fmt(rp)} <small>PI</small></span><span class="wchip yp" title="Yaguaretés: para comprar tanques">+${ypTxt(neto)}</span><span class="wchip xp" title="Experiencia de jugador">+${fmt(gx)} <small>XP</small></span><span class="wchip have">Tenés ${ypTxt(PROG.yp)}</span>`;
     // investigación: lo que se estaba investigando (de lo que había a lo que hay) y, si se terminó, el siguiente
     let res='';
     if(nx0){ const c=rpCost(nx0), done=un.includes(nx0), r1v=done?c:(PROG.rp[nx0]||0);
@@ -340,7 +340,7 @@ function summary(winner){
     if(r1>r0) ach+=`<span class="wach">🎖 Ascendiste a ${RANKS[r1][1]}</span>`;
     ach+=dn.map(c=>`<span class="wach">✔ ${chText(c)} · +1 medalla</span>`).join('');
     ach+=checkEraUnlock().map(e=>`<span class="wach">🔓 Rango ${RANK_ROMAN[e]}: ${ERAS[e].n}</span>`).join('');
-    left=(mres?`<div class="wcard mis">${mres.html}</div>`:'')+
+    left=(mres?`<div class="wcard mis">${mres.html}</div>`:'')+GB.html+
       `<div class="wcard"><h3>Investigación · ${NATIONS[n].label}</h3>${res}</div>`+
       (unl.length?`<div class="rpbox unl">${unl.map(k=>`<div class="unlI" data-k="${k}">${unlHTML(k)}</div>`).join('')}</div>`:'')+   // la compra, a la vista: justo debajo de lo investigado
       (tks?`<div class="wcard"><h3>Tus tanques</h3>${tks}</div>`:'')+
@@ -370,9 +370,9 @@ function summary(winner){
 // Tanque recién investigado: comprarlo y después probarlo (o hacer el tutorial si tiene algo especial)
 // En las salas online (las batallas de "Jugar ahora" siempre lo son) también se compra acá; probarlo o hacer el tutorial sacaría de la sala,
 // así que después de comprar solo avisa que llega al garaje (24/11/2026, pedido de Sebastián: "tuve que salir de la partida para comprarlo").
-function unlHTML(k,justBought){ const V=VEH[k], c=ypCost(k), sp=vehSpecial(k), sala=typeof net!=='undefined'&&net.on;
+function unlHTML(k,justBought){ const V=VEH[k], c=buyCost(k), sp=vehSpecial(k), sala=typeof net!=='undefined'&&net.on;
   if(owned(k)&&sala) return `<p><b>${justBought?'¡Compraste el':'Ya tenés el'} ${V.label}!</b> ${justBought?'Llega en camión al garaje cuando vuelvas.':'Está en tu garaje.'}</p>`;
-  if(!owned(k)) return `<p><b>¡Investigaste el ${V.label}!</b> Para usarlo tenés que comprarlo: cuesta <b>${ypTxt(c)}</b> y tenés ${ypTxt(PROG.yp)}.</p>
+  if(!owned(k)) return `<p><b>¡Investigaste el ${V.label}!</b> Para usarlo tenés que comprarlo: cuesta <b>${ypTxt(c)}</b> y tenés ${ypTxt(PROG.yp)}.<br><small data-notr>${compraTxt(k)}</small></p>
     <div class="unlB">${PROG.yp>=c?`<button class="go" data-buy>Comprar · ${ypTxt(c)}</button>`:`<button class="go" disabled>Te faltan ${ypTxt(c-PROG.yp)}</button>`}</div>`;
   return `<p><b>${justBought?'¡Compraste el':'Ya tenés el'} ${V.label}!</b> ${sp?`Tiene ${sp}. ¿Querés aprender a usarlo en el tutorial o probarlo directo en batalla?`:'¿Querés probarlo en batalla?'}</p>
     <div class="unlB"><button class="go" data-try>Probar en batalla</button>${sp?`<button class="go alt" data-tut>Tutorial con este tanque</button>`:''}</div>`; }

@@ -45,10 +45,10 @@ function gunCal(V){ const n=(V.ammo&&V.ammo[0]&&V.ammo[0].n)||''; let m;
 const CLS_ES={ligero:'Ligero',medio:'Medio',pesado:'Pesado',principal:'Principal',cazatanques:'Cazatanques','antiaéreo':'Antiaéreo','de élite':'De élite','cañón':'Cañón'};
 // Estado de un tanque: comprado (own), investigado sin comprar (bought=false), investigándose (res), investigable (can) o bloqueado (why)
 function hgStatus(k){ const own=owned(k), done=researched(k), inG=garageOf(chosenNation).includes(k), res=!done&&k===nextResearch(VEH[k].nation);
-  return {own,done,inG,res,can:canResearch(k),have:PROG.rp[k]||0,cost:rpCost(k),yc:ypCost(k),why:lockReason(k)}; }
+  return {own,done,inG,res,can:canResearch(k),have:PROG.rp[k]||0,cost:rpCost(k),yc:buyCost(k),why:lockReason(k)}; }
 // Bloque de compra / investigación de un tanque que todavía no tenés (hangar)
 function hgGetHTML(k,S){
-  if(S.done){ const falta=S.yc-(PROG.yp||0); return `<div class="lvl">Investigado. Compralo por <b>${ypTxt(S.yc)}</b> · tenés ${ypTxt(PROG.yp)}
+  if(S.done){ const falta=S.yc-(PROG.yp||0); return `<div class="lvl">Investigado. Compralo por <b>${ypTxt(S.yc)}</b> · tenés ${ypTxt(PROG.yp)}<small data-notr>${compraTxt(k)}</small>
     <div class="btns"><button class="hgB" id="hgBuy" ${falta>0?'disabled':''}>${falta>0?`Te faltan ${ypTxt(falta)}`:`Comprar · ${ypTxt(S.yc)}`}</button></div></div>`; }
   if(S.res) return `<div class="lvl">Investigando: ${S.have.toLocaleString('es-AR')} / ${S.cost.toLocaleString('es-AR')} PI<i class="pb"><i style="width:${Math.round(S.have/S.cost*100)}%"></i></i><small>Ganás PI en cada batalla con esta nación. Después lo comprás con ${YP}.</small></div>`;
   if(S.can) return `<div class="lvl">Se puede investigar · ${S.cost.toLocaleString('es-AR')} PI${S.have?` (llevás ${S.have.toLocaleString('es-AR')})`:''}<div class="btns"><button class="hgB" id="hgRes">Investigar este</button></div></div>`;
@@ -142,7 +142,7 @@ function renderTree(){
   const NN=Object.fromEntries(lineNations().map(k=>[k,NATIONS[k]])); treeNation=treeNation&&NN[treeNation]?treeNation:NN[chosenNation]?chosenNation:Object.keys(NN)[0]; const n=treeNation, strip=eraStripHTML(n), T=vehTreeE(n,viewRank), g=garageOf(n), nx=nextResearch(n);
   const RO=rankOpen(n,viewRank), pr=prevRank(n,viewRank), rkTxt=viewRank<RANK_ENTRY?'Rango de antes de la 2ª Guerra: opcional, no hace falta para avanzar.':viewRank===RANK_ENTRY?'Puerta de entrada: acá empieza tu línea.':RO?`Abierto (investigaste ${rankHave(n,viewRank)} de rango ${RANK_ROMAN[pr]}).`:`🔒 Se abre con ${rankNeed(n,viewRank)} tanques investigados de rango ${RANK_ROMAN[pr]} (tenés ${rankHave(n,viewRank)}).`;
   const row=k=>{ const V=VEH[k], S=hgStatus(k), inG=g.includes(k), q=reqOf(k);
-    const st=S.own?'':S.done?`<small><br>Investigado · cuesta ${ypTxt(S.yc)}</small>`:S.res?`<div class="pbar"><i style="width:${Math.round(S.have/S.cost*100)}%"></i></div><small>Investigando: ${S.have.toLocaleString('es-AR')} / ${S.cost.toLocaleString('es-AR')} PI</small>`
+    const st=S.own?'':S.done?`<small><br>Investigado · cuesta ${ypTxt(S.yc)} <span data-notr>(${compraTxt(k)})</span></small>`:S.res?`<div class="pbar"><i style="width:${Math.round(S.have/S.cost*100)}%"></i></div><small>Investigando: ${S.have.toLocaleString('es-AR')} / ${S.cost.toLocaleString('es-AR')} PI</small>`
       :S.can?`<small><br>Se puede investigar · ${S.cost.toLocaleString('es-AR')} PI</small>`:`<small><br>🔒 ${S.why} · ${S.cost.toLocaleString('es-AR')} PI</small>`;
     const bt=S.own?`<button data-k="${k}" data-a="gar" class="tg">${inG?'Quitar':'Al garaje'}</button>`:S.done?`<button data-k="${k}" data-a="buy" class="tg" ${(PROG.yp||0)<S.yc?'disabled':''}>Comprar</button>`:S.can&&!S.res?`<button data-k="${k}" data-a="res" class="tg">Investigar</button>`:'';
     return `<div class="vrow ${S.own?'own':S.res||S.done?'res':'lock'} ${inG?'in':''}" data-k="${k}">${miniHTML(k)}<div class="br">${RANK_ROMAN[rankOf(k)]}<small style="display:block;font-size:12px">${brTxt(V.br)}</small></div><div><b>${V.label}</b><small>${CLS_ES[V.cls]||V.cls}${V.year?' · '+V.year:''}${q?' · viene del '+VEH[q].label:''}</small>${vehStatsHTML(k)}${st}</div>

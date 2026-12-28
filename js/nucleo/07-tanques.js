@@ -266,13 +266,13 @@ function drive0(t,throttle,steer,dt){
   const bot=!t.isPlayer&&!t.net, BR=brakeOf(T), slow=t.speed!==0&&Math.sign(want-t.speed)!==Math.sign(t.speed), hard=want*t.speed<0||(want===0&&(bot||!canMove(t)));
   const dec=hard?BR:want===0||Math.abs(want)<Math.abs(t.speed)?coastOf(T):BR;
   t.braking=slow&&hard&&Math.abs(t.speed)>.5;
-  { const d=want-t.speed, dAcc=slow?clamp(d/dt,-dec,dec):clamp(d/dt,-3.5*pw,3.5*pw); // aceleración buscada (como en llano)
+  { const d=want-t.speed, dAcc=slow?clamp(d/dt,-dec,dec):clamp(d/dt,-3.5*pw*(t.girK||1),3.5*pw*(t.girK||1)); // aceleración buscada (como en llano)
     let req=dAcc-gA; // lo que tiene que hacer el motor (o los frenos) además de la gravedad
     const cap=Math.min(slow?Math.max(dec,BR):dirT&&Math.sign(req)===dirT?G*Math.sin(cl)*Math.abs(throttle):BR,G*(slow?MUB:MU)*Math.cos(a)*(WX.snow?.7:1)*(WX.mud&&slow?.85:1)); // empuje del motor / frenos, y agarre de la oruga
     t.slip=Math.abs(req)>cap&&Math.abs(a)>.12; req=clamp(req,-cap,cap); t.speed+=(req+gA)*dt;
     if(!dirT&&!t.slip&&Math.abs(t.speed)<.2) t.speed=0; }
   const gk=T.gears?.35+.65*t.crewM.filter(m=>m.alive&&m.seat.startsWith('gear')).length/2:1;
-  t.heading=wrap(t.heading+steer*dt*gk*(T.turn-Math.min(T.turn*.3,Math.abs(t.speed)*.015)));
+  t.heading=wrap(t.heading+steer*dt*gk*(t.girK||1)*(T.turn-Math.min(T.turn*.3,Math.abs(t.speed)*.015)));
   const p=t.pos, ox=p.x, oz=p.z, yO=p.y;
   if(t.air) t.speed*=1-dt*.2; else if(W.water!=null&&W.water-heightAt(p.x,p.z)>.3) t.speed*=1-dt*1.6; // en el aire no hay control; en el agua frena
   p.x+=Math.sin(t.heading)*t.speed*dt; p.z+=Math.cos(t.heading)*t.speed*dt;
@@ -371,7 +371,7 @@ function aimAt(t,point,dt,eY=0,eP=0){
   if(t.T.arc!=null){ const c0=t.T.arcC||0; ly=c0+clamp(wrap(ly-c0),-t.T.arc,t.T.arc); }
   // estabilizador en los dos ejes (Guerra Fría): la torre compensa sola el giro del casco; sin esto, doblando andando quedaba atrasada (27/12/2026)
   if(t.isPlayer&&t.T.stab&&(t.T.era||5)>=5&&t.T.arc==null){ const dh=wrap(t.heading-(t._aH??t.heading)); t._aH=t.heading; if(Math.abs(dh)<.15) t.turretYaw=wrap(t.turretYaw-dh); }
-  t.turretYaw=stepAng(t.turretYaw,ly,t.T.trav*dt);
+  t.turretYaw=stepAng(t.turretYaw,ly,t.T.trav*(t.travK||1)*dt);
   const ps=t.T.aa?1.1:(t.T.elevSp||.5); t.gunPitch+=clamp(lp-t.gunPitch,-ps*dt,ps*dt);
   if(t.sponsons) sponsonAim(t); else { t.turret.rotation.y=t.turretYaw-(t.turretBase||0); t.gunPivot.rotation.x=-t.gunPitch; }
   return Math.abs(wrap(ly0-t.turretYaw))+Math.abs(lp-t.gunPitch);

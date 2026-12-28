@@ -59,7 +59,7 @@
     // también se abre si ya tenías comprado un tanque de esa línea (Chile, Uruguay y Paraguay pasaron a Latinoamérica)
     for(const n in NATIONS){ if(NATIONS[n].abre&&!natOpen(n)&&(reqOk(n)||vehLine(n).some(owned))){ PROG.reqN=PROG.reqN||[]; PROG.reqN.push(n);
       const T=vehTreeE(n,RANK_ENTRY), f=T[0]||vehLine(n)[0]; if(f) PROG.unlocked[f]=1; out.push([n,f]); } }
-    if(out.length){ saveProg(); const [n,f]=out[0]; banner(`Nueva nación: ${NATIONS[n].label}`,f?`El ${VEH[f].label} ya está investigado: compralo en el hangar (${ypCost(f).toLocaleString('es-AR')} Yaguaretés).`:'Ya está en el hangar.',4); }
+    if(out.length){ saveProg(); const [n,f]=out[0]; banner(`Nueva nación: ${NATIONS[n].label}`,f?`El ${VEH[f].label} ya está investigado: compralo en el hangar (${buyCost(f).toLocaleString('es-AR')} Yaguaretés).`:'Ya está en el hangar.',4); }
     return out; }
   window.checkReqNations=checkReqNations;
   { const _s=summary; summary=function(){ const r=_s.apply(this,arguments); setTimeout(()=>{ try{ checkReqNations(); }catch(e){ console.warn('naciones',e); } },2200); return r; }; }

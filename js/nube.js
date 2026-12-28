@@ -92,7 +92,7 @@ async function recUsar(c,p){ c=String(c||'').toUpperCase().replace(/^TW-?/,'').r
 // Juntar dos progresos de la misma cuenta (por ejemplo, la compu y el celular abiertos a la vez): la base es el de más batallas y del otro
 // se suma todo lo investigado, comprado, los PI de cada tanque y las misiones; así nunca se pierde un tanque comprado.
 function progMerge(A,B){ const M=JSON.parse(JSON.stringify(A));
-  for(const k of ['unlocked','owned','camp']){ M[k]=M[k]||{}; for(const x in (B[k]||{})) if(!M[k][x]) M[k][x]=B[k][x]; }
+  for(const k of ['unlocked','owned','camp','ex']){ M[k]=M[k]||{}; for(const x in (B[k]||{})) if(!M[k][x]) M[k][x]=B[k][x]; }
   if(!M.rec&&B.rec) M.rec=B.rec;   // el código de recuperación no se pierde al juntar
   M.rp=M.rp||{}; for(const x in (B.rp||{})) if(!M.unlocked[x]) M.rp[x]=Math.max(M.rp[x]||0,B.rp[x]); for(const x in M.rp) if(M.unlocked[x]) delete M.rp[x];
   return M; }

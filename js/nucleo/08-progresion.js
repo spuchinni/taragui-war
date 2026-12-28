@@ -31,6 +31,8 @@ const YP='Yaguaretés', ypTxt=n=>`🐆 ${Math.round(n).toLocaleString('es-AR')}`
 // Costos: crecen con el rango y dentro del rango (los primeros tanques cuestan unas 3 batallas)
 const rpCost=k=>{ const r=rankOf(k), i=Math.max(0,vehTreeE(VEH[k].nation,r).indexOf(k)); return Math.round((1800+700*i)*RANK_K[r]/50)*50; };
 const ypCost=k=>Math.round(rpCost(k)*2.2/100)*100;
+// Lo que se paga al comprarlo: el tanque más el entrenamiento de su tripulación (28/12/2026, pedido de Sebastián)
+const trainCost=k=>Math.max(100,Math.round(ypCost(k)*.1/100)*100), buyCost=k=>ypCost(k)+trainCost(k);
 // Tanque que hay que tener investigado antes (null = solo pide el rango). La línea cruza épocas: el primero de una clase en un rango pide
 // el último de esa clase del rango anterior (o, si no hay, el último de ese rango). En la puerta de entrada (rango III) no se mira para atrás.
 function reqOf(k){ const V=VEH[k]; if(V.req!==undefined) return V.req; const r=rankOf(k), T=vehTreeE(V.nation,r), same=T.filter(x=>VEH[x].cls===V.cls), i=same.indexOf(k);
@@ -76,14 +78,17 @@ function loadProg(){ try{ PROG=JSON.parse(localStorage.getItem(PROG_KEY)||'null'
   syncEraOpen(); curEra=PROG.era&&PROG.eraOpen[PROG.era]?PROG.era:3; }
 // Tanque de reserva de cada nación (el primero de su puerta de entrada), investigado y comprado; las naciones con requisito dejan el suyo
 // investigado pero hay que comprarlo. Se llama al cargar el progreso y al terminar el entrenamiento.
+// 2º tanque de reserva: BR bajo como el primero (ver giveReserves)
+function reserve2(n){ const T=vehTreeE(n,RANK_ENTRY); if(!T.length) return null; const b0=VEH[T[0]].br, ok2=k=>k!==T[0]&&!VEH[k].aa&&!VEH[k].req;
+  return T.find(k=>ok2(k)&&VEH[k].br<=b0+.3)||vehTreeE(n,RANK_ENTRY-1).filter(k=>ok2(k)&&VEH[k].br<=b0).pop()||null; }
+const isReserve=k=>{ const n=VEH[k]&&VEH[k].nation; return !!n&&!NATIONS[n].abre&&(vehTreeE(n,RANK_ENTRY)[0]===k||reserve2(n)===k); };
 function giveReserves(){ if(!PROG||PROG.train) return;
   for(const n in NATIONS){ if(NATIONS[n].special||(NATIONS[n].abre&&!(PROG.reqN||[]).includes(n))) continue; const T=vehTreeE(n,RANK_ENTRY); if(!T.length) continue;
     PROG.unlocked[T[0]]=1; if(NATIONS[n].abre) continue; PROG.owned[T[0]]=1; const G=garRef(n); if(!G.length) G.push(T[0]);
     // 2º tanque de reserva (29/11/2026, pedido de Sebastián; primero para los nuevos y después para todos), así al perder el primero en la
     // batalla se puede reaparecer. Tiene que ser de BR bajo como el primero (hasta +0,3; "no regalamos los de línea", p. ej. el M4A1), sin antiaéreos ni
     // requisitos; si en la puerta de entrada no hay, el de BR más alto del rango anterior que no pase al primero (EE. UU.: M2A4).
-    { const ok2=k=>k!==T[0]&&!VEH[k].aa&&!VEH[k].req, b0=VEH[T[0]].br;
-      const k2=T.find(k=>ok2(k)&&VEH[k].br<=b0+.3)||vehTreeE(n,RANK_ENTRY-1).filter(k=>ok2(k)&&VEH[k].br<=b0).pop(); if(k2){ PROG.unlocked[k2]=1; PROG.owned[k2]=1; if(!G.includes(k2)&&G.length<3) G.push(k2); } } } }
+    { const k2=reserve2(n); if(k2){ PROG.unlocked[k2]=1; PROG.owned[k2]=1; if(!G.includes(k2)&&G.length<3) G.push(k2); } } } }
 // Antiaéreos fuera del juego (AA_OFF en gm3-datos.js, 29/11/2026, pedido de Sebastián): al que tenía uno se le saca; una sola vez por
 // antiaéreo se le devuelven los Yaguaretés si lo había comprado (PROG.aaDev) y los PI que gastó en investigarlo (todo si lo terminó, lo que
 // llevaba si estaba a medias) pasan al siguiente tanque de esa nación con addRP (PROG.aaRP). Si la nube lo vuelve a traer, solo se saca.
@@ -122,7 +127,7 @@ function nextResearch(n){ const t=PROG.target[n]; if(t&&VEH[t]&&canResearch(t)) 
   for(const e of ord){ const k=vehTreeE(n,e).find(canResearch); if(k) return k; } return null; }
 function setResearch(k){ if(canResearch(k)){ PROG.target[VEH[k].nation]=k; saveProg(); } }
 // Comprar un tanque investigado con Yaguaretés; entra al garaje si hay lugar
-function buyTank(k){ if(!researched(k)||owned(k)) return false; const c=ypCost(k); if((PROG.yp||0)<c) return false;
+function buyTank(k){ if(!researched(k)||owned(k)) return false; const c=buyCost(k); if((PROG.yp||0)<c) return false;
   PROG.yp-=c; PROG.owned[k]=1; const g=garRef(VEH[k].nation,eraOf(k)); if(g.length<garMax()&&!g.includes(k)) g.push(k); saveProg(); return true; }
 const GAR_BASE=3, GAR_TOPE=5, GAR_PRECIO={4:10000,5:25000};                    // lugares del garaje (27/12/2026, pedido de Sebastián): 3 de entrada, el 4º y el 5º se compran con Yaguaretés (sirven para todas las naciones)
 const garMax=()=>Math.max(GAR_BASE,Math.min(GAR_TOPE,(PROG&&PROG.slots)|0));
