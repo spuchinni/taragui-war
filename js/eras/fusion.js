@@ -41,7 +41,10 @@
   // superficie en el TAM y el Abrams). Acá se recalculan por la posición en el casco o la torre, 1 vuelta = 3,3 m: costados y techo comparten
   // u=z y v=y∓x (así la mancha dobla el borde sin cortarse y nunca se estira más de 1,4), el frente y la cola usan x,y. Cada triángulo elige
   // por su normal; los vértices de dos clases se duplican. Actualiza start/count de las piezas (las usa shedParts).
-  function pintar(G,parts){ const P=G.attributes.position.array, N=G.attributes.normal.array, I=G.index.array, nv=P.length/3, map=new Int32Array(nv*5).fill(-1), src=[], cls=[], out=new Array(I.length), K=.3;
+  // M (opcional): lleva la geometría al casco o la torre solo para elegir la pintura; los vértices no se mueven.
+  function pintar(G,parts,M){ let P=G.attributes.position.array, N=G.attributes.normal.array; const nv=P.length/3, I=G.index.array;
+    if(M){ P=P.slice(); N=N.slice(); _n3.getNormalMatrix(M); for(let i=0;i<nv;i++){ _v.fromArray(P,i*3).applyMatrix4(M).toArray(P,i*3); _v.fromArray(N,i*3).applyMatrix3(_n3).toArray(N,i*3); } }
+     map=new Int32Array(nv*5).fill(-1), src=[], cls=[], out=new Array(I.length), K=.3;
     let pi=0, lim=parts[0].start+parts[0].count, st=0; const fin=()=>{ parts[pi].start=st; parts[pi].count=src.length-st; st=src.length; };
     for(let i=0;i<I.length;i+=3){ const a=I[i], b=I[i+1], c=I[i+2]; while(a>=lim){ fin(); pi++; lim+=parts[pi].count; }
       const ax=P[a*3],ay=P[a*3+1],az=P[a*3+2], ux=P[b*3]-ax,uy=P[b*3+1]-ay,uz=P[b*3+2]-az, wx=P[c*3]-ax,wy=P[c*3+1]-ay,wz=P[c*3+2]-az;
@@ -50,12 +53,20 @@
       const k=nz>.75||nz<-.75?0:nx<-.25?(ny<-.25?2:1):(nx>.25&&ny<-.25?4:3);
       for(let j=0;j<3;j++){ const v=I[i+j], q=v*5+k; if(map[q]<0){ map[q]=src.length; src.push(v); cls.push(k); } out[i+j]=map[q]; } }
     fin(); for(pi++;pi<parts.length;pi++){ parts[pi].start=src.length; parts[pi].count=0; }
-    const n=src.length, p2=new Float32Array(n*3), n2=new Float32Array(n*3), uv=new Float32Array(n*2);
-    for(let i=0;i<n;i++){ const s=src[i]*3, k=cls[i], x=P[s], y=P[s+1], z=P[s+2]; p2[i*3]=x; p2[i*3+1]=y; p2[i*3+2]=z; n2[i*3]=N[s]; n2[i*3+1]=N[s+1]; n2[i*3+2]=N[s+2];
+    const n=src.length, uv=new Float32Array(n*2);
+    for(let i=0;i<n;i++){ const s=src[i]*3, k=cls[i], x=P[s], y=P[s+1], z=P[s+2];
       uv[i*2]=(k===0?x+(z>0?.4:1.7):k===1||k===2?z+1.3:z)*K; uv[i*2+1]=(k===0?y:k===1||k===4?y+x:y-x)*K; }
-    G.setAttribute('position',new THREE.BufferAttribute(p2,3)); G.setAttribute('normal',new THREE.BufferAttribute(n2,3)); G.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+    for(const a in G.attributes){ if(a==='uv') continue; const A=G.attributes[a], w=A.itemSize, o=A.array, q=new o.constructor(n*w); for(let i=0;i<n;i++) for(let j=0;j<w;j++) q[i*w+j]=o[src[i]*w+j]; G.setAttribute(a,new THREE.BufferAttribute(q,w,A.normalized)); }
+    G.setAttribute('uv',new THREE.BufferAttribute(uv,2)); G.userData.pint=1;
     G.setIndex(new THREE.BufferAttribute(n>65535?new Uint32Array(out):new Uint16Array(out),1)); return G; }
   window.mergePartsTW=mergeParts;   // la usa tam3.js para juntar las piezas del cañón
+  // lo que no se unió (cañón, mantelete, escotillas que se abren): la misma pintura, según dónde está en la torre o el casco
+  function pintarSueltas(t){ const L=[]; t.root.updateMatrixWorld(true);
+    (function walk(o,R){ if(o===t.turret) R=o; if(o.userData.wheelReal||o.userData.tank||o.userData.mark) return; const m=o.material, g=o.geometry;
+      if(o.isMesh&&m&&!Array.isArray(m)&&m.map&&(m.map===t.mat.map||m.map===t.mud.map)&&!o.isInstancedMesh&&!o.isSkinnedMesh&&!g.userData.pint&&g.attributes.normal&&!g.morphAttributes.position) L.push([o,R]);
+      for(const c of o.children) walk(c,R); })(t.root,t.root);
+    for(const [o,R] of L){ const g=o.geometry.clone(), n=g.attributes.position.count; if(g.attributes.position.isInterleavedBufferAttribute) continue; if(!g.index) g.setIndex([...Array(n).keys()]); g.clearGroups();
+      _m.copy(R.matrixWorld).invert().multiply(o.matrixWorld); pintar(g,[{start:0,count:n}],_m); g.computeBoundingSphere(); o.geometry=g; } }
   function radiusOf(o){ const g=o.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); o.getWorldScale(_s); return g.boundingSphere.radius*Math.max(_s.x,_s.y,_s.z); }
   // 1) lo fijo de una raíz (casco o torre)
   function fuseRoot(t,R,refs,vp){ R.updateMatrixWorld(true); _inv.copy(R.matrixWorld).invert(); const groups=new Map(), take=[];
@@ -84,7 +95,7 @@
         const key=o.material.uuid+'|'+(o.castShadow?1:0); let G=groups.get(key); if(!G){ G={mat:o.material,cs:o.castShadow,parts:[]}; groups.set(key,G); }
         G.parts.push({g:o.geometry,m:new THREE.Matrix4().multiplyMatrices(_inv,o.matrixWorld),bi}); }); });
     R.updateMatrixWorld(true); const sk=new THREE.Skeleton(bones), meshes=[];
-    for(const G of groups.values()){ const geo=mergeParts(G.parts), n=geo.attributes.position.count, si=new Uint16Array(n*4), sw=new Float32Array(n*4);
+    for(const G of groups.values()){ const geo=G.mat===t.mat||G.mat===t.mud?pintar(mergeParts(G.parts),G.parts):mergeParts(G.parts), n=geo.attributes.position.count, si=new Uint16Array(n*4), sw=new Float32Array(n*4);
       for(const p of G.parts) for(let k=p.start;k<p.start+p.count;k++){ si[k*4]=p.bi; sw[k*4]=1; }
       // aWh: posición en el plano de la rueda (eje = y local), borde = 1: la usa el barro que gira con ella (orugas-luz.js)
       const wh=new Float32Array(n*2), P0=geo.attributes.position; for(const p of G.parts){ const o=W[p.bi].w, r=o.userData.whR||W[p.bi].r||1; _m.copy(o.matrixWorld).invert().multiply(R.matrixWorld);
@@ -100,7 +111,7 @@
     try{ const refs=refsOf(t), vp=[]; refs.delete(t.root);
       let made=fuseRoot(t,t.root,refs,vp);
       if(t.turret&&t.turret!==t.root){ refs.delete(t.turret); made+=fuseRoot(t,t.turret,refs,vp); refs.add(t.turret); }
-      const sk=skinWheels(t); t._fu={sk,ms:performance.now()-t0,made}; t._vp=vp; t._lod=null; }
+      const sk=skinWheels(t); pintarSueltas(t); t._fu={sk,ms:performance.now()-t0,made}; t._vp=vp; t._lod=null; }
     catch(e){ console.warn('fusion',e); t._fu={err:1}; } }
   { const _tf=tankFX; tankFX=function(t){ const r=_tf.apply(this,arguments); try{ skinSync(t); }catch(e){} return r; }; }
   const _mt=makeTank; makeTank=function(){ const t=_mt.apply(this,arguments);
