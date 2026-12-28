@@ -6,6 +6,7 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-28j',fecha:'28/12/2026',es:['Vehículos de rescate de la 2ª Guerra rehechos: el Bergepanzer 38(t) con la caja abierta y su reja de anclaje, el M31 con la pluma reticulada y los cañones de mentira, y el SU-100 con grúa telescópica y pala topadora.'],en:['WWII recovery vehicles rebuilt: the Bergepanzer 38(t) with its open bay and rear spade, the M31 with its lattice boom and dummy guns, and the SU-100 with telescopic crane and dozer blade.']},
     {id:'2026-12-28i',fecha:'28/12/2026',es:['Otros cinco cañones antitanque rehechos: 45 mm soviético, 2 libras, 25 mm Hotchkiss, 37 mm M3 y el Bofors 37 argentino. El 2 libras ahora tira como el de verdad: sin ruedas, sobre tres patas y girando los 360°.'],
    en:['Five more anti-tank guns rebuilt: Soviet 45 mm, 2-pounder, 25 mm Hotchkiss, 37 mm M3 and the Argentine Bofors 37. The 2-pounder now fires like the real one: wheels off, on three legs, with full 360° traverse.']},
     {id:'2026-12-28h',fecha:'28/12/2026',es:['Cinco cañones antitanque rehechos con detalle: Pak 36, Pak 40, 57 mm M1, 6 libras y ZiS-3. Tienen mástiles abiertos con sus rejas, escudo real, mira, volantes, cajón de munición y sus artilleros. También se les puede romper el caño.'],
