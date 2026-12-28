@@ -30,7 +30,8 @@ Object.assign(WW1_CFG,{
     bx:175,bz:155,sky:0xc9c3b2,fog:[110,380],ground:['#8a6a4a','#7a5c3e','#94744f','#6e5236'],grass:.9,craters:40,crR:[1,2.5],front:58,tw:[1.3,1.3],td:1.4,wire:[0,1],trenchSides:[1],churn:.1,deadTrees:0,
     village:{x:0,z:85,n:9,ruin:.2,r:20,name:'Fortín Nanawa',sz:.7,hz:.6,walls:[0xa8845e,0x9a7a56],roofs:[0x8a7a52,0x7a6a48]},
     woods:[{x:-110,z:10,r:48,n:260,dead:.05,sp:['quebracho','quebracho','espinillo']},{x:110,z:-10,r:48,n:260,dead:.05,sp:['quebracho','espinillo','espinillo']},
-      {x:0,z:-60,r:30,n:90,dead:0,sp:['espinillo','quebracho']},{x:-40,z:30,r:20,n:60,dead:0,sp:['espinillo']}],
+      {x:0,z:-60,r:30,n:90,dead:0,sp:['espinillo','quebracho']},{x:-40,z:30,r:20,n:60,dead:0,sp:['espinillo']},
+      ...[[-62,-45],[64,-48],[-140,-62],[146,-66],[-62,62],[62,52],[-140,78],[142,72],[-66,118],[68,120]].map(([x,z],i)=>({x,z,r:34,n:46,dead:.03,sp:i%2?['espinillo','quebracho']:['quebracho','espinillo','espinillo']}))],   // monte ralo entre las picadas (28/12/2026)
     zones:[{id:'A',x:-110,z:10,r:19,label:'Picada oeste'},{id:'B',x:0,z:85,r:19,label:'Fortín Nanawa'},{id:'C',x:110,z:-10,r:18,label:'Aguada'}]}
 });
 for(const k of ['sesena','jarama','ebro','chaco']){ const C=ww1Big(WW1_CFG[k]);

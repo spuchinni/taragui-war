@@ -34,6 +34,24 @@
       H.antenna(t,tur,.36,th,Z(-.95),1.6); for(const s of [-1,1]) if(I.ins) pegar(tur,I.ins,s,.51,T(1.97),Z(-.76),0,.24);
     return {G,gy,end}; }
 
+  // Vickers tipo A (el boliviano "Ina"): dos torrecitas remachadas lado a lado, cada una con su ametralladora Vickers refrigerada por agua.
+  // La izquierda es la del jugador (la torre del tanque); la derecha gira sola y la tira el jefe. Ninguna puede cruzarse con la otra.
+  function dosTorres(t,M,mat,root,tur,I){ const H=U44, deck=I.deck, tz=M.tz, ox=I.tx, r=.408, h=.535, my=.3, rg=(q,y,n=44)=>circ(n,a=>[Math.sin(a)*q,y,Math.cos(a)*q]);
+    const cuerpo=(g,s)=>{ const m=cast(g,[rg(r,0),rg(r,.02),rg(r,h*.5),rg(r,h-.02),rg(r-.012,h),rg(.2,h+.022),rg(.05,h+.026)],mat); cyl(g,r+.018,r+.018,.03,0,.01,0,44,mat); bolts(g,circ(24,a=>[Math.sin(a)*(r+.01),.028,Math.cos(a)*(r+.01)]),'y',.01);
+      for(const y of [.07,h-.045]) for(const a of circ(28,a=>a)){ if(Math.cos(a)>.8) continue; const q=grp(g,Math.sin(a)*(r+.002),y,Math.cos(a)*(r+.002)); q.rotation.y=a; bolts(q,[[0,0,0]],'z',.011); }
+      for(const a of [1.0,-1.0,Math.PI]){ const q=grp(g,Math.sin(a)*(r+.004),h/2,Math.cos(a)*(r+.004)); q.rotation.y=a; rbox(q,.05,h-.05,.012,0,0,0,mat,.004); for(const x of [-.016,.016]) remZ(q,7,[x,-h/2+.07,.008],[x,h/2-.07,.008],.008); }
+      for(const a of [1.62,-1.62]){ const q=grp(g,Math.sin(a)*(r+.004),.36,Math.cos(a)*(r+.004)); q.rotation.y=a; rbox(q,.17,.1,.028,0,0,0,mat,.018); ranura(q,0,.012,.016,.11); cilZ(q,.026,.03,.026,0,-.09,0,14,mat); }
+      // frente plano: placa rectangular remachada con la ventana hundida de la ametralladora y la mirilla arriba
+      { const f=grp(g,0,my,r-.012); for(const [w,k,x,y] of [[.54,.1,0,.185],[.54,.11,0,-.195],[.12,.3,.21,-.0],[.12,.3,-.21,-.0]]) rbox(f,w,k,.075,x,y,0,mat,.012); ns(box(f,.32,.3,.02,0,0,-.012,negro)); for(const y of [.2,-.21]) remZ(f,8,[-.24,y,.04],[.24,y,.04],.011); for(const x of [-.235,.235]) remZ(f,5,[x,-.13,.04],[x,.13,.04],.011); for(const x of [-.16,.16]) rbox(f,.012,.29,.03,x,0,.02,mat,.004); }
+      // techo: tapa de dos hojas con bisagras, tope y argollas
+      { const y=h+.018; for(const k of [-1,1]){ const e=grp(g,k*.128,y,-.07); rbox(e,.245,.026,.4,0,.012,0,mat,.02); for(const z of [-.13,.13]) cilZ(e,.016,.016,.08,k*.128,.022,z,12,mat); pasam(e,[-k*.05,.022,.05],[-k*.05,.022,-.05],[0,.03,0],_steel); } const p=grp(g,0,y-.004,.24); cyl(p,.04,.05,.05,0,.02,0,18,mat); cyl(p,.058,.058,.012,0,.05,0,18,mat); lift(g,s*.27,y-.012,.1,mat,s*.5); lift(g,-s*.27,y-.012,-.24,mat,s*2.4); } return m; };
+    const mgv=(p,z0,e)=>{ // manguito blindado, camisa de agua y boca de la Vickers
+      cast(p,[oval(.12,.105,z0,0,1,26),oval(.115,.1,z0+.05,0,1,26),oval(.082,.078,z0+.085,0,1,26),oval(.074,.07,z0+.2,0,1,26)],mat); bolts(p,circ(6,a=>[Math.cos(a)*.098,Math.sin(a)*.086,z0+.056]),'z',.009); cilZ(p,.05,.05,e-z0-.2,0,0,(e+z0+.2)/2,26,mat); cast(p,[[e-.002,.05],[e+.018,.046],[e+.03,.028]].map(([z,q])=>circ(24,a=>[Math.cos(a)*q,Math.sin(a)*q,z])),mat); cilZ(p,.017,.022,.06,0,0,e+.055,16,_steel); ns(cilZ(p,.0065,.0065,.004,0,0,e+.086,10,negro)); cyl(p,.013,.013,.035,.0,.058,e-.06,12,_steel); ns(cilZ(p,.014,.014,.01,.085,.055,z0+.058,12,negro)); };
+    cuerpo(tur,1).userData.turShell=1; const G=gunMount(t,tur,0,my,r-.03,M.gl,M.gr,mat,{shield:false}); G.bm.material=_steel; mgv(G.gp,.02,.44);
+    { shTurMG.t=t; const m=mgMount(root,-ox,deck+my,tz,{yaw:[-2.9,1.4],pitch:[-.17,.35],len:.72,box:false,seat:['commander']}), g=grp(m.yg,0,-my,0); cyl(root,r+.03,r+.045,.03,-ox,deck-.004,tz,44,mat); cuerpo(g,-1); const p=grp(m.pg,0,.01,r-.03); mgv(p,.02,.44); if(window.fundir){ m.yg.traverse(c=>{ if(c.isMesh){ c.castShadow=c.material!==_steel; c.receiveShadow=true; } }); fundir(m.pg); fundir(m.yg,[m.pg]); } }
+    if(I.ins) for(const s of [-1,1]) pegar(root,I.ins,s,.875,1.34,-.28,0,.2);
+    H.finish(t,M,I,tur,G,deck,{gy:my,cup:0,drvZ:.7,glL:.6}); t.seatPos.driver.x=-.4; t.seatPos.commander&&(t.seatPos.commander.x=-ox); t.seatPos.trans.z=1.6; t.topH=2.1; joinGun(t); }
+
   // =================================== Vickers 6 toneladas tipo B y T-26 modelo 1933: el mismo tren y la misma batea ===================================
   function vicb(t,M,mat,root,lkL,lkR){ const H=U44, I=M.w2, ru=!!I.ru, deck=I.deck, tz=M.tz, ox=I.tx||0, tw=.26, tx=1.05, hb=.82, xo=1.2;
     { const wR=.148, wy=.2, WZ=[1.45,1.06,.62,.21,-.13,-.53,-.95,-1.37], SZ=1.93, SY=.745, SR=.3, IZ=-1.93, IY=.47, IR=.3, RL=[[1.23,.88],[.43,.83],[-.38,.765],[-1.2,.7]], prof=[[SZ,SY+SR+.045],[1.23,1.01],[.43,.96],[-.38,.895],[-1.2,.83],[IZ,IY+IR+.05],[IZ-IR-.045,IY],[IZ+.14,IY-IR-.02],[-1.42,0],[1.5,0],[SZ-.1,SY-SR-.05],[SZ+SR+.045,SY]];
@@ -68,7 +86,8 @@
     { const f=faro(root,.95,1.27,1.83,mat,.07); weld(f,[0,-.15,-.02],[0,-.05,-.02],mat).scale.set(2,1,2); if(ru){ const q=faro(root,-.95,1.27,1.83,mat,.07); weld(q,[0,-.15,-.02],[0,-.05,-.02],mat).scale.set(2,1,2); } }
     herr(root,[1.03,1.14,1.35],[1.03,1.08,.45],mat,'pala').rotateZ(Math.PI/2); herr(root,[-1.03,1.14,1.35],[-1.03,1.09,.55],mat,'hacha').rotateZ(-Math.PI/2); { const c=grp(root,1.03,1.05,-.95); rbox(c,.27,.16,.62,0,.04,0,mat,.015); rbox(c,.28,.02,.63,0,.125,0,mat,.006); for(const z of [-.18,.18]) rbox(c,.02,.07,.04,.14,.09,z,_steel,.005); } if(ru) for(let i=0;i<3;i++){ const e=grp(root,-1.03,1.07-i*.012,-.3-i*.24); e.rotation.x=-Math.PI/2; eslabon(e,0,0,0,.24,.2); } else cable(root,[[-1.03,1.09,.2],[-1.0,1.05,-.4],[-1.05,1.0,-1.0],[-1.03,.99,-1.35]],.016,24);
     // ---- torre corrida a la izquierda ----
-    const tur=torre(root,deck,tz,ru?.62:.6), T=y=>y-deck, Z=z=>z-tz, rg=(r,y,n=44)=>circ(n,a=>[Math.sin(a)*r,y,Math.cos(a)*r]); tur.position.x=ox; let G, gy, end;
+    const tur=torre(root,deck,tz,I.dos?.4:ru?.62:.6), T=y=>y-deck, Z=z=>z-tz, rg=(r,y,n=44)=>circ(n,a=>[Math.sin(a)*r,y,Math.cos(a)*r]); tur.position.x=ox; let G, gy, end;
+    if(I.dos){ dosTorres(t,M,mat,root,tur,I); return; }
     if(!ru){ // Vickers tipo B: cono remachado bajo, con el 47 mm corto y la Vickers refrigerada por agua al lado
       const r0=.615, r1=.535, th=T(2.18), rr=y=>r0+(r1-r0)*y/th; const m=cast(tur,[rg(r0,0),rg(r0,.02),rg(rr(th*.5),th*.5),rg(r1+.004,th-.02),rg(r1-.012,th),rg(.2,th+.012)],mat); m.userData.turShell=1; cyl(tur,r0+.02,r0+.02,.035,0,.012,0,46,mat); bolts(tur,circ(36,a=>[Math.sin(a)*(r0+.012),.035,Math.cos(a)*(r0+.012)]),'y',.011);
       for(const y of [.09,th-.05]) for(const a of circ(38,a=>a)){ if(Math.cos(a)>.86) continue; const q=grp(tur,Math.sin(a)*(rr(y)+.002),y,Math.cos(a)*(rr(y)+.002)); q.rotation.y=a; bolts(q,[[0,0,0]],'z',.012); } for(const a of [.75,1.95,-.75,-1.95,Math.PI]){ const q=grp(tur,Math.sin(a)*(rr(th/2)+.004),th/2,Math.cos(a)*(rr(th/2)+.004)); q.rotation.set(-.12,a,0,'YXZ'); rbox(q,.05,th-.06,.012,0,0,0,mat,.004); for(const x of [-.016,.016]) remZ(q,7,[x,-th/2+.08,.008],[x,th/2-.08,.008],.008); }

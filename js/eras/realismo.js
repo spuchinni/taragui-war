@@ -264,7 +264,7 @@ const ENG_OF={mtu:['tam','tam2c','vctp','marder','leo1v','leopard1','leo1a5','le
   v6ru:['pt76'],jaguar:['scorpion'],maybach:['pz3j','pz4f2','pz4h','stug3g','panther','tiger1','tiger2','jagdpanther','wirbelwind','ostwind'],
   v2:['t34','t3485','kv1','kv2','is2','su100','t55','t62m','t55_pe','tiran'], radial:['m3stuart','m4a1','m18','m3a3cn'], fordv8:['m4a3e8','m26','m24','m36','s35f','churchill7','b1f'],
   gmdiesel:['m10','m4a2fr','matilda2','valentine','achilles'], aero:['crusader3','cromwell','comet','bt7','nahuel','crusaderaa','centurion'],
-  multibank:['firefly','m4a4cn'], gas6:['pz38t','t70','zsu37','m16mgmc','l640','h39','v6cn','t26cn'], jpdiesel:['hago','chiha','chihe','chinu','tase','m1340','sem7518','p40']};
+  multibank:['firefly','m4a4cn'], gas6:['pz38t','t70','zsu37','m16mgmc','l640','h39','v6cn','t26cn','v6_bo','v6a_bo'], jpdiesel:['hago','chiha','chihe','chinu','tase','m1340','sem7518','p40']};
 for(const k in VEH){ const V=VEH[k]; if(V.static) continue; let e=null;
   for(const f in ENG_OF) if(ENG_OF[f].includes(k)){ e=f; break; }
   V.eng=e||(V.era<=1?'ww1':V.era===2?(['bt5'].includes(k)?'aero':'early'):(V.era||5)>=5?'diesel':V.diesel?'gmdiesel':'fordv8');

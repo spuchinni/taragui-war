@@ -42,13 +42,16 @@ const missionById=id=>allMissions().find(m=>m.id===id);
 const missionDone=id=>!!(PROG&&PROG.camp&&PROG.camp[id]);
 // Una misión se juega si tenés comprado alguno de sus tanques (y cumpliste la anterior del capítulo)
 // la primera misión de cada capítulo se juega con el tanque que presta la campaña (así se puede empezar enseguida)
-const missionTank=M=>M.plu.some(owned)||CAMPAIGN.some(ch=>ch.missions[0]&&ch.missions[0].id===M.id);
+// (presta:1 en el capítulo = lo presta en todas sus misiones)
+const chapterOf=id=>CAMPAIGN.find(ch=>ch.missions.some(m=>m.id===id));
+const missionTank=M=>M.plu.some(owned)||CAMPAIGN.some(ch=>ch.missions[0]&&ch.missions[0].id===M.id)||!!(chapterOf(M.id)||{}).presta;
 const missionNeed=M=>`comprar el ${M.plu.map(k=>VEH[k].label).join(' o el ')}`;
-function missionPrevDone(id){ const L=allMissions(), i=L.findIndex(m=>m.id===id); if(i<=0) return true; const m=L[i];
-  if(!PROG.eraOpen[m.era]) return false; const prev=L.slice(0,i).reverse().find(x=>x.era===m.era); return !prev||missionDone(prev.id); }
+// la anterior y la próxima se buscan dentro del capítulo (una época puede tener más de uno: Entreguerras y la Guerra del Chaco)
+function missionPrevDone(id){ const ch=chapterOf(id); if(!ch) return true; if(!PROG.eraOpen[ch.era]) return allMissions()[0].id===id;
+  const i=ch.missions.findIndex(m=>m.id===id); return i<=0||missionDone(ch.missions[i-1].id); }
 const missionOpen=id=>missionPrevDone(id)&&missionTank(missionById(id));
-function campChapterDone(e){ const ch=CAMPAIGN.find(c=>c.era===e); return !!ch&&ch.missions.every(m=>missionDone(m.id)); }
-const nextMission=id=>{ const L=allMissions(), i=L.findIndex(m=>m.id===id); return L[i+1]||null; };
+const campChapterDone=id=>{ const ch=chapterOf(id); return !!ch&&ch.missions.every(m=>missionDone(m.id)); };
+const nextMission=id=>{ const ch=chapterOf(id), m=ch&&ch.missions[ch.missions.findIndex(m=>m.id===id)+1]; return m?missionById(m.id):null; };
 
 // Arranca una misión: bandos, tanques y ayudas fijas (las del hecho histórico)
 function startMission(id){ const M=missionById(id); if(!M) return; curEra=M.era; applyEraNations(M.era);
@@ -56,7 +59,7 @@ function startMission(id){ const M=missionById(id); if(!M) return; curEra=M.era;
 
 // Intro de la misión (reemplaza a la de la batalla común)
 function missionBriefHTML(M){
-  return `<div class="brief"><div class="kick">Campaña · ${ERAS[M.era].n} · ${M.date}</div><h1>${M.title}</h1>
+  return `<div class="brief"><div class="kick">Campaña · ${(chapterOf(M.id)||{}).anios?chapterOf(M.id).title:ERAS[M.era].n} · ${M.date}</div><h1>${M.title}</h1>
     <h2>Contexto histórico</h2><p>${M.ctx}</p><h2>Objetivo</h2><p>${M.goal}</p>
     <h2>Tu tanque</h2><p>${M.plu.map(k=>`<b>${VEH[k].label}</b>`).join(' o ')}. ${M.tip}</p>
     <h2>Condiciones</h2><p>${W.label} · ${WX.n}. Tickets: ${M.tickets[0]} tuyos contra ${M.tickets[1]} del enemigo.</p>
@@ -69,13 +72,13 @@ function missionResult(M,win){
   // premio extra la primera vez (no regala tanques: suma PI y Yaguaretés como una buena batalla)
   if(first){ const K=RANK_K[M.era]||1, rp=Math.round(600*K), yp=Math.round(2000*K); un=addRP(M.ally,rp); PROG.yp=(PROG.yp||0)+yp;
     html+=`<br>Premio por la misión: +${rp.toLocaleString('es-AR')} PI y +${ypTxt(yp)}`; }
-  const N=nextMission(M.id); if(N&&N.era===M.era) html+=`<br>Próxima misión: <b>${N.title}</b> (${N.date})${missionOpen(N.id)?'.':` · necesitás ${missionNeed(N)}.`}`;
-  else if(campChapterDone(M.era)) html+=`<br><b>¡Terminaste el capítulo "${CAMPAIGN.find(c=>c.era===M.era).title}"!</b>`;
+  const N=nextMission(M.id); if(N) html+=`<br>Próxima misión: <b>${N.title}</b> (${N.date})${missionOpen(N.id)?'.':` · necesitás ${missionNeed(N)}.`}`;
+  else if(campChapterDone(M.id)) html+=`<br><b>¡Terminaste el capítulo "${chapterOf(M.id).title}"!</b>`;
   saveProg(); return {html:html+'</div>',next:N&&missionOpen(N.id)?N:null,un}; }
 
 // Ventana de la campaña (en el hangar)
 function hgCampaign(){ const box=$('hgModal'); if(!box) return;
-  const rows=CAMPAIGN.filter(ch=>eraList().includes(ch.era)).map(ch=>`<h2 style="margin:10px 0 4px">${ERAS[ch.era].n} <small style="opacity:.7">(${ERAS[ch.era].y})${eventTxt(ch.era)?' · '+eventTxt(ch.era):''}</small></h2>`+ch.missions.map((m,i)=>{ const M={...m,era:ch.era}, open=missionOpen(m.id), done=missionDone(m.id), tank=missionTank(M);
+  const rows=CAMPAIGN.filter(ch=>eraList().includes(ch.era)).map(ch=>`<h2 style="margin:10px 0 4px">${ch.anios?ch.title:ERAS[ch.era].n} <small style="opacity:.7">(${ch.anios||ERAS[ch.era].y})${eventTxt(ch.era)?' · '+eventTxt(ch.era):''}</small></h2>`+ch.missions.map((m,i)=>{ const M={...m,era:ch.era}, open=missionOpen(m.id), done=missionDone(m.id), tank=missionTank(M);
       const why=!PROG.eraOpen[ch.era]?'🔒 '+eventTxt(ch.era):!missionPrevDone(m.id)?'🔒 Cumplí la anterior':!tank?`🔒 Necesitás ${M.plu.map(k=>VEH[k].label).join(' o ')}`:'';
       return `<button class="camM${open?'':' lock'}${done?' ok':''}" data-m="${m.id}" ${open?'':'disabled'}><span class="n">${i+1}</span><b>${m.title}</b><small>${m.date} · ${NATIONS[m.ally]?(NAT_ERA[ch.era]&&NAT_ERA[ch.era][m.ally]||NATIONS[m.ally]).label:''} · ${m.plu.map(k=>VEH[k].label).join(' / ')}${why?` · ${why}`:''}</small><i>${done?'✔ Cumplida':open?'Jugar ▸':'🔒'}</i></button>`; }).join('')).join('')
     +eraList().filter(e=>!CAMPAIGN.some(c=>c.era===e)).map(e=>`<h2 style="margin:10px 0 4px;opacity:.55">${ERAS[e].n} <small>(${ERAS[e].y})</small></h2><p class="s" style="opacity:.55">Próximamente.</p>`).join('');

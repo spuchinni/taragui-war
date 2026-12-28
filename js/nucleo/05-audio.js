@@ -33,7 +33,7 @@ let engNodes=null; // piezas del motor sintético (realismo.js las ajusta según
 let AC,noiseBuf,eng,engGain,master,extBus,extLP,engMix,engLP,eng2,lfoG,trkSrc,trkGain,introNode=null;
 const SFX={}, VO={}; let volMaster=.8, radioOn=true;
 // Bucles grabados: largo del ciclo (s) dentro de cada archivo, que trae el ciclo repetido para empalmar sin cortes.
-const LOOP_LEN={menu:12.308,idle:4.1,drive:2.7,turret:2.8,static:3.7,mgburst:1.7}; const LOOPS={};
+const LOOP_LEN={menu:12.308,idle:4.1,drive:2.7,turret:2.8,static:3.7,mgburst:1.7,taller:46,murmullo:31}; const LOOPS={};
 function startLoops(){
   for(const k of ['idle','drive','turret','mgburst']){ if(LOOPS[k]||!SFX[k]||!SFX[k].length) continue;
     const src=AC.createBufferSource(); src.buffer=SFX[k][0]; src.loop=true; src.loopStart=.2; src.loopEnd=.2+LOOP_LEN[k];
@@ -64,7 +64,7 @@ function initAudio(){
   trkGain=AC.createGain(); trkGain.gain.value=0; trkSrc.connect(tf).connect(trkGain).connect(engGain);
   engNodes={lfo,g2,nzg,nzf}; [eng,eng2,nz,lfo,trkSrc].forEach(n=>n.start());
   for(const [k,n] of Object.entries(SND_FILES)){ SFX[k]=[]; for(let i=0;i<n;i++) sndFetch(`snd/${k}_${i}.mp3`).then(ab=>
-    AC.decodeAudioData(ab,buf=>{ SFX[k].push(buf); if(k==='intro'&&musMode==='hangar'||k==='menu'&&musMode==='music'){ musMode=null; syncIntro(); } if(['idle','drive','turret','mgburst'].includes(k)) startLoops(); },()=>{})).catch(()=>{}); }
+    AC.decodeAudioData(ab,buf=>{ SFX[k].push(buf); if(k==='menu'&&musMode==='music'){ musMode=null; syncIntro(); } if(['idle','drive','turret','mgburst'].includes(k)) startLoops(); },()=>{})).catch(()=>{}); }
   for(const lang of VO_LANGS){ VO[lang]=[]; for(let i=0;i<(VO_CNT[lang]||VO_N);i++) sndFetch(`voz/${lang}/${String(i).padStart(2,'0')}.mp3`).then(ab=>
     AC.decodeAudioData(ab,buf=>{ VO[lang][i]=buf; },()=>{})).catch(()=>{}); }
 }
@@ -197,19 +197,32 @@ function musStart(mode){
         bar++; next+=BAR; } };
     sched(); m.iv=setInterval(()=>{ if(mus===m) sched(); },400);
   } else {
-    // Hangar: el campo de pruebas a lo lejos (filtrado), un motor en ralentí cerca y herramientas
-    const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=650; lp.connect(out);
-    if(SFX.intro&&SFX.intro.length){ const b=AC.createBufferSource(); b.buffer=SFX.intro[0]; b.loop=true; const g=AC.createGain(); g.gain.value=.4; b.connect(g).connect(lp); b.start(); m.nodes.push(b); }
-    if(SFX.idle&&SFX.idle.length){ const b=AC.createBufferSource(); b.buffer=SFX.idle[0]; b.loop=true; b.loopStart=.2; b.loopEnd=.2+LOOP_LEN.idle; b.playbackRate.value=.9; const g=AC.createGain(); g.gain.value=.1; b.connect(g).connect(out); b.start(); m.nodes.push(b); }
+    // Hangar (28/12/2026, pedido de Sebastián: "los disparos aún más lejos y más ruido de gentío y taller"): taller en marcha y charla de la gente
+    // adelante; un motor en ralentí al fondo; los disparos del campo de pruebas, a kilómetros (solo graves, bajos y cada tanto).
+    const T0=AC.currentTime, pasa=f=>{ const q=AC.createBiquadFilter(); q.type='lowpass'; q.frequency.value=f; q.connect(out); return q; }, lej=pasa(210), lp=pasa(650); lej.Q.value=.3;
+    const loop=(k,vol,a,L,dst,rate=1)=>{ if(mus!==m||!SFX[k]||!SFX[k].length) return; const b=AC.createBufferSource(); b.buffer=SFX[k][0]; b.loop=true; b.loopStart=a; b.loopEnd=a+L; b.playbackRate.value=rate;
+      const g=AC.createGain(); g.gain.setValueAtTime(0,AC.currentTime); g.gain.linearRampToValueAtTime(vol,AC.currentTime+1.5); b.connect(g).connect(dst); b.start(0,a+Math.random()*L*.8); m.nodes.push(b); };
+    const una=(k,vol,dst,rate=1,i=-1)=>{ const L=SFX[k]; if(!L||!L.length) return; const b=AC.createBufferSource(); b.buffer=L[i<0?(Math.random()*L.length)|0:i%L.length]; b.playbackRate.value=rate; const g=AC.createGain(); g.gain.value=vol;
+      const pn=AC.createStereoPanner?AC.createStereoPanner():null; b.connect(g); if(pn){ pn.pan.value=rand(-.8,.8); g.connect(pn).connect(dst); } else g.connect(dst); b.start(); };
+    hangarSnd().then(()=>{ loop('taller',HANGAR_VOL.taller,.5,LOOP_LEN.taller,out); loop('murmullo',HANGAR_VOL.gente,.5,LOOP_LEN.murmullo,out); });
+    const cuando=(k,f,n=0)=>{ if(mus!==m) return; if(SFX[k]&&SFX[k].length) f(); else if(n<40) setTimeout(()=>cuando(k,f,n+1),500); };   // pueden no haber bajado todavía
+    cuando('idle',()=>loop('idle',.04,.2,LOOP_LEN.idle,lp,.9)); cuando('intro',()=>loop('intro',.12,0,SFX.intro[0].duration,lej));   // combate de práctica: apenas un rumor
+    let tiro=T0+rand(9,18);
     const ev=()=>{ if(mus!==m) return; const r=Math.random();
-      if(r<.45) sfx('metal',null,rand(.06,.13),{near:true,rate:rand(.9,1.6)});           // herramientas
-      else if(r<.7) sfx('turret',null,.07,{near:true,rate:rand(.8,1.1)});                 // torre girando
-      else if(r<.9){ const s2=AC.createBufferSource(); if(SFX.cannon&&SFX.cannon.length){ s2.buffer=SFX.cannon[0]; s2.playbackRate.value=rand(.75,.9); const g=AC.createGain(); g.gain.value=.25; s2.connect(g).connect(lp); s2.start(); } } // disparo de prueba lejos
-      else if(SFX.drive&&SFX.drive.length){ const s2=AC.createBufferSource(); s2.buffer=SFX.drive[0]; s2.playbackRate.value=.8; const g=AC.createGain(); g.gain.setValueAtTime(0,AC.currentTime); g.gain.linearRampToValueAtTime(.12,AC.currentTime+1); g.gain.linearRampToValueAtTime(0,AC.currentTime+3); s2.connect(g).connect(lp); s2.start(); s2.stop(AC.currentTime+3.2); }
-      m.ev=setTimeout(ev,rand(2500,6500)); };
+      if(AC.currentTime>tiro){ tiro=AC.currentTime+rand(16,40); una('cannon',HANGAR_VOL.tiros,lej,rand(.6,.75)); if(Math.random()<.35) setTimeout(()=>{ if(mus===m) una('cannon',HANGAR_VOL.tiros*.7,lej,rand(.6,.7)); },rand(1200,3500)); }
+      if(r<.55) una('obra',rand(.1,.24),out,rand(.88,1.12));                                   // martillazos, algo que cae, llave neumática
+      else if(r<.7) una('metal',rand(.05,.1),out,rand(.9,1.5));
+      else if(r<.78) una('chain',.12,out,rand(.85,1.05));                                      // aparejo a cadena
+      else if(r<.86) una('hatcho',.12,out,rand(.9,1.05));
+      else if(r<.92) una('turret',.05,out,rand(.8,1.1));                                        // torre girando
+      m.ev=setTimeout(ev,rand(1300,4200)); };
     m.ev=setTimeout(ev,1500);
   }
 }
+const HANGAR_VOL={taller:.85,gente:.55,tiros:.2};
+let _hgSnd=null;   // se bajan recién al entrar al garaje (snd/, armados con herramientas/sonidos/taller.py)
+function hangarSnd(){ return _hgSnd||(_hgSnd=Promise.all([['taller',1],['murmullo',1],['obra',7]].flatMap(([k,n])=>{ SFX[k]=[]; return Array.from({length:n},(_,i)=>
+  sndFetch(`snd/${k}_${i}.mp3`).then(ab=>AC.decodeAudioData(ab)).then(b=>{ SFX[k].push(b); }).catch(()=>{})); }))); }
 function syncIntro(){
   if(!AC) return;
   const want=state==='intro'&&typeof intro!=='undefined'&&intro&&(intro.vid||intro.cover)?null:['menu','summary','lobby','brief','intro'].includes(state)?(state==='menu'&&menuScreen==='hangar'?'hangar':'music'):null;
