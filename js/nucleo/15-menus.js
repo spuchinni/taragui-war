@@ -149,7 +149,7 @@ function renderTree(){
       <div>${bt}</div></div>`; };
   $('panel').innerHTML=`<div class="side" style="width:min(800px,96vw)"><button class="setB" id="setB" title="Ajustes" aria-label="Ajustes">⚙</button><h1 class="logo" style="font-size:54px!important">Vehículos</h1><div class="hgTop treeEra">${strip}</div><p class="s">Rango ${RANK_ROMAN[viewRank]} · ${ERAS[viewRank].n} (${ERAS[viewRank].y}). ${ERAS[viewRank].desc} <b>${rkTxt}</b></p>
     ${radios('tn',Object.fromEntries(Object.entries(NN).map(([k,N])=>[k,{label:N.label,desc:''}])),n,'two')}
-    <p class="s">Garaje (hasta ${garMax()}): ${g.map(k=>VEH[k].label).join(', ')||'vacío'} · <b>BR de batalla ${brTxt(garageBR(n))}</b> (el de tu vehículo más alto). Enemigos y aliados salen con BR de ±1.0.
+    <p class="s">Garaje (hasta ${garMax(n)}): ${g.map(k=>VEH[k].label).join(', ')||'vacío'} · <b>BR de batalla ${brTxt(garageBR(n))}</b> (el de tu vehículo más alto). Enemigos y aliados salen con BR de ±1.0.
     Cada batalla da puntos de investigación (PI) para el tanque que estás investigando y ${YP} para comprarlo. Tenés <b>${ypTxt(PROG.yp||0)}</b>.
     Una sola línea por nación: llevá al garaje tanques de cualquier rango. El mapa sale de tu tanque de BR más alto; en los eventos, esa época da doble PI.</p>
     <div class="tree">${T.map(row).join('')}</div><p class="s">Pasá el mouse por un vehículo para ver su ficha técnica. Tocalo para verlo en el hangar.</p>

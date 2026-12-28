@@ -269,5 +269,5 @@
   { const _hs=hgShow; hgShow=function(key,nat){ const r=_hs.apply(this,arguments); try{ const n=nat||(VEH[key]&&VEH[key].nation), e=(VEH[key]&&VEH[key].era)||3;
         if(n&&(n!==V.nat||!V.root)&&!(VEH[key]&&VEH[key].support)){ V.want={nat:n,era:e>=5?5:e>=3?3:e}; V.nat=n; V.era=V.want.era; } }catch(err){ console.warn('hangar-vida:',err); } return r; }; }
   { const _hr=hgRender; hgRender=function(dt){ try{ tick(Math.min(dt||.016,.1)); }catch(e){ console.warn('hangar-vida:',e); } return _hr.apply(this,arguments); }; }
-  window.HANGAR_VIDA={V,build:()=>{ V.want={nat:V.nat||'us',era:V.era||3}; },conv:()=>{ if(V.conv){ V.conv.wait=0; } }};
+  window.HANGAR_VIDA={V,person,hold,pose,build:()=>{ V.want={nat:V.nat||'us',era:V.era||3}; },conv:()=>{ if(V.conv){ V.conv.wait=0; } }};
 })();

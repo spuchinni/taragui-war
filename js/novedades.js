@@ -373,15 +373,6 @@
     const t=document.createElement('div'); t.className='homeTag'; t.setAttribute('data-notr','');
     t.textContent=EN()?'Argentine armor, from the Nahuel to the TAM · made in Corrientes':'Los blindados argentinos, del Nahuel al TAM · hecho en Corrientes';
     $('panel').appendChild(t);
-    // se abre sola al llegar al menú si hay una novedad sin ver (pedido de Sebastián), para todos (también el que recién llega),
-    // esperando a que se vaya la portada y a que no haya otra caja abierta (ruleta del premio diario, etc.)
-    // el que recién llega no la ve antes de su 1ª batalla (se le abría encima del entrenador)
-    if(!novShown&&!autoT&&LS('tw2_nov')!==NOV[0].id){ let n=0; autoT=setInterval(()=>{ n++;
-      if(state!=='menu'||!$('playB')){ n=0; return; }   // todavía en la portada o fuera del menú: espera (sigue mirando hasta que se pueda)
-      const busy=[...document.querySelectorAll('#dayBox,#natPick,#tkPick,#giftBox,#opBox,#nahBox,#iosGuide')].some(e=>e&&getComputedStyle(e).display!=='none');
-      // recién después del entrenamiento (3 batallas): antes se abría igual si el progreso todavía no estaba armado y demoraba la 1ª batalla
-      if(!busy&&n>=3){ clearInterval(autoT); autoT=0; const bat=PROG?(typeof progBat==='function'?progBat(PROG):(PROG.stats&&PROG.stats.battles)||0):0, ready=PROG&&!PROG.train&&bat>=3;
-        if(ready&&LS('tw2_nov')!==NOV[0].id&&state==='menu'){ novShown=true; showNov(); } } },500); }
+    // no se abre sola (28/12/2026, pedido de Sebastián): solo el link de abajo, con el puntito si hay algo sin ver
     return r; };
-  let autoT=0, novShown=false;
 })();

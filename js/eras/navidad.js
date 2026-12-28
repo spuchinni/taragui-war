@@ -10,7 +10,7 @@
    - Garaje: botón "🎄 Navidad" (con un punto si hay algo nuevo) → ventana con cada adorno (miniatura, cómo se gana, avance, mostrar u
      ocultar). La primera vez en la temporada se abre sola. Resumen de la batalla: tarjeta con lo que se desbloqueó.
    - En la escena del garaje (`baseScene` envuelto): el árbol detrás del tanque con el trencito dando vueltas, Papá Noel saludando y la
-     bolsa a su lado, el muñeco, el hombre de jengibre y el duende en fila, el trineo con el reno a la izquierda, bastones en las
+     bolsa a su lado, el muñeco, el hombre de jengibre y el duende en fila, el trineo con el reno a la izquierda, fuera del camino, bastones en las
      esquinas de la explanada y la guirnalda en la boca del galpón; las luces titilan (`hgRender` envuelto).
    `PROG.nav = {c:{wins,kills,caps,inf,bat}, off:{id:1}, nuevo:[], visto:1, temp:año}`. `navidadVer()` en la consola abre la ventana. */
 (()=>{
@@ -199,12 +199,12 @@
   // ubicación en la base (el tanque está en el origen; la cámara empieza del lado +x +z)
   const TREE=[-8.2,-9.2], FACE=.9;
   const PLACE={arbol:[TREE[0],TREE[1],0],regalos:[TREE[0],TREE[1],.3],tren:[TREE[0],TREE[1],0],luces:[0,0,0],bastones:[0,0,0],
-    noel:[-3.9,-10.8,FACE-.25],muneco:[6.4,-9.4,FACE-.5],galleta:[4.1,-10.9,FACE-.3],duende:[2.2,-10.4,FACE-.15],reno:[-13.2,1.6,.15],trineo:[-13.4,-1.8,.15]};
+    noel:[-3.9,-10.8,FACE-.25],muneco:[6.4,-9.4,FACE-.5],galleta:[4.1,-10.9,FACE-.3],duende:[2.2,-10.4,FACE-.15],reno:[-13.2,-5.9,Math.PI/2],trineo:[-16.6,-5.9,Math.PI/2]   /* 28/12/2026: al costado del camino por donde sale el tanque y llega el camión */};
 
   // ================= escena del garaje =================
   const NAV={G:null,groups:{},t:0};
   const _bs=baseScene; baseScene=function(){ const sc=_bs.apply(this,arguments); try{ const G=new THREE.Group(); G.name='navidad';
-      for(const I of ITEMS){ const o=BUILD[I.id](), p=PLACE[I.id]; o.position.set(p[0],0,p[1]); o.rotation.y=p[2]; o.visible=false; G.add(o); NAV.groups[I.id]=o; }
+      for(const I of ITEMS){ const o=BUILD[I.id](), p=PLACE[I.id]; o.name=I.id; o.position.set(p[0],0,p[1]); o.rotation.y=p[2]; o.visible=false; G.add(o); NAV.groups[I.id]=o; }
       sc.add(G); NAV.G=G; sync(); }catch(e){ console.warn('navidad',e); } return sc; };
   Object.defineProperty(baseScene,'flag',{get:()=>_bs.flag,set:v=>{ _bs.flag=v; }});   // base.js escribe y lee baseScene.flag (la bandera)
   function sync(){ const N=st(), on=season(); for(const I of ITEMS){ const o=NAV.groups[I.id]; if(o) o.visible=!!(on&&N&&owned(N,I)&&!N.off[I.id]); } }

@@ -28,7 +28,7 @@ function clearBattle(){
   nukeView=null; { const b=document.getElementById('nukeSum'); if(b) b.style.display='none'; }
 }
 function newCrew(name,team,nation,isPlayer){
-  const S=curSpecial, lu=(S&&S.lu)?(isPlayer&&S.plu?S.plu:S.lu[team]).slice():(!S&&!tut&&battleBR&&!NATIONS[nation].special)?(isPlayer?garageOf(nation):mmLineup(nation,battleBR)):NATIONS[nation].lineup.slice();
+  const S=curSpecial, lu=(S&&S.lu)?(isPlayer&&S.plu?S.plu:S.lu[team]).slice():(!S&&!tut&&battleBR&&!NATIONS[nation].special)?(isPlayer?listosDe(nation):mmLineup(nation,battleBR)):NATIONS[nation].lineup.slice();
   return {st:{side:0,inf:0,smoke:0},tk:{},name,team,nation,isPlayer,lineup:isPlayer?lu:[...shuffle(lu.filter(k=>!VEH[k].uses)),...lu.filter(k=>VEH[k].uses)],uses:{},sp:SP_START,artyCD:0,airCD:0,supT:rand(10,25),spawns:0,kills:0,deaths:0,caps:0,score:0,tank:null,respawnT:0,out:false};
 }
 let mapBag=[];
@@ -365,15 +365,18 @@ function summary(winner){
   const ub=document.querySelector('#panel .rpbox.unl');
   if(ub) ub.onclick=e=>{ const b=e.target.closest('button'), it=e.target.closest('.unlI'); if(!b||!it||b.disabled) return; const k=it.dataset.k;
     if(b.dataset.buy!=null){ if(buyTank(k)) it.innerHTML=unlHTML(k,true); }
+    else if(b.dataset.train!=null){ if(trainTank(k)) it.innerHTML=unlHTML(k,true); }
     else if(b.dataset.try!=null) tryTank(k); else if(b.dataset.tut!=null){ initAudio(); startTutorial(k); } };
 }
 // Tanque recién investigado: comprarlo y después probarlo (o hacer el tutorial si tiene algo especial)
 // En las salas online (las batallas de "Jugar ahora" siempre lo son) también se compra acá; probarlo o hacer el tutorial sacaría de la sala,
 // así que después de comprar solo avisa que llega al garaje (24/11/2026, pedido de Sebastián: "tuve que salir de la partida para comprarlo").
 function unlHTML(k,justBought){ const V=VEH[k], c=buyCost(k), sp=vehSpecial(k), sala=typeof net!=='undefined'&&net.on;
-  if(owned(k)&&sala) return `<p><b>${justBought?'¡Compraste el':'Ya tenés el'} ${V.label}!</b> ${justBought?'Llega en camión al garaje cuando vuelvas.':'Está en tu garaje.'}</p>`;
+  if(owned(k)&&sala&&trained(k)) return `<p><b>${justBought?'¡Compraste el':'Ya tenés el'} ${V.label}!</b> ${justBought?'Llega en camión al garaje cuando vuelvas.':'Está en tu garaje.'}</p>`;
   if(!owned(k)) return `<p><b>¡Investigaste el ${V.label}!</b> Para usarlo tenés que comprarlo: cuesta <b>${ypTxt(c)}</b> y tenés ${ypTxt(PROG.yp)}.<br><small data-notr>${compraTxt(k)}</small></p>
     <div class="unlB">${PROG.yp>=c?`<button class="go" data-buy>Comprar · ${ypTxt(c)}</button>`:`<button class="go" disabled>Te faltan ${ypTxt(c-PROG.yp)}</button>`}</div>`;
+  if(!trained(k)){ const t=trainCost(k), en=window.LANG==='en'; return `<p data-notr><b>${V.label}</b>: ${en?`now train its crew: without one it can't go to battle. It costs <b>${ypTxt(t)}</b> and you have ${ypTxt(PROG.yp)}.`:`ahora entrená a su tripulación, sin ella no sale a la batalla. Cuesta <b>${ypTxt(t)}</b> y tenés ${ypTxt(PROG.yp)}.`}</p>
+    <div class="unlB" data-notr><button class="go" data-train ${PROG.yp>=t?'':'disabled'}>${PROG.yp>=t?(en?'Train crew':'Entrenar tripulación'):(en?'Not enough':'No te alcanza')}</button></div>`; }
   return `<p><b>${justBought?'¡Compraste el':'Ya tenés el'} ${V.label}!</b> ${sp?`Tiene ${sp}. ¿Querés aprender a usarlo en el tutorial o probarlo directo en batalla?`:'¿Querés probarlo en batalla?'}</p>
     <div class="unlB"><button class="go" data-try>Probar en batalla</button>${sp?`<button class="go alt" data-tut>Tutorial con este tanque</button>`:''}</div>`; }
 function radios(group,obj,cur,cls,dis){

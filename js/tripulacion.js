@@ -1,7 +1,7 @@
 /* ---------- Tripulación, reparaciones y proyectiles (28/12/2026, pedido de Sebastián) ----------
    "No solo se van a tener que comprar los tanques sino que también entrenar la tripulación tendrá costo, también podremos mejorar la
    tripulación con experiencia obtenida en batallas, los proyectiles que se gastan en partida también tendrán costo y las reparaciones también."
-   · Comprar un tanque incluye entrenar a su tripulación (trainCost/buyCost en 08-progresion.js: 10 % más). Lo ya comprado queda entrenado.
+   · Al comprar un tanque hay que entrenar aparte a su tripulación (trainCost, 10 % del precio; PROG.sinT): sin ella no sale. Lo comprado antes queda entrenado.
    · Una tripulación por nación (PROG.crews[n]={x: experiencia sin usar, s:{habilidad: nivel 0–5}}): sirve para todos sus tanques.
    · Entrenamiento experto por tanque (PROG.ex[k], 40 % de su precio): +1 nivel en todo, solo en ese tanque.
    · Al terminar la batalla se descuentan reparaciones y proyectiles tirados, con tope GASTO_TOPE de lo ganado: nunca se termina perdiendo.
@@ -36,7 +36,7 @@ let tiros={};   // proyectiles que tiró el jugador en esta batalla: {tanque:{mu
 // cuánto daño le quedó al tanque con el que terminaste (0 a 1)
 function danioFinal(t){ const m=['engine','breech','trans','barrel'].map(k=>1-clamp((t.mod[k]??100)/100,0,1)), c=t.crewM.reduce((a,x)=>a+1-clamp(x.alive?x.hp/100:0,0,1),0)/t.crewM.length, o=(t.trkHP||[100,100]).reduce((a,h)=>a+1-clamp(h/100,0,1),0)/2;
   return clamp((m[0]+m[1]+m[2]+m[3])*.18+c*.5+o*.15,0,1); }
-const compraTxt=k=>window.LANG==='en'?`tank ${ypTxt(ypCost(k))} + crew training ${ypTxt(trainCost(k))}`:`tanque ${ypTxt(ypCost(k))} + entrenar la tripulación ${ypTxt(trainCost(k))}`;
+const compraTxt=k=>window.LANG==='en'?`crew training is paid separately: ${ypTxt(trainCost(k))}`:`la tripulación se entrena aparte: ${ypTxt(trainCost(k))}`;
 
 // Cuenta de la batalla: lo que hay que descontar, la experiencia de la tripulación y su tarjeta para el resumen
 function gastosBatalla(me,used,gan,win,n){ const out={total:0,html:''}; if(!(gan>0)) return out;   // entrenamiento: ni premios ni gastos
@@ -54,6 +54,7 @@ function gastosBatalla(me,used,gan,win,n){ const out={total:0,html:''}; if(!(gan
 // ---- pantallas ----
 (()=>{ const T2=(es,en)=>window.LANG==='en'?en:es, KN={ke:'kinetic',heat:'HEAT',hesh:'HESH',he:'HE'}, fmt=n=>Math.round(n).toLocaleString(window.LANG==='en'?'en-US':'es-AR');
   const nom=n=>window.tr?tr(NATIONS[n].label):NATIONS[n].label;
+  let mejoro=0; const vistos=new Set();
   function modal(n,k){ let bx=$('hgModal'); if(!bx||bx.offsetParent===null){ bx=$('mdFloat'); if(!bx){ bx=document.createElement('div'); bx.id='mdFloat'; document.body.appendChild(bx); } }
     const c=crewOf(n), ex=k&&owned(k), hasEx=ex&&PROG.ex&&PROG.ex[k], ec=ex?expertCost(k):0; bx.classList.toggle('on',bx.id==='mdFloat');
     bx.innerHTML=`<div class="hgM crw" data-notr style="width:min(560px,94vw)"><h2>${T2('Tripulación','Crew')} · ${nom(n)}</h2>
@@ -63,14 +64,20 @@ function gastosBatalla(me,used,gan,win,n){ const out={total:0,html:''}; if(!(gan
         return `<li><div><b>${T2(S.n,S.en)}</b> <span class="pips">${Array.from({length:CREW_MAX},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span><small>${T2(S.d,S.de).replace(/^./,x=>x.toUpperCase())}: ${l?`<b>${S.s}${l*S.p}&nbsp;%</b>`:''}${l&&!max?' → ':''}${max?'':`${S.s}${(l+1)*S.p}&nbsp;%`}</small></div><button class="hgB" data-sk="${S.id}" ${max||no?'disabled':''}>${max?T2('Máximo','Max'):fmt(CREW_XP[l])+' XP'}</button></li>`; }).join('')}</ul>
       ${ex?`<div class="exp"><div><b>${T2('Entrenamiento experto','Expert training')} · ${VEH[k].label}</b><small>${T2('+1 nivel en las cinco habilidades, solo en este tanque','+1 level in all five skills, only in this tank')}</small></div><button class="hgB" id="crEx" ${hasEx||(PROG.yp||0)<ec?'disabled':''}>${hasEx?T2('Hecho','Done'):ypTxt(ec)}</button></div>`:''}
       <div style="text-align:center;margin-top:10px"><button class="go" id="crOk">${T2('Listo','Done')}</button></div></div>`;
-    bx.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{ if(crewUp(n,b.dataset.sk)) modal(n,k); });
-    if($('crEx')) $('crEx').onclick=()=>{ if(buyExpert(k)) modal(n,k); };
-    $('crOk').onclick=()=>{ bx.innerHTML=''; bx.classList.remove('on'); if(bx.id==='mdFloat'){ const e=$('wgX'), b=document.querySelector('[data-crw]'); if(e) e.textContent=fmt(c.x); if(b) b.classList.toggle('lista',crewReady(n)); } else renderHangar(); }; }
+    bx.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{ if(crewUp(n,b.dataset.sk)){ mejoro=1; modal(n,k); } });
+    if($('crEx')) $('crEx').onclick=()=>{ if(buyExpert(k)){ mejoro=1; modal(n,k); } };
+    $('crOk').onclick=()=>{ bx.innerHTML=''; bx.classList.remove('on'); if(bx.id==='mdFloat'){ const e=$('wgX'), b=document.querySelector('[data-crw]'); if(e) e.textContent=fmt(c.x); if(b) b.classList.toggle('lista',crewReady(n)); } else { renderHangar(); if(window.TRIPGAR&&k&&owned(k)&&(mejoro||!vistos.has(k))){ vistos.add(k); TRIPGAR.equipar(hg&&hg.obj); } mejoro=0; } }; }   // la tripulación va al tanque y lo equipa: al mejorarla, y la primera vez con cada tanque
   window.crewModal=modal;
+  // comprado y sin tripulación: se ofrece entrenarla; al pagarla, viene caminando y equipa el tanque
+  window.pedirTrip=k=>{ const bx=$('hgModal'); if(!bx||!owned(k)||trained(k)) return false; const c=trainCost(k), ok=(PROG.yp||0)>=c, n=((VEH[k].m||{}).crew|0)||({ligero:4,medio:5,pesado:5}[VEH[k].cls]||4);
+    bx.innerHTML=`<div class="hgM" data-notr><h2>${T2('Falta la tripulación','It needs a crew')}</h2><p class="s">${T2(`El <b>${VEH[k].label}</b> no puede salir a la batalla sin tripulación. Entrenarla cuesta <b>${ypTxt(c)}</b> y tenés <b>${ypTxt(PROG.yp||0)}</b>.`,`The <b>${VEH[k].label}</b> can't go to battle without a crew. Training it costs <b>${ypTxt(c)}</b> and you have <b>${ypTxt(PROG.yp||0)}</b>.`)}</p>
+      <button class="go" id="trOk" ${ok?'':'disabled'}>${ok?T2('Entrenar tripulación','Train crew'):T2('No te alcanza','Not enough')}</button><button class="go alt" id="trNo">${T2('Después','Later')}</button></div>`;
+    $('trNo').onclick=()=>{ bx.innerHTML=''; }; $('trOk').onclick=()=>{ if(!trainTank(k)) return; vistos.add(k); renderHangar(); if(window.TRIPGAR&&hg) TRIPGAR.equipar(hg.obj); }; return true; };
   { const _s=summary; summary=function(){ const r=_s.apply(this,arguments); document.querySelectorAll('#panel [data-crw]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); modal(b.dataset.crw); }); return r; }; }
   { const _r=renderHangar; renderHangar=function(){ const r=_r.apply(this,arguments); try{ const k=hgSel, V=VEH[k], el=document.querySelector('#panel .hgInfo .lvl'); if(el&&V){ const n=V.nation, c=crewOf(n), L=CREW_SK.reduce((a,S)=>a+(c.s[S.id]|0),0), rc=repairCost(k);
       const costs=`${T2('Perderlo cuesta','Losing it costs')} <b>${rc?ypTxt(rc):T2('gratis (reserva)','free (reserve)')}</b><br>${T2('Por tiro','Per shot')}: ${V.ammo.map((A,i)=>`${(window.LANG==='en'?KN:KIND_ES)[A.kind]||A.kind} <b>${ypTxt(shellCost(k,i))}</b>`).join(' · ')}`;
-      el.insertAdjacentHTML('afterend',`<div class="lvl crwB" data-notr>${owned(k)?`<b>${T2('Tripulación','Crew')}</b> · ${L} / ${CREW_SK.length*CREW_MAX}${PROG.ex&&PROG.ex[k]?` · ${T2('experta','expert')}`:''} · ${fmt(c.x)} XP<button class="hgB${crewReady(n)?' lista':''}" id="hgCrew">${T2('Mejorar tripulación','Improve crew')}</button>`:''}<small>${costs}</small></div>`);
+      el.insertAdjacentHTML('afterend',`<div class="lvl crwB" data-notr>${owned(k)&&!trained(k)?`<b>${T2('Sin tripulación','No crew')}</b> · ${T2('no puede salir','can\'t go to battle')}<button class="hgB lista" id="hgTrain">${T2('Entrenar tripulación','Train crew')} · ${ypTxt(trainCost(k))}</button>`:owned(k)?`<b>${T2('Tripulación','Crew')}</b> · ${L} / ${CREW_SK.length*CREW_MAX}${PROG.ex&&PROG.ex[k]?` · ${T2('experta','expert')}`:''} · ${fmt(c.x)} XP<button class="hgB${crewReady(n)?' lista':''}" id="hgCrew">${T2('Mejorar tripulación','Improve crew')}</button>`:''}<small>${costs}</small></div>`);
+      if($('hgTrain')) $('hgTrain').onclick=()=>pedirTrip(k);
       if($('hgCrew')) $('hgCrew').onclick=()=>modal(n,k); } }catch(e){ console.warn('tripulación',e); } return r; }; }
   const st=document.createElement('style'); st.textContent=`.hgM.crw{max-height:94%;overflow:auto;box-sizing:border-box;scrollbar-width:thin}body.movil .hgM.crw{padding:8px 12px}body.movil .hgM.crw h2{margin:0;font-size:18px}body.movil .hgM.crw .s{display:none}body.movil .hgM.crw li,body.movil .hgM.crw .exp{margin:3px 0;padding:3px 10px}body.movil .hgM.crw ul{margin:3px 0}body.movil .hgM.crw #crOk{margin:0;padding:5px 24px;font-size:16px}
     body.movil .wtsHead{padding-right:290px}.hgInfo>.lvl:has(#hgBuy){order:1}

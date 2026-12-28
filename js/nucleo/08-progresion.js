@@ -32,7 +32,7 @@ const YP='Yaguaretés', ypTxt=n=>`🐆 ${Math.round(n).toLocaleString('es-AR')}`
 const rpCost=k=>{ const r=rankOf(k), i=Math.max(0,vehTreeE(VEH[k].nation,r).indexOf(k)); return Math.round((1800+700*i)*RANK_K[r]/50)*50; };
 const ypCost=k=>Math.round(rpCost(k)*2.2/100)*100;
 // Lo que se paga al comprarlo: el tanque más el entrenamiento de su tripulación (28/12/2026, pedido de Sebastián)
-const trainCost=k=>Math.max(100,Math.round(ypCost(k)*.1/100)*100), buyCost=k=>ypCost(k)+trainCost(k);
+const trainCost=k=>Math.max(100,Math.round(ypCost(k)*.1/100)*100), buyCost=k=>ypCost(k);   // 28/12/2026: la tripulación se entrena aparte, después de comprar (trainTank)
 // Tanque que hay que tener investigado antes (null = solo pide el rango). La línea cruza épocas: el primero de una clase en un rango pide
 // el último de esa clase del rango anterior (o, si no hay, el último de ese rango). En la puerta de entrada (rango III) no se mira para atrás.
 function reqOf(k){ const V=VEH[k]; if(V.req!==undefined) return V.req; const r=rankOf(k), T=vehTreeE(V.nation,r), same=T.filter(x=>VEH[x].cls===V.cls), i=same.indexOf(k);
@@ -74,7 +74,7 @@ function loadProg(){ try{ PROG=JSON.parse(localStorage.getItem(PROG_KEY)||'null'
   // Desde la línea única ya no hay naciones que se abren por victorias (27/11/2026, pedido de Sebastián): se borra el candado viejo
   // (PROG.lockN/openN de rapida.js) y todas las naciones sin requisito quedan abiertas con su tanque de reserva.
   if(PROG.lockN||PROG.openN){ delete PROG.lockN; delete PROG.openN; }
-  giveReserves(); aaRefund();
+  slotsMig(); giveReserves(); aaRefund();
   syncEraOpen(); curEra=PROG.era&&PROG.eraOpen[PROG.era]?PROG.era:3; }
 // Tanque de reserva de cada nación (el primero de su puerta de entrada), investigado y comprado; las naciones con requisito dejan el suyo
 // investigado pero hay que comprarlo. Se llama al cargar el progreso y al terminar el entrenamiento.
@@ -128,12 +128,22 @@ function nextResearch(n){ const t=PROG.target[n]; if(t&&VEH[t]&&canResearch(t)) 
 function setResearch(k){ if(canResearch(k)){ PROG.target[VEH[k].nation]=k; saveProg(); } }
 // Comprar un tanque investigado con Yaguaretés; entra al garaje si hay lugar
 function buyTank(k){ if(!researched(k)||owned(k)) return false; const c=buyCost(k); if((PROG.yp||0)<c) return false;
-  PROG.yp-=c; PROG.owned[k]=1; const g=garRef(VEH[k].nation,eraOf(k)); if(g.length<garMax()&&!g.includes(k)) g.push(k); saveProg(); return true; }
-const GAR_BASE=3, GAR_TOPE=5, GAR_PRECIO={4:10000,5:25000};                    // lugares del garaje (27/12/2026, pedido de Sebastián): 3 de entrada, el 4º y el 5º se compran con Yaguaretés (sirven para todas las naciones)
-const garMax=()=>Math.max(GAR_BASE,Math.min(GAR_TOPE,(PROG&&PROG.slots)|0));
-function buySlot(){ const n=garMax()+1, c=GAR_PRECIO[n]; if(!c||(PROG.yp||0)<c) return false; PROG.yp-=c; PROG.slots=n; saveProg(); return true; }
+  PROG.yp-=c; PROG.owned[k]=1; (PROG.sinT=PROG.sinT||{})[k]=1; const g=garRef(VEH[k].nation,eraOf(k)); if(g.length<garMax(VEH[k].nation)&&!g.includes(k)) g.push(k); saveProg(); return true; }
+const GAR_BASE=3, GAR_TOPE=5, GAR_PRECIO={4:10000,5:25000};                    // lugares del garaje (27/12/2026, pedido de Sebastián): 3 de entrada, el 4º y el 5º se compran con Yaguaretés, por nación
+// 28/12/2026 (pedido de Sebastián: "debería comprar para cada nación"): PROG.slotN = {nación: lugares}. La compra vieja, que servía para todas
+// (PROG.slots), queda en la nación que la estaba usando (la de más tanques en el garaje); las demás vuelven a 3 y los tanques que sobran siguen siendo tuyos.
+function slotsMig(){ if(!PROG||!PROG.slots) return; const N=PROG.slotN=PROG.slotN||{}, c=Math.min(GAR_TOPE,PROG.slots|0), G=PROG.garage||{}; delete PROG.slots;
+  const L=Object.keys(G).filter(n=>NATIONS[n]&&Array.isArray(G[n])).sort((a,b)=>G[b].length-G[a].length||(b==='ar')-(a==='ar')); if(c>GAR_BASE&&L[0]) N[L[0]]=Math.max(c,N[L[0]]|0);
+  for(const n of L) if(G[n].length>(N[n]||GAR_BASE)) G[n].length=N[n]||GAR_BASE; }
+const garMax=n=>{ slotsMig(); return Math.max(GAR_BASE,Math.min(GAR_TOPE,(PROG&&PROG.slotN&&PROG.slotN[n||chosenNation])|0)); };
+function buySlot(na){ const k=na||chosenNation, n=garMax(k)+1, c=GAR_PRECIO[n]; if(!c||(PROG.yp||0)<c) return false; PROG.yp-=c; (PROG.slotN=PROG.slotN||{})[k]=n; saveProg(); return true; }
 const garageOf=n=>garRef(n).filter(k=>owned(k)&&VEH[k]);
-const garageBR=n=>Math.max(...garageOf(n).map(k=>VEH[k].br),1);
+// Tripulación (28/12/2026, Sebastián: "compré un tanque y no me pidió comprar tripulación, salí a la batalla sin problemas"): PROG.sinT = comprados
+// que todavía no tienen tripulación. No salen a la batalla hasta entrenarla. Los de antes, los regalados y los de reserva ya la tienen.
+const trained=k=>!(PROG&&PROG.sinT&&PROG.sinT[k]);
+function trainTank(k){ const c=trainCost(k); if(!owned(k)||trained(k)||(PROG.yp||0)<c) return false; PROG.yp-=c; delete PROG.sinT[k]; saveProg(); return true; }
+const listosDe=n=>{ const L=garageOf(n).filter(trained); return L.length?L:Object.keys(PROG.owned).filter(k=>VEH[k]&&VEH[k].nation===n&&trained(k)).slice(0,1); };   // los que pueden salir
+const garageBR=n=>Math.max(...listosDe(n).map(k=>VEH[k].br),1);
 // Emparejamiento: vehículos de la nación con BR dentro de ±1.0 del de la batalla (si no hay, los más cercanos)
 function mmLineup(n,br){ const T=vehLine(n); let c=T.filter(k=>Math.abs(VEH[k].br-br)<=1.0);
   if(c.length<2) c=T.slice().sort((a,b)=>Math.abs(VEH[a].br-br)-Math.abs(VEH[b].br-br)).slice(0,2); return shuffle(c).slice(0,3); }

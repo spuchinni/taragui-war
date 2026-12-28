@@ -174,7 +174,7 @@
     t.turret.rotation.y=0; t.gunPivot.rotation.x=0;
     document.body.classList.add('llega');
     L.hid=[]; H.sc.children.forEach(o=>{ const p=o.position; if(o.isMesh&&p.z>2&&p.x>3&&p.x<30&&p.y<6&&o.visible){ o.visible=false; L.hid.push(o); } });   // carpa y sacos entre la cámara y el camión
-    Object.assign(L,{on:true,t,k,R,x0,xStop,xT,len,time:0,truck:sndLoop('truck',.0,.8),eng:null,prevX:x0});
+    Object.assign(L,{on:true,txa:null,u3:0,t,k,R,x0,xStop,xT,len,time:0,truck:sndLoop('truck',.0,.8),eng:null,prevX:x0});
     if(L.truck) L.truck.set(.55,1);
     const nm=(VEH[k]&&VEH[k].label)||k, en=window.LANG==='en';
     let b=S(); if(!b){ b=document.createElement('div'); b.id='llegaBox'; b.setAttribute('data-notr',''); document.body.appendChild(b); }
@@ -185,6 +185,7 @@
     b.querySelector('.llS').style.cssText='font-size:12px;opacity:.75;margin-top:4px';
   }
   const DUR={come:6.2,ramp:1.4,down:4.2,turn:1.8,go:4.5};
+  const T0=t=>t.T.m.wheeled?0:t.T.m.W*.42;
   function finish(skip){ if(!L.on) return; const t=L.t, H=hg; L.on=false;
     if(t&&t.root.parent) t.root.parent.remove(t.root); if(H&&t&&hg.obj===t){ H.sc.add(t.root); t.root.position.set(0,0,0); t.root.rotation.set(0,0,0); t.turret.rotation.y=-.25; t.gunPivot.rotation.x=-.05; }
     if(L.R&&L.R.rig.parent) L.R.rig.parent.remove(L.R.rig);
@@ -192,6 +193,7 @@
     if(L.truck) L.truck.stop(); if(L.eng) L.eng.stop(); L.truck=L.eng=null;
     if(H){ H.yaw=.32; H.pitch=.26; H.idle=0; }
     document.body.classList.remove('llega'); (L.hid||[]).forEach(o=>o.visible=true); L.hid=[];
+    if(t&&hg&&hg.obj===t){ const k=L.k; setTimeout(()=>{ if(!L.on&&hangarOn()&&hg.obj===t&&!(window.pedirTrip&&pedirTrip(k))&&!skip&&window.TRIPGAR) TRIPGAR.equipar(t); },60); }   // llegó: hay que entrenar a su tripulación
     const b=S(); if(b){ b.style.opacity=0; setTimeout(()=>{ if(!L.on&&b.parentNode) b.remove(); },700); } }
   function step(dt){ const t=L.t, R=L.R; if(!hg||hg.obj!==t||!hangarOn()){ finish(true); return; }
     L.time+=dt; const T=L.time; let u, rx=R.rig.position.x;
@@ -208,8 +210,9 @@
     if(T>=t2&&T<t4){ if(!L.eng){ L.eng=sndLoop('drive',0,.8); if(L.eng) L.eng.set(.45,.9); if(R.rig.children.includes(t.root)){ R.rig.remove(t.root); hg.sc.add(t.root); } }
       const xs=L.xStop, xe=0, u2=ease(cl((T-t2)/DUR.down)), x=xs+(xe-xs)*u2;                                                       // centro del tanque en el mundo
       const rearW=xs+REAR, hFor=xx=>DECK*cl((xx-(rearW-RAMP))/RAMP), xb=x-L.len/2*.85, xf=x+L.len/2*.85, yb=hFor(xb), yf=hFor(xf);
+      const u3=ease(cl((T-t3)/DUR.turn)); if(window.garajeRueda) garajeRueda(t,x-(L.txa??x),T>t3?Math.PI/2*((L.u3||0)-u3)*T0(t):0); L.txa=x; L.u3=T>t3?u3:0;   // 28/12/2026: orugas y ruedas giran al bajar y al girar
       t.root.position.set(x,(yb+yf)/2,0); const pit=Math.atan2(yf-yb,xf-xb);
-      const u3=ease(cl((T-t3)/DUR.turn)); t.root.rotation.set(0,0,0); t.root.rotation.order='YXZ'; t.root.rotation.y=Math.PI/2*(1-u3); t.root.rotation.x=-pit*(1-u3);
+      t.root.rotation.set(0,0,0); t.root.rotation.order='YXZ'; t.root.rotation.y=Math.PI/2*(1-u3); t.root.rotation.x=-pit*(1-u3);
       t.turret.rotation.y=-.25*u3; if(T>t3&&L.eng) L.eng.set(.35,.7); }
     if(T>=t4&&L.eng){ L.eng.stop(); L.eng=null; if(t.root.parent!==hg.sc){ t.root.parent&&t.root.parent.remove(t.root); hg.sc.add(t.root); } t.root.position.set(0,0,0); t.root.rotation.set(0,0,0); t.turret.rotation.y=-.25; }
     // cámara: sigue al camión cuando llega, al tanque cuando baja, y se acerca a la toma de siempre

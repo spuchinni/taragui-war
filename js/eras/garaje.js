@@ -1,11 +1,12 @@
 /* Garaje (27/12/2026, pedidos de Sebastián). Va después de hangar-vida.js.
    1) "¡A la batalla!": el tanque que está en pantalla gira, sale por el portón (el del camino al frente) y ese es el tanque con el que arrancás:
       la primera salida no vuelve a preguntar; después de que te destruyen sale el despliegue de siempre. Se saltea con un toque o Esc.
-   2) Lugares: 3 de entrada; el 4º y el 5º se compran con Yaguaretés (GAR_PRECIO en 08-progresion.js).
+   2) Lugares: 3 de entrada; el 4º y el 5º se compran con Yaguaretés, por nación (GAR_PRECIO y PROG.slotN en 08-progresion.js).
    3) Los tanques descubiertos están sin tripulación en el garaje (suben cuando sale a la misión).
    4) Al lado del tanque, sus municiones en 3D. Al pasar el puntero sale la ficha con la animación (#amTip); tocarlas abre Munición. */
 (()=>{
   const T2=(es,en)=>window.LANG==='en'?en:es, ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2, cl=u=>u<0?0:u>1?1:u;
+  const natN=()=>window.tr?tr(NATIONS[chosenNation].label):NATIONS[chosenNation].label;
   const busy=()=>/\b(llega|taller)\b/.test(document.body.className);
 
   // ---- 3) tripulación ----
@@ -47,30 +48,37 @@
         R.insertAdjacentHTML('beforeend',`<div class="hgSl" data-notr>${h}</div>`); miniPedir(G);
         R.querySelectorAll('[data-gk]').forEach(b=>b.onclick=()=>{ hgSel=b.dataset.gk; renderHangar(); });
         const B=document.getElementById('slBuy'); if(B) B.onclick=()=>{ const box=$('hgModal'), ok=(PROG.yp||0)>=c;
-          box.innerHTML=`<div class="hgM" data-notr><h2>${T2(`Lugar ${n+1} del garaje`,`Garage slot ${n+1}`)}</h2><p class="s">${T2(`Con un lugar más llevás ${n+1} tanques a cada batalla, en todas las naciones. Cuesta <b>${ypTxt(c)}</b> y tenés <b>${ypTxt(PROG.yp||0)}</b>.`,`One more slot lets you take ${n+1} tanks to every battle, with every nation. It costs <b>${ypTxt(c)}</b> and you have <b>${ypTxt(PROG.yp||0)}</b>.`)}</p>
+          box.innerHTML=`<div class="hgM" data-notr><h2>${T2(`Lugar ${n+1} del garaje`,`Garage slot ${n+1}`)}</h2><p class="s">${T2(`Con un lugar más llevás ${n+1} tanques a cada batalla con ${natN()}: los lugares se compran por nación. Cuesta <b>${ypTxt(c)}</b> y tenés <b>${ypTxt(PROG.yp||0)}</b>.`,`One more slot lets you take ${n+1} tanks to every battle with ${natN()}: slots are bought per nation. It costs <b>${ypTxt(c)}</b> and you have <b>${ypTxt(PROG.yp||0)}</b>.`)}</p>
             <button class="go" id="slOk" ${ok?'':'disabled'}>${ok?T2('Comprar','Buy'):T2('No te alcanza','Not enough')}</button><button class="go alt" id="slNo">${T2('Cancelar','Cancel')}</button></div>`;
           $('slNo').onclick=()=>{ box.innerHTML=''; }; $('slOk').onclick=()=>{ if(buySlot()) renderHangar(); }; }; } }catch(e){ console.warn('lugares',e); } return r; }; }
 
   // ---- 1) salida a la misión ----
   const S={on:false}; let ini=null;
-  const roll=(t,ds)=>{ if(t.trk){ const k=ds*.42, f=(m,q)=>{ if(m&&m.map) m.map.offset.x=(m.map.offset.x+q)%1; }; f(t.trk.sideP,k); f(t.trk.sideN,-k); f(t.trk.top,k); } for(const w of t.wheels||[]) w.w.rotation.y+=ds/w.r; };
+  const roll=(t,ds,gira)=>{ const dP=ds-(gira||0), dN=ds+(gira||0);                             // gira = lo que avanza cada oruga al girar en el lugar (x+ para atrás, x− para adelante)
+    if(t.trk){ const f=(m,q)=>{ if(m&&m.map) m.map.offset.x=(m.map.offset.x+q*.42)%1; }; f(t.trk.sideP,dP); f(t.trk.sideN,-dN); f(t.trk.top,ds||dP); } for(const w of t.wheels||[]) w.w.rotation.y+=(w.w.position.x>0?dP:dN)/w.r; };
+  window.garajeRueda=roll;
   function snd(){ try{ if(!AC||!SFX.drive||!SFX.drive.length) return null; const s=AC.createBufferSource(), g=AC.createGain(); s.buffer=SFX.drive[0]; s.loop=true; g.gain.value=0; s.connect(g).connect(master); s.start(); return {set(v,r){ g.gain.setTargetAtTime(v,AC.currentTime,.2); s.playbackRate.setTargetAtTime(r,AC.currentTime,.25); },stop(){ g.gain.setTargetAtTime(0,AC.currentTime,.25); s.stop(AC.currentTime+1.2); }}; }catch(e){ return null; } }
   const veil=document.createElement('div'); veil.style.cssText='position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:65;display:none'; document.body.appendChild(veil);
   const tag=document.createElement('div'); tag.setAttribute('data-notr',''); tag.style.cssText='position:fixed;left:50%;top:9%;transform:translateX(-50%);z-index:60;text-align:center;color:#fff;pointer-events:none;text-shadow:0 2px 6px #000,0 0 2px #000;display:none'; document.body.appendChild(tag);
-  function end(){ if(!S.on) return; S.on=false; clearTimeout(S.to); if(S.snd) S.snd.stop(); const t=S.t; t.root.position.set(0,0,0); t.root.rotation.set(0,0,0); t.turret.rotation.y=-.25; crewShow(t,false); if(ST) ST.g.visible=true;
+  function end(){ if(!S.on) return; S.on=false; if(S.cr){ S.cr.fin(); S.cr=null; } clearTimeout(S.to); if(S.snd) S.snd.stop(); const t=S.t; t.root.position.set(0,0,0); t.root.rotation.set(0,0,0); t.turret.rotation.y=-.25; crewShow(t,false); if(ST) ST.g.visible=true;
     document.body.classList.remove('llega'); tag.style.display='none'; veil.style.display='none'; const f=S.cb; S.cb=null; if(f) f(); }
   window.salidaMision=cb=>{ if(S.on) return;
     if(!hangarOn()||!PROG||PROG.train||busy()){ ini=null; cb(); return; }
     if(!owned(hgSel)){ const G=garageOf(chosenNation); if(!G.length){ cb(); return; } hgSel=G[0]; renderHangar(); }                  // mirabas uno que no tenés: sale el primero del garaje
     { const G=garRef(chosenNation); if(!G.includes(hgSel)){ if(G.length>=garMax()) G.shift(); G.push(hgSel); saveProg(); } }
+    if(owned(hgSel)&&window.pedirTrip&&pedirTrip(hgSel)) return;                                                                          // sin tripulación no sale
     if(!hg||!hg.obj||busy()){ ini=hgSel; cb(); return; }
-    const t=hg.obj; ini=hgSel; Object.assign(S,{on:true,t,cb,T:0,x:0,v:0,cp:hg.cam.position.clone(),cl:new THREE.Vector3(0,t.T.m.H*.45,0),snd:snd(),to:setTimeout(end,25000)});
-    crewShow(t,true); if(ST) ST.g.visible=false; document.body.classList.add('llega'); veil.style.display='block'; veil.style.opacity=0; tag.style.display='block';
+    const t=hg.obj; ini=hgSel; Object.assign(S,{on:true,t,cb,T:0,t0:0,x:0,v:0,cp:hg.cam.position.clone(),cl:new THREE.Vector3(0,t.T.m.H*.45,0),snd:snd(),to:setTimeout(end,32000)});
+    S.cr=window.TRIPGAR?TRIPGAR.subir(t,VEH[ini].nation):null; if(!S.cr) crewShow(t,true); if(ST) ST.g.visible=false; document.body.classList.add('llega'); veil.style.display='block'; veil.style.opacity=0; tag.style.display='block';
     tag.innerHTML=`<div style="font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#ffd47a">${T2('Sale a la misión','Off to the mission')}</div><div style="font-size:30px;font-weight:800">${VEH[ini].label}</div><div style="font-size:12px;opacity:.75;margin-top:4px">${T2('Tocá para saltear','Click to skip')}</div>`; };
-  function step(dt){ const t=S.t, M=t.T.m; if(!hangarOn()||hg.obj!==t){ end(); return; } S.T+=dt; const T=S.T, TG=1.7, a=ease(cl((T-.35)/TG)), yaw=-Math.PI/2*a, w=innerWidth, h=innerHeight;
+  function step(dt){ const t=S.t, M=t.T.m; if(!hangarOn()||hg.obj!==t){ end(); return; } 
+    if(S.cr){ S.t0=(S.t0||0)+dt; if(S.cr.step(dt)){ const C=hg.cam, k=Math.min(1,dt*1.6), R=M.L*.75+4.2; S.cp.lerp(new THREE.Vector3(R*.95,3.3,R*.72),k); S.cl.lerp(new THREE.Vector3(.4,M.H*.55,0),k);
+        if(S.cr.listo>.5&&S.snd) S.snd.set(.22,.62); C.aspect=innerWidth/innerHeight; C.position.copy(S.cp); C.lookAt(S.cl); C.setViewOffset(innerWidth,innerHeight,0,innerHeight*.04,innerWidth,innerHeight); C.updateProjectionMatrix(); return; }
+      S.cr.fin(); S.cr=null; crewShow(t,true); }
+    S.T+=dt; const T=S.T, TG=1.7, a=ease(cl((T-.35)/TG)), yaw=-Math.PI/2*a, w=innerWidth, h=innerHeight;
     if(M.wheeled) S.v=Math.min(15,S.v+(T>.4?5:0)*dt); else if(T>.35+TG) S.v=Math.min(15,S.v+4.2*dt);
     const y0=t.root.rotation.y; t.root.rotation.y=yaw; t.turret.rotation.y=-.25*(1-a); t.gunPivot.rotation.x=-.05*(1-a);
-    const ds=S.v*dt; t.root.position.x+=Math.sin(yaw)*ds; t.root.position.z=M.wheeled?t.root.position.z+Math.cos(yaw)*ds:0; roll(t,ds+(M.wheeled?0:Math.abs(yaw-y0)*M.W*.35));
+    const ds=S.v*dt; t.root.position.x+=Math.sin(yaw)*ds; t.root.position.z=M.wheeled?t.root.position.z+Math.cos(yaw)*ds:0; roll(t,ds,M.wheeled?0:(yaw-y0)*M.W*.42);
     t.root.rotation.x=T>.35+TG&&S.v<9?-.018*Math.sin(cl((T-2.05)/.7)*Math.PI):0;                                                     // cabecea al arrancar
     if(S.snd) S.snd.set(.35+.25*cl(S.v/10),.75+.5*cl(S.v/14));
     const x=t.root.position.x, z=t.root.position.z, far=x<-46, P=T<.35+TG*.6?S.cp:new THREE.Vector3(Math.max(-43,x+M.L*1.15+4),3.6,z+4.6), k=Math.min(1,dt*(far?1.2:2.2));
@@ -78,10 +86,10 @@
     veil.style.opacity=cl((-x-66)/14); if(x<-82) end(); }
   { const _r=hgRender; hgRender=function(dt){ if(S.on&&hg&&hg.obj){ step(Math.min(dt,.2)); if(S.on){ const sm=renderer.shadowMap.enabled; renderer.shadowMap.enabled=true; renderer.render(hg.sc,hg.cam); renderer.shadowMap.enabled=sm; return true; } }
       if(ST&&!S.on) ST.g.visible=!busy(); return _r.apply(this,arguments); }; }
-  const skip=e=>{ if(S.on&&S.T>.4){ e.preventDefault(); e.stopPropagation(); end(); } };
+  const skip=e=>{ if(S.on&&S.T+S.t0>.4){ e.preventDefault(); e.stopPropagation(); end(); } };
   document.addEventListener('pointerdown',skip,true); document.addEventListener('keydown',e=>{ if(e.key==='Escape') skip(e); },true);
   // la primera salida es con el tanque que salió del garaje, sin volver a elegir
   { const _od=openDeploy; openDeploy=function(){ const k=ini, c=playerCrew; if(k&&c&&!curSpecial&&!tut&&!c.spawns&&c.lineup.includes(k)&&available(c,k)){ ini=null; selKey=k; selSp=0; $('panel').classList.remove('dp'); const r=_od.apply(this,arguments); doDeploy(); if(state==='play'&&typeof lock==='function') try{ lock(); }catch(e){} return r; } ini=null; return _od.apply(this,arguments); }; }
   { const _mm=mainMenu; mainMenu=function(){ if(!S.on) ini=null; return _mm.apply(this,arguments); }; }
-  window.garajeInfo=()=>({on:S.on,T:S.T,ini,st:ST&&ST.hit.length,x:S.t&&S.t.root.position.x});
+  window.garajeInfo=()=>({on:S.on,sube:!!S.cr,T:S.T,ini,st:ST&&ST.hit.length,x:S.t&&S.t.root.position.x});
 })();

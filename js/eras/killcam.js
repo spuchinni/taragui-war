@@ -81,3 +81,5 @@ window.killcamVer=function(){ if(!player||player.dead) return 'Sin tanque vivo';
   for(const o of tanks) if(!o.dead&&o.team!==player.team&&!o.T.static&&o.root&&o.root.visible){ const d=o.pos.distanceTo(player.pos); if(d<bd){ bd=d; B=o; } }
   player.immuneT=0; player.crewM.forEach(m=>{ m.alive=false; m.hp=0; }); destroy(player,B,false); return B?`${B.name} (${B.T.label}) a ${Math.round(bd)} m`:'sin enemigos'; };
 window.KILLCAM=KC;
+// 28/12/2026: si la batalla terminaba en medio de la cámara de destrucción, el cartel "Espacio o clic: saltear" quedaba en el menú
+{ const _cb=clearBattle; clearBattle=function(){ killcamStop(); return _cb.apply(this,arguments); }; const _m=mainMenu; mainMenu=function(){ killcamStop(); return _m.apply(this,arguments); }; const _s=summary; summary=function(){ killcamStop(); return _s.apply(this,arguments); }; }
