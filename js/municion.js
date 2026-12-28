@@ -33,7 +33,7 @@
     return r; };
   document.addEventListener('keydown',e=>{ if(typeof state==='undefined'||state!=='play'||!player||!player.ammoLock) return;
     for(let i=0;i<3;i++) if(e.code===binds['ammo'+(i+1)]&&player.ammoLock[i]){ e.stopImmediatePropagation(); e.preventDefault();
-      hitMsg(T2(`🔒 ${player.T.ammo[i].n}: se investiga en Mejoras, en el garaje`,`🔒 ${player.T.ammo[i].n}: research it in Upgrades, in the garage`),'var(--paper)'); return; } },true);
+      hitMsg(T2(` ${player.T.ammo[i].n}: se investiga en Mejoras, en el garaje`,` ${player.T.ammo[i].n}: research it in Upgrades, in the garage`),'var(--paper)'); return; } },true);
 
   // ---- hangar: botón "Munición" ----
   function hgAmmo(quiero){ const box=$('hgModal'); if(!box||!hgSel) return; const k=hgSel, V=VEH[k], L=V.ammo||[];
@@ -44,7 +44,7 @@
     const Rv=ammoRivales(k), sum=()=>cur.reduce((a,b)=>a+b,0); let sel=Math.min(L.length-1,Math.max(0,typeof quiero==='number'?quiero:0));
     box.innerHTML=`<div class="hgM amM" data-notr><h2>${T2('Munición','Ammunition')} · ${V.label} <small id="amTot"></small></h2>
       <div class="amG"><div class="amTabs">${L.map((A,i)=>{ const op=unlocked(k,i); return `<div class="amTab${op?'':' lk'}" data-i="${i}" role="button" tabindex="0"><canvas></canvas><b>${A.n}</b><small>${ammoName(A)}</small>
-          <div class="amCt">${op?`<button class="hgB" data-m="${i}" aria-label="−">−</button><b data-c="${i}"></b><button class="hgB" data-p="${i}" aria-label="+">+</button>`:`<span>🔒 ${T2('se investiga en Mejoras','research it in Upgrades')}</span>`}</div></div>`; }).join('')}</div>
+          <div class="amCt">${op?`<button class="hgB" data-m="${i}" aria-label="−">−</button><b data-c="${i}"></b><button class="hgB" data-p="${i}" aria-label="+">+</button>`:`<span> ${T2('se investiga en Mejoras','research it in Upgrades')}</span>`}</div></div>`; }).join('')}</div>
         <div class="amBody"><div class="amVs"><canvas id="amC"></canvas><canvas id="amA"></canvas></div><div class="amEs" id="amEs"></div><div id="amX"></div></div></div>
       <div class="amBt"><button class="go alt" id="amRst">${T2('Repartir como siempre','Default split')}</button><button class="go" id="amOk">${T2('Listo','Done')}</button></div></div>`;
     const cnt=()=>{ $('amTot').textContent=T2(`carga ${sum()} / ${tot}`,`load ${sum()} / ${tot}`); box.querySelectorAll('[data-c]').forEach(e=>e.textContent=cur[+e.dataset.c]); };
@@ -52,7 +52,7 @@
         bx.innerHTML=ES.length>1?ES.map(e=>`<button data-e="${e.k}">${T2(...e.n)}</button>`).join(''):''; bx.querySelectorAll('button').forEach(b=>b.onclick=()=>ir(b.dataset.e)); ir(); }
       const ds=[100,500,1000,1500], y=ammoTy(A);
       $('amX').innerHTML=`<p class="amD">${T2(y.d,y.e)}</p><div class="amN2"><span>${T2('Velocidad','Speed')} <b>${Math.round(A.v)} m/s</b></span>${y.L?ds.map(d=>`<span>${d.toLocaleString('es-AR')} m <b>${Math.round(ammoPen(A,d))} mm</b></span>`).join(''):`<span>${T2('Perfora a cualquier distancia','Penetrates at any range')} <b>${A.pen} mm</b></span>`}</div>
-        ${Rv.length?`<table class="amB"><tr><th>${T2('Contra','Against')}</th><th>${T2('Frente del casco','Hull front')}</th><th>${T2('Frente de la torre','Turret front')}</th><th>${T2('Costado','Side')}</th></tr>${Rv.map(r=>{ const a=VEH[r].armor; return `<tr><td>${VEH[r].label}</td>${[a.hull.front,a.turret.front,a.hull.side].map(m=>{ const q=ammoAlcance(A,m); return `<td class="${q?'si':'no'}">${m} mm ${q?'✔ '+(q===Infinity?T2('siempre','always'):T2('hasta ','up to ')+q.toLocaleString('es-AR')+' m'):'✖'}</td>`; }).join('')}</tr>`; }).join('')}</table><small class="amNt">${A.kind==='hesh'?T2('La inclinación no le cambia nada, salvo que rebote.','Slope makes no difference, unless it bounces.'):T2('Con el blindaje recto. Si está inclinado o girado, cuesta más.','With the plate square on. Sloped or angled plates are harder.')}</small>`:''}`; };
+        ${Rv.length?`<table class="amB"><tr><th>${T2('Contra','Against')}</th><th>${T2('Frente del casco','Hull front')}</th><th>${T2('Frente de la torre','Turret front')}</th><th>${T2('Costado','Side')}</th></tr>${Rv.map(r=>{ const a=VEH[r].armor; return `<tr><td>${VEH[r].label}</td>${[a.hull.front,a.turret.front,a.hull.side].map(m=>{ const q=ammoAlcance(A,m); return `<td class="${q?'si':'no'}">${m} mm ${q?' '+(q===Infinity?T2('siempre','always'):T2('hasta ','up to ')+q.toLocaleString('es-AR')+' m'):''}</td>`; }).join('')}</tr>`; }).join('')}</table><small class="amNt">${A.kind==='hesh'?T2('La inclinación no le cambia nada, salvo que rebote.','Slope makes no difference, unless it bounces.'):T2('Con el blindaje recto. Si está inclinado o girado, cuesta más.','With the plate square on. Sloped or angled plates are harder.')}</small>`:''}`; };
     box.querySelectorAll('.amTab').forEach(e=>{ munIcono(e.querySelector('canvas'),L[+e.dataset.i]); e.onclick=ev=>{ if(!ev.target.closest('button')) show(+e.dataset.i); }; e.onkeydown=ev=>{ if(ev.key==='Enter'&&ev.target===e) show(+e.dataset.i); }; });
     box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.m; if(cur[i]>0){ cur[i]--; cnt(); } });
     box.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.p; if(sum()<tot) cur[i]++; else { const j=cur.findIndex((n,x)=>x!==i&&n>0&&unlocked(k,x)); if(j<0) return; cur[j]--; cur[i]++; } cnt(); });

@@ -173,7 +173,7 @@ function tankFX(t,dt){
     t.resupply=!!Z&&Math.abs(t.speed)<1&&!full;
     if(t.resupply){ t.rsT=(t.rsT||0)+dt; if(t.rsT>=1.1){ t.rsT=0; let j=-1,w=1; t.ammoCount.forEach((c,i)=>{const f=c/t.ammoMax[i]; if(f<w){w=f;j=i;}}); if(j>=0) t.ammoCount[j]++; }
       t.rsM=(t.rsM||0)+dt; if(t.rsM>=4){ t.rsM=0; if(t.mgBelt<250) t.mgBelt=250; else if(t.mgBelts<3) t.mgBelts++; }
-      if((t.smoke||0)<smkMax){ t.rsS=(t.rsS||0)+dt; if(t.rsS>=6){ t.rsS=0; t.smoke=(t.smoke||0)+1; tell(t,'💨 Granada de humo repuesta','#8fd88a'); } } } else { t.rsT=0; t.rsM=0; t.rsS=0; } }
+      if((t.smoke||0)<smkMax){ t.rsS=(t.rsS||0)+dt; if(t.rsS>=6){ t.rsS=0; t.smoke=(t.smoke||0)+1; tell(t,' Granada de humo repuesta','#8fd88a'); } } } else { t.rsT=0; t.rsM=0; t.rsS=0; } }
   const ds=t.speed*dt, near=t.pos.distanceToSquared(camera.position)<330*330;
   if(t.trk){ const k=ds*.42; // los eslabones de arriba avanzan respecto del casco
     t.trk.sideP.map.offset.x=(t.trk.sideP.map.offset.x+k)%1; t.trk.sideN.map.offset.x=(t.trk.sideN.map.offset.x-k)%1; t.trk.top.map.offset.x=(t.trk.top.map.offset.x+k)%1; }

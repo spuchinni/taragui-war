@@ -20,15 +20,15 @@
   // ---- estilos ----
   const st=document.createElement('style'); st.textContent=`
     #tkPick{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;
-      background:radial-gradient(ellipse at center,rgba(30,28,20,.96),rgba(0,0,0,.97));color:#fff;font:600 18px 'Saira Condensed',system-ui,sans-serif;text-align:center}
-    #tkPick h2{margin:0;font:800 38px 'Saira Condensed',system-ui,sans-serif;color:#ffd24a;letter-spacing:.02em}
+      background:radial-gradient(ellipse at center,rgba(30,28,20,.96),rgba(0,0,0,.97));color:#fff;font:600 18px 'Saira Condensed',TWIco,system-ui,sans-serif;text-align:center}
+    #tkPick h2{margin:0;font:800 38px 'Saira Condensed',TWIco,system-ui,sans-serif;color:#ffd24a;letter-spacing:.02em}
     #tkPick .sub{opacity:.8;margin-top:-6px}
     #tkPick .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;max-width:1100px}
     #tkPick .c{width:min(320px,88vw);background:rgba(22,24,28,.95);border:2px solid rgba(232,200,120,.35);border-radius:14px;padding:10px 12px 14px;cursor:pointer;
       transition:transform .12s,border-color .12s;color:#fff;font:inherit}
     #tkPick .c:hover,#tkPick .c:focus{transform:translateY(-4px);border-color:#ffd24a;outline:none}
     #tkPick .c img{width:100%;aspect-ratio:16/9;object-fit:contain;display:block}
-    #tkPick .c b{display:block;font:800 26px 'Saira Condensed',system-ui,sans-serif;color:#ffd24a;margin-top:4px}
+    #tkPick .c b{display:block;font:800 26px 'Saira Condensed',TWIco,system-ui,sans-serif;color:#ffd24a;margin-top:4px}
     #tkPick .c i{display:block;font-style:normal;opacity:.7;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
     #tkPick .c span{display:block;margin-top:6px;font-size:17px;opacity:.92}
     @media (max-height:560px){ #tkPick{gap:6px;padding:8px} #tkPick h2{font-size:26px} #tkPick .sub{font-size:14px;margin-top:-4px}
@@ -36,12 +36,12 @@
       #tkPick .c b{font-size:19px;margin-top:0} #tkPick .c i{font-size:11px} #tkPick .c span{font-size:13px;margin-top:2px} }
     #tkPick .x{position:absolute;top:14px;right:16px;font-size:26px;background:none;border:0;color:#fff;cursor:pointer;opacity:.7}
     .homeTank{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;gap:8px;align-items:center;
-      background:rgba(16,20,26,.8);border:1px solid rgba(232,200,120,.45);border-radius:8px;padding:6px 8px 6px 14px;font:600 17px 'Saira Condensed',system-ui,sans-serif;color:#f2e6c8}
-    .homeTank b{color:#ffd24a} .homeTank button{font:700 15px 'Saira Condensed',system-ui,sans-serif;padding:4px 10px}
+      background:rgba(16,20,26,.8);border:1px solid rgba(232,200,120,.45);border-radius:8px;padding:6px 8px 6px 14px;font:600 17px 'Saira Condensed',TWIco,system-ui,sans-serif;color:#f2e6c8}
+    .homeTank b{color:#ffd24a} .homeTank button{font:700 15px 'Saira Condensed',TWIco,system-ui,sans-serif;padding:4px 10px}
     body.movil .homeTank{bottom:calc(64px + env(safe-area-inset-bottom,0px));font-size:14px}
     .hgModeB{margin:0 0 6px;width:100%}
     #quickClock{position:fixed;left:50%;top:calc(75px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:8;pointer-events:none;display:none;
-      font:800 20px 'Saira Condensed',system-ui,sans-serif;color:#fff;text-shadow:0 2px 6px #000,0 0 2px #000}
+      font:800 20px 'Saira Condensed',TWIco,system-ui,sans-serif;color:#fff;text-shadow:0 2px 6px #000,0 0 2px #000}
     body.movil #quickClock{top:calc(46px + env(safe-area-inset-top,0px))}   /* debajo de #counts (en el celular #counts no se ve) */`;
   document.head.appendChild(st);
 
@@ -60,7 +60,7 @@
   const box=document.createElement('div'); box.id='tkPick'; box.setAttribute('data-notr',''); document.body.appendChild(box);
   function picker(then,closable){
     const L=EN();
-    box.innerHTML=`${closable?'<button class="x" id="tkPickX">✕</button>':''}<h2>${L?'Choose your tank':'Elegí tu tanque'}</h2>
+    box.innerHTML=`${closable?'<button class="x" id="tkPickX"></button>':''}<h2>${L?'Choose your tank':'Elegí tu tanque'}</h2>
       <div class="sub">${L?'The most famous tanks of World War II':'Los tanques más famosos de la Segunda Guerra'}</div>
       <div class="row">${PICK.filter(p=>VEH[p.k]).map(p=>`<button class="c" data-k="${p.k}"><img class="vmini" data-k="${p.k}" alt="">
         <b>${VEH[p.k].label}</b><i>${NATIONS[p.n]?NATIONS[p.n].label:''}</i><span>${L?p.en:p.es}</span></button>`).join('')}</div>`;
@@ -131,7 +131,7 @@
       const t0=Math.ceil(tickets[0]), t1=Math.ceil(tickets[1]), z0=(zones||[]).filter(Z=>Z.owner===1).length, z1=(zones||[]).filter(Z=>Z.owner===-1).length;
       finish(t0!==t1?(t0>t1?0:1):z0!==z1?(z0>z1?0:1):-1); return; }
     { const bt=document.getElementById('baseT'), r=bt&&bt.getBoundingClientRect(); clock.style.top=r&&r.height?(r.bottom+4)+'px':''; }   // debajo de la barra de la base enemiga (asalto.js) si está
-    clock.textContent='⏱ '+mmss(left); clock.style.color=left<=30?'#ffd24a':'#fff'; clock.style.display='block'; })();
+    clock.textContent=' '+mmss(left); clock.style.color=left<=30?'#ffd24a':'#fff'; clock.style.display='block'; })();
   const _fin=finish; finish=function(w){ Q.on=false; clock.style.display='none'; const r=_fin.apply(this,arguments);
     if(w===-1){ try{ banner(EN()?'Draw':'Empate',EN()?'Same tickets and points when time ran out':'Mismos tickets y puntos al terminar el tiempo',99); }catch(e){} } return r; };
   { const _s=summary; summary=function(w){ const r=_s.apply(this,arguments); if(w===-1){ const t=document.querySelector('.wtsRes'); if(t){ t.textContent=EN()?'Draw':'Empate'; t.className='wtsRes'; } } return r; }; }
@@ -140,13 +140,13 @@
   const _rh=renderHangar; renderHangar=function(){ const r=_rh.apply(this,arguments);
     const go=document.querySelector('.hgGo'), md=go&&go.querySelector('.hgModes');
     if(md&&playMode==='battle'){ const L=EN(), m=modo(), q=m==='rapida';
-      md.insertAdjacentHTML('beforebegin',`<button class="hgMapB hgModeB" id="hgModeB" data-notr title="${L?'Battle length':'Duración de la batalla'}">${m==='azar'?(L?'🎲 Battle: <b>random, quick or big</b>':'🎲 Batalla: <b>al azar, rápida o grande</b>'):q?(L?'⏱ Quick battle: <b>15 min, close bases</b>':'⏱ Batalla rápida: <b>15 min, bases cerca</b>'):(L?'🗺 Big battle: <b>full map, 15 min</b>':'🗺 Batalla grande: <b>mapa entero, 15 min</b>')}</button>`);
+      md.insertAdjacentHTML('beforebegin',`<button class="hgMapB hgModeB" id="hgModeB" data-notr title="${L?'Battle length':'Duración de la batalla'}">${m==='azar'?(L?' Battle: <b>random, quick or big</b>':' Batalla: <b>al azar, rápida o grande</b>'):q?(L?' Quick battle: <b>15 min, close bases</b>':' Batalla rápida: <b>15 min, bases cerca</b>'):(L?' Big battle: <b>full map, 15 min</b>':' Batalla grande: <b>mapa entero, 15 min</b>')}</button>`);
       document.getElementById('hgModeB').onclick=()=>{ LS('tw2_modo',m==='azar'?'rapida':q?'grande':'azar'); mainMenu(); }; }
     // naciones cerradas (PROG.lockN): 🔒 y cuántas victorias faltan
     if(PROG&&PROG.lockN){ const L=EN(), has=n=>(PROG.openN||[]).includes(n)||Object.keys(VEH).some(k=>VEH[k].nation===n&&owned(k));
-      document.querySelectorAll('.hgN[data-n]').forEach(b=>{ if(!has(b.dataset.n)&&!b.querySelector('.lk')) b.insertAdjacentHTML('beforeend','<span class="lk" data-notr> 🔒</span>'); });
+      document.querySelectorAll('.hgN[data-n]').forEach(b=>{ if(!has(b.dataset.n)&&!b.querySelector('.lk')) b.insertAdjacentHTML('beforeend','<span class="lk" data-notr> </span>'); });
       const pb=document.getElementById('hgPlay'); if(pb&&!has(chosenNation)&&['battle','tut','camp'].includes(playMode)){ pb.disabled=true; const f=winsLeft();
-        pb.textContent=f>0?(L?`🔒 Opens with ${f} more win${f>1?'s':''}`:`🔒 Se abre con ${f} victoria${f>1?'s':''} más`):(L?'🔒 Nation locked':'🔒 Nación cerrada'); } }
+        pb.textContent=f>0?(L?` Opens with ${f} more win${f>1?'s':''}`:` Se abre con ${f} victoria${f>1?'s':''} más`):(L?' Nation locked':' Nación cerrada'); } }
     return r; };
 
   // ---- 4) naciones nuevas por victorias (pedido de Sebastián): después del entrenamiento, con 2 victorias se abre la
@@ -163,9 +163,9 @@
     if(f){ PROG.unlocked[f]=1; PROG.owned[f]=1; const G=garRef(n,3); if(!G.includes(f)) G.unshift(f); } saveProg(); return f; }
   const nbox=document.createElement('div'); nbox.id='natPick'; nbox.setAttribute('data-notr',''); document.body.appendChild(nbox);
   const st2=document.createElement('style'); st2.textContent=`#natPick{position:fixed;inset:0;z-index:62;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.75);padding:12px}
-    #natPick .card{width:min(640px,96vw);background:rgba(18,20,24,.97);border:2px solid #ffd24a;border-radius:14px;padding:16px 20px;color:#fff;text-align:center;font:600 17px 'Saira Condensed',system-ui,sans-serif}
-    #natPick h2{margin:0 0 6px;font:800 30px 'Saira Condensed',system-ui,sans-serif;color:#ffd24a} #natPick .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
-    #natPick .row button{min-width:150px;padding:10px 14px;border-radius:10px;border:2px solid #cfc6b0;background:#2a2c30;color:#fff;font:700 18px 'Saira Condensed',system-ui,sans-serif;cursor:pointer}
+    #natPick .card{width:min(640px,96vw);background:rgba(18,20,24,.97);border:2px solid #ffd24a;border-radius:14px;padding:16px 20px;color:#fff;text-align:center;font:600 17px 'Saira Condensed',TWIco,system-ui,sans-serif}
+    #natPick h2{margin:0 0 6px;font:800 30px 'Saira Condensed',TWIco,system-ui,sans-serif;color:#ffd24a} #natPick .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+    #natPick .row button{min-width:150px;padding:10px 14px;border-radius:10px;border:2px solid #cfc6b0;background:#2a2c30;color:#fff;font:700 18px 'Saira Condensed',TWIco,system-ui,sans-serif;cursor:pointer}
     #natPick .row button:hover{border-color:#ffd24a} #natPick .row small{display:block;color:#cfc6b0;font-weight:600}`;
   document.head.appendChild(st2);
   function checkNations(){ if(!PROG||!PROG.lockN||PROG.train||nbox.style.display==='flex') return false;
@@ -174,7 +174,7 @@
     if(left.includes('ar')){ const f=openNation('ar');   // la primera que se abre es siempre la Argentina
       nbox.innerHTML=`<div class="card"><h2>${L?'New nation: Argentina':'Nueva nación: Argentina'}</h2><div>${typeof miniHTML==='function'&&f?miniHTML(f):''}</div>
         <p>${L?`You unlocked the <b>${VEH[f].label}</b>, the first tank designed and built in Argentina (1943).`:`Desbloqueaste el <b>${VEH[f].label}</b>, el primer tanque diseñado y fabricado en la Argentina (1943).`}</p>
-        <p><small>${L?`Every ${EVERY} wins you unlock another nation.`:`Cada ${EVERY} victorias se abre otra nación.`}</small></p><div style="display:flex;gap:8px;justify-content:center"><button class="go alt" id="natHist">📜 ${L?'Its history':'Su historia'}</button><button class="go" id="natOk">${L?'Great!':'¡Genial!'}</button></div></div>`;
+        <p><small>${L?`Every ${EVERY} wins you unlock another nation.`:`Cada ${EVERY} victorias se abre otra nación.`}</small></p><div style="display:flex;gap:8px;justify-content:center"><button class="go alt" id="natHist"> ${L?'Its history':'Su historia'}</button><button class="go" id="natOk">${L?'Great!':'¡Genial!'}</button></div></div>`;
       nbox.style.display='flex'; try{ if(typeof miniPedir==='function') miniPedir([f]); }catch(e){}
       document.getElementById('natOk').onclick=()=>{ nbox.style.display='none'; checkNations(); }; document.getElementById('natHist').onclick=()=>{ if(window.nahuelHist) nahuelHist(); }; return true; }
     nbox.innerHTML=`<div class="card"><h2>${L?'Choose a new nation':'Elegí una nación nueva'}</h2><p>${L?`${EVERY} more wins! You get the first tank of the nation you choose.`:`¡${EVERY} victorias más! Te llevás el primer tanque de la nación que elijas.`}</p>

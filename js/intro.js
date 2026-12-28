@@ -41,7 +41,7 @@ function introUI(){
     <div class="iTxt" id="iTxt"><div class="iEra" id="iEra"></div><div class="iSub" id="iSub"></div></div>
     <div class="iLogo" id="iLogo"><img src="img/logo.jpg" alt="TaraWar: Frente de Acero"></div>
     <div class="iStart" id="iStart"><span>Hacé clic para empezar</span></div>
-    <button class="iSkip" id="iSkip">Saltar intro ⏭</button>`;
+    <button class="iSkip" id="iSkip">Saltar intro </button>`;
   document.body.appendChild(el);
   $('iSkip').onclick=e=>{ e.stopPropagation(); if(intro&&intro.vid) afterVideo(); else introEnd(); };
   $('iStart').onclick=()=>{ initAudio(); if(AC.state==='suspended') AC.resume(); introPlay(); };
@@ -83,7 +83,7 @@ function videoFirst(){
   let v=$('iVid'); if(!v){ v=document.createElement('video'); v.id='iVid'; v.playsInline=true; v.preload='auto'; ui.insertBefore(v,ui.firstChild); }
   v.src=introVideoSrc(); v.hidden=false; v.onended=()=>afterVideo(); v.onerror=()=>{ introVideoOk=false; afterVideo(); };
   v.style.pointerEvents='auto'; v.onclick=()=>vidSound();
-  let snd=$('iSnd'); if(!snd){ snd=document.createElement('button'); snd.id='iSnd'; snd.className='iSkip iSnd'; snd.textContent='🔊 Tocá para el sonido'; snd.onclick=e=>{ e.stopPropagation(); vidSound(); }; ui.appendChild(snd); }
+  let snd=$('iSnd'); if(!snd){ snd=document.createElement('button'); snd.id='iSnd'; snd.className='iSkip iSnd'; snd.textContent=' Tocá para el sonido'; snd.onclick=e=>{ e.stopPropagation(); vidSound(); }; ui.appendChild(snd); }
   snd.hidden=true; $('iSkip').hidden=false;   // se puede saltear siempre, también la primera vez (22/11/2026: un jugador de itch.io dijo que el prólogo largo lo demoraba)
   // el negro de la carga se saca recién cuando el video dibuja (sin mostrar antes la portada)
   const bt=$('boot'); if(bt){ const sale=()=>bt.remove(); v.addEventListener('playing',sale,{once:true}); setTimeout(sale,6000); }

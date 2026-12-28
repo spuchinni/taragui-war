@@ -17,7 +17,7 @@
   // ---------- cartel "¡Médico!" ----------
   let callTex=null;
   function callSprite(){ if(!callTex){ const c=document.createElement('canvas'); c.width=256; c.height=64; const x=c.getContext('2d');
-      x.font='800 38px "Saira Condensed",system-ui,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.lineWidth=7; x.strokeStyle='rgba(20,14,10,.85)';
+      x.font='800 38px "Saira Condensed",TWIco,system-ui,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.lineWidth=7; x.strokeStyle='rgba(20,14,10,.85)';
       x.strokeText('¡Médico!',128,34); x.fillStyle='#fff0d8'; x.fillText('¡Médico!',128,34); callTex=new THREE.CanvasTexture(c); }
     const s=new THREE.Sprite(new THREE.SpriteMaterial({map:callTex,transparent:true,depthWrite:false})); s.scale.set(2.4,.6,1); return s; }
   function shout(P){ if(!camera||P.pos.distanceTo(camera.position)>140) return; const s=callSprite(); s.position.copy(P.pos).setY(P.pos.y+1.1); scene.add(s); calls.push({s,t:0}); }

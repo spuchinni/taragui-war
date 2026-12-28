@@ -58,6 +58,10 @@ Voz de radio en castellano (`voz/radio/`: coordenadas, números, "¡Fuego!", Alf
 - Texturas del suelo y del acero: hechas por código (`herramientas/suelo/`).
 - Mapas reales de Corrientes: datos de © colaboradores de OpenStreetMap (ODbL, **pide mencionarlo**: el juego muestra "© colaboradores de OpenStreetMap" junto al minimapa en esos mapas y en Ajustes → Créditos) y relieve de las teselas Terrarium (Mapzen/AWS, datos públicos).
 
+## Íconos
+- Tipografía TWIco (`css/iconos.css`, la arma `herramientas/iconos/hacer.py`): dibujos de **Material Design Icons** (Pictogrammers, Apache 2.0) ✅ y tres de **game-icons.net** (huella, explosión y hoja de roble; Lorc, Delapouite y colaboradores, **CC BY 3.0**: hay que nombrarlos, están en Ajustes → Créditos) ✅.
+- Calcomanías y accesorios del tanque (`js/adornos.js`): dibujados por código.
+
 ## Datos históricos
 Medidas y datos de los tanques: Tank Encyclopedia y manuales de época (los datos no tienen derechos; no se copian textos ni imágenes).
 

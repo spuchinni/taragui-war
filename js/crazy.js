@@ -66,9 +66,9 @@ if(CG.on){
   { const _sum=summary; summary=function(winner){ const y0=PROG?PROG.yp||0:0; _sum.apply(this,arguments); const won=(PROG?PROG.yp||0:0)-y0;
       // fin de la batalla: pausa lógica para el anuncio; el botón con premio aparece recién cuando ese anuncio termina (no dos a la vez)
       const ofrecer=()=>{ if(!PLATAFORMA.premio||!CG.ready||won<=0||CG.noAds||net.guest||state!=='summary'||$('cgPremio')) return; const a=$('again'); if(!a) return;
-        a.insertAdjacentHTML('beforebegin',`<button class="go alt" id="cgPremio">📺 Mirá un anuncio: +${ypTxt(won)} ${YP} (duplicás lo ganado)</button>`);
+        a.insertAdjacentHTML('beforebegin',`<button class="go alt" id="cgPremio"> Mirá un anuncio: +${ypTxt(won)} ${YP} (duplicás lo ganado)</button>`);
         const b=$('cgPremio'); b.onclick=()=>{ b.disabled=true; b.textContent='Cargando el anuncio…';
-          cgAd('rewarded',()=>{ PROG.yp=(PROG.yp||0)+won; saveProg(); b.textContent=`✔ ¡Premio! +${ypTxt(won)} ${YP} · tenés ${ypTxt(PROG.yp)}`; banner('¡Premio!',`+${ypTxt(won)} ${YP}`,2.5); },
+          cgAd('rewarded',()=>{ PROG.yp=(PROG.yp||0)+won; saveProg(); b.textContent=` ¡Premio! +${ypTxt(won)} ${YP} · tenés ${ypTxt(PROG.yp)}`; banner('¡Premio!',`+${ypTxt(won)} ${YP}`,2.5); },
             e=>{ b.textContent=e&&e.code==='adCooldown'?'Probá en un rato':'Anuncio no disponible'; }); }; };
       cgAd('midgame',ofrecer,ofrecer); }; }
   // un festejo del sitio cuando se compra un tanque nuevo (logro grande, con moderación)

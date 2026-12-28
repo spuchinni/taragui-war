@@ -19,7 +19,7 @@ async function avisoMirar(){
   const n=L.reduce((a,s)=>a+s.n,0); document.title=n?`(${n}) ${AVISO_TITULO}`:AVISO_TITULO;
   if(!nuevas.length) return;
   const s=nuevas.sort((a,b)=>b.n-a.n)[0], txt=`${avisoMapa(s)}${avisoEra(s)?' · '+avisoEra(s):''} · ${s.n} ${s.n===1?'jugador':'jugadores'}`;
-  if(state==='play'&&!net.on){ feed(`🟢 Hay alguien jugando online: ${txt}`,'var(--ally)'); }
+  if(state==='play'&&!net.on){ feed(` Hay alguien jugando online: ${txt}`,'var(--ally)'); }
   else if(state!=='play') avisoCartel(s,txt);
   avisoSonido();
   if(document.hidden&&'Notification' in window&&Notification.permission==='granted'){
@@ -28,7 +28,7 @@ async function avisoMirar(){
 function avisoCartel(s,txt){
   if(!aviso.div){ aviso.div=document.createElement('div'); aviso.div.id='aviso'; document.body.appendChild(aviso.div); }
   const D=aviso.div, puede=!net.on&&['menu','summary'].includes(state);
-  D.innerHTML=`<b>🟢 Hay alguien jugando</b><span>${esc(txt)}</span>${puede?'<button class="go" id="avUnir">Unirme</button>':''}<button class="go alt" id="avNo">✕</button>`;
+  D.innerHTML=`<b> Hay alguien jugando</b><span>${esc(txt)}</span>${puede?'<button class="go" id="avUnir">Unirme</button>':''}<button class="go alt" id="avNo"></button>`;
   D.classList.add('on'); clearTimeout(D._t); D._t=setTimeout(()=>D.classList.remove('on'),25e3);
   $('avNo').onclick=()=>D.classList.remove('on');
   if(puede) $('avUnir').onclick=()=>{ D.classList.remove('on'); avisoUnir(s); };

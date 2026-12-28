@@ -10,7 +10,7 @@
   const EN=()=>typeof LANG!=='undefined'?LANG==='en':document.documentElement.lang==='en', T=(es,en)=>EN()?en:es;
   let done=false;
   const st=document.createElement('style'); st.textContent=`.instB{margin-left:14px} #instBox{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px}
-    #instBox .box{max-width:520px;max-height:92vh;overflow:auto;background:#16191d;border:1px solid #6a7280;padding:16px 20px;color:#e8e4da;font:15px/1.45 system-ui,sans-serif} #instBox h2{margin:0 0 6px;color:var(--khaki);font-size:20px} #instBox ol{margin:8px 0 14px;padding-left:22px} #instBox li{margin-bottom:7px}`;
+    #instBox .box{max-width:520px;max-height:92vh;overflow:auto;background:#16191d;border:1px solid #6a7280;padding:16px 20px;color:#e8e4da;font:15px/1.45 TWIco,system-ui,sans-serif} #instBox h2{margin:0 0 6px;color:var(--khaki);font-size:20px} #instBox ol{margin:8px 0 14px;padding-left:22px} #instBox li{margin-bottom:7px}`;
   document.head.appendChild(st);
   function box(h,html){ let m=document.getElementById('instBox'); if(m) m.remove(); m=document.createElement('div'); m.id='instBox'; m.setAttribute('data-notr',''); m.innerHTML=`<div class="box" role="dialog" aria-label="${h}"><h2>${h}</h2>${html}<button class="go" id="instOk">${T('Entendido','Got it')}</button></div>`;
     document.body.appendChild(m); const x=()=>m.remove(); m.onclick=e=>{ if(e.target===m) x(); }; const b=document.getElementById('instOk'); b.onclick=x; b.focus(); }
@@ -26,7 +26,7 @@
   async function click(){ const e=window._instEv; if(!e){ steps(); return; } window._instEv=null;      // el aviso sirve una sola vez; si lo rechaza, el navegador manda otro o quedan los pasos
     try{ await e.prompt(); }catch(err){ steps(); } }
   function put(){ const cp=document.querySelector('.homeCopy'), old=document.getElementById('instB'); if(done){ if(old) old.remove(); return; } if(!cp||old) return;
-    const b=document.createElement('button'); b.className='introL instB'; b.id='instB'; b.setAttribute('data-notr',''); b.textContent=T('⬇ Instalar','⬇ Install'); b.title=T('Instalar en el escritorio','Install on your desktop'); b.onclick=click;
+    const b=document.createElement('button'); b.className='introL instB'; b.id='instB'; b.setAttribute('data-notr',''); b.textContent=T(' Instalar',' Install'); b.title=T('Instalar en el escritorio','Install on your desktop'); b.onclick=click;
     const L=cp.querySelectorAll('.comB'), a=L[L.length-1]||document.getElementById('opB')||document.getElementById('novB'); if(a) a.after(b); else cp.prepend(b); }
   addEventListener('appinstalled',()=>{ done=true; window._instEv=null; put(); box(T('¡Listo, ya está instalado!','All set, it\'s installed!'),`<p>${T('Buscá el ícono de TaraWar en el escritorio o en el menú de aplicaciones. Tu progreso es el mismo.','Look for the TaraWar icon on your desktop or in your apps menu. Your progress is the same.')}</p>`); });
   { const _m=mainMenu; mainMenu=function(){ const r=_m.apply(this,arguments); try{ put(); }catch(e){ console.warn('instalar',e); } return r; }; }

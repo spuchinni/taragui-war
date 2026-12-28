@@ -104,7 +104,7 @@ hgRender=function(dt){
 
 // ---- botones del hangar: campo de tiro y ayuda de la cámara ----
 { const _rh=renderHangar; renderHangar=function(){ const r=_rh.apply(this,arguments);
-    const tb=$('hgTut'); if(tb&&!$('hgRange')){ tb.insertAdjacentHTML('afterend','<button class="hgB" id="hgRange" title="Probar el tanque contra blancos quietos">🎯 Campo de tiro</button>'); $('hgRange').onclick=goWrap(()=>startRange(hgSel)); }
+    const tb=$('hgTut'); if(tb&&!$('hgRange')){ tb.insertAdjacentHTML('afterend','<button class="hgB" id="hgRange" title="Probar el tanque contra blancos quietos"> Campo de tiro</button>'); $('hgRange').onclick=goWrap(()=>startRange(hgSel)); }
     const hgD=document.querySelector('.hg'); if(hgD&&!document.querySelector('.hgHint')) hgD.insertAdjacentHTML('beforeend',`<div class="hgHint">${typeof MOVIL!=='undefined'&&MOVIL?'Un dedo: girar · dos dedos: acercar':'Arrastrá para girar · rueda para acercar · doble clic: centrar'}</div>`);
     return r; }; }
 
@@ -127,7 +127,7 @@ function rangeTarget(i){ const [dist,side]=RANGE_D[i], [ux,uz]=tut.u, sp=tut.sp,
   const c=newCrew(`Blanco ${dist} m`,1,foeNation,false); c.out=true; crews.push(c);
   const t=spawnCrew(c,k,{label:'',x:sp.x+ux*dist-uz*side,z:sp.z+uz*dist+ux*side}); t.dummy=true; t.immuneT=0; t.heading=Math.atan2(ux,uz)+Math.PI/2*(i%2?1:-1); t.rangeI=i; t.dist=dist; tut.d[i]=t; }
 function rangeBox(){ const d=tut.d.map(t=>t&&!t.dead?`<span>${t.T.label} · ${t.dist} m</span>`:'<span style="opacity:.5">reapareciendo…</span>').join('');
-  $('tutbox').innerHTML=`<b>🎯 Campo de tiro · ${player?player.T.label:''}</b>Blancos quietos que reaparecen al destruirlos; la munición se repone sola. Probá la mira, las distancias y cada munición. Esc → Abandonar para volver al hangar.<div class="rgL">${d}</div>`; }
+  $('tutbox').innerHTML=`<b> Campo de tiro · ${player?player.T.label:''}</b>Blancos quietos que reaparecen al destruirlos; la munición se repone sola. Probá la mira, las distancias y cada munición. Esc → Abandonar para volver al hangar.<div class="rgL">${d}</div>`; }
 { const _ut=updateTutorial; updateTutorial=function(dt){ if(!(tut&&tut.range)) return _ut.apply(this,arguments);
     if(!player||state!=='play') return;
     if(player.dead){ tut.respT=(tut.respT||0)+dt; if(tut.respT>3){ tut.respT=0; removeTank(player); playerCrew.sp=400; player=spawnCrew(playerCrew,tut.key,tut.sp); } return; }

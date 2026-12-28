@@ -178,7 +178,7 @@
     if(L.truck) L.truck.set(.55,1);
     const nm=(VEH[k]&&VEH[k].label)||k, en=window.LANG==='en';
     let b=S(); if(!b){ b=document.createElement('div'); b.id='llegaBox'; b.setAttribute('data-notr',''); document.body.appendChild(b); }
-    b.innerHTML=`<div class="llT">🚚 ${en?'Your new tank has arrived':'¡Llegó tu tanque nuevo!'}</div><div class="llN">${nm}</div><div class="llS">${en?'Click to skip':'Tocá para saltear'}</div>`;
+    b.innerHTML=`<div class="llT"> ${en?'Your new tank has arrived':'¡Llegó tu tanque nuevo!'}</div><div class="llN">${nm}</div><div class="llS">${en?'Click to skip':'Tocá para saltear'}</div>`;
     b.style.cssText='position:fixed;left:50%;top:9%;transform:translateX(-50%);z-index:60;text-align:center;color:#fff;font-family:inherit;pointer-events:none;text-shadow:0 2px 6px #000,0 0 2px #000;transition:opacity .6s;opacity:1';
     b.querySelector('.llT').style.cssText='font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#ffd47a';
     b.querySelector('.llN').style.cssText='font-size:30px;font-weight:800;margin-top:2px';

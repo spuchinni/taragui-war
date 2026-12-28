@@ -580,7 +580,7 @@ function takeTopShot(){
 function mmGrid(x,S,k,tx,tz){ const e=Math.max(W.bx,W.bz)+10; x.save(); x.strokeStyle='rgba(255,255,255,.13)'; x.lineWidth=1;
   for(let v=-Math.floor(e/100)*100;v<=e;v+=100){ x.beginPath(); x.moveTo(tx(v),0); x.lineTo(tx(v),S); x.stroke(); x.beginPath(); x.moveTo(0,tz(v)); x.lineTo(S,tz(v)); x.stroke(); }
   const L=100*k; x.fillStyle='rgba(0,0,0,.45)'; x.fillRect(S-L-22,S-22,L+16,16); x.strokeStyle='#fff'; x.lineWidth=2; x.beginPath(); x.moveTo(S-L-14,S-12); x.lineTo(S-14,S-12); x.stroke();
-  x.fillStyle='#fff'; x.font='600 10px system-ui,sans-serif'; x.textAlign='center'; x.fillText('100 m',S-14-L/2,S-15); x.restore(); }
+  x.fillStyle='#fff'; x.font='600 10px TWIco,system-ui,sans-serif'; x.textAlign='center'; x.fillText('100 m',S-14-L/2,S-15); x.restore(); }
 // Recorte por sectores: en los mapas grandes el terreno, los árboles y el revestimiento de trincheras van partidos en sectores;
 // cada sector se dibuja solo si está dentro de la cámara y más cerca que la niebla (los instanciados no se recortan solos).
 const cullList=[], _frus=new THREE.Frustum(), _cullPM=new THREE.Matrix4();

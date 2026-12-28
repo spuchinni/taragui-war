@@ -134,7 +134,7 @@
   // ---- escenas ----
   const box2=()=>document.getElementById('tallerBox');
   function caption(kind,k,extra){ let b=box2(); if(!b){ b=document.createElement('div'); b.id='tallerBox'; b.setAttribute('data-notr',''); document.body.appendChild(b); }
-    const V=VEH[k]||{label:k}, top=kind==='res'?T2('📐 Investigación terminada','📐 Research complete'):kind==='pick'?T2('📐 Plano nuevo en la mesa','📐 New blueprint on the table'):T2('🔧 Mejora instalada','🔧 Upgrade installed');
+    const V=VEH[k]||{label:k}, top=kind==='res'?T2(' Investigación terminada',' Research complete'):kind==='pick'?T2(' Plano nuevo en la mesa',' New blueprint on the table'):T2(' Mejora instalada',' Upgrade installed');
     const sub=kind==='res'?(owned(k)?T2('Ya lo tenés en el garaje','Already in your garage'):T2('Ya lo podés comprar en el árbol de Vehículos','You can buy it now in Vehicles')):kind==='pick'?T2('Los PI de las próximas batallas van a este tanque','Research points from your next battles go to this tank'):(extra||'');
     b.innerHTML=`<div class="tbT">${top}</div><div class="tbN">${esc(V.label)}</div><div class="tbS">${sub}</div><div class="tbK">${T2('Tocá para seguir','Tap to continue')}</div>`; b.style.opacity=1; }
   function start(ev){ const P=TL.p; if(!P||!hg) return false; const kind=ev.kind, k=ev.k;

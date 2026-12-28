@@ -301,7 +301,7 @@
   }
   // 28/12/2026: una toma por tramo (los cortes de la ruta): 1) desde la plataforma, sale del hangar; 2) al costado de la pista, despega y pasa por arriba; 3) lo acompaña en el viraje de entrada; 4) el blanco
   function hangarCine(F){ const A=F.A, H=F.path.H, PT=F.path, gh=heightAt(F.point.x,F.point.z), xL=PT.pts.findIndex((_,i)=>PT.ts[i]>=PT.tLift), pL=PT.pts[xL], ax=A.lw(1,0).sub(A.lw(0,0)), az=A.lw(0,1).sub(A.lw(0,0)); let last=null, fs=null;
-    APCINE.start({dur:PT.T+4.6,title:window.LANG==='en'?'✈ Air support takes off':'✈ Despega el apoyo aéreo',upd:(k,t,c)=>{ const pp=F.g.position;
+    APCINE.start({dur:PT.T+4.6,title:window.LANG==='en'?' Air support takes off':' Despega el apoyo aéreo',upd:(k,t,c)=>{ const pp=F.g.position;
       if(t<PT.tRoll){ const cp=A.lw(H.x-34+t*.5,H.mouth+44-t*.5); cp.y=A.y0+2.6+t*.12; c.position.copy(cp); c.lookAt(pp.clone().setY(pp.y+1.2)); }
       else if(t<PT.tIn){ const cp=pL.clone().addScaledVector(ax,75).addScaledVector(az,26); cp.y=A.y0+2.2; c.position.copy(cp); c.lookAt(pp); }
       else if(t<PT.T){ const fw=new THREE.Vector3(Math.sin(F.yaw||0),0,Math.cos(F.yaw||0)); if(!fs) fs=fw.clone(); fs.lerp(fw,.04).normalize(); const sd=new THREE.Vector3(-fs.z,0,fs.x), u=(t-PT.tIn)/(PT.T-PT.tIn);

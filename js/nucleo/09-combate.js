@@ -340,7 +340,7 @@ function awardNote(c,name,score){ if(c.isPlayer) showAward(name,score); else if(
 function showAward(name,score){
   let box=$('awards'); if(!box){ box=document.createElement('div'); box.id='awards'; box.className='hud'; document.body.appendChild(box); }
   const R=actionReward(score), sg=v=>v<0?String(v):'+'+v.toLocaleString('es-AR'); // PI y Yaguaretés que suma la acción
-  const d=document.createElement('div'); d.innerHTML=`<b${score<0?' style="color:var(--enemy)"':''}>${name}</b><small><em>${sg(R.rp)} PI</em><u>🐆 ${sg(R.yp)}</u></small>`; box.appendChild(d); setTimeout(()=>d.classList.add('out'),2600); setTimeout(()=>d.remove(),3300);
+  const d=document.createElement('div'); d.innerHTML=`<b${score<0?' style="color:var(--enemy)"':''}>${name}</b><small><em>${sg(R.rp)} PI</em><u> ${sg(R.yp)}</u></small>`; box.appendChild(d); setTimeout(()=>d.classList.add('out'),2600); setTimeout(()=>d.remove(),3300);
   sfx('metal',null,.25,{near:true,rate:1.8});
 }
 function killAwards(t,by){
@@ -371,7 +371,7 @@ function destroy(t,by,rack){
   killAwards(t,by);
   tickets[t.team]-=TICKET_KILL;
   t.crew.respawnT=7;
-  feed(by?`${by.inf?(by.team===0?allyLabel():NATIONS[foeNation].label)+', '+by.name.toLowerCase():by.name} (${by.T.label}) ✕ ${t.name} (${t.T.label})`:`${t.name} (${t.T.label}) ${t.a10K?`fue fusilado por un ${strikeName()} (${t.a10Why?'mató civiles':'fuera del campo de batalla'})`:t.drowned?'se hundió: la tripulación se ahogó':'se incendió'}`, by&&by.isPlayer?'var(--amber)':(t.team===0?'var(--enemy)':'var(--ally)'));
+  feed(by?`${by.inf?(by.team===0?allyLabel():NATIONS[foeNation].label)+', '+by.name.toLowerCase():by.name} (${by.T.label})  ${t.name} (${t.T.label})`:`${t.name} (${t.T.label}) ${t.a10K?`fue fusilado por un ${strikeName()} (${t.a10Why?'mató civiles':'fuera del campo de batalla'})`:t.drowned?'se hundió: la tripulación se ahogó':'se incendió'}`, by&&by.isPlayer?'var(--amber)':(t.team===0?'var(--enemy)':'var(--ally)'));
   if(!sfx('expl',t.pos,1.1,{rate:rand(.72,.85)})) boom(distVol(t.pos,.9),1.6,600);
   if(by&&by.isPlayer&&t.team!==by.team) radio('¡Blanco destruido!',2);
   for(let i=0;i<6;i++) puff(t.pos.clone().add(new THREE.Vector3(rand(-2,2),rand(1,3),rand(-2,2))),0xff8a30,rand(3,6),.5,1,1,true);

@@ -61,8 +61,8 @@
   const SRC='<a href="https://tanks-encyclopedia.com/nahuel-dl-43/" target="_blank" rel="noopener">Tank Encyclopedia: Nahuel DL 43</a> · R. J. Sigal Fogliani, <i>Nahuel DL 43</i> (Dunken, 2004) · <a href="https://en.wikipedia.org/wiki/Nahuel_DL_43" target="_blank" rel="noopener">Wikipedia</a>';
   const st=document.createElement('style'); st.textContent=`
     #nahBox{position:fixed;inset:0;z-index:64;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.75);padding:12px}
-    #nahBox .card{width:min(680px,96vw);max-height:90vh;overflow:auto;background:rgba(18,20,24,.97);border:2px solid #74acdf;border-radius:14px;padding:16px 22px;color:#fff;font:600 17px 'Saira Condensed',system-ui,sans-serif}
-    #nahBox h2{margin:0 0 6px;font:800 28px 'Saira Condensed',system-ui,sans-serif;color:#ffd24a;text-align:center}
+    #nahBox .card{width:min(680px,96vw);max-height:90vh;overflow:auto;background:rgba(18,20,24,.97);border:2px solid #74acdf;border-radius:14px;padding:16px 22px;color:#fff;font:600 17px 'Saira Condensed',TWIco,system-ui,sans-serif}
+    #nahBox h2{margin:0 0 6px;font:800 28px 'Saira Condensed',TWIco,system-ui,sans-serif;color:#ffd24a;text-align:center}
     #nahBox .esc{display:block;margin:0 auto 8px;width:64px;height:12px;background:linear-gradient(#74acdf 33%,#fff 33% 66%,#74acdf 66%);border-radius:2px}
     #nahBox p{margin:7px 0;line-height:1.32} #nahBox .src{margin-top:10px;font-size:14px;color:#cfc6b0} #nahBox .src a{color:#9cc8ef}
     #nahBox .x{display:block;margin:12px auto 0;min-width:170px}
@@ -79,6 +79,6 @@
   const _rh=renderHangar; renderHangar=function(){ const r=_rh.apply(this,arguments);
     try{ const V=typeof hgSel!=='undefined'&&VEH[hgSel], cam=document.getElementById('hgCam');
       const hk=hgSel==='repot'?'repot':/^(tam|tam2c|vctp)$/.test(hgSel)?'tam':V&&V.era===3?'nahuel':null;
-      if(V&&V.nation==='ar'&&hk&&cam&&!document.getElementById('hgHist')){ cam.insertAdjacentHTML('beforebegin',`<button class="hgB" id="hgHist" data-notr>📜 ${EN()?'History':'Historia'}</button>`); document.getElementById('hgHist').onclick=()=>show(hk); } }catch(e){}
+      if(V&&V.nation==='ar'&&hk&&cam&&!document.getElementById('hgHist')){ cam.insertAdjacentHTML('beforebegin',`<button class="hgB" id="hgHist" data-notr> ${EN()?'History':'Historia'}</button>`); document.getElementById('hgHist').onclick=()=>show(hk); } }catch(e){}
     return r; };
 })();

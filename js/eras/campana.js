@@ -78,8 +78,8 @@ function missionResult(M,win){
 // Ventana de la campaña (en el hangar)
 function hgCampaign(){ const box=$('hgModal'); if(!box) return;
   const rows=CAMPAIGN.filter(ch=>eraList().includes(ch.era)).map(ch=>`<h2 style="margin:10px 0 4px">${ch.anios?ch.title:ERAS[ch.era].n} <small style="opacity:.7">(${ch.anios||ERAS[ch.era].y})${eventTxt(ch.era)?' · '+eventTxt(ch.era):''}</small></h2>`+ch.missions.map((m,i)=>{ const M={...m,era:ch.era}, open=missionOpen(m.id), done=missionDone(m.id), tank=missionTank(M);
-      const why=!PROG.eraOpen[ch.era]?'🔒 '+eventTxt(ch.era):!missionPrevDone(m.id)?'🔒 Cumplí la anterior':!tank?`🔒 Necesitás ${M.plu.map(k=>VEH[k].label).join(' o ')}`:'';
-      return `<button class="camM${open?'':' lock'}${done?' ok':''}" data-m="${m.id}" ${open?'':'disabled'}><span class="n">${i+1}</span><b>${m.title}</b><small>${m.date} · ${NATIONS[m.ally]?(NAT_ERA[ch.era]&&NAT_ERA[ch.era][m.ally]||NATIONS[m.ally]).label:''} · ${m.plu.map(k=>VEH[k].label).join(' / ')}${why?` · ${why}`:''}</small><i>${done?'✔ Cumplida':open?'Jugar ▸':'🔒'}</i></button>`; }).join('')).join('')
+      const why=!PROG.eraOpen[ch.era]?' '+eventTxt(ch.era):!missionPrevDone(m.id)?' Cumplí la anterior':!tank?` Necesitás ${M.plu.map(k=>VEH[k].label).join(' o ')}`:'';
+      return `<button class="camM${open?'':' lock'}${done?' ok':''}" data-m="${m.id}" ${open?'':'disabled'}><span class="n">${i+1}</span><b>${m.title}</b><small>${m.date} · ${NATIONS[m.ally]?(NAT_ERA[ch.era]&&NAT_ERA[ch.era][m.ally]||NATIONS[m.ally]).label:''} · ${m.plu.map(k=>VEH[k].label).join(' / ')}${why?` · ${why}`:''}</small><i>${done?' Cumplida':open?'Jugar ▸':''}</i></button>`; }).join('')).join('')
     +eraList().filter(e=>!CAMPAIGN.some(c=>c.era===e)).map(e=>`<h2 style="margin:10px 0 4px;opacity:.55">${ERAS[e].n} <small>(${ERAS[e].y})</small></h2><p class="s" style="opacity:.55">Próximamente.</p>`).join('');
   box.innerHTML=`<div class="hgM camW"><h2>Campaña histórica</h2><p class="s">Las batallas reales, en orden. Cada misión se abre cuando cumpliste la anterior y tenés comprado su tanque. La primera vez que la ganás da un premio extra de PI y ${YP}.</p>
     <div class="camL">${rows}</div><button class="go alt" id="mClose" style="margin:8px 0 0">Cerrar</button></div>`;
@@ -91,7 +91,7 @@ function hgCampaign(){ const box=$('hgModal'); if(!box) return;
 const lineRanks=n=>eraList().filter(e=>!n||vehTreeE(n,e).length);
 function eraStripHTML(n){ const L=lineRanks(n); if(!L.includes(viewRank)) viewRank=L.includes(RANK_ENTRY)?RANK_ENTRY:L[0];
   return `<span class="hgEra">${L.map(e=>{ const E=ERAS[e], open=!n||rankOpen(n,e), ev=eventTxt(e);
-    return `<button class="hgE${e===viewRank?' sel':''}${open?'':' lock'}" data-e="${e}" title="Rango ${RANK_ROMAN[e]} · ${E.n} (${E.y})${ev?' · '+ev:''}">${open?ev&&eventOn(e)?'★ ':'':'🔒 '}${RANK_ROMAN[e]} · ${E.y}<small>${E.n}${ev?` · ${ev}`:''}</small></button>`; }).join('')}</span>`; }
+    return `<button class="hgE${e===viewRank?' sel':''}${open?'':' lock'}" data-e="${e}" title="Rango ${RANK_ROMAN[e]} · ${E.n} (${E.y})${ev?' · '+ev:''}">${open?ev&&eventOn(e)?' ':'':' '}${RANK_ROMAN[e]} · ${E.y}<small>${E.n}${ev?` · ${ev}`:''}</small></button>`; }).join('')}</span>`; }
 function wireEraStrip(redraw){ document.querySelectorAll('.hgE').forEach(b=>b.onclick=()=>{ const e=+b.dataset.e;
   if(eraPlayable(e)){ viewRank=e; redraw(); return; }
   const box=$('hgModal'), w=eventWin(e), msg=!eraReady(e)?`<b>${ERAS[e].n}</b> (${ERAS[e].y}) todavía está en construcción: ${ERAS[e].desc}`

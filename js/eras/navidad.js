@@ -226,7 +226,7 @@
           lastNew=ITEMS.filter(I=>owned(N,I)&&!before.includes(I.id)).map(I=>I.id); for(const I of ITEMS) if(owned(N,I)) N.got[I.id]=1;   /* queda para las próximas fiestas */ N.nuevo=[...new Set((N.nuevo||[]).concat(lastNew))]; saveProg(); sync(); } } }catch(e){ console.warn('navidad',e); }
       return r; }; }
   if(typeof summary==='function'){ const _sm=summary; summary=function(){ lastNew=[]; const r=_sm.apply(this,arguments);
-      try{ if(lastNew.length){ const L=document.querySelector('.wtsL'); if(L) L.insertAdjacentHTML('afterbegin',`<div class="wcard navW"><h3>🎄 Adornos de Navidad</h3>${lastNew.map(id=>{ const I=ITEMS.find(x=>x.id===id); return `<div class="wrow"><img class="navTh" src="${thumb(id)}" alt=""><div class="wtx"><b>${I.n}</b><span class="wnew">¡Desbloqueado!</span><br><small>Ya está en tu garaje</small></div></div>`; }).join('')}</div>`); } }catch(e){ console.warn('navidad',e); }
+      try{ if(lastNew.length){ const L=document.querySelector('.wtsL'); if(L) L.insertAdjacentHTML('afterbegin',`<div class="wcard navW"><h3> Adornos de Navidad</h3>${lastNew.map(id=>{ const I=ITEMS.find(x=>x.id===id); return `<div class="wrow"><img class="navTh" src="${thumb(id)}" alt=""><div class="wtx"><b>${I.n}</b><span class="wnew">¡Desbloqueado!</span><br><small>Ya está en tu garaje</small></div></div>`; }).join('')}</div>`); } }catch(e){ console.warn('navidad',e); }
       return r; }; }
 
   // ================= miniaturas =================
@@ -244,8 +244,8 @@
   // ================= ventana y botón del garaje =================
   const css=document.createElement('style'); css.textContent=`
     #navBox{position:fixed;inset:0;z-index:72;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}
-    #navBox .card{width:min(760px,96vw);max-height:92vh;overflow:auto;background:rgba(16,22,28,.97);border:2px solid #c9a24a;border-radius:10px;padding:14px 18px;color:#efe7d2;font:500 15px 'Saira Condensed',system-ui,sans-serif}
-    #navBox h2{margin:0 0 4px;color:#f2c94c;font:800 26px 'Saira Condensed',system-ui,sans-serif} #navBox .s{color:#cfc6b0;font-size:14px;margin:0 0 10px}
+    #navBox .card{width:min(760px,96vw);max-height:92vh;overflow:auto;background:rgba(16,22,28,.97);border:2px solid #c9a24a;border-radius:10px;padding:14px 18px;color:#efe7d2;font:500 15px 'Saira Condensed',TWIco,system-ui,sans-serif}
+    #navBox h2{margin:0 0 4px;color:#f2c94c;font:800 26px 'Saira Condensed',TWIco,system-ui,sans-serif} #navBox .s{color:#cfc6b0;font-size:14px;margin:0 0 10px}
     #navBox .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
     #navBox .it{background:rgba(255,255,255,.05);border:1px solid rgba(239,231,210,.15);border-radius:6px;padding:6px;text-align:center;position:relative}
     #navBox .it.lk img{filter:grayscale(1) brightness(.45)} #navBox .it img{width:96px;height:96px;border-radius:4px}
@@ -257,7 +257,7 @@
   document.head.appendChild(css);
   const box=document.createElement('div'); box.id='navBox'; document.body.appendChild(box);
   function open(){ const N=st(); if(!N) return; const nuevo=new Set(N.nuevo||[]);
-    box.innerHTML=`<div class="card"><h2>🎄 Adornos de Navidad</h2><p class="s">Para decorar tu garaje hasta el 6 de enero. Los tres primeros son de regalo; el resto se gana jugando (cuenta desde que empezó la temporada). Lo que desbloquees queda guardado para las próximas fiestas.</p>
+    box.innerHTML=`<div class="card"><h2> Adornos de Navidad</h2><p class="s">Para decorar tu garaje hasta el 6 de enero. Los tres primeros son de regalo; el resto se gana jugando (cuenta desde que empezó la temporada). Lo que desbloquees queda guardado para las próximas fiestas.</p>
       <div class="grid">${ITEMS.map(I=>{ const ok=owned(N,I), have=I.t?Math.min(I.need,N.c[I.t]|0):0;
         return `<div class="it ${ok?'':'lk'}">${nuevo.has(I.id)?'<span class="nw">Nuevo</span>':''}<img src="${thumb(I.id)}" alt=""><b>${I.n}</b>${I.reg?'<small>Regalo de Navidad</small>':`<small>${TXT[I.t](I.need)}</small><div class="bar"><i style="width:${have/I.need*100}%"></i></div><small>${have} / ${I.need} ${UNIT[I.t]}</small>`}
           ${ok?`<br><label><input type="checkbox" data-id="${I.id}" ${N.off[I.id]?'':'checked'}> Mostrar</label>`:''}</div>`; }).join('')}</div>
@@ -266,7 +266,7 @@
     box.querySelectorAll('input[data-id]').forEach(c=>c.onchange=()=>{ if(c.checked) delete N.off[c.dataset.id]; else N.off[c.dataset.id]=1; saveProg(); sync(); });
     box.querySelector('#navX').onclick=()=>{ box.style.display='none'; }; box.onclick=e=>{ if(e.target===box) box.style.display='none'; }; }
   window.navidadVer=open; window.NAVIDAD={ITEMS,season,st,sync,thumb,NAV};
-  function dot(){ const b=document.getElementById('hgNav'); if(!b) return; const N=st(); b.innerHTML='🎄 Navidad'+(N&&(N.nuevo||[]).length?'<span class="dot"></span>':''); }
+  function dot(){ const b=document.getElementById('hgNav'); if(!b) return; const N=st(); b.innerHTML=' Navidad'+(N&&(N.nuevo||[]).length?'<span class="dot"></span>':''); }
   if(typeof renderHangar==='function'){ const _rh=renderHangar; renderHangar=function(){ const r=_rh.apply(this,arguments);
       try{ if(season()&&PROG&&!PROG.train){ const ref=document.getElementById('hgRange')||document.getElementById('hgTut'); if(ref&&!document.getElementById('hgNav')){ ref.insertAdjacentHTML('afterend','<button class="hgB" id="hgNav" title="Adornos de Navidad para tu garaje"></button>'); document.getElementById('hgNav').onclick=open; } dot(); } sync(); }catch(e){}
       return r; }; }

@@ -15,8 +15,8 @@
   // barra de botones
   const bar=document.createElement('div'); bar.id='specBar'; bar.className='hud';
   bar.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(58px + env(safe-area-inset-bottom,0px));display:none;gap:8px;z-index:6;pointer-events:auto';
-  const mk=(id,txt,title)=>`<button id="${id}" title="${title}" style="font:700 15px 'Saira Condensed',system-ui,sans-serif;padding:7px 13px;border-radius:4px;border:1px solid rgba(232,200,120,.5);background:rgba(16,20,26,.78);color:#f2e6c8;cursor:pointer">${txt}</button>`;
-  bar.innerHTML=mk('fcPrev','◀','Tanque anterior (flecha izquierda)')+mk('fcAer','✈ Aérea','Vista aérea (Espacio)')+mk('fcFree','🎥 Cámara libre','Volar libremente por el mapa (L)')+mk('fcAuto','🎬 Automático','La cámara elige sola y sigue de mapa en mapa (P)')+mk('fcNext','▶','Tanque siguiente (flecha derecha)');
+  const mk=(id,txt,title)=>`<button id="${id}" title="${title}" style="font:700 15px 'Saira Condensed',TWIco,system-ui,sans-serif;padding:7px 13px;border-radius:4px;border:1px solid rgba(232,200,120,.5);background:rgba(16,20,26,.78);color:#f2e6c8;cursor:pointer">${txt}</button>`;
+  bar.innerHTML=mk('fcPrev','','Tanque anterior (flecha izquierda)')+mk('fcAer',' Aérea','Vista aérea (Espacio)')+mk('fcFree',' Cámara libre','Volar libremente por el mapa (L)')+mk('fcAuto',' Automático','La cámara elige sola y sigue de mapa en mapa (P)')+mk('fcNext','','Tanque siguiente (flecha derecha)');
   document.body.appendChild(bar);
   const isMob=()=>typeof MOVIL!=='undefined'&&MOVIL;   // movil.js se carga después que este archivo
   const $b=id=>document.getElementById(id);
@@ -55,8 +55,8 @@
   joy.style.cssText='position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(242,230,200,.45);background:rgba(16,20,26,.25);display:none;z-index:6;pointer-events:none';
   joy.innerHTML='<div style="position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(242,230,200,.55)"></div>'; document.body.appendChild(joy); const knob=joy.firstChild;
   const side=document.createElement('div'); side.id='fcSide'; side.style.cssText='position:fixed;right:calc(14px + env(safe-area-inset-right,0px));top:32%;display:none;flex-direction:column;gap:10px;z-index:6';
-  const sb=(id,t)=>`<button id="${id}" style="width:58px;height:58px;border-radius:50%;border:1px solid rgba(232,200,120,.5);background:rgba(16,20,26,.7);color:#f2e6c8;font:700 24px system-ui">${t}</button>`;
-  side.innerHTML=sb('fcUp','▲')+sb('fcDn','▼')+sb('fcFast','⚡'); document.body.appendChild(side);
+  const sb=(id,t)=>`<button id="${id}" style="width:58px;height:58px;border-radius:50%;border:1px solid rgba(232,200,120,.5);background:rgba(16,20,26,.7);color:#f2e6c8;font:700 24px TWIco,system-ui">${t}</button>`;
+  side.innerHTML=sb('fcUp','▲')+sb('fcDn','▼')+sb('fcFast',''); document.body.appendChild(side);
   const hold=(id,k)=>{ const b=$b(id); b.addEventListener('touchstart',e=>{ e.preventDefault(); e.stopPropagation(); F.keys[k]=true; },{passive:false}); b.addEventListener('touchend',e=>{ e.preventDefault(); F.keys[k]=false; },{passive:false}); };
   hold('fcUp','KeyE'); hold('fcDn','KeyQ');
   $b('fcFast').addEventListener('touchstart',e=>{ e.preventDefault(); e.stopPropagation(); F.fast=!F.fast; $b('fcFast').style.background=F.fast?'rgba(200,150,40,.85)':'rgba(16,20,26,.7)'; },{passive:false});
@@ -88,7 +88,7 @@
   spectatorCam=function(dt){ if(state==='spectate'&&F.on){ freeStep(dt); return true; } if(state==='spectate'&&U.t){ unitCam(U.t,dt); return U.t; } if(state==='spectate'&&AUTO&&window.specDir&&specDir.last>0&&performance.now()-specDir.last<6000) specDir.last=0;
     const r=_sc.apply(this,arguments);
     if(isMob()&&state==='spectate'){ const st=document.getElementById('specT'); if(st){ if(aerial) st.textContent=AUTO?'Automático: la cámara elige sola':'Vista aérea · arrastrá para girar, pellizcá para acercar, tocá un tanque para seguirlo';
-        else st.innerHTML=st.innerHTML.replace(/\. Clic o flechas para cambiar, espacio para vista aérea/,' · ◀ ▶ para cambiar de tanque'); } }
+        else st.innerHTML=st.innerHTML.replace(/\. Clic o flechas para cambiar, espacio para vista aérea/,' ·   para cambiar de tanque'); } }
     return r; };
   // mostrar la barra solo mirando una partida; en automático, al terminar arranca otra partida en otro mapa
   let endT=0;
@@ -104,14 +104,14 @@
   try{ const s=localStorage.getItem('tw2_unidades'); if(s!=null) U.open=s==='1'; }catch(e){}
   window.specUnits=U;
   const pnl=document.createElement('div'); pnl.id='specList'; pnl.className='hud';
-  pnl.style.cssText="position:fixed;left:calc(10px + env(safe-area-inset-left,0px));top:64px;width:250px;max-height:calc(100vh - 190px);display:none;flex-direction:column;z-index:6;pointer-events:auto;background:rgba(16,20,26,.82);border:1px solid rgba(232,200,120,.4);border-radius:5px;font:600 13px 'Saira Condensed',system-ui,sans-serif;color:#f2e6c8";
-  const vb=(v,t,ti)=>`<button data-v="${v}" title="${ti}" style="flex:1;font:700 12px 'Saira Condensed',system-ui;padding:5px 2px;border:1px solid rgba(232,200,120,.35);border-radius:3px;background:rgba(30,36,44,.9);color:#f2e6c8;cursor:pointer">${t}</button>`;
+  pnl.style.cssText="position:fixed;left:calc(10px + env(safe-area-inset-left,0px));top:64px;width:250px;max-height:calc(100vh - 190px);display:none;flex-direction:column;z-index:6;pointer-events:auto;background:rgba(16,20,26,.82);border:1px solid rgba(232,200,120,.4);border-radius:5px;font:600 13px 'Saira Condensed',TWIco,system-ui,sans-serif;color:#f2e6c8";
+  const vb=(v,t,ti)=>`<button data-v="${v}" title="${ti}" style="flex:1;font:700 12px 'Saira Condensed',TWIco,system-ui;padding:5px 2px;border:1px solid rgba(232,200,120,.35);border-radius:3px;background:rgba(30,36,44,.9);color:#f2e6c8;cursor:pointer">${t}</button>`;
   pnl.innerHTML=`<div style="display:flex;align-items:center;padding:6px 8px;border-bottom:1px solid rgba(232,200,120,.25)"><b style="flex:1;font-size:15px">Unidades</b><span id="ulN" style="opacity:.7"></span></div>
-    <div id="ulV" style="display:flex;gap:3px;padding:5px 6px">${vb('chase','🎯 Atrás','Persecución')+vb('gun','🔭 Mira','Mira del artillero')+vb('cmd','👁 Jefe','Desde la escotilla del comandante')+vb('orbit','🔄 Órbita','Girar alrededor (arrastrar y rueda)')}</div>
+    <div id="ulV" style="display:flex;gap:3px;padding:5px 6px">${vb('chase',' Atrás','Persecución')+vb('gun',' Mira','Mira del artillero')+vb('cmd',' Jefe','Desde la escotilla del comandante')+vb('orbit',' Órbita','Girar alrededor (arrastrar y rueda)')}</div>
     <div id="ulI" style="padding:2px 8px 6px;font-size:12px;line-height:1.35;display:none"></div>
     <div id="ulL" style="overflow-y:auto;flex:1;padding:0 4px 6px;-webkit-overflow-scrolling:touch"></div>`;
   document.body.appendChild(pnl);
-  bar.insertAdjacentHTML('afterbegin',mk('fcList','☰ Unidades','Lista de unidades para seguir y ver desde ellas (U)'));
+  bar.insertAdjacentHTML('afterbegin',mk('fcList',' Unidades','Lista de unidades para seguir y ver desde ellas (U)'));
   const uid=t=>t._uid||(t._uid=++uid.n); uid.n=0;
   const natL=t=>{ const n=NATIONS[t.crew?t.crew.nation:t.T.nation]; return n?n.label:''; };
   function follow(t){ if(U.t&&U.t!==t&&U.t.root) U.t.root.visible=true; U.t=t; U.oy=0; U.op=0; if(t){ F.on=false; AUTO=false; saveAuto(); aerial=false; } paint(); listHTML(true); }
@@ -132,12 +132,12 @@
       const hp=Math.max(0,Math.round(t.hp/Math.max(1,t.T.hp)*100)), sel=U.t===t;
       h+=`<div data-u="${uid(t)}" style="display:flex;align-items:center;gap:6px;padding:4px 5px;margin:1px 0;border-radius:3px;cursor:pointer;${sel?'background:rgba(200,150,40,.35);':''}${t.dead?'opacity:.42;':''}">
         <span style="width:8px;height:8px;border-radius:50%;flex:none;background:${t.team===0?'var(--ally)':'var(--enemy)'}"></span>
-        <span style="flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${t.T.static?'⛬ ':''}${t.T.label}<span style="opacity:.6;font-weight:500"> · ${t.isPlayer||t.crew&&t.crew.human?'👤 ':''}${t.name||''}</span></span>
-        <span style="font-size:11px;opacity:.85">${t.dead?'✖':hp+'%'}</span></div>`; }
+        <span style="flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${t.T.static?' ':''}${t.T.label}<span style="opacity:.6;font-weight:500"> · ${t.isPlayer||t.crew&&t.crew.human?' ':''}${t.name||''}</span></span>
+        <span style="font-size:11px;opacity:.85">${t.dead?'':hp+'%'}</span></div>`; }
     pnl.querySelector('#ulL').innerHTML=h; }
   function info(t){ const el=pnl.querySelector('#ulI'); if(!t){ el.style.display='none'; return; } el.style.display='block';
     const hp=Math.max(0,Math.round(t.hp/Math.max(1,t.T.hp)*100)), tg=t.target&&!t.target.dead?t.target.T.label:'—';
-    const m=t.mod||{}, bad=[(t.trkHP||[]).some(v=>v<=0)?'oruga':null,m.engine<=0?'motor':null,m.breech<=0?'cierre':null,(m.barrel??100)<=0?'cañón':null,t.fireT>0?'🔥 incendio':null].filter(Boolean);
+    const m=t.mod||{}, bad=[(t.trkHP||[]).some(v=>v<=0)?'oruga':null,m.engine<=0?'motor':null,m.breech<=0?'cierre':null,(m.barrel??100)<=0?'cañón':null,t.fireT>0?' incendio':null].filter(Boolean);
     el.innerHTML=`<b style="color:${t.team===0?'var(--ally)':'var(--enemy)'}">${t.T.label}</b> · ${natL(t)}<br>${t.dead?'<span style="color:var(--enemy)">Destruido</span>':`Vida ${hp}% · ${Math.round(Math.abs(t.speed)*3.6)} km/h · ${t.reloadT>0?'recarga '+t.reloadT.toFixed(1)+' s':'listo'}`}<br>Blanco: ${tg}${bad.length?'<br><span style="color:var(--amber)">Roto: '+bad.join(', ')+'</span>':''}`; }
   // mirar arrastrando mientras se sigue una unidad (y que el clic no cambie de tanque)
   document.addEventListener('mousedown',e=>{ if(state==='spectate'&&!F.on&&U.t&&e.target===renderer.domElement){ U.drag={x:e.clientX,y:e.clientY}; e.stopPropagation(); } },true);
@@ -188,12 +188,12 @@
   setInterval(async()=>{ const u=typeof nube!=='undefined'&&nube.user; const m=u&&u.emailVerified?String(u.email||'').toLowerCase():''; if(m===suMail) return; suMail=m;
     if(!m||!crypto.subtle) return; const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(m)))].map(b=>b.toString(16).padStart(2,'0')).join('');
     if(h===SU_H){ SU.on=true; try{ localStorage.setItem('tw2_super','1'); }catch(e){} } },2000);
-  bar.insertAdjacentHTML('beforeend',mk('fcSpd','⏩ ×1','Velocidad de la batalla (V)')+mk('fcMap','⏭ Mapa','Pasar al mapa siguiente (N)'));
+  bar.insertAdjacentHTML('beforeend',mk('fcSpd',' ×1','Velocidad de la batalla (V)')+mk('fcMap',' Mapa','Pasar al mapa siguiente (N)'));
   const st2=document.createElement('style'); st2.textContent='body.spec.su #mm{pointer-events:auto;cursor:crosshair}'; document.head.appendChild(st2);
   const SU_ONLY=['fcFree','fcList','fcSpd','fcMap'];
   function suPaint(){ document.body.classList.toggle('su',SU.on&&state==='spectate'); for(const id of SU_ONLY) $b(id).style.display=SU.on?'':'none';
     if(!SU.on&&F.on) F.on=false;
-    const b=$b('fcSpd'); b.textContent='⏩ ×'+SU.spd; b.style.background=SU.spd>1?'rgba(200,150,40,.85)':'rgba(16,20,26,.78)'; b.style.color=SU.spd>1?'#1a1408':'#f2e6c8';
+    const b=$b('fcSpd'); b.textContent=' ×'+SU.spd; b.style.background=SU.spd>1?'rgba(200,150,40,.85)':'rgba(16,20,26,.78)'; b.style.color=SU.spd>1?'#1a1408':'#f2e6c8';
     const L=typeof eraMaps==='function'?eraMaps(curEra):[], i=L.indexOf(builtKey), nk=L[(i+1)%Math.max(1,L.length)];
     $b('fcMap').title=nk&&WORLDS[nk]?`Mapa siguiente: ${WORLDS[nk].label} (${(i+1)%L.length+1} de ${L.length}) · N`:'Mapa siguiente (N)'; }
   function cycleSpd(){ SU.spd=SU.spd>=8?1:SU.spd*2; suPaint(); }

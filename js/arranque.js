@@ -43,15 +43,15 @@
   const cv=document.createElement('canvas'); cv.id='coachC'; cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7';
   document.body.appendChild(cv); const g=cv.getContext('2d');
   const card=document.createElement('div'); card.id='coachCard';
-  card.style.cssText="position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:8;pointer-events:none;display:none;text-align:center;font:800 26px 'Saira Condensed',system-ui,sans-serif;color:#fff;text-shadow:0 2px 6px #000,0 0 2px #000;letter-spacing:.02em";
+  card.style.cssText="position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:8;pointer-events:none;display:none;text-align:center;font:800 26px 'Saira Condensed',TWIco,system-ui,sans-serif;color:#fff;text-shadow:0 2px 6px #000,0 0 2px #000;letter-spacing:.02em";
   document.body.appendChild(card);
-  const key=(k,hl)=>`<span style="display:inline-block;min-width:46px;height:46px;line-height:44px;margin:3px;padding:0 8px;border-radius:7px;border:2px solid ${hl?'#ffd24a':'#f2e6c8'};background:rgba(16,20,26,.78);font:800 22px system-ui;color:${hl?'#ffd24a':'#fff'};box-shadow:0 3px 0 rgba(0,0,0,.6)">${k}</span>`;
+  const key=(k,hl)=>`<span style="display:inline-block;min-width:46px;height:46px;line-height:44px;margin:3px;padding:0 8px;border-radius:7px;border:2px solid ${hl?'#ffd24a':'#f2e6c8'};background:rgba(16,20,26,.78);font:800 22px TWIco,system-ui;color:${hl?'#ffd24a':'#fff'};box-shadow:0 3px 0 rgba(0,0,0,.6)">${k}</span>`;
   const mouse=`<svg width="40" height="56" viewBox="0 0 40 56" style="vertical-align:middle;margin:0 6px"><rect x="3" y="3" width="34" height="50" rx="17" fill="rgba(16,20,26,.8)" stroke="#f2e6c8" stroke-width="3"/><path d="M20 3v20M3 23h34" stroke="#f2e6c8" stroke-width="3"/><path d="M5 21V20a15 15 0 0 1 15-15v16z" fill="#ffd24a"/></svg>`;
   const MOVE_M=40, TURN_R=1.2;   // 1) moverse 40 m y girar la torreta (~70°) antes de que aparezca el primer enemigo (pedido de Sebastián)
   function cardHTML(){ const P=C.step;
-    if(P===0){ const m=Math.min(MOVE_M,Math.round(C.moved||0)), tok=(C.turn||0)>=TURN_R, prog=`<div style="font-size:18px;margin-top:4px">${m>=MOVE_M?'✔':'·'} ${EN()?'Drive':'Avanzá'} ${m} / ${MOVE_M} m &nbsp; ${tok?'✔':'·'} ${EN()?'Turn the turret':'Girá la torreta'}</div>`;
-      return (isMob()?`<div>🕹 ${EN()?'Left stick: drive · drag on the right: turret':'Palanca de la izquierda: moverse · arrastrá a la derecha: torreta'}</div>`:`<div>${key('W')}</div><div>${key('A')}${key('S')}${key('D')}</div><div style="margin-top:6px">${EN()?'Drive · move the mouse to turn the turret':'Moverse · mové el mouse para girar la torreta'}</div>`)+prog; }
-    if(P===1) return isMob()?`<div>Arrastrá a la derecha para apuntar · tocá 🔥 para disparar</div>`:`<div>${mouse} Apuntá con el mouse · <span style="color:#ffd24a">clic</span> para disparar</div>`;
+    if(P===0){ const m=Math.min(MOVE_M,Math.round(C.moved||0)), tok=(C.turn||0)>=TURN_R, prog=`<div style="font-size:18px;margin-top:4px">${m>=MOVE_M?'':'·'} ${EN()?'Drive':'Avanzá'} ${m} / ${MOVE_M} m &nbsp; ${tok?'':'·'} ${EN()?'Turn the turret':'Girá la torreta'}</div>`;
+      return (isMob()?`<div> ${EN()?'Left stick: drive · drag on the right: turret':'Palanca de la izquierda: moverse · arrastrá a la derecha: torreta'}</div>`:`<div>${key('W')}</div><div>${key('A')}${key('S')}${key('D')}</div><div style="margin-top:6px">${EN()?'Drive · move the mouse to turn the turret':'Moverse · mové el mouse para girar la torreta'}</div>`)+prog; }
+    if(P===1) return isMob()?`<div>Arrastrá a la derecha para apuntar · tocá  para disparar</div>`:`<div>${mouse} Apuntá con el mouse · <span style="color:#ffd24a">clic</span> para disparar</div>`;
     if(P===2) return `<div style="color:#ff6a50">Destruí un tanque enemigo</div><div style="font-size:18px;opacity:.9">Seguí la flecha roja · pegale de costado</div>`;
     if(P===3){ const Z=target(); return `<div style="color:#ffd24a">Capturá el punto ${Z?Z.id:''}</div><div style="font-size:18px;opacity:.9">Entrá al círculo y quedate adentro</div>`; }
     if(P===4) return `<div style="color:#7ce07c">¡Muy bien! Ya sabés jugar</div><div style="font-size:18px;opacity:.9">Capturá los puntos y destruí a los enemigos para ganar</div>`;
@@ -63,7 +63,7 @@
     return null; }
   const _v=new THREE.Vector3();
   function arrow(T,now){ const W=innerWidth,H=innerHeight; g.save(); g.fillStyle=T.col; g.strokeStyle='rgba(0,0,0,.75)'; g.lineWidth=3;
-    g.font="800 18px 'Saira Condensed',system-ui,sans-serif"; g.textAlign='center';
+    g.font="800 18px 'Saira Condensed',TWIco,system-ui,sans-serif"; g.textAlign='center';
     const p=project(T.pos), M=70, lbl=`${T.txt} · ${Math.round(T.d)} m`;
     if(p&&p.x>M&&p.x<W-M&&p.y>M&&p.y<H-M){ const bob=Math.sin(now*6)*7, y=p.y-28+bob;   // encima del blanco: flecha que apunta hacia abajo
       g.beginPath(); g.moveTo(p.x,y+22); g.lineTo(p.x-18,y-6); g.lineTo(p.x-7,y-6); g.lineTo(p.x-7,y-30); g.lineTo(p.x+7,y-30); g.lineTo(p.x+7,y-6); g.lineTo(p.x+18,y-6); g.closePath(); g.stroke(); g.fill();
@@ -108,7 +108,7 @@
   const FORCE_SHORT=/[?&]corta=1/.test(location.search);
   const _sb2=startBattle; startBattle=function(){ const first=C.closeNext||FORCE_SHORT; const r=_sb2.apply(this,arguments); C.first=first; C.firstT=null; return r; };
   const clock=document.createElement('div'); clock.id='firstClock'; clock.setAttribute('data-notr','');
-  clock.style.cssText="position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:8;pointer-events:none;display:none;font:800 22px 'Saira Condensed',system-ui,sans-serif;color:#fff;text-shadow:0 2px 6px #000,0 0 2px #000;white-space:nowrap";
+  clock.style.cssText="position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:8;pointer-events:none;display:none;font:800 22px 'Saira Condensed',TWIco,system-ui,sans-serif;color:#fff;text-shadow:0 2px 6px #000,0 0 2px #000;white-space:nowrap";
   document.body.appendChild(clock);
   const mmss=s=>{ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
   function firstWinner(){ return 0; }   // la primera se gana sí o sí (pedido de Sebastián; primeras.js le da aliados ases)
@@ -120,7 +120,7 @@
     const left=FIRST_LEN-(now-C.firstT);
     if(left<=0&&state==='play'){ clock.style.display='none'; finish(firstWinner()); return; }
     const goal=C.on?'':(EN()?' · Hold the points until the end to win':' · Mantené los puntos hasta el final para ganar');
-    clock.textContent='⏱ '+mmss(left)+goal; clock.style.color=left<=15?'#ffd24a':'#fff'; clock.style.display='block'; })();
+    clock.textContent=' '+mmss(left)+goal; clock.style.color=left<=15?'#ffd24a':'#fff'; clock.style.display='block'; })();
   // termine por tiempo o porque una barra llegó a 0: la primera batalla queda hecha y sale el resumen simple
   const _fin=finish; finish=function(){ if(C.first){ C.first=false; C.firstEnd=true; C.on=false; LS('tw2_coach','1'); clock.style.display='none'; } return _fin.apply(this,arguments); };
   // resumen simple de la primera batalla
@@ -134,7 +134,7 @@
       const line='display:block;max-width:none;margin:.35em auto;text-align:center';
       box.innerHTML=`<h1 style="font-size:64px;margin:.1em 0;text-align:center">${win?(EN()?'Victory!':'¡Victoria!'):(EN()?'Defeat':'Derrota')}</h1>`+
         `<p style="${line};font-size:22px">${EN()?`You destroyed <b>${k}</b> ${k===1?'tank':'tanks'} · captured <b>${cp}</b> ${cp===1?'point':'points'}`:`Destruiste <b>${k}</b> ${k===1?'tanque':'tanques'} · capturaste <b>${cp}</b> ${cp===1?'punto':'puntos'}`}</p>`+
-        (yp?`<p style="${line};font-size:20px;color:var(--amber)">+🐆 ${n(yp)} ${EN()?'Yaguaretés to buy new tanks in the hangar':'Yaguaretés para comprar tanques nuevos en el hangar'}</p>`:'')+
+        (yp?`<p style="${line};font-size:20px;color:var(--amber)">+ ${n(yp)} ${EN()?'Yaguaretés to buy new tanks in the hangar':'Yaguaretés para comprar tanques nuevos en el hangar'}</p>`:'')+
         `<div id="firstBtns" style="margin-top:22px"></div><button class="go alt" id="detB" style="margin-top:14px;font-size:15px;opacity:.85">${EN()?'Show scoreboard':'Ver la tabla completa'}</button>`;
       P.prepend(box);
       const bt=box.querySelector('#firstBtns'), a=$('again'), m=$('menuB');

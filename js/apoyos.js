@@ -6,14 +6,14 @@
   const EN=()=>window.LANG==='en';
   const LSg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, LSs=k=>{ try{ localStorage.setItem(k,'1'); }catch(e){} };
   const st=document.createElement('style'); st.textContent=`
-    #radioBox{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:150px;z-index:26;display:none;pointer-events:none;background:rgba(14,16,12,.88);border:2px solid #9fb36a;border-radius:10px;padding:8px 16px;color:#e8f0c8;font:700 20px 'Saira Condensed',system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 10px #000}
+    #radioBox{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:150px;z-index:26;display:none;pointer-events:none;background:rgba(14,16,12,.88);border:2px solid #9fb36a;border-radius:10px;padding:8px 16px;color:#e8f0c8;font:700 20px 'Saira Condensed',TWIco,system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 10px #000}
     #radioBox b{color:#ffd24a} #radioBox .f{color:#ff8a3a;font-size:26px;font-weight:900}
     body.movil #radioBox{bottom:110px;font-size:15px}
     #cineBox{position:fixed;inset:0;z-index:40;display:none;pointer-events:none}
     #cineBox:before,#cineBox:after{content:'';position:absolute;left:0;right:0;height:11vh;background:#000}
     #cineBox:before{top:0} #cineBox:after{bottom:0}
-    #cineBox .t{position:absolute;left:0;right:0;bottom:calc(11vh + 14px);text-align:center;color:#fff;font:800 26px 'Saira Condensed',system-ui,sans-serif;text-shadow:0 2px 6px #000}
-    #cineBox .s{position:absolute;right:16px;top:calc(11vh + 10px);pointer-events:auto;cursor:pointer;background:rgba(0,0,0,.55);border:1px solid #888;border-radius:6px;color:#ddd;font:600 14px system-ui,sans-serif;padding:4px 10px}
+    #cineBox .t{position:absolute;left:0;right:0;bottom:calc(11vh + 14px);text-align:center;color:#fff;font:800 26px 'Saira Condensed',TWIco,system-ui,sans-serif;text-shadow:0 2px 6px #000}
+    #cineBox .s{position:absolute;right:16px;top:calc(11vh + 10px);pointer-events:auto;cursor:pointer;background:rgba(0,0,0,.55);border:1px solid #888;border-radius:6px;color:#ddd;font:600 14px TWIco,system-ui,sans-serif;padding:4px 10px}
     body.cine .hud,body.cine #ov,body.cine #mm,body.cine #tutbox,body.cine #hcBox,body.cine #tch,body.cine #weakMk,body.cine #radioBox{visibility:hidden!important}`;
   document.head.appendChild(st);
   const rb=document.createElement('div'); rb.id='radioBox'; rb.setAttribute('data-notr',''); document.body.appendChild(rb);
@@ -71,7 +71,7 @@
     const zn=(typeof zones!=='undefined'?zones:[]).find(Z=>ZW[Z.id]&&Math.hypot(Z.x-point.x,Z.z-point.z)<(Z.r||20)*1.2);
     const dur=rvSay(zn?['fuego-sobre',ZW[zn.id]]:['coordenadas',...e.split(''),'|',...n.split('')]);
     if(dur) setTimeout(()=>rvSay(['fuego']),dur*1000+400);
-    const head=zn?`📻 ${en?'Fire on':'Fuego sobre'} <b>${en?{A:'Alpha',B:'Bravo',C:'Charlie'}[zn.id]:ZW[zn.id][0].toUpperCase()+ZW[zn.id].slice(1)}</b>…`:`📻 ${en?'Coordinates':'Coordenadas'} <b>${sp(e)}</b>, <b>${sp(n)}</b>…`;
+    const head=zn?` ${en?'Fire on':'Fuego sobre'} <b>${en?{A:'Alpha',B:'Bravo',C:'Charlie'}[zn.id]:ZW[zn.id][0].toUpperCase()+ZW[zn.id].slice(1)}</b>…`:` ${en?'Coordinates':'Coordenadas'} <b>${sp(e)}</b>, <b>${sp(n)}</b>…`;
     rb.innerHTML=head; rb.style.display='block';
     if(!dur) try{ sfx('squelch',null,.5); }catch(e){}
     clearTimeout(rbT); rbT=setTimeout(()=>{ rb.innerHTML=`${head} <span class="f">${en?'FIRE!':'¡FUEGOOO!'}</span>`;
@@ -79,7 +79,7 @@
 
   // ---- animación: cámara propia ----
   const CI={on:false}, cam=new THREE.PerspectiveCamera(50,1,.5,4000);
-  function cineStart(o){ if(CI.on) cineEnd(); Object.assign(CI,{on:true,t0:now,dur:o.dur,upd:o.upd,end:o.end}); cb.innerHTML=`${o.title?`<div class="t">${o.title}</div>`:''}<button class="s" id="cineSkip">${EN()?'Skip (Esc) ⏭':'Saltear (Esc) ⏭'}</button>`; cb.querySelector('#cineSkip').onclick=e=>{ e.stopPropagation(); cineEnd(); };
+  function cineStart(o){ if(CI.on) cineEnd(); Object.assign(CI,{on:true,t0:now,dur:o.dur,upd:o.upd,end:o.end}); cb.innerHTML=`${o.title?`<div class="t">${o.title}</div>`:''}<button class="s" id="cineSkip">${EN()?'Skip (Esc) ':'Saltear (Esc) '}</button>`; cb.querySelector('#cineSkip').onclick=e=>{ e.stopPropagation(); cineEnd(); };
     cb.style.display='block'; document.body.classList.add('cine'); try{ releaseAll(); mouseDown=false; rightDown=false; }catch(e){}
     if(player&&!player.dead) player.immuneT=Math.max(player.immuneT||0,o.dur+1); }
   function cineEnd(){ if(!CI.on) return; CI.on=false; cb.style.display='none'; document.body.classList.remove('cine'); try{ CI.end&&CI.end(); }catch(e){} }
@@ -185,7 +185,7 @@
     else for(let i=0;i<4;i++){ const o=(i-1.5)*11, x=cx+sx*o, z=cz+sz*o, g=gunPiece(nat,i); g.position.set(x,gAt(x,z),z); g.rotation.y=yaw; crewMen(g,team); grp.add(g); guns.push({g,fired:false,at:short?.25+i*.35:.55+i*.5}); }
     // cámara: al costado de la primera pieza, se va corriendo por la fila
     const side=(t)=>{ const o=-24+t*9; return new THREE.Vector3(cx+sx2*o-dx*9,0,cz+sz2*o-dz*9); };
-    cineStart({dur:short?2.6:4.2,title:short?(EN()?'⚠ Enemy artillery!':'⚠ ¡Artillería enemiga!'):(EN()?'✸ The battery opens fire':'✸ La batería abre fuego'),
+    cineStart({dur:short?2.6:4.2,title:short?(EN()?' Enemy artillery!':' ¡Artillería enemiga!'):(EN()?' The battery opens fire':' La batería abre fuego'),
       upd:(k,t,c)=>{ const p=side(t); p.y=gAt(p.x,p.z)+2.1; c.position.copy(p);
         const lk=new THREE.Vector3(cx+sx2*(-6+t*4)+dx*4,0,cz+sz2*(-6+t*4)+dz*4); lk.y=gAt(lk.x,lk.z)+2.4; c.lookAt(lk);
         for(const G of guns){ const br=G.g.userData.br; if(!G.fired&&t>=G.at){ G.fired=true; G.rt=t;
@@ -202,7 +202,7 @@
     { const F=P._hold&&P._ferry; if(F&&F.path&&now<F.t0+F.path.tIn){ supQ.push({t:F.t0+F.path.tIn,f:()=>{ if(cineOk()&&!CI.on&&planes.includes(P)) airCine(by,point,n0,short,P); }}); return; } }
     const dir=P.dir.clone(), sd=new THREE.Vector3(-dir.z,0,dir.x), gh=heightAt(point.x,point.z); let last=null;
     const F=P._hold&&P._ferry, ex=F?Math.max(0,F.T-(now-F.t0)):0, tV=P.caza?6.6:4.4;   // avión que viene del aeródromo (apoyo-bases.js)
-    cineStart({dur:short?3+ex:(P.caza?11.5:8)+ex,title:short?(EN()?'⚠ Enemy aircraft!':'⚠ ¡Aviones enemigos!'):P.caza?(EN()?'✈ Fighters diving in':'✈ Llegan los cazas'):(EN()?'✈ Air support is coming in':'✈ Llega el apoyo aéreo'),
+    cineStart({dur:short?3+ex:(P.caza?11.5:8)+ex,title:short?(EN()?' Enemy aircraft!':' ¡Aviones enemigos!'):P.caza?(EN()?' Fighters diving in':' Llegan los cazas'):(EN()?' Air support is coming in':' Llega el apoyo aéreo'),
       upd:(k,t,c)=>{ const pp=(P._hold&&P._ferry?P._ferry.g:P.g).position;
         if(t<tV+ex&&planes.includes(P)){ const FF=P._hold&&P._ferry, d2=FF&&FF.yaw!=null?new THREE.Vector3(Math.sin(FF.yaw),0,Math.cos(FF.yaw)):dir, s2=new THREE.Vector3(-d2.z,0,d2.x), tt=Math.min(t,4.4);
           const p=pp.clone().addScaledVector(d2,-30+tt*3).addScaledVector(s2,12).setY(pp.y+5);
@@ -235,7 +235,7 @@
   function nukeCine(enemy){ const N=nuke; if(!N||!N.plane) return; const dir=N.plane.dir.clone(), sd=new THREE.Vector3(-dir.z,0,dir.x), p0=N.p.clone(); let last=null, tC=null;
     const imm=player?player.immuneT||0:0;
     const wide=()=>{ const gh=heightAt(N.p.x,N.p.z); return {pos:N.p.clone().addScaledVector(dir,-620).addScaledVector(sd,420).setY(gh+95),look:N.p.clone().setY(gh+110)}; };
-    cineStart({dur:60,title:enemy?(EN()?'⚠ Enemy nuclear strike!':'⚠ ¡Ataque nuclear enemigo!'):'',   // propio: sin cartel (antes "Llega el B-29" con cualquier nación), solo las sirenas
+    cineStart({dur:60,title:enemy?(EN()?' Enemy nuclear strike!':' ¡Ataque nuclear enemigo!'):'',   // propio: sin cartel (antes "Llega el B-29" con cualquier nación), solo las sirenas
       upd:(k,t,c)=>{ if(nuke!==N){ CI.dur=Math.max(.01,t-.01); return; }
         let pos, look;
         if(N.phase>=1||N.hit){ if(tC==null){ tC=t; CI.dur=t+7; } const W2=wide(), f=Math.min(1,(t-tC)/1.4), s=f*f*(3-2*f);

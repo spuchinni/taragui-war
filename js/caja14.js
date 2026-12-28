@@ -65,5 +65,5 @@
     r.dispose(); try{ r.forceContextLoss(); }catch(e){}
     return URL; }
   // <img> listo para meter en el HTML (o el 🎁 si no hay WebGL)
-  window.cajaRegaloImg=function(px){ const u=render(); return u?`<img src="${u}" alt="🎁" style="width:${px}px;height:${px}px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))">`:'🎁'; };
+  window.cajaRegaloImg=function(px){ const u=render(); return u?`<img src="${u}" alt="" style="width:${px}px;height:${px}px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))">`:''; };
 })();

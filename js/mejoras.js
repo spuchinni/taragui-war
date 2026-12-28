@@ -84,7 +84,7 @@ function modGain(k,xp){ const S=modState(k), L=modsOf(k), done=[]; let left=xp|0
       <label class="mdAuto"><input type="checkbox" id="mdAuto" ${auto?'checked':''}> <b>${T2('Automático','Automatic')}</b> · <small>${auto?T2('al terminar una mejora sigue sola con la próxima','when one is done it moves on to the next'):T2('al terminar una mejora, la experiencia se guarda hasta que elijas otra','when one is done, XP is saved until you pick another')}</small></label>
       ${S.pool?`<p class="s"><b>${fmt(S.pool)} XP ${T2('guardada','saved')}</b>: ${T2('tocá una mejora para usarla','tap an upgrade to use it')}</p>`:''}
       <ul>${L.map(m=>{ const ok=S.d.includes(m.id), cur=S.c===m.id, f=cur?S.x/m.xp:0;
-        return `<li class="${ok?'ok':''}${cur?' cur':''}" data-mod="${m.id}"><b>${ok?'✓':cur?'⚙':'○'} ${EN()?m.en:m.n}</b><small>${ds(m)}</small>
+        return `<li class="${ok?'ok':''}${cur?' cur':''}" data-mod="${m.id}"><b>${ok?'':cur?'':'○'} ${EN()?m.en:m.n}</b><small>${ds(m)}</small>
           <span class="mx">${ok?T2('Lista','Done'):cur?`${fmt(S.x)} / ${fmt(m.xp)} XP`:`${fmt(m.xp)} XP · ${T2('investigar','research')}`}</span>${cur?`<i class="pb"><i style="width:${Math.round(f*100)}%"></i></i>`:''}</li>`; }).join('')}</ul>
       <div style="text-align:center;margin-top:10px"><button class="go" id="mdOk">${T2('Listo','Done')}</button></div></div>`;
     bx.querySelectorAll('li[data-mod]').forEach(li=>li.onclick=()=>{ if(li.classList.contains('ok')) return; modPick(k,li.dataset.mod); modal(k); });

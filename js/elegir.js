@@ -18,11 +18,11 @@ function setMap(k){ chosenMap=k; try{ localStorage.setItem(MAPSEL_KEY,k); }catch
 
 // ---- hangar: botón "Mapa" y la lista para elegir ----
 const _rh=renderHangar; renderHangar=function(){ const r=_rh.apply(this,arguments); const go=document.querySelector('.hgGo'), md=go&&go.querySelector('.hgModes');
-  if(md&&['battle','watch'].includes(playMode)){ const m=mapSel(); md.insertAdjacentHTML('beforebegin',`<button class="hgMapB" id="hgMapB" title="Elegir el mapa">🗺 Mapa: <b>${m==='rand'?'al azar, sin repetir':esc(WORLDS[m].label)}</b></button>`);
+  if(md&&['battle','watch'].includes(playMode)){ const m=mapSel(); md.insertAdjacentHTML('beforebegin',`<button class="hgMapB" id="hgMapB" title="Elegir el mapa"> Mapa: <b>${m==='rand'?'al azar, sin repetir':esc(WORLDS[m].label)}</b></button>`);
     $('hgMapB').onclick=hgMaps; }
   return r; };
 function hgMaps(){ const box=$('hgModal'); if(!box) return; const cur=mapSel();
-  const rows=[`<button class="camM${cur==='rand'?' ok':''}" data-k="rand"><span class="n">🎲</span><b>Al azar, sin repetir</b><small>Pasa por todos los mapas de la época antes de repetir uno</small></button>`]
+  const rows=[`<button class="camM${cur==='rand'?' ok':''}" data-k="rand"><span class="n"></span><b>Al azar, sin repetir</b><small>Pasa por todos los mapas de la época antes de repetir uno</small></button>`]
     .concat(eraMaps(curEra).map((k,i)=>`<button class="camM${cur===k?' ok':''}" data-k="${k}"><span class="n">${i+1}</span><b>${esc(WORLDS[k].label)}</b><small>${esc((WORLDS[k].desc||'').slice(0,120))}${(WORLDS[k].desc||'').length>120?'…':''}</small></button>`));
   box.innerHTML=`<div class="hgM camW"><h2>Mapa · ${ERAS[curEra]?ERAS[curEra].n:''}</h2><p class="s">Elegí dónde pelear. Online buscamos una partida en ese mapa; si no hay, armamos una.</p>
     <div class="camL">${rows.join('')}</div><button class="go alt" id="mClose" style="margin:8px 0 0">Cerrar</button></div>`;

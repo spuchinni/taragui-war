@@ -28,7 +28,7 @@
   function fill(v,caps){ let i=0; return v.replace(/\{(\d*)\}/g,(m,d)=>{ const c=caps[d===''?i++:+d]; return c==null?'':tr(c); }); }
   const WD=[];
   function split(core){
-    let mm=core.match(/^([·•,.:;()\-–—+✔✖▲▼]+\s*)([\s\S]+)$/); if(mm){ const t=tr(mm[2]); if(t!==mm[2]) return mm[1]+t; }      // "· Soldado"
+    let mm=core.match(/^([·•,.:;()\-–—+▲▼\uE001-\uE0FF]+\s*)([\s\S]+)$/); if(mm){ const t=tr(mm[2]); if(t!==mm[2]) return mm[1]+t; }      // "· Soldado"
     mm=core.match(/^([\s\S]+?)(\s*[:.;,…]+)$/); if(mm){ const t=tr(mm[1]); if(t!==mm[1]) return t+mm[2]; }                     // "Motor 3D:"
     mm=core.match(/^([\s\S]+?)(\s*[:,.;)]?\s*[+\-]?[\d.,]+\s*(%|s|m|km\/h|PI|XP)?[.)]?)$/); if(mm&&/[A-Za-zÁÉÍÓÚáéíóúñÑ]/.test(mm[1])){ const t=tr(mm[1]); if(t!==mm[1]) return t+mm[2]; }   // "Aliados 400"
     for(const sep of [' · ',' — ',', ',' / ']){ if(!core.includes(sep)) continue; const a=core.split(sep); let ch=false;

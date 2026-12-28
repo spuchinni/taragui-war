@@ -18,8 +18,8 @@
   const tip=document.createElement('div'); tip.id='amTip'; tip.setAttribute('data-notr',''); document.body.appendChild(tip);
   function tipOff(){ if(!ST||ST.hov==null) return; const q=ST.qs[ST.hov]; if(q) q.scale.divideScalar(1.12); ST.hov=null; tip.style.display='none'; tip.innerHTML=''; renderer.domElement.style.cursor=''; }
   function tipOn(i,X,Y){ if(ST.hov!==i){ tipOff(); ST.hov=i; ST.qs[i].scale.multiplyScalar(1.12); const k=ST.k, V=VEH[k], A=V.ammo[i], y=ammoTy(A), lk=owned(k)&&typeof ammoUnlocked==='function'&&!ammoUnlocked(k,i), rv=ammoRivales(k)[1]||ammoRivales(k)[0]; let h='';
-      if(rv){ const a=VEH[rv].armor; h=`<div class="r">${T2('Contra','Against')} ${VEH[rv].label}: `+[[T2('frente','front'),a.hull.front],[T2('torre','turret'),a.turret.front],[T2('costado','side'),a.hull.side]].map(([n,m])=>{ const q=ammoAlcance(A,m); return `<b class="${q?'si':'no'}">${n} ${q?'✔':'✖'}</b>`; }).join(' ')+'</div>'; }
-      tip.innerHTML=`<canvas></canvas><h4>${lk?'🔒 ':''}${A.n} <em>${A.pen} mm</em></h4><small>${ammoName(A)}</small><p>${T2(y.d,y.e)}</p>${h}<small class="c">${T2('Tocala para ver todo y elegir la carga','Click it for details and to choose your load')}</small>`;
+      if(rv){ const a=VEH[rv].armor; h=`<div class="r">${T2('Contra','Against')} ${VEH[rv].label}: `+[[T2('frente','front'),a.hull.front],[T2('torre','turret'),a.turret.front],[T2('costado','side'),a.hull.side]].map(([n,m])=>{ const q=ammoAlcance(A,m); return `<b class="${q?'si':'no'}">${n} ${q?'':''}</b>`; }).join(' ')+'</div>'; }
+      tip.innerHTML=`<canvas></canvas><h4>${lk?' ':''}${A.n} <em>${A.pen} mm</em></h4><small>${ammoName(A)}</small><p>${T2(y.d,y.e)}</p>${h}<small class="c">${T2('Tocala para ver todo y elegir la carga','Click it for details and to choose your load')}</small>`;
       tip.style.display='block'; munAnim(tip.querySelector('canvas'),A,V.era); renderer.domElement.style.cursor='pointer'; }
     const w=tip.offsetWidth, h=tip.offsetHeight; tip.style.left=Math.max(8,Math.min(innerWidth-w-8,X-w/2))+'px'; tip.style.top=Math.max(8,Y-h-34>8?Y-h-34:Math.min(innerHeight-h-8,Y+30))+'px'; }
   function standOff(){ if(!ST) return; tipOff(); if(ST.g.parent) ST.g.parent.remove(ST.g); ST.g.traverse(o=>{ if(o.geometry&&!o.isSprite) o.geometry.dispose(); if(o.material){ if(o.material.map) o.material.map.dispose(); o.material.dispose(); } }); ST=null; }
@@ -44,7 +44,7 @@
 
   // ---- 2) lugares ----
   { const _rh=renderHangar; renderHangar=function(){ const r=_rh.apply(this,arguments); try{ const R=document.querySelector('.hgRank'); if(R&&!R.querySelector('.hgSl')){
-        const G=garageOf(chosenNation), n=garMax(), c=GAR_PRECIO[n+1]; let h=''; for(let i=0;i<GAR_TOPE;i++) h+=G[i]&&i<n?`<button class="${G[i]===hgSel?'on':''}" data-gk="${G[i]}" title="${VEH[G[i]].label}">${miniHTML(G[i])}</button>`:i<n?`<button class="vac" disabled>${T2('libre','free')}</button>`:i===n&&c?`<button class="buy" id="slBuy" title="${T2('Comprar un lugar más','Buy one more slot')}">＋<br>🐆 ${c.toLocaleString('es-AR')}</button>`:`<button class="vac" disabled>🔒</button>`;
+        const G=garageOf(chosenNation), n=garMax(), c=GAR_PRECIO[n+1]; let h=''; for(let i=0;i<GAR_TOPE;i++) h+=G[i]&&i<n?`<button class="${G[i]===hgSel?'on':''}" data-gk="${G[i]}" title="${VEH[G[i]].label}">${miniHTML(G[i])}</button>`:i<n?`<button class="vac" disabled>${T2('libre','free')}</button>`:i===n&&c?`<button class="buy" id="slBuy" title="${T2('Comprar un lugar más','Buy one more slot')}">＋<br> ${c.toLocaleString('es-AR')}</button>`:`<button class="vac" disabled></button>`;
         R.insertAdjacentHTML('beforeend',`<div class="hgSl" data-notr>${h}</div>`); miniPedir(G);
         R.querySelectorAll('[data-gk]').forEach(b=>b.onclick=()=>{ hgSel=b.dataset.gk; renderHangar(); });
         const B=document.getElementById('slBuy'); if(B) B.onclick=()=>{ const box=$('hgModal'), ok=(PROG.yp||0)>=c;

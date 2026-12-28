@@ -45,38 +45,38 @@
     #tickets .tkL{display:none;font-size:13px;letter-spacing:.08em;opacity:.85;margin:0 2px;align-self:center}
     body.hud1 #tickets .tkL,body.hud2 #tickets .tkL,body.hud3 #tickets .tkL{display:inline}
     #pHint{position:fixed;left:50%;transform:translateX(-50%);z-index:8;pointer-events:none;display:none;max-width:min(680px,92vw);text-align:center;
-      font:700 20px 'Saira Condensed',system-ui,sans-serif;color:#fff;background:rgba(14,16,20,.78);border:1px solid rgba(255,210,74,.55);border-radius:10px;padding:10px 16px;
+      font:700 20px 'Saira Condensed',TWIco,system-ui,sans-serif;color:#fff;background:rgba(14,16,20,.78);border:1px solid rgba(255,210,74,.55);border-radius:10px;padding:10px 16px;
       text-shadow:0 1px 3px #000;line-height:1.25}
     #pHint b{color:#ffd24a}
     #pLesson{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}
     #pLesson .card{max-width:min(620px,92vw);background:rgba(16,18,22,.96);border:2px solid #ffd24a;border-radius:14px;padding:22px 26px 20px;text-align:center;color:#fff;
-      font:600 20px 'Saira Condensed',system-ui,sans-serif;line-height:1.35;box-shadow:0 12px 40px rgba(0,0,0,.6)}
-    #pLesson h2{margin:0 0 10px;font:800 30px 'Saira Condensed',system-ui,sans-serif;color:#ffd24a;letter-spacing:.02em}
+      font:600 20px 'Saira Condensed',TWIco,system-ui,sans-serif;line-height:1.35;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+    #pLesson h2{margin:0 0 10px;font:800 30px 'Saira Condensed',TWIco,system-ui,sans-serif;color:#ffd24a;letter-spacing:.02em}
     #pLesson p{margin:.45em 0} #pLesson b{color:#ffd24a} #pLesson kbd{display:inline-block;min-width:1.5em;padding:0 .35em;border:1px solid #ffd24a;border-radius:4px;background:#2a2c30;color:#ffd24a;font-weight:800}
     #pLesson.top{align-items:flex-start;padding-top:2vh} #pLesson.top .card{padding:14px 22px 12px} #pLesson.top button{margin-top:8px}
     #pLesson.low{align-items:flex-end;padding-bottom:4vh;background:rgba(0,0,0,.12)}
     #pLesson .mk{position:absolute;transform:translate(-50%,-50%);width:86px;height:86px;border:4px solid currentColor;border-radius:50%;pointer-events:none;animation:mkP 1s ease-in-out infinite alternate;box-shadow:0 0 0 3px rgba(0,0,0,.45)}
     #pLesson .mkB{position:absolute;border:3px solid #7ce07c;border-radius:8px;pointer-events:none;animation:mkB .8s ease-in-out infinite alternate;box-shadow:0 0 0 2px #000,0 0 14px #7ce07c}
-    #pLesson .mkB span{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font:800 17px 'Saira Condensed',system-ui,sans-serif;color:#7ce07c;text-shadow:0 2px 4px #000,0 0 2px #000}
+    #pLesson .mkB span{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font:800 17px 'Saira Condensed',TWIco,system-ui,sans-serif;color:#7ce07c;text-shadow:0 2px 4px #000,0 0 2px #000}
     #pLesson .mkB span:after{content:'';position:absolute;left:50%;top:100%;width:2px;height:var(--ln,6px);background:#7ce07c;box-shadow:0 0 0 1px #000}
-    #pLesson .mk span{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;white-space:nowrap;font:800 20px 'Saira Condensed',system-ui,sans-serif;text-shadow:0 2px 4px #000,0 0 2px #000}
+    #pLesson .mk span{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;white-space:nowrap;font:800 20px 'Saira Condensed',TWIco,system-ui,sans-serif;text-shadow:0 2px 4px #000,0 0 2px #000}
     @keyframes mkP{from{transform:translate(-50%,-50%) scale(.9)}to{transform:translate(-50%,-50%) scale(1.1)}}
     @keyframes mkB{from{opacity:.55}to{opacity:1}}
     #pLesson .pause{font-size:14px;opacity:.7;letter-spacing:.1em;margin-bottom:6px} #pLesson button{margin-top:16px;font-size:22px;min-width:200px}
     #pGift{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(40,34,18,.97),rgba(0,0,0,.98));
-      color:#fff;font:600 20px 'Saira Condensed',system-ui,sans-serif;text-align:center;padding:16px}
-    #pGift h2{margin:0 0 6px;font:800 40px 'Saira Condensed',system-ui,sans-serif;color:#ffd24a} #pGift .sub{opacity:.85;margin-bottom:18px}
+      color:#fff;font:600 20px 'Saira Condensed',TWIco,system-ui,sans-serif;text-align:center;padding:16px}
+    #pGift h2{margin:0 0 6px;font:800 40px 'Saira Condensed',TWIco,system-ui,sans-serif;color:#ffd24a} #pGift .sub{opacity:.85;margin-bottom:18px}
     #pGift .crate{position:relative;width:220px;height:170px;cursor:pointer;animation:gWob 1.4s ease-in-out infinite;filter:drop-shadow(0 0 26px rgba(255,210,74,.45))}
     #pGift .crate .body{position:absolute;left:0;right:0;bottom:0;height:130px;border-radius:8px;background:repeating-linear-gradient(90deg,#8a5a2b 0 34px,#7a4d23 34px 36px);border:4px solid #4e3015;box-shadow:inset 0 0 0 8px rgba(0,0,0,.18)}
     #pGift .crate .lid{position:absolute;left:-10px;right:-10px;top:0;height:46px;border-radius:8px;background:linear-gradient(#a06a35,#7a4d23);border:4px solid #4e3015;transition:transform .7s cubic-bezier(.2,.9,.3,1.2),opacity .7s}
-    #pGift .crate .q{position:absolute;left:0;right:0;bottom:22px;font:900 76px 'Saira Condensed',system-ui,sans-serif;color:#ffd24a;text-shadow:0 3px 0 #4e3015}
+    #pGift .crate .q{position:absolute;left:0;right:0;bottom:22px;font:900 76px 'Saira Condensed',TWIco,system-ui,sans-serif;color:#ffd24a;text-shadow:0 3px 0 #4e3015}
     #pGift .crate.cnt{width:auto;height:auto} #pGift .crate.cnt img{display:block;width:210px;height:210px}
     #pGift .crate .star{position:absolute;left:50%;top:-34px;transform:translateX(-50%);font-size:30px}
     #pGift.open .crate{display:none} #pGift.open .sub{display:none}
     #pGift .burst{position:fixed;left:50%;top:50%;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%) scale(0);background:radial-gradient(circle,rgba(255,236,170,.95),rgba(255,210,74,0) 70%);pointer-events:none}
     #pGift.open .burst{animation:gBurst 1.1s ease-out forwards}
     #pGift .prize{display:none;flex-direction:column;align-items:center} #pGift.open .prize{display:flex;animation:gIn .7s ease-out both .1s}
-    #pGift .prize img{width:min(520px,86vw);aspect-ratio:16/9;object-fit:contain} #pGift .prize .nm{font:800 38px 'Saira Condensed',system-ui,sans-serif;color:#ffd24a;margin-top:-8px}
+    #pGift .prize img{width:min(520px,86vw);aspect-ratio:16/9;object-fit:contain} #pGift .prize .nm{font:800 38px 'Saira Condensed',TWIco,system-ui,sans-serif;color:#ffd24a;margin-top:-8px}
     #pGift .prize .ds{max-width:560px;opacity:.9;margin:6px 0 4px;font-size:18px}
     #pGift button{margin-top:18px;font-size:22px;min-width:220px} #pGift.open .openB{display:none}
     @keyframes gWob{0%,100%{transform:rotate(0)}20%{transform:rotate(-4deg) translateY(-4px)}40%{transform:rotate(4deg)}60%{transform:rotate(-2deg) translateY(-2px)}80%{transform:rotate(0)}}
@@ -108,7 +108,7 @@
       mk+=`<div class="mk" style="left:${((v.x+1)/2*100).toFixed(2)}%;top:${((1-v.y)/2*100).toFixed(2)}%;color:${M.col||'#ffd24a'}"><span style="${(mi++)%2?'top:auto;bottom:100%;margin:0 0 6px':''}">${M.txt||''}</span></div>`; }catch(e){}
     let di=0; const doms=(opt.dom||[]).filter(M=>M.el).sort((x,y)=>x.el.compareDocumentPosition(y.el)&4?-1:1);   // marcas sobre botones de la pantalla (apoyos): se ubican en vivo (la barra se acomoda)
     for(const M of doms){ const up=6+(di++%3)*20; mk+=`<div class="mkB" data-i="${di-1}"><span style="bottom:calc(100% + ${up}px);--ln:${up}px">${M.txt||''}</span></div>`; }
-    les.innerHTML=mk+`<div class="card"><div class="pause">${EN()?'⏸ GAME PAUSED':'⏸ PARTIDA EN PAUSA'}</div><h2>${title}</h2>${html}<button class="go" id="pLesOk">${EN()?'Continue':'Seguir'}</button></div>`;
+    les.innerHTML=mk+`<div class="card"><div class="pause">${EN()?' GAME PAUSED':' PARTIDA EN PAUSA'}</div><h2>${title}</h2>${html}<button class="go" id="pLesOk">${EN()?'Continue':'Seguir'}</button></div>`;
     les.style.display='flex';
     if(doms.length){ const place=()=>{ if(les.style.display==='none') return; les.querySelectorAll('.mkB').forEach(e=>{ const r=doms[+e.dataset.i].el.getBoundingClientRect();
         Object.assign(e.style,{left:(r.left-3)+'px',top:(r.top-3)+'px',width:(r.width+6)+'px',height:(r.height+6)+'px',display:r.width?'block':'none'}); }); requestAnimationFrame(place); }; place(); }
@@ -121,7 +121,7 @@
   const K=a=>`<kbd>${(typeof keyName==='function'?keyName(binds[a]):'')||'?'}</kbd>`;
   // lista de la munición del tanque con su tecla (pedido de Sebastián: "1 tal munición, 2 tal munición… y 4 AUTO")
   function ammoList(){ const L=(player&&player.T&&player.T.ammo)||[];
-    const lk=(player&&player.ammoLock)||[]; const rows=L.slice(0,3).map((A,i)=>`<li${lk[i]?' style="opacity:.55"':''}>${mob()?`<b>${i+1}</b>`:K('ammo'+(i+1))} ${A.n}${lk[i]?(EN()?` · 🔒 unlocks at tank level ${i+1}`:` · 🔒 se desbloquea con el nivel ${i+1} del tanque`):''}</li>`);
+    const lk=(player&&player.ammoLock)||[]; const rows=L.slice(0,3).map((A,i)=>`<li${lk[i]?' style="opacity:.55"':''}>${mob()?`<b>${i+1}</b>`:K('ammo'+(i+1))} ${A.n}${lk[i]?(EN()?` ·  unlocks at tank level ${i+1}`:` ·  se desbloquea con el nivel ${i+1} del tanque`):''}</li>`);
     if(L.length>1) rows.push(`<li>${mob()?'<b>AUTO</b>':K('ammoAuto')} ${EN()?'<b>AUTO</b>: picks the best one for each target':'<b>AUTO</b>: elige la mejor para cada blanco'}</li>`);
     return `<ul style="list-style:none;padding:0;margin:.3em 0;text-align:left;display:inline-block">${rows.join('')}</ul>`; }
   function showHint(html,secs,where){ hint.innerHTML=html; hint.style.top=where==='low'?'auto':(where||'38%'); hint.style.bottom=where==='low'?'190px':'auto'; hint.style.display='block'; hintT=secs; }
@@ -219,18 +219,18 @@
     if(!tut&&!net.on&&!B.said.crew&&!LSg('tw2_lCrew')&&t>4&&player&&!player.dead&&player.crewM&&player.crewM.some(m=>!m.alive)&&!(B.first&&TUT1.stg<2)){
       const en=EN(), m=player.crewM.find(x=>!x.alive), seat=en?({driver:'driver',gunner:'gunner',loader:'loader',commander:'commander'}[m.seat]||'crew member'):(SEAT_ES[m.seat]||'tripulante');
       if(lesson(en?'A crew member is down':'Cayó un tripulante',en
-        ?`<p>You lost your <b>${seat}</b>. If another crew member can, he takes the empty seat; while seats are missing the tank works worse: <b>without a loader it reloads almost twice as slow</b>, without a gunner it cannot fire and without a driver it cannot move.</p><p>Two ways to get him back: <b>stop inside a point your side holds</b> (A, B or C in your color) and every 10 s a new crew member climbs in, or press ${mob()?'<b>👤</b>':K('crewSwap')} and a <b>friendly soldier</b> within 150 m runs to take the seat.</p>`
-        :`<p>Perdiste al <b>${seat}</b>. Si otro tripulante puede, pasa a su puesto; mientras falten puestos el tanque anda peor: <b>sin cargador recarga casi el doble de lento</b>, sin artillero no dispara y sin conductor no se mueve.</p><p>Dos formas de recuperarlo: <b>quedate quieto dentro de un punto de tu bando</b> (A, B o C de tu color) y cada 10 s sube un tripulante nuevo, o apretá ${mob()?'<b>👤</b>':K('crewSwap')} y un <b>soldado aliado</b> a menos de 150 m corre a ocupar el puesto.</p>`)){ B.said.crew=1; LSs('tw2_lCrew'); } }
+        ?`<p>You lost your <b>${seat}</b>. If another crew member can, he takes the empty seat; while seats are missing the tank works worse: <b>without a loader it reloads almost twice as slow</b>, without a gunner it cannot fire and without a driver it cannot move.</p><p>Two ways to get him back: <b>stop inside a point your side holds</b> (A, B or C in your color) and every 10 s a new crew member climbs in, or press ${mob()?'<b></b>':K('crewSwap')} and a <b>friendly soldier</b> within 150 m runs to take the seat.</p>`
+        :`<p>Perdiste al <b>${seat}</b>. Si otro tripulante puede, pasa a su puesto; mientras falten puestos el tanque anda peor: <b>sin cargador recarga casi el doble de lento</b>, sin artillero no dispara y sin conductor no se mueve.</p><p>Dos formas de recuperarlo: <b>quedate quieto dentro de un punto de tu bando</b> (A, B o C de tu color) y cada 10 s sube un tripulante nuevo, o apretá ${mob()?'<b></b>':K('crewSwap')} y un <b>soldado aliado</b> a menos de 150 m corre a ocupar el puesto.</p>`)){ B.said.crew=1; LSs('tw2_lCrew'); } }
     if(B.lvl<4&&player&&!player.dead&&!LSg('tw2_lFoe')&&!(B.first&&TUT1.stg<0)){ const e=B.first&&TUT1.A&&!TUT1.A.dead?TUT1.A:tanks.find(o=>!o.dead&&o.team!==player.team&&!(o.T&&o.T.static)&&o.visP&&o.pos.distanceTo(player.pos)<380);
       if(e&&B.first&&e===TUT1.A){ const p=e.pos.clone(); p.y+=(e.topH||2.4)*.45; const {fm,sm}=armorOf(e);   // 1ª batalla: enemigo + blindaje en un solo cartel
         if(lesson(EN()?`An enemy tank! A ${e.T.label}`:`¡Un tanque enemigo! Un ${e.T.label}`,(EN()
-            ?`<p>Enemies are marked in <b style="color:#ff6a50">red</b>. ${mob()?'Drag on the right side to <b>aim</b> and tap <b>🔥</b> to <b>fire</b>.':'Aim with the <b>mouse</b> and <b>left click</b> to <b>fire</b>.'}</p><p>Armor is not the same all around. The <b style="color:#ff6a50">front</b> has <b>${fm} mm</b>: shots bounce off there. The <b style="color:#7ce07c">${armorOf(e).rear?'rear':'side'}</b> has only <b>${sm} mm</b>: aim at the <b style="color:#7ce07c">green mark</b> and it goes down with one shot.</p>`
-            :`<p>Los enemigos se marcan en <b style="color:#ff6a50">rojo</b>. ${mob()?'Arrastrá en la parte derecha para <b>apuntar</b> y tocá <b>🔥</b> para <b>disparar</b>.':'<b>Apuntá</b> con el <b>mouse</b> y hacé <b>clic izquierdo</b> para <b>disparar</b>.'}</p><p>El blindaje no es igual en todos lados. El <b style="color:#ff6a50">frente</b> tiene <b>${fm} mm</b>: ahí rebotan los tiros. ${armorOf(e).rear?'La <b style="color:#7ce07c">cola</b>':'El <b style="color:#7ce07c">costado</b>'} tiene solo <b>${sm} mm</b>: apuntá a la <b style="color:#7ce07c">marca verde</b> y cae de un tiro.</p>`),
+            ?`<p>Enemies are marked in <b style="color:#ff6a50">red</b>. ${mob()?'Drag on the right side to <b>aim</b> and tap <b></b> to <b>fire</b>.':'Aim with the <b>mouse</b> and <b>left click</b> to <b>fire</b>.'}</p><p>Armor is not the same all around. The <b style="color:#ff6a50">front</b> has <b>${fm} mm</b>: shots bounce off there. The <b style="color:#7ce07c">${armorOf(e).rear?'rear':'side'}</b> has only <b>${sm} mm</b>: aim at the <b style="color:#7ce07c">green mark</b> and it goes down with one shot.</p>`
+            :`<p>Los enemigos se marcan en <b style="color:#ff6a50">rojo</b>. ${mob()?'Arrastrá en la parte derecha para <b>apuntar</b> y tocá <b></b> para <b>disparar</b>.':'<b>Apuntá</b> con el <b>mouse</b> y hacé <b>clic izquierdo</b> para <b>disparar</b>.'}</p><p>El blindaje no es igual en todos lados. El <b style="color:#ff6a50">frente</b> tiene <b>${fm} mm</b>: ahí rebotan los tiros. ${armorOf(e).rear?'La <b style="color:#7ce07c">cola</b>':'El <b style="color:#7ce07c">costado</b>'} tiene solo <b>${sm} mm</b>: apuntá a la <b style="color:#7ce07c">marca verde</b> y cae de un tiro.</p>`),
           {low:1,zoom:{p,r:7},marks:[{p:frontPt(e),txt:EN()?`Strong · ${fm} mm`:`Fuerte · ${fm} mm`,col:'#ff4a36'},{p:sidePt(e),txt:EN()?`Weak · ${sm} mm · AIM HERE`:`Débil · ${sm} mm · APUNTÁ ACÁ`,col:'#7ce07c'}]})){ LSs('tw2_lFoe'); LSs('tw2_lWeak'); } }
       else if(e&&!B.first){ const p=e.pos.clone(); p.y+=(e.topH||2.4)*.55;
         if(lesson(EN()?'An enemy tank!':'¡Un tanque enemigo!',(EN()
-            ?`<p>Enemies are marked in <b style="color:#ff6a50">red</b>.</p><p>${mob()?'Drag on the right side of the screen to <b>aim</b> and tap <b>🔥</b> to <b>fire</b>.':'Aim with the <b>mouse</b> and <b>left click</b> to <b>fire</b>.'}</p>`
-            :`<p>Los enemigos se marcan en <b style="color:#ff6a50">rojo</b>.</p><p>${mob()?'Arrastrá en la parte derecha de la pantalla para <b>apuntar</b> y tocá <b>🔥</b> para <b>disparar</b>.':'<b>Apuntá</b> con el <b>mouse</b> y hacé <b>clic izquierdo</b> para <b>disparar</b>.'}</p>`),
+            ?`<p>Enemies are marked in <b style="color:#ff6a50">red</b>.</p><p>${mob()?'Drag on the right side of the screen to <b>aim</b> and tap <b></b> to <b>fire</b>.':'Aim with the <b>mouse</b> and <b>left click</b> to <b>fire</b>.'}</p>`
+            :`<p>Los enemigos se marcan en <b style="color:#ff6a50">rojo</b>.</p><p>${mob()?'Arrastrá en la parte derecha de la pantalla para <b>apuntar</b> y tocá <b></b> para <b>disparar</b>.':'<b>Apuntá</b> con el <b>mouse</b> y hacé <b>clic izquierdo</b> para <b>disparar</b>.'}</p>`),
           {low:1,zoom:{p,r:9},marks:[{p,txt:EN()?'ENEMY':'ENEMIGO',col:'#ff4a36'}]})) LSs('tw2_lFoe'); } }
     // ---- punto débil (pedido de Sebastián): después de la primera baja, al ver otro tanque, antes de dispararle ----
     if(B.lvl<4&&player&&!player.dead&&!LSg('tw2_lWeak')&&(B.first?!!B.weakT:(LSg('tw2_lFoe')&&playerCrew&&playerCrew.kills>=1))){
@@ -261,14 +261,14 @@
     if(B.lvl<4&&!B.said.mira&&(B.first?TUT1.stg===1:LSg('tw2_lWeak'))&&!LSg('tw2_lMira')&&player&&!player.dead&&!scopeOn&&state==='play'){
       const e=B.first?(TUT1.B&&!TUT1.B.dead&&TUT1.B.pos.distanceTo(player.pos)>150?TUT1.B:null):tanks.find(o=>!o.dead&&o.team!==player.team&&!(o.T&&o.T.static)&&o.visP&&o.pos.distanceTo(player.pos)>200&&o.pos.distanceTo(player.pos)<750);
       if(e&&lesson(EN()?'The gunner\'s sight':'La mira del artillero',EN()
-          ?`<p>That one is <b>far away</b>. To see it better and hit it, look through the gun sight (sniper mode).</p><p>${mob()?'Tap <b>◎</b> to go in and out of the sight · <b>🔍</b> zooms in more.':`${K('scope')} goes in and out of the sight · <b>right click</b> zooms in more.`}</p><p>Put the <b>center of the sight</b> on the enemy and fire. The farther it is, the higher you aim: use the marks under the center.</p>`
-          :`<p>Ese está <b>lejos</b>. Para verlo mejor y pegarle, mirá por la mira del cañón (modo francotirador).</p><p>${mob()?'Tocá <b>◎</b> para entrar y salir de la mira · <b>🔍</b> acerca más.':`${K('scope')} entra y sale de la mira · <b>clic derecho</b> acerca más.`}</p><p>Poné el <b>centro de la mira</b> sobre el enemigo y disparale. Cuanto más lejos esté, más arriba apuntás: usá las marcas debajo del centro.</p>`,
+          ?`<p>That one is <b>far away</b>. To see it better and hit it, look through the gun sight (sniper mode).</p><p>${mob()?'Tap <b></b> to go in and out of the sight · <b></b> zooms in more.':`${K('scope')} goes in and out of the sight · <b>right click</b> zooms in more.`}</p><p>Put the <b>center of the sight</b> on the enemy and fire. The farther it is, the higher you aim: use the marks under the center.</p>`
+          :`<p>Ese está <b>lejos</b>. Para verlo mejor y pegarle, mirá por la mira del cañón (modo francotirador).</p><p>${mob()?'Tocá <b></b> para entrar y salir de la mira · <b></b> acerca más.':`${K('scope')} entra y sale de la mira · <b>clic derecho</b> acerca más.`}</p><p>Poné el <b>centro de la mira</b> sobre el enemigo y disparale. Cuanto más lejos esté, más arriba apuntás: usá las marcas debajo del centro.</p>`,
           {low:1,zoom:{p:e.pos.clone().setY(e.pos.y+(e.topH||2.4)*.55),r:9},marks:[{p:e.pos.clone().setY(e.pos.y+(e.topH||2.4)*.55),txt:EN()?'Enemy':'Enemigo',col:'#ff4a36'}]})){ B.said.mira=1; B.miraT=t; } }
     if(B.said.mira===1&&state==='play'){
-      if(scopeOn){ B.said.mira=2; showHint(EN()?(mob()?'<b>🔍</b> zooms in more · <b>◎</b> again to leave the sight':'<b>Right click</b> zooms in more · '+K('scope')+' again to leave the sight')
-        :(mob()?'<b>🔍</b> acerca más · <b>◎</b> otra vez para salir de la mira':'<b>Clic derecho</b> acerca más · '+K('scope')+' otra vez para salir de la mira'),7); }
+      if(scopeOn){ B.said.mira=2; showHint(EN()?(mob()?'<b></b> zooms in more · <b></b> again to leave the sight':'<b>Right click</b> zooms in more · '+K('scope')+' again to leave the sight')
+        :(mob()?'<b></b> acerca más · <b></b> otra vez para salir de la mira':'<b>Clic derecho</b> acerca más · '+K('scope')+' otra vez para salir de la mira'),7); }
       else if(t-B.miraT>40){ B.said.mira=3; LSs('tw2_lMira'); }   // no la quiso usar: no insistir más
-      else if(hintT<=0) showHint(EN()?(mob()?'Tap <b>◎</b> to look through the sight':'Press '+K('scope')+' to look through the sight'):(mob()?'Tocá <b>◎</b> para mirar por la mira':'Apretá '+K('scope')+' para mirar por la mira'),3,'low'); }
+      else if(hintT<=0) showHint(EN()?(mob()?'Tap <b></b> to look through the sight':'Press '+K('scope')+' to look through the sight'):(mob()?'Tocá <b></b> para mirar por la mira':'Apretá '+K('scope')+' para mirar por la mira'),3,'low'); }
     if(B.said.mira===2&&!scopeOn&&state==='play'){ B.said.mira=3; LSs('tw2_lMira'); }
     if(B.lvl===3&&!B.said.inf&&t>40&&player&&!player.dead){ let s=null,sd=260; for(const P of infantry){ if(P.dead||isCiv(P)) continue; const d=P.pos.distanceTo(player.pos); if(d<sd){ sd=d; s=P; } }
       const p=s?s.pos.clone().setY(s.pos.y+1.2):null;
@@ -356,7 +356,7 @@
   // marca verde fija sobre el costado de A (pedido de Sebastián: "que nunca me deje de mostrar el punto débil")
   const wk=document.createElement('div'); wk.id='weakMk'; wk.setAttribute('data-notr',''); document.body.appendChild(wk);
   { const st3=document.createElement('style'); st3.textContent=`#weakMk{position:fixed;z-index:7;pointer-events:none;display:none;transform:translate(-50%,-50%);width:20px;height:20px;border:3px solid #7ce07c;border-radius:50%;box-shadow:0 0 0 2px #000,0 0 12px #7ce07c;animation:wkP 1s ease-in-out infinite}
-    #weakMk b{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:6px;white-space:nowrap;font:800 15px 'Saira Condensed',system-ui,sans-serif;color:#7ce07c;text-shadow:0 1px 3px #000,0 0 2px #000}
+    #weakMk b{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:6px;white-space:nowrap;font:800 15px 'Saira Condensed',TWIco,system-ui,sans-serif;color:#7ce07c;text-shadow:0 1px 3px #000,0 0 2px #000}
     @keyframes wkP{50%{transform:translate(-50%,-50%) scale(1.25)}}`; document.head.appendChild(st3); }
   function weakMark(){ const e=TUT1.A; if(TUT1.stg!==0||!e||e.dead||state!=='play'||scopeOn){ wk.style.display='none'; return; }
     const v=sidePt(e).project(camera); if(v.z>1||Math.abs(v.x)>1.05||Math.abs(v.y)>1.05){ wk.style.display='none'; return; }
@@ -396,7 +396,7 @@
     return {scope:!(B.said.mira||LSg('tw2_lMira')), ammo:L===1||(L===2&&!B.said.l2), sup:L<3||(L===3&&B.teach&&!B.said.l4)}; }
   const LOCK_OF={scope:'scope',ammo1:'ammo',ammo2:'ammo',ammo3:'ammo',ammoAuto:'ammo',mg:'ammo',arty:'sup',air:'sup',inf:'sup',nuke:'sup',thermal:'sup',aerial:'sup',troops:'sup',repair:'sup',crewSwap:'sup',smoke:'sup',ext:'sup'};
   let lockMsgT=0;
-  function lockMsg(){ if(now-lockMsgT<2.5) return; lockMsgT=now; try{ hitMsg(EN()?'🔒 Not yet: I will explain it soon':'🔒 Todavía no: ya te lo explico','var(--paper)'); }catch(e){} }
+  function lockMsg(){ if(now-lockMsgT<2.5) return; lockMsgT=now; try{ hitMsg(EN()?' Not yet: I will explain it soon':' Todavía no: ya te lo explico','var(--paper)'); }catch(e){} }
   document.addEventListener('keydown',e=>{ if(typeof state==='undefined'||state!=='play'||!player) return; const Lk=locks();
     for(const a in LOCK_OF) if(Lk[LOCK_OF[a]]&&(e.code===binds[a]||(a==='scope'&&binds.scope==='ShiftLeft'&&e.code==='ShiftRight'))){ e.stopImmediatePropagation(); e.preventDefault(); if(!e.repeat) lockMsg(); return; } },true);
   { const _f=frame; frame=function(){ const r=_f.apply(this,arguments); try{ const Lk=locks();
@@ -421,7 +421,7 @@
   function giftBox(k){ const V=VEH[k]; if(!V) return; const E=EN();
     try{ PROG.unlocked[k]=1; PROG.owned[k]=1; const g=garRef(V.nation,eraOf(k)); if(!g.includes(k)){ if(g.length>=3) g.pop(); g.unshift(k); } saveProg(); }catch(e){}
     gift.className=''; gift.innerHTML=`<h2>${E?'Training complete!':'¡Terminaste el entrenamiento!'}</h2><div class="sub">${E?'Here is your first tank:':'Acá está tu primer tanque:'}</div>
-      ${window.cajaRegaloImg?`<div class="crate cnt">${cajaRegaloImg(210)}</div>`:'<div class="crate"><div class="star">⭐</div><div class="body"><div class="q">?</div></div><div class="lid"></div></div>'}<div class="burst"></div>
+      ${window.cajaRegaloImg?`<div class="crate cnt">${cajaRegaloImg(210)}</div>`:'<div class="crate"><div class="star"></div><div class="body"><div class="q">?</div></div><div class="lid"></div></div>'}<div class="burst"></div>
       <div class="prize">${typeof miniHTML==='function'?miniHTML(k):''}<div class="nm">${V.label}</div>
         <div class="ds">${E?'It is yours for good. Win battles to research and buy the next ones in the line.':'Es tuyo para siempre. Ganá batallas para investigar y comprar los siguientes de la línea.'}</div>
         <button class="go" id="pGiftOk">${EN()?'Great!':'¡Genial!'}</button></div>

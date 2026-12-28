@@ -27,7 +27,7 @@ function prevRank(n,r){ for(let e=r-1;e>=1;e--) if(eraReady(e)&&vehTreeE(n,e).le
 // Rango que se mira en el hangar y en el árbol (solo la vista: no cambia dónde se juega)
 let viewRank=RANK_ENTRY;
 const rankOf=k=>eraOf(k);
-const YP='Yaguaretés', ypTxt=n=>`🐆 ${Math.round(n).toLocaleString('es-AR')}`;
+const YP='Yaguaretés', ypTxt=n=>` ${Math.round(n).toLocaleString('es-AR')}`;
 // Costos: crecen con el rango y dentro del rango (los primeros tanques cuestan unas 3 batallas)
 const rpCost=k=>{ const r=rankOf(k), i=Math.max(0,vehTreeE(VEH[k].nation,r).indexOf(k)); return Math.round((1800+700*i)*RANK_K[r]/50)*50; };
 const ypCost=k=>Math.round(rpCost(k)*2.2/100)*100;

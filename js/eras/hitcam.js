@@ -76,7 +76,7 @@ let hcBy=null;
 const HCK={hit:null,pend:null};
 function hcKill(t,K,by){ hitcamShow(t,K.hit,K.dir,t.rack?'Estiba de munición':'Destruido'); HC.kill=true; HC.dur=6.5; hcBox.classList.add('kill');
   const B=K.by||by, nm=B&&B.name?B.name:'', lb=B&&B.T?B.T.label:'';
-  hcBox.querySelector('b').textContent=`💀 ${window.LANG==='en'?'Destroyed by':'Te destruyó'} ${nm}${lb?' · '+lb:''}`; }
+  hcBox.querySelector('b').textContent=` ${window.LANG==='en'?'Destroyed by':'Te destruyó'} ${nm}${lb?' · '+lb:''}`; }
 { const _hm=hitMark; hitMark=function(hit,pen,res,dir,A){ _hm.apply(this,arguments); const t=hit.object.userData.tank;
     if(hcBy&&hcBy.isPlayer&&t&&t.team!==hcBy.team) hitcamShow(t,hit,dir,res);
     if(t&&t.isPlayer&&hcBy&&!hcBy.isPlayer&&t.team!==hcBy.team&&dir){ HCK.hit={hit:{point:hit.point.clone(),face:hit.face,object:hit.object},dir:dir.clone(),res,by:hcBy,at:now};

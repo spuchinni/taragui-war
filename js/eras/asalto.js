@@ -127,7 +127,7 @@
   window.objIconSVG=svgI;
   const hb=document.createElement('div'); hb.id='baseT'; document.body.appendChild(hb);
   const st=document.createElement('style'); st.textContent=`#baseT{position:fixed;left:50%;top:86px;transform:translateX(-50%);z-index:6;display:none;pointer-events:none;background:rgba(18,20,24,.82);border-radius:8px;padding:3px 12px;
-      font:700 15px 'Saira Condensed',system-ui,sans-serif;color:#fff;white-space:nowrap;text-shadow:0 1px 2px #000} #baseT .e{color:#ffb39f} #baseT .a{color:#a8e08a} #baseT>div{display:flex;align-items:center;gap:6px;line-height:22px} #baseT em{font-style:normal;margin-right:6px;letter-spacing:.3px;text-transform:uppercase;font-size:13px} #baseT .o{display:inline-flex;align-items:center;gap:4px;color:#fff;margin-left:8px} #baseT .o.x{opacity:.6} #baseT i{display:inline-block;width:38px;height:5px;background:rgba(255,255,255,.18);border-radius:2px;overflow:hidden} #baseT i b{display:block;height:100%;background:currentColor} #baseT .a i b{background:#a8e08a} #baseT .e i b{background:#ff8f78}
+      font:700 15px 'Saira Condensed',TWIco,system-ui,sans-serif;color:#fff;white-space:nowrap;text-shadow:0 1px 2px #000} #baseT .e{color:#ffb39f} #baseT .a{color:#a8e08a} #baseT>div{display:flex;align-items:center;gap:6px;line-height:22px} #baseT em{font-style:normal;margin-right:6px;letter-spacing:.3px;text-transform:uppercase;font-size:13px} #baseT .o{display:inline-flex;align-items:center;gap:4px;color:#fff;margin-left:8px} #baseT .o.x{opacity:.6} #baseT i{display:inline-block;width:38px;height:5px;background:rgba(255,255,255,.18);border-radius:2px;overflow:hidden} #baseT i b{display:block;height:100%;background:currentColor} #baseT .a i b{background:#a8e08a} #baseT .e i b{background:#ff8f78}
     body.movil #baseT{top:54px;font-size:12px} body.menu #baseT{display:none!important}`; document.head.appendChild(st);
   let hsig='';
   // 19/12/2026 (pedido de Sebastián: "quedó la base enemiga y ya terminó la partida"): hud() solo corre durante la partida, así que al terminar se esconde acá
@@ -158,14 +158,14 @@
   const _cb=clearBattle;
   clearBattle=function(){ for(const L of A.obj) for(const O of L) if(O.hit){ const i=civHits.indexOf(O.hit); if(i>=0) civHits.splice(i,1); scene.remove(O.hit); }
     A.obj=[[],[]]; A.open=[false,false]; A.def=[[],[]]; A.key=null; hb.style.display='none'; hsig=''; return _cb.apply(this,arguments); };
-  window.asaltoInfo=()=>({abierta:A.open,objetivos:A.obj.map(L=>L.map(O=>({k:O.k,hp:Math.round(O.hp),muerto:O.dead}))),defensa:A.def.map(D=>D.map(d=>d?(d.dead?'✗':'✓'):'-'))});
+  window.asaltoInfo=()=>({abierta:A.open,objetivos:A.obj.map(L=>L.map(O=>({k:O.k,hp:Math.round(O.hp),muerto:O.dead}))),defensa:A.def.map(D=>D.map(d=>d?(d.dead?'':''):'-'))});
   window.asaltoAbrir=(team=1)=>{ zones.forEach(Z=>{ Z.cap=team===1?100:-100; Z.owner=team===1?1:-1; Z.mat.color.set(team===1?0x8fd16a:0xff5a3c); }); };   // para probar: todos los puntos de un bando
 
   /* ================= práctica: rescate + asalto (botón en Novedades) ================= */
   const pbox=document.createElement('div'); pbox.id='pracBox'; pbox.setAttribute('data-notr',''); document.body.appendChild(pbox);
   const ps=document.createElement('style'); ps.textContent=`#pracBox{position:fixed;inset:0;z-index:58;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}
-    #pracBox .card{width:min(560px,94vw);background:rgba(18,20,24,.97);border:2px solid #ffd24a;border-radius:14px;padding:16px 20px;color:#fff;font:600 17px 'Saira Condensed',system-ui,sans-serif}
-    #pracBox h2{margin:0 0 8px;color:#ffd24a;font:800 28px 'Saira Condensed',system-ui,sans-serif;text-align:center} #pracBox p{margin:6px 0;line-height:1.3} #pracBox .row{display:flex;gap:10px;justify-content:center;margin-top:12px}
+    #pracBox .card{width:min(560px,94vw);background:rgba(18,20,24,.97);border:2px solid #ffd24a;border-radius:14px;padding:16px 20px;color:#fff;font:600 17px 'Saira Condensed',TWIco,system-ui,sans-serif}
+    #pracBox h2{margin:0 0 8px;color:#ffd24a;font:800 28px 'Saira Condensed',TWIco,system-ui,sans-serif;text-align:center} #pracBox p{margin:6px 0;line-height:1.3} #pracBox .row{display:flex;gap:10px;justify-content:center;margin-top:12px}
     body.movil #pracBox .card{zoom:.65}`; document.head.appendChild(ps);
   function card(title,html,btns){ pbox.innerHTML=`<div class="card"><h2>${title}</h2>${html}<div class="row">${btns.map((b,i)=>`<button class="go${i?' alt':''}" data-i="${i}">${b[0]}</button>`).join('')}</div></div>`;
     pbox.style.display='flex'; if(document.pointerLockElement) document.exitPointerLock(); const s0=state; if(state==='play') state='lesson';
@@ -194,8 +194,8 @@
       zones.forEach(Z=>{ if(Z.owner!==1){ Z.cap=100; Z.owner=1; Z.mat.color.set(0x8fd16a); } });       // en la práctica los puntos no se pierden
       if(tut.phase==='motor'&&tut.t>8&&!player.grave){ player.mod.engine=0; player.engT=20; tut.phase='espera'; }
       if(tut.phase==='espera'&&player.grave&&!tut.said1){ tut.said1=1; card('¡Te rompieron el motor!',`<p>Con el <b>motor destruido</b> la tripulación no lo puede arreglar en el campo. Tenés dos opciones:</p>
-          <p>🚛 <b>Pedir rescate (${keyName(binds.rescue)})</b>: sale un vehículo de rescate de tu base (en la 2ª Guerra, el Bergepanzer 38(t) alemán, el M31 aliado o un T-34 sin torre), te engancha y te remolca al taller de campaña. Mientras tanto la torre sigue tirando. En el taller cambian el motor y salís como nuevo. <b>No gastás una salida</b>.</p>
-          <p>🔄 <b>Cambiar de tanque (${keyName(binds.swapTank)})</b>: vas al despliegue con otro tanque y este vuelve a estar disponible en 90 s.</p><p>Ahora pedí el rescate.</p>`,[['Entendido',null]]); }
+          <p> <b>Pedir rescate (${keyName(binds.rescue)})</b>: sale un vehículo de rescate de tu base (en la 2ª Guerra, el Bergepanzer 38(t) alemán, el M31 aliado o un T-34 sin torre), te engancha y te remolca al taller de campaña. Mientras tanto la torre sigue tirando. En el taller cambian el motor y salís como nuevo. <b>No gastás una salida</b>.</p>
+          <p> <b>Cambiar de tanque (${keyName(binds.swapTank)})</b>: vas al despliegue con otro tanque y este vuelve a estar disponible en 90 s.</p><p>Ahora pedí el rescate.</p>`,[['Entendido',null]]); }
       if(tut.phase==='espera'&&tut.rescDone){ tut.phase='asalto'; card('Ahora, a la base enemiga',`<p>Con los <b>tres puntos</b> capturados la base enemiga queda expuesta. Tiene tres objetivos marcados en la pantalla:</p>
           <p>${svgI('taller','#ffd24a')} <b>Taller</b>: sin él no pueden rescatar tanques. ${svgI('radio','#ffd24a')} <b>Radio</b>: sin ella no pueden pedir artillería ni aviones. ${svgI('muni','#ffd24a')} <b>Depósito de munición</b>: sin él no reponen munición.</p>
           <p>Cada uno destruido le saca tickets; si caen los tres, pierden. Está defendida con antitanques y ametralladoras. Usá munición explosiva.</p>`,[['¡Al ataque!',null]]); } }; }

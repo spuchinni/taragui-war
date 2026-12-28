@@ -81,13 +81,13 @@
   { const st=document.createElement('style'); st.textContent='body.tamdes #counts{display:none}'; document.head.appendChild(st); }   // sin "aliados contra…": es un ejercicio
   const dbox=document.getElementById('desBox')||(()=>{ const b=document.createElement('div'); b.id='desBox'; b.setAttribute('data-notr',''); document.body.appendChild(b); return b; })();
   const mk=document.getElementById('desMk');
-  const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+  const stars=n=>''.repeat(n)+''.repeat(3-n);
 
   function list(){ const R=rec(), k=TANK();
-    dbox.innerHTML=`<div class="card"><h2>🎖 ${T2('Desafíos del TAM','TAM challenges')}</h2><div class="sub">${T2('Hechos reales de 1977, 2019 y 2026. Se juegan con el TAM y el TAM 2C-A2.','Real events from 1977, 2019 and 2026. Played with the TAM and the TAM 2C-A2.')}</div>
+    dbox.innerHTML=`<div class="card"><h2> ${T2('Desafíos del TAM','TAM challenges')}</h2><div class="sub">${T2('Hechos reales de 1977, 2019 y 2026. Se juegan con el TAM y el TAM 2C-A2.','Real events from 1977, 2019 and 2026. Played with the TAM and the TAM 2C-A2.')}</div>
       ${DES.map(d=>`<div class="it"><div><b>${d.t}</b><small>${d.date} · ${d.goal}</small></div><span class="st">${stars(R[d.id]||0)}</span><button class="go" data-d="${d.id}" ${NEED(d)?'':'disabled'}>${T2('Jugar','Play')}</button></div>`).join('')}
       ${k?'':`<p style="color:#ff9a7a">${T2('Necesitás el TAM.','You need the TAM.')}</p>`}${owned('tam2c')?'':`<p style="color:#cfc6b0">${T2('La munición nacional se juega con el TAM 2C-A2.','The national ammunition challenge needs the TAM 2C-A2.')}</p>`}
-      <div class="row"><button class="go alt" id="desHist">📜 ${T2('Historia del TAM','TAM history')}</button>${window.desafiosNahuel?`<button class="go alt" id="desNah">🎖 ${T2('Desafíos del Nahuel','Nahuel challenges')}</button>`:''}<button class="go alt" id="desX">${T2('Cerrar','Close')}</button></div></div>`;
+      <div class="row"><button class="go alt" id="desHist"> ${T2('Historia del TAM','TAM history')}</button>${window.desafiosNahuel?`<button class="go alt" id="desNah"> ${T2('Desafíos del Nahuel','Nahuel challenges')}</button>`:''}<button class="go alt" id="desX">${T2('Cerrar','Close')}</button></div></div>`;
     dbox.style.display='flex';
     dbox.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ dbox.style.display='none'; start(b.dataset.d); });
     document.getElementById('desX').onclick=()=>{ dbox.style.display='none'; };
@@ -163,7 +163,7 @@
     player=spawnCrew(playerCrew,key,{label:'',x:S.x,z:S.z}); placeAt(player,S.x,S.z,S.h);
     if(id==='magda'&&player.ammoCount&&player.ammoCount[2]>0) player.ammoIdx=2;   // la HESH, si está desbloqueada
     camYaw=player.heading; camPitch=.02; camDist=14; $('overlay').style.display='none'; document.body.classList.remove('deploy','menu','home'); document.body.classList.add('tut','tamdes');
-    { const b=document.getElementById('tutbox'); if(b){ b._t=''; b.innerHTML=`<b>🎖 ${D.t}</b>${D.goal}`; } }
+    { const b=document.getElementById('tutbox'); if(b){ b._t=''; b.innerHTML=`<b> ${D.t}</b>${D.goal}`; } }
     try{ const h=player.heading; camera.position.set(player.pos.x-Math.sin(h)*14,player.pos.y+5,player.pos.z-Math.cos(h)*14); camera.lookAt(player.pos.x+Math.sin(h)*20,player.pos.y+1,player.pos.z+Math.cos(h)*20); }catch(e){}
     state='lesson'; intro(D); updateHud(); }
   window.startDesafioTAM=start;
@@ -174,7 +174,7 @@
     document.getElementById('desQuit').onclick=()=>{ dbox.style.display='none'; clearBattle(); mainMenu(); }; }
   function end(win,why,nStars){ if(!tut||tut.phase==='end') return; const id=tut.desafio, D=byId(id); tut.phase='end'; state='lesson'; if(mk) mk.style.display='none';
     let extra=''; if(win){ const R=rec(), first=!R[id]; R[id]=Math.max(R[id]||0,nStars||1);
-      if(first){ const rp=500, yp=3000; try{ addRP('ar',rp); }catch(e){} PROG.yp=(PROG.yp||0)+yp; extra=`<p>${T2('Premio por cumplirlo la primera vez','First-time reward')}: <b>+${rp} PI</b> ${T2('y','and')} <b>+🐆 ${yp.toLocaleString('es-AR')}</b></p>`; }
+      if(first){ const rp=500, yp=3000; try{ addRP('ar',rp); }catch(e){} PROG.yp=(PROG.yp||0)+yp; extra=`<p>${T2('Premio por cumplirlo la primera vez','First-time reward')}: <b>+${rp} PI</b> ${T2('y','and')} <b>+ ${yp.toLocaleString('es-AR')}</b></p>`; }
       saveProg(); }
     dbox.innerHTML=`<div class="card"><h2>${win?T2('¡Desafío cumplido!','Challenge complete!'):T2('Desafío fallido','Challenge failed')}</h2><div class="sub">${D.t}</div>
       ${win?`<p style="text-align:center;font-size:30px" class="st">${stars(nStars||1)}</p>`:''}<p style="text-align:center">${why}</p>${extra}
@@ -195,7 +195,7 @@
       if(tt>6&&!fin){ tut.totT+=dt; if(band&&lane) tut.inT+=dt; }
       tut.outT=lane?0:tut.outT+dt;
       const pct=Math.round(tut.inT/Math.max(1,tut.totT)*100);
-      el(`<b>🎖 ${D.t}</b>${T2('Velocidad','Speed')}: <span style="color:${band?'#7ce07c':'#ff8a6a'}">${Math.round(kmh)} km/h</span> (10–20) · ${T2('a paso de desfile','at parade pace')} ${pct}%${lane?'':` · <b style="display:inline;color:#ff8a6a">${T2('¡volvé al carril!','back to the lane!')} ${Math.ceil(6-tut.outT)} s</b>`}${fin?` · ${T2('a la marca','to the mark')}: ${dEnd.toFixed(1)} m`:''}`);
+      el(`<b> ${D.t}</b>${T2('Velocidad','Speed')}: <span style="color:${band?'#7ce07c':'#ff8a6a'}">${Math.round(kmh)} km/h</span> (10–20) · ${T2('a paso de desfile','at parade pace')} ${pct}%${lane?'':` · <b style="display:inline;color:#ff8a6a">${T2('¡volvé al carril!','back to the lane!')} ${Math.ceil(6-tut.outT)} s</b>`}${fin?` · ${T2('a la marca','to the mark')}: ${dEnd.toFixed(1)} m`:''}`);
       marker(fin?tut.end:P[Math.min(P.length-1,Math.floor(q.s/6)+8)],fin?T2('Casa Rosada · frená acá','Casa Rosada · stop here'):T2('Recorrido','Route'));
       if(tut.outT>6) return end(false,T2('Te saliste del recorrido delante de todo el público.','You left the route in front of the whole crowd.'));
       if(player.pos.x>tut.end.x+12) return end(false,T2('Te pasaste del palco: el tanque tenía que frenar frente a la Casa Rosada.','You overshot the stand: the tank had to stop in front of the Casa Rosada.'));
@@ -204,18 +204,18 @@
       if(left<=0) return end(false,T2('Se acabó el tiempo.','Time is up.')); }
     if(id==='timbu'){ const st=tut.stage;
       if(st===0){ const d=Math.hypot(player.pos.x-tut.obj.x,player.pos.z-tut.obj.z);
-        el(`<b>🎖 1/3 · ${T2('Contraataque','Counterattack')}</b>${T2('Llegá a la estancia La Regalona','Reach the La Regalona ranch')} · ${Math.round(d)} m · ⏱ ${clock(left)}`);
+        el(`<b> 1/3 · ${T2('Contraataque','Counterattack')}</b>${T2('Llegá a la estancia La Regalona','Reach the La Regalona ranch')} · ${Math.round(d)} m ·  ${clock(left)}`);
         marker(tut.obj,`${T2('Estancia La Regalona','La Regalona ranch')} · ${Math.round(d)} m`);
         if(d<14){ tut.stage=1; tut.objR.material.color.setHex(0x7ce07c); const F=FOES(), eye=eyeOf(player);
           tut.tg1=[[-90,260],[40,330],[150,240]].map(([x,z],i)=>{ for(let tr=0;tr<8&&!los(eye,new V3(x,heightAt(x,z)+1.2,z));tr++) x+=(i-1||1)*25; return target(x,z,Math.PI,F[i%F.length]); });
           hitMsg(T2('¡Objetivo intermedio tomado! Fuerza de ejercicio adelante: destruí los blancos','Intermediate objective taken! Exercise force ahead: destroy the targets'),'#ffd24a'); } }
       if(st===1){ const live=tut.tg1.filter(t=>!t.dead);
-        el(`<b>🎖 1/3 · ${T2('Contraataque','Counterattack')}</b>${T2('Blancos','Targets')}: ${3-live.length} / 3 · ${T2('disparos','shots')} ${tut.shots} · ⏱ ${clock(left)}`);
+        el(`<b> 1/3 · ${T2('Contraataque','Counterattack')}</b>${T2('Blancos','Targets')}: ${3-live.length} / 3 · ${T2('disparos','shots')} ${tut.shots} ·  ${clock(left)}`);
         if(live.length) marker(live[0].pos,`${T2('Blanco','Target')} · ${Math.round(live[0].pos.distanceTo(player.pos))} m`);
         else { tut.stage=2; tut.logR=ring(tut.log.x,tut.log.z,9,0xffd24a); hitMsg(T2('¡Bien! Ahora al punto logístico adelantado','Good! Now to the forward logistics point'),'#7ce07c'); } }
       if(st===2){ const d=Math.hypot(player.pos.x-tut.log.x,player.pos.z-tut.log.z), inside=d<9&&kmh<1;
         if(inside){ tut.refuel+=dt; player.hp=Math.min(player.T.hp,player.hp+player.T.hp*.1*dt); }
-        el(`<b>🎖 2/3 · ${T2('Punto logístico','Logistics point')}</b>${inside?`${T2('Cargando combustible y mantenimiento','Refueling and field maintenance')} ${Math.min(100,Math.round(tut.refuel/6*100))}%`:`${T2('Pará adentro del círculo','Stop inside the circle')} · ${Math.round(d)} m`} · ⏱ ${clock(left)}`);
+        el(`<b> 2/3 · ${T2('Punto logístico','Logistics point')}</b>${inside?`${T2('Cargando combustible y mantenimiento','Refueling and field maintenance')} ${Math.min(100,Math.round(tut.refuel/6*100))}%`:`${T2('Pará adentro del círculo','Stop inside the circle')} · ${Math.round(d)} m`} ·  ${clock(left)}`);
         marker(tut.log,`${T2('Punto logístico','Logistics point')} · ${Math.round(d)} m`);
         if(tut.refuel>=6){ tut.stage=3; tut.logR.material.color.setHex(0x7ce07c); tut.laneR=ring(-430,-40,9,0xffd24a); hitMsg(T2('¡Tanque cargado! Al polígono El Limonal','Tank refueled! On to the El Limonal range'),'#7ce07c'); } }
       if(st===3){ const q=nearest(tut.lane,player.pos), onLane=q.d<12;
@@ -224,7 +224,7 @@
             tut.tg3.push(target(Math.min(x,W.bx-25),z,-Math.PI/2,F[i%F.length])); });
           tut.laneR.material.color.setHex(0x7ce07c); hitMsg(T2('¡Blancos en El Limonal! Tirá sin frenar','Targets at El Limonal! Fire without stopping'),'#ffd24a'); }
         const live=tut.tg3?tut.tg3.filter(t=>!t.dead):null;
-        el(`<b>🎖 3/3 · ${T2('Tiro en El Limonal','El Limonal gunnery')}</b>${tut.tg3?`${T2('Blancos','Targets')}: ${4-live.length} / 4 · ${T2('disparos','shots')} ${tut.shots} · ${kmh>=8?`<span style="color:#7ce07c">${T2('en movimiento','moving')}</span>`:`<span style="color:#ff8a6a">${T2('¡no frenes! (8 km/h o más)','keep moving! (8 km/h or more)')}</span>`}`:T2('Entrá a la pista marcada con banderas','Enter the lane marked with flags')} · ⏱ ${clock(left)}`);
+        el(`<b> 3/3 · ${T2('Tiro en El Limonal','El Limonal gunnery')}</b>${tut.tg3?`${T2('Blancos','Targets')}: ${4-live.length} / 4 · ${T2('disparos','shots')} ${tut.shots} · ${kmh>=8?`<span style="color:#7ce07c">${T2('en movimiento','moving')}</span>`:`<span style="color:#ff8a6a">${T2('¡no frenes! (8 km/h o más)','keep moving! (8 km/h or more)')}</span>`}`:T2('Entrá a la pista marcada con banderas','Enter the lane marked with flags')} ·  ${clock(left)}`);
         if(live&&live.length) marker(live[0].pos,`${T2('Blanco','Target')} · ${Math.round(live[0].pos.distanceTo(player.pos))} m`); else if(!tut.tg3) marker(tut.lane[0],T2('Polígono El Limonal','El Limonal range'));
         if(live&&!live.length){ const s=tut.shots<=10&&tt<330?3:tut.shots<=15&&tt<450?2:1;
           return end(true,T2(`Ejercicio cumplido en ${clock(tt)} con ${tut.shots} disparos. Tripulación certificada.`,`Exercise complete in ${clock(tt)} with ${tut.shots} shots. Crew certified.`),s); } }
@@ -239,7 +239,7 @@
           for(let tr=0;tr<6&&!los(eye,new V3(x,heightAt(x,z)+1.2,z));tr++){ x+=(a>0?-1:1)*30; }
           tut.cur=target(clamp(x,-W.bx+25,W.bx-25),clamp(z,-W.bz+25,W.bz-25),Math.PI,F[tut.i%F.length]); tut.tShow=now; hitMsg(`${T2('Blanco','Target')} ${tut.i+1} / 8`,'#ffd24a'); } }
       const c=tut.cur, rem=c?Math.max(0,30-(now-tut.tShow)):0;
-      el(`<b>🎖 ${D.t}</b>${T2('Blancos','Targets')}: ${tut.hits} / 8 · ${T2('disparos','shots')} ${tut.shots} / ${tut.max}${c?` · ${T2('se baja en','goes down in')} ${Math.ceil(rem)} s`:''}`);
+      el(`<b> ${D.t}</b>${T2('Blancos','Targets')}: ${tut.hits} / 8 · ${T2('disparos','shots')} ${tut.shots} / ${tut.max}${c?` · ${T2('se baja en','goes down in')} ${Math.ceil(rem)} s`:''}`);
       if(c) marker(c.pos,`${T2('Blanco','Target')} ${tut.i+1}`); else marker(null);
       if(tut.shots>=tut.max&&c&&!c.dead&&now-(tut.lastShotT||0)>4){ tut.i=tut.seq.length-1; removeTank(c); tut.cur=null; tut.wait=0; }
       if(left<=0) return end(false,T2('Se acabó el tiempo.','Time is up.')); }

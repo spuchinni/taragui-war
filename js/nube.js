@@ -57,7 +57,7 @@ const regaloXP=()=>{ const u=nube.user, R=u&&REGALO_XP[u.uid]; return R&&Date.no
 { const _br=battleReward; battleReward=function(){ const r=_br.apply(this,arguments); const R=regaloXP(); if(R&&r) r.rp=Math.round(r.rp*R.k); return r; }; }
 let regaloVisto=false;
 function nubeRegaloAviso(){ const R=regaloXP(); if(!R||regaloVisto) return; regaloVisto=true;
-  setTimeout(()=>{ try{ banner('⚡ Doble experiencia',`Regalo por el progreso que se perdió: ${R.txt}`,5); }catch(e){} },2500); }
+  setTimeout(()=>{ try{ banner(' Doble experiencia',`Regalo por el progreso que se perdió: ${R.txt}`,5); }catch(e){} },2500); }
 
 // ---- Código de recuperación sin mail (25/11/2026, pedido de Sebastián) ----
 // PROG.rec={c,p}: código de jugador (6 letras/números) + PIN (4 números). El progreso se copia en Firestore recup/<sha256("tw2:"+código+":"+PIN)>
@@ -171,7 +171,7 @@ const NUBE_BTN={
 
 // Botón de la cuenta en la pantalla de inicio
 function nubeChip(){ const b=$('acctB'); if(!b) return; b.hidden=!nube.on;
-  const u=nube.user; b.textContent=u&&u.isAnonymous?'Iniciar sesión':u&&u.emailVerified?'👤 '+nubeNombre():u?'Verificá tu mail':'Iniciar sesión';
+  const u=nube.user; b.textContent=u&&u.isAnonymous?'Iniciar sesión':u&&u.emailVerified?' '+nubeNombre():u?'Verificá tu mail':'Iniciar sesión';
   b.title=u&&u.isAnonymous?'Tu progreso ya se guarda en la nube. Entrá con Google o mail para usarlo en otros dispositivos':u&&u.emailVerified?(nube.ok?'Tu progreso se guarda en la nube':'Cargando tu progreso…'):'Guardá tu progreso en la nube'; }
 function nubeAbrir(){ const u=nube.user; nube.msg=''; nube.vista=u&&!u.isAnonymous?(u.emailVerified?'cuenta':'verificar'):'menu'; nubeVista(); }
 
@@ -223,9 +223,9 @@ function progGuardados(){ const L=[]; for(const [k,v] of [['nube#mejor',nube.mej
       const lista=L.length?L.map((x,i)=>`<div style="display:flex;gap:8px;align-items:center;margin:4px 0;flex-wrap:wrap"><span>${nm(x.k)} · ${x.b} batallas · ${x.own} tanques · ${ypTxt(x.yp)} ${YP}${x.t?' · '+new Date(x.t).toLocaleDateString('es-AR'):''}</span><button class="hgB" data-i="${i}">Usar este</button></div>`).join('')
         :'<div style="margin:4px 0;opacity:.8">No hay otros progresos guardados en este navegador. Si jugaste en otro celular o compu, abrí el juego ahí, tocá "Copiar mi progreso" y pegalo acá con "Pegar un progreso".</div>';
       h.insertAdjacentHTML('beforebegin',`<h2>Recuperar progreso</h2><div id="recP" class="note" style="margin-bottom:8px">Ahora tenés ${(PROG.stats&&PROG.stats.battles)||0} batallas${nube.user?` (cuenta ${escH(nubeNombre())})`:' (sin cuenta)'}.${lista}
-        <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><button class="hgB" id="recCopy">📋 Copiar mi progreso</button><button class="hgB" id="recPaste">📥 Pegar un progreso</button></div>
-        <div style="margin-top:8px">🔑 <b>Código de recuperación</b> (sin mail): ${PROG.rec?`<b id="recCode" style="font-size:1.15em;letter-spacing:.06em">${recTxt(PROG.rec)}</b><br><span style="opacity:.8">Anotalo: con el código y el PIN recuperás tu progreso en otro celular o compu.</span>`:'<span style="opacity:.8">Creá uno para recuperar tu progreso en otro dispositivo sin poner tu mail.</span>'}</div>
-        <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">${PROG.rec?'':'<button class="hgB" id="recMk">🔑 Crear mi código</button>'}<button class="hgB" id="recHave">🔓 Tengo un código</button></div></div>`);
+        <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><button class="hgB" id="recCopy"> Copiar mi progreso</button><button class="hgB" id="recPaste"> Pegar un progreso</button></div>
+        <div style="margin-top:8px"> <b>Código de recuperación</b> (sin mail): ${PROG.rec?`<b id="recCode" style="font-size:1.15em;letter-spacing:.06em">${recTxt(PROG.rec)}</b><br><span style="opacity:.8">Anotalo: con el código y el PIN recuperás tu progreso en otro celular o compu.</span>`:'<span style="opacity:.8">Creá uno para recuperar tu progreso en otro dispositivo sin poner tu mail.</span>'}</div>
+        <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">${PROG.rec?'':'<button class="hgB" id="recMk"> Crear mi código</button>'}<button class="hgB" id="recHave"> Tengo un código</button></div></div>`);
       const usar=(P,txt)=>{ if(!confirm(`¿Usar el progreso con ${(P.stats&&P.stats.battles)||0} batallas? El que tenés ahora queda como copia.`)) return;
         try{ localStorage.setItem(PROG_KEY+'#copia',JSON.stringify(PROG)); }catch(e){} PROG=JSON.parse(JSON.stringify(P)); saveProg(); loadProg(); if(nube.ok) nubeSubir(); renderSettings(); banner('Progreso recuperado',txt,2.5); };
       $('recP').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{ const x=L[+b.dataset.i]; usar(x.P,`${x.b} batallas`); });

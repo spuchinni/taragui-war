@@ -17,7 +17,7 @@ if(MOVIL){
   edgeTurn=function(){}; mx=-1;
   // los carteles de "mouse libre" no tienen sentido acá
   const _ban=banner; banner=function(t,s,d){ if(/^Mouse libre|Pantalla completa bloqueada/.test(t)) return;
-    if(s) s=s.replace(/^Clic en el mapa/,'Tocá el mapa').replace(/ \(abajo\): donde apuntás/,' otra vez: donde apuntás').replace('Esc: cancelar','☰: cancelar'); return _ban(t,s,d); };
+    if(s) s=s.replace(/^Clic en el mapa/,'Tocá el mapa').replace(/ \(abajo\): donde apuntás/,' otra vez: donde apuntás').replace('Esc: cancelar',': cancelar'); return _ban(t,s,d); };
 
   // ---- controles en pantalla ----
   // íconos de los botones táctiles (SVG: los emojis salían distinto en cada celular, pedido de Sebastián 08/12/2026)
@@ -35,7 +35,7 @@ if(MOVIL){
     tab:SV('<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.5-3.4 3-5.2 6-5.2s5.5 1.8 6 5.2"/><path d="M15.5 5.2a3 3 0 010 5.6M18 13.8c1.6.6 2.7 2.2 3 4.6"/>'),
     menu:SV('<path d="M4 6.5h16M4 12h16M4 17.5h16" stroke-width="2.2"/>')};
   // en los textos del tutorial y los carteles, los emojis de los botones pasan a ser el mismo ícono
-  const MIG=[['⁞⁞','mg'],['🔥','fire'],['◎','scope'],['🔍','zoom']], MIBOX='#tutbox,#pHint,#pLesson,#coachCard,p.s';
+  const MIG=[['⁞⁞','mg'],['','fire'],['','scope'],['','zoom']], MIBOX='#tutbox,#pHint,#pLesson,#coachCard,p.s';
   function micoNode(n){ const t=n.nodeValue; if(!MIG.some(([g])=>t.includes(g))) return; const el=n.parentElement; if(!el||!el.closest(MIBOX)||el.closest('#tch')) return;
     let h=t.replace(/&/g,'&amp;').replace(/</g,'&lt;'); for(const [g,k] of MIG) h=h.split(g).join(`<span class="mi">${MICO[k]}</span>`);
     const sp=document.createElement('span'); sp.innerHTML=h; n.replaceWith(...sp.childNodes); }
@@ -53,7 +53,7 @@ if(MOVIL){
     <button data-t="scope" class="tb tScope" aria-label="Mira">${MICO.scope}</button>
     <button data-t="zoom" class="tb tZoom" aria-label="Zoom">${MICO.zoom}</button>`;
   document.body.appendChild(ui);
-  const rot=document.createElement('div'); rot.id='rotar'; rot.innerHTML='<div>📱↻</div><p>Girá el celular y ponelo acostado para jugar</p>'; document.body.appendChild(rot);
+  const rot=document.createElement('div'); rot.id='rotar'; rot.innerHTML='<div></div><p>Girá el celular y ponelo acostado para jugar</p>'; document.body.appendChild(rot);
   const stick=ui.querySelector('#tStick'), knob=stick.querySelector('i'), R=52;
   const T={stick:null,look:null,hold:new Map()};
   const setKey=(a,v)=>{ keys[binds[a]]=v; };
@@ -124,20 +124,20 @@ if(MOVIL){
 
   // ---- menú principal: cambia el aviso de teclado y, en iPhone, explica cómo instalarlo ----
   function fixHome(){ const c=document.querySelector('.homeCopy'); if(!c||c.dataset.mv) return; c.dataset.mv=1;
-    if(IOS&&!STANDALONE){ c.insertAdjacentHTML('beforeend',' · <button class="iosTip" id="iosInstB">📲 Instalar en el iPhone (pantalla completa)</button>'); $('iosInstB').onclick=iosGuide; }
+    if(IOS&&!STANDALONE){ c.insertAdjacentHTML('beforeend',' · <button class="iosTip" id="iosInstB"> Instalar en el iPhone (pantalla completa)</button>'); $('iosInstB').onclick=iosGuide; }
     }
   // tutorial y carteles: nombran los botones de la pantalla en vez de las teclas
-  const TLBL={fwd:'palanca ↑',back:'palanca ↓',left:'palanca ←',right:'palanca →',scope:'◎',mg:'⁞⁞',ammo1:'la 1.ª munición (abajo)',ammo2:'la 2.ª munición (abajo)',ammo3:'la 3.ª munición (abajo)',
-    ammoAuto:'AUTO (abajo)',arty:'ARTILLERÍA (abajo)',air:'AVIÓN (abajo)',inf:'INFANTERÍA (abajo)',nuke:'NUKE (abajo)',repair:'REPARAR (abajo)',crewSwap:'TRIPULANTE (abajo)',smoke:'HUMO (abajo)',ext:'EXTINTOR (abajo)',thermal:'TÉRMICA (abajo)',troops:'BAJAR TROPA (abajo)',ping:'❗'};
+  const TLBL={fwd:'palanca ↑',back:'palanca ↓',left:'palanca ←',right:'palanca →',scope:'',mg:'⁞⁞',ammo1:'la 1.ª munición (abajo)',ammo2:'la 2.ª munición (abajo)',ammo3:'la 3.ª munición (abajo)',
+    ammoAuto:'AUTO (abajo)',arty:'ARTILLERÍA (abajo)',air:'AVIÓN (abajo)',inf:'INFANTERÍA (abajo)',nuke:'NUKE (abajo)',repair:'REPARAR (abajo)',crewSwap:'TRIPULANTE (abajo)',smoke:'HUMO (abajo)',ext:'EXTINTOR (abajo)',thermal:'TÉRMICA (abajo)',troops:'BAJAR TROPA (abajo)',ping:''};
   const _kn=keyName; keyName=function(c){ const a=Object.keys(binds).find(k=>binds[k]===c); return a&&TLBL[a]?TLBL[a]:_kn(c); };
-  const TUT_TXT=[[/Mové el mouse para mirar/g,'Deslizá el dedo para mirar'],[/la rueda cambia el aumento, clic derecho pone y saca el zoom/g,'🔍 hace zoom'],[/Clic izquierdo dispara/g,'🔥 dispara'],
-    [/mantené el clic/g,'mantené apretado 🔥'],[/hacé clic sobre/g,'tocá'],[/hacé clic donde/g,'tocá donde'],[/hacé clic/gi,'tocá']];
+  const TUT_TXT=[[/Mové el mouse para mirar/g,'Deslizá el dedo para mirar'],[/la rueda cambia el aumento, clic derecho pone y saca el zoom/g,' hace zoom'],[/Clic izquierdo dispara/g,' dispara'],
+    [/mantené el clic/g,'mantené apretado '],[/hacé clic sobre/g,'tocá'],[/hacé clic donde/g,'tocá donde'],[/hacé clic/gi,'tocá']];
   const _st=showTut; showTut=function(){ const r=_st.apply(this,arguments); const b=$('tutbox'); if(b){ let h=b.innerHTML; for(const [re,t] of TUT_TXT) h=h.replace(re,t); if(h!==b.innerHTML) b.innerHTML=h; } return r; };
   // ajustes: explica los controles táctiles en vez de las teclas
   const _rs=renderSettings; renderSettings=function(){ const r=_rs.apply(this,arguments);
     for(const h of document.querySelectorAll('.settings h2,#panel h2')){ if(h.textContent==='Mouse') h.textContent='Sensibilidad del dedo';
       if(h.textContent==='Teclas'){ h.classList.add('noMovil'); const n=h.nextElementSibling; if(n&&n.tagName==='P') n.classList.add('noMovil'); } }
-    for(const p of document.querySelectorAll('p.s')) if(/^Clic izquierdo/.test(p.textContent)) p.textContent='Palanca a la izquierda: manejar (aparece donde apoyás el pulgar). Deslizá el dedo a la derecha: mirar y apuntar. 🔥 cañón, ⁞⁞ ametralladora (mantener), ◎ entra y sale de la mira, 🔍 zoom (tocá para ponerlo y sacarlo). Tocá la barra de abajo para cambiar munición, pedir artillería o bombardeo (después tocá el mapa), reparar y demás. ☰ pausa.';
+    for(const p of document.querySelectorAll('p.s')) if(/^Clic izquierdo/.test(p.textContent)) p.textContent='Palanca a la izquierda: manejar (aparece donde apoyás el pulgar). Deslizá el dedo a la derecha: mirar y apuntar.  cañón, ⁞⁞ ametralladora (mantener),  entra y sale de la mira,  zoom (tocá para ponerlo y sacarlo). Tocá la barra de abajo para cambiar munición, pedir artillería o bombardeo (después tocá el mapa), reparar y demás.  pausa.';
     { const h=[...document.querySelectorAll('.settings h2,#panel h2')].find(x=>x.textContent==='Sensibilidad del dedo');
       if(h&&!$('manejoB')){ h.insertAdjacentHTML('beforebegin',`<h2>Manejo</h2><div class="hgOpt" id="manejoB"><button data-v="cam" class="${manejo==='cam'?'sel':''}">Hacia donde empujás</button><button data-v="tank" class="${manejo==='tank'?'sel':''}">Clásico (arriba acelera, costados giran)</button></div>`);
         $('manejoB').querySelectorAll('button').forEach(b=>b.onclick=()=>{ setManejo(b.dataset.v); renderSettings(); }); } }
@@ -159,7 +159,7 @@ function iosGuide(){ const ua=navigator.userAgent, chrome=/CriOS/.test(ua), ff=/
   if(inApp) pasos=`<li>Estás dentro de otra app (WhatsApp, Instagram…): desde ahí no se puede instalar.</li><li>Tocá los tres puntitos o el botón ${share} y elegí <b>Abrir en Safari</b>.</li><li>Ya en Safari, seguí los pasos de nuevo.</li>`;
   else if((chrome||edge||ff)&&ver<16) pasos=`<li>En este iPhone solo se puede instalar desde <b>Safari</b>.</li><li>Copiá la dirección, abrila en Safari y tocá ${share} → ${add}.</li>`;
   else if(chrome||edge) pasos=`<li>Tocá el botón ${share} <b>Compartir</b> que está arriba a la derecha, en la barra de la dirección.</li><li>Bajá en la lista y tocá ${add}.</li><li>Tocá <b>Agregar</b>. Abrí el juego desde el ícono nuevo: ahí se ve a pantalla completa.</li>`;
-  else if(ff) pasos=`<li>Tocá el menú <b>☰</b> abajo a la derecha y después <b>Compartir</b>.</li><li>Bajá en la lista y tocá ${add}.</li><li>Abrí el juego desde el ícono nuevo.</li>`;
+  else if(ff) pasos=`<li>Tocá el menú <b></b> abajo a la derecha y después <b>Compartir</b>.</li><li>Bajá en la lista y tocá ${add}.</li><li>Abrí el juego desde el ícono nuevo.</li>`;
   else pasos=`<li>Tocá el botón ${share} <b>Compartir</b> de Safari (abajo en el medio; si no se ve, tocá una vez la parte de abajo de la pantalla para que aparezca la barra).</li><li>En la lista que se abre, <b>deslizá hacia abajo</b> hasta ${add}. Si no está, tocá <b>Editar acciones</b> al final y activala.</li><li>Tocá <b>Agregar</b> arriba a la derecha.</li><li>Cerrá Safari y abrí el juego desde el ícono nuevo de TaraWar: se ve a pantalla completa y acostado, como una app.</li>`;
   let m=$('iosInst'); if(!m){ m=document.createElement('div'); m.id='iosInst'; document.body.appendChild(m); }
   m.innerHTML=`<div class="box"><h2>Jugar a pantalla completa en el iPhone</h2><p>Apple no deja poner una página en pantalla completa dentro del navegador. Hay que <b>instalar el juego en la pantalla de inicio</b> (es gratis y tarda unos segundos):</p><ol>${pasos}</ol><button class="go" id="iosInstOk">Entendido</button></div>`;

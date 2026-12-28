@@ -65,7 +65,7 @@ function objTick(first){
     if(o.phase===0&&p&&Math.hypot(p.x-Z.x,p.z-Z.z)<Z.r+10) o.inside=1;
     if(o.phase===0&&o.inside&&k>=o.kills){ o.phase=1; banner('¡Volvé!','Regresá a tu base con el tanque entero',3); }
     const b=W.sp[0][0];
-    objUI(head+(o.phase===0?`entrá a ${Z.label}${o.inside?' ✓':''} y destruí ${o.kills} enemigos (${Math.min(k,o.kills)})`:`volvé a tu base (${p?Math.round(Math.hypot(p.x-b.x,p.z-b.z))+' m':''})`)+` · ${tTxt}`);
+    objUI(head+(o.phase===0?`entrá a ${Z.label}${o.inside?' ':''} y destruí ${o.kills} enemigos (${Math.min(k,o.kills)})`:`volvé a tu base (${p?Math.round(Math.hypot(p.x-b.x,p.z-b.z))+' m':''})`)+` · ${tTxt}`);
     if(o.phase===1&&p&&W.sp[0].some(s=>Math.hypot(p.x-s.x,p.z-s.z)<45)) return objEnd(true,'Volviste con el tanque entero'); }
   if(left<=0&&!first) objEnd(false,'Se acabó el tiempo');
 }

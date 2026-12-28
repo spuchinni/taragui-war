@@ -34,7 +34,7 @@
     else if(kind==='80'){ x.fillStyle='#fff'; x.beginPath(); x.arc(128,128,124,0,7); x.fill(); x.strokeStyle='#c8161d'; x.lineWidth=26; x.beginPath(); x.arc(128,128,108,0,7); x.stroke();
       x.fillStyle='#111'; x.font='bold 110px sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('80',128,136); }
     else { x.fillStyle='#1f6b3a'; x.fillRect(0,0,256,256); x.strokeStyle='#fff'; x.lineWidth=8; x.strokeRect(10,10,236,236); x.fillStyle='#fff'; x.font='bold 40px sans-serif'; x.textAlign='center';
-      x.fillText('AEROPUERTO',128,96); x.font='bold 30px sans-serif'; x.fillText('CORRIENTES',128,140); x.font='bold 70px sans-serif'; x.fillText('✈ →',128,218); }
+      x.fillText('AEROPUERTO',128,96); x.font='bold 30px sans-serif'; x.fillText('CORRIENTES',128,140); x.font='bold 70px TWIco,sans-serif'; x.fillText(' →',128,218); }
     const t=new THREE.CanvasTexture(c); t.anisotropy=4; return t; }
 
   function osmCalzadas(o){ const {roads,hg,roadAt,kindAt,C,inPlay}=o, T0=performance.now();

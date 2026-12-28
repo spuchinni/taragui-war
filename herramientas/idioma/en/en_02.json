@@ -210,7 +210,7 @@
 "(máximo)": "(max)",
 "{}: +{} XP · nivel {}": "{}: +{} XP · level {}",
 "¡Nivel {}!": "Level {}!",
-"🔓 Se abrió el rango {}:": "🔓 Rank {} unlocked:",
+" Se abrió el rango {}:": " Rank {} unlocked:",
 "Investigando: {} (rango {}) · {} / {} PI": "Researching: {} (rank {}) · {} / {} RP",
 "No queda nada para investigar en": "Nothing left to research in",
 "por ahora.": "for now.",
@@ -246,6 +246,6 @@
 "Vehículos": "Vehicles",
 "Tutorial": "Tutorial",
 "Opciones": "Options",
-"▶ Ver la intro": "▶ Watch the intro",
+" Ver la intro": " Watch the intro",
 "· TaraWar · Frente de Acero · necesita teclado y mouse": "· TaraWar · Steel Front · requires keyboard and mouse"
 }

@@ -297,7 +297,7 @@ function summary(winner){
   const table=team=>{const rows=crews.filter(c=>c.team===team).sort((a,b)=>b.score-a.score), sm=k=>rows.reduce((a,c)=>a+(+c[k]||0),0);
     return `<div class="wteam"><h2 class="tm ${team===0?'':'foe'}">${team===0?allyLabel():NATIONS[foeNation].label}${team===winner?'<span class="w">GANADOR</span>':''}<span class="tk">${Math.max(0,Math.ceil(tickets[team]))} tickets</span></h2><table class="sum"><colgroup><col style="width:23%"><col><col style="width:8%"><col style="width:8%"><col style="width:10%"><col style="width:8%"><col style="width:10%"></colgroup><thead><tr><th>Jugador</th><th>Tanques</th><th class="n">Bajas</th><th class="n">Asist.</th><th class="n">Muertes</th><th class="n">Capt.</th><th class="n">Puntos</th></tr></thead><tbody>${
       rows.map(c=>{ const ia=net.on&&!c.isPlayer&&!c.peer&&!c.wasHuman&&!c.human, tks=Object.keys(c.uses).filter(k=>VEH[k]).map(k=>VEH[k].label).join(', ')||'Ninguno';
-        return `<tr class="${c.isPlayer?'me':''}"><td title="${esc(c.name)}">${esc(c.name)}${c===top&&c.score>0?'<span class="mvp" title="Mejor de la partida">★</span>':''}${ia?'<span class="ia">BOT</span>':''}</td><td title="${esc(tks)}">${esc(tks)}</td><td class="n">${c.kills|0}</td><td class="n">${c.assists|0}</td><td class="n">${c.deaths|0}</td><td class="n">${c.caps|0}</td><td class="n pts">${(c.score|0).toLocaleString('es-AR')}</td></tr>`; }).join('')}</tbody>
+        return `<tr class="${c.isPlayer?'me':''}"><td title="${esc(c.name)}">${esc(c.name)}${c===top&&c.score>0?'<span class="mvp" title="Mejor de la partida"></span>':''}${ia?'<span class="ia">BOT</span>':''}</td><td title="${esc(tks)}">${esc(tks)}</td><td class="n">${c.kills|0}</td><td class="n">${c.assists|0}</td><td class="n">${c.deaths|0}</td><td class="n">${c.caps|0}</td><td class="n pts">${(c.score|0).toLocaleString('es-AR')}</td></tr>`; }).join('')}</tbody>
       <tfoot><tr><td>Total</td><td></td><td class="n">${sm('kills')}</td><td class="n">${sm('assists')}</td><td class="n">${sm('deaths')}</td><td class="n">${sm('caps')}</td><td class="n">${sm('score').toLocaleString('es-AR')}</td></tr></tfoot></table></div>`;};
   const N=winner===0?allyLabel():NATIONS[foeNation].label;
   // Resumen estilo War Thunder (23/11/2026, pedido de Sebastián: "toda la info es muy grande, hay que scrollear, no muestra lo que investigamos ni las mejoras"):
@@ -332,14 +332,14 @@ function summary(winner){
     let tks='';
     // 25/11/2026: la experiencia va a la mejora que elegiste investigar en el garaje (mejoras.js)
     for(const k of used){ const xp=Math.round(rp/used.length); addTankXP(k,xp); const G=modGain(k,xp);
-      const nw=G.done.map(m=>`<span class="wup" title="${esc(m.d)}">🔓 ${esc(m.n)}</span>`).join('');
+      const nw=G.done.map(m=>`<span class="wup" title="${esc(m.d)}"> ${esc(m.n)}</span>`).join('');
       if(G.done.length&&window.tallerQ) tallerQ.push({kind:'up',k,txt:G.done.map(m=>m.n).join(' · ')});   // escena del taller al volver al garaje (taller.js)
       tks+=`<div class="wrow" data-mk="${k}">${miniHTML(k)}<div class="wtx"><b>${VEH[k].label}</b> <span class="wlv">${modDone(k)}/${modTotal(k)}</span> <small>+${fmt(xp)} XP</small>${modLeft(k)?`<button class="hgB wmod" data-mk="${k}">Elegir mejora</button>`:''}${bar(G.f0,G.done.length?1:G.f1,G.done.length?'full':'')}
         <small class="wmtx">${!G.cur&&modLeft(k)?(G.done.length?'¡Mejora lista! ':'')+'Elegí qué mejorar: la experiencia queda guardada':!G.cur?(G.done.length?'¡Mejora lista! Ya tiene todas':'Todas las mejoras listas'):G.done.length?'¡Mejora lista! Ahora investiga: '+G.cur.n.toLowerCase():'Investigando '+G.cur.n.toLowerCase()+': '+fmt(G.have)+' / '+fmt(G.cost)+' XP'}</small>${nw?`<div class="wups">${nw}</div>`:''}</div></div>`; }
     let ach='';
-    if(r1>r0) ach+=`<span class="wach">🎖 Ascendiste a ${RANKS[r1][1]}</span>`;
-    ach+=dn.map(c=>`<span class="wach">✔ ${chText(c)} · +1 medalla</span>`).join('');
-    ach+=checkEraUnlock().map(e=>`<span class="wach">🔓 Rango ${RANK_ROMAN[e]}: ${ERAS[e].n}</span>`).join('');
+    if(r1>r0) ach+=`<span class="wach"> Ascendiste a ${RANKS[r1][1]}</span>`;
+    ach+=dn.map(c=>`<span class="wach"> ${chText(c)} · +1 medalla</span>`).join('');
+    ach+=checkEraUnlock().map(e=>`<span class="wach"> Rango ${RANK_ROMAN[e]}: ${ERAS[e].n}</span>`).join('');
     left=(mres?`<div class="wcard mis">${mres.html}</div>`:'')+GB.html+
       `<div class="wcard"><h3>Investigación · ${NATIONS[n].label}</h3>${res}</div>`+
       (unl.length?`<div class="rpbox unl">${unl.map(k=>`<div class="unlI" data-k="${k}">${unlHTML(k)}</div>`).join('')}</div>`:'')+   // la compra, a la vista: justo debajo de lo investigado
@@ -356,7 +356,7 @@ function summary(winner){
   if(typeof miniPedir==='function'){ const ks=[...document.querySelectorAll('#panel img.vmini')].map(i=>i.dataset.k); if(ks.length) miniPedir([...new Set(ks)]); }
   setTimeout(()=>bars.forEach(([id,f1])=>{ const e=document.getElementById(id); if(e){ const l=parseFloat(e.style.left)||0; e.style.width=Math.max(0,Math.round(f1*100)-l)+'%'; } }),350);
   // lo que otros archivos agregan al final del panel (Discord, Dar opinión) va a la barra de abajo
-  setTimeout(()=>{ const B=$('wtsBar'); if(!B) return; for(const id of ['comDc','opP']){ const e=$(id); if(e&&e.parentNode!==B&&e.style.display!=='none'){ if(id==='comDc') e.textContent='👥 Discord'; B.insertBefore(e,B.firstChild); } } },0);
+  setTimeout(()=>{ const B=$('wtsBar'); if(!B) return; for(const id of ['comDc','opP']){ const e=$(id); if(e&&e.parentNode!==B&&e.style.display!=='none'){ if(id==='comDc') e.textContent=' Discord'; B.insertBefore(e,B.firstChild); } } },0);
   if(net.guest){ $('again').textContent='Esperando que el anfitrión siga…'; $('again').disabled=true; $('menuB').textContent='Salir de la sala'; }
   if(net.host) $('menuB').textContent=net.quick?'Salir de la partida':'Cerrar la sala';
   if(net.host&&net.quick) setTimeout(salaSeguir,0);
@@ -396,7 +396,7 @@ function mainMenu(){
   if(!PROG.eraOpen[curEra]||!eraReady(curEra)||!eraList().includes(curEra)) curEra=3; applyEraNations(curEra);
   { const EN=eraNations(curEra); if(!EN.includes(chosenNation)) chosenNation=EN[0]; }
   const go=f=>()=>{initAudio(); if(AC.state==='suspended')AC.resume(); f();};
-  const gear=`<button class="setB" id="setB" title="Ajustes" aria-label="Ajustes">⚙</button>`;
+  const gear=`<button class="setB" id="setB" title="Ajustes" aria-label="Ajustes"></button>`;
   if(menuScreen==='settings'){ renderSettings(); return; }
   if(menuScreen==='play'||menuScreen==='hangar'){ renderHangar(); return; }
   if(menuScreen==='tree'){ renderTree(); return; }
@@ -404,7 +404,7 @@ function mainMenu(){
     document.body.classList.add('home');
     $('panel').innerHTML=`${gear}<button class="acctB" id="acctB" hidden></button><div class="homeArt"></div><div class="homeShade"></div>
       <div class="homeBar"><button class="hb main" id="playB">Jugar ahora</button><button class="hb" id="campB">Campaña</button><button class="hb" id="vehB">Vehículos</button><button class="hb" id="tutB">Tutorial</button><button class="hb" id="optB">Opciones</button></div>
-      <div class="homeCopy"><button class="introL" id="introL">▶ Ver la intro</button> · TaraWar · Frente de Acero</div>`;
+      <div class="homeCopy"><button class="introL" id="introL"> Ver la intro</button> · TaraWar · Frente de Acero</div>`;
     $('introL').onclick=go(()=>introStart());
     const toPlay=()=>{menuScreen='hangar';if(playMode==='tut')playMode='battle';mainMenu();};
     $('playB').onclick=toPlay;

@@ -10,12 +10,12 @@
   const save=()=>LSs('tw2_prb',JSON.stringify(CFG));
   const st=document.createElement('style'); st.textContent=`
     #prbBox{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72)}
-    #prbBox .card{width:min(620px,96vw);max-height:92vh;overflow:auto;background:rgba(18,20,24,.97);border:2px solid #7fd0ff;border-radius:14px;padding:14px 18px;color:#fff;font:600 16px 'Saira Condensed',system-ui,sans-serif}
-    #prbBox h2{margin:0 0 6px;color:#7fd0ff;text-align:center;font:800 26px 'Saira Condensed',system-ui,sans-serif} #prbBox .s{color:#cfc6b0;text-align:center;margin:0 0 8px;font-size:14px}
-    #prbBox label{display:block;margin:8px 0 2px;color:#cfc6b0;font-size:14px} #prbBox select{width:100%;background:#0e0f12;color:#fff;border:1px solid #555;border-radius:6px;padding:5px;font:500 15px system-ui}
+    #prbBox .card{width:min(620px,96vw);max-height:92vh;overflow:auto;background:rgba(18,20,24,.97);border:2px solid #7fd0ff;border-radius:14px;padding:14px 18px;color:#fff;font:600 16px 'Saira Condensed',TWIco,system-ui,sans-serif}
+    #prbBox h2{margin:0 0 6px;color:#7fd0ff;text-align:center;font:800 26px 'Saira Condensed',TWIco,system-ui,sans-serif} #prbBox .s{color:#cfc6b0;text-align:center;margin:0 0 8px;font-size:14px}
+    #prbBox label{display:block;margin:8px 0 2px;color:#cfc6b0;font-size:14px} #prbBox select{width:100%;background:#0e0f12;color:#fff;border:1px solid #555;border-radius:6px;padding:5px;font:500 15px TWIco,system-ui}
     #prbBox .ck{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px} #prbBox .ck label{display:flex;gap:6px;align-items:center;margin:0;color:#fff}
     #prbBox .row{display:flex;gap:10px;justify-content:center;margin-top:12px}
-    body.prb{--prbW:230px} #prbBar{position:fixed;left:8px;top:64px;z-index:40;width:var(--prbW);display:none;flex-direction:column;gap:4px;background:rgba(10,14,18,.82);border:1px solid #7fd0ff;border-radius:8px;padding:6px;font:600 13px 'Saira Condensed',system-ui,sans-serif;color:#fff}
+    body.prb{--prbW:230px} #prbBar{position:fixed;left:8px;top:64px;z-index:40;width:var(--prbW);display:none;flex-direction:column;gap:4px;background:rgba(10,14,18,.82);border:1px solid #7fd0ff;border-radius:8px;padding:6px;font:600 13px 'Saira Condensed',TWIco,system-ui,sans-serif;color:#fff}
     #prbBar{box-sizing:border-box;max-height:calc(100vh - 76px);max-height:calc(100dvh - 76px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
     #prbBar>*{flex-shrink:0} #prbBar .hd{display:flex;align-items:center;gap:5px}
     /* con el menú abierto en pruebas, todo el menú empieza a la derecha de la barra (sin zoom: en el celular el menú va achicado y el corrimiento quedaba corto) */
@@ -30,7 +30,7 @@
     body.movil.prbPausa #prbMapG{font-size:16px;padding:8px 14px;margin:0}
     body.movil.prbPausa #overlay{zoom:1!important;padding:12px 14px 12px calc(var(--prbW) + 24px + env(safe-area-inset-left))!important}
     body.movil.prbPausa #panel{font-size:14px} body.movil.prbPausa #panel>h1{font-size:26px;margin:0 0 4px} body.movil.prbPausa #panel>p{font-size:14px;margin:0 0 6px} body.movil.prbPausa #panel>button.go{font-size:16px;padding:9px 14px}
-    #prbBar select,#prbBar button{font:600 13px 'Saira Condensed',system-ui,sans-serif;background:#1c2228;color:#fff;border:1px solid #456;border-radius:5px;padding:3px 5px}
+    #prbBar select,#prbBar button{font:600 13px 'Saira Condensed',TWIco,system-ui,sans-serif;background:#1c2228;color:#fff;border:1px solid #456;border-radius:5px;padding:3px 5px}
     #prbBar .r{display:flex;gap:4px;flex-wrap:wrap} #prbBar b{color:#7fd0ff} #prbBar button.on{background:#2f6a3a;border-color:#7c7}
     body.prb #tutbox{display:none!important}`;
   document.head.appendChild(st);
@@ -54,7 +54,7 @@
   const tankList=()=>Object.keys(VEH).filter(k=>{ const V=VEH[k]; return V&&!V.support&&!V.static&&V.label; })
     .sort((a,b)=>(eraOf(a)-eraOf(b))||String(VEH[a].nation).localeCompare(VEH[b].nation)||((VEH[a].br||0)-(VEH[b].br||0)));
   const tankOpts=sel=>{ let h='', g=''; for(const k of tankList()){ const e=eraOf(k), n=VEH[k].nation, gg=`${ERA_N[e]||e} · ${(NATIONS[n]&&NATIONS[n].label)||n}`; if(gg!==g){ if(g) h+='</optgroup>'; h+=`<optgroup label="${gg}">`; g=gg; }
-      h+=`<option value="${k}"${k===sel?' selected':''}>${VEH[k].label}${VEH[k].special?' ★':''}</option>`; } return h+'</optgroup>'; };
+      h+=`<option value="${k}"${k===sel?' selected':''}>${VEH[k].label}${VEH[k].special?' ':''}</option>`; } return h+'</optgroup>'; };
   const mapOpts=sel=>Object.keys(WORLDS).filter(k=>WORLDS[k]&&WORLDS[k].label).sort((a,b)=>((WORLDS[a].era||5)-(WORLDS[b].era||5))||WORLDS[a].label.localeCompare(WORLDS[b].label))
     .map(k=>`<option value="${k}"${k===sel?' selected':''}>[${ERA_N[WORLDS[k].era||5]||''}] ${WORLDS[k].label}</option>`).join('');
   const wxOpts=sel=>Object.keys(WXS).map(k=>`<option value="${k}"${k===sel?' selected':''}>${WXS[k].n||k}</option>`).join('');
@@ -247,8 +247,8 @@
   { const _pp=pausePanel; pausePanel=function(){ const r=_pp.apply(this,arguments);
       try{ if(tut&&tut.prb){ paintBar(); const p=$('panel'), h=p&&p.querySelector('p'); if(h) h.textContent='Juego en pausa: no se mueve nada. Usá la barra de pruebas (a la izquierda) o cambiá el mapa acá.';
           if(p&&!document.getElementById('prbMapR')){ const d=document.createElement('div'); d.id='prbMapR'; d.setAttribute('data-notr','');
-            d.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;font:600 15px "Saira Condensed",system-ui,sans-serif;color:#cfc6b0';
-            d.innerHTML=`<span>${I.mapa} Mapa</span><select id="prbMapS" style="flex:1;min-width:220px;background:#0e0f12;color:#fff;border:1px solid #555;border-radius:6px;padding:5px;font:500 15px system-ui">${mapOpts(builtKey||CFG.map)}</select><button class="go alt" id="prbMapG">Cambiar mapa</button>`;
+            d.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;font:600 15px "Saira Condensed",TWIco,system-ui,sans-serif;color:#cfc6b0';
+            d.innerHTML=`<span>${I.mapa} Mapa</span><select id="prbMapS" style="flex:1;min-width:220px;background:#0e0f12;color:#fff;border:1px solid #555;border-radius:6px;padding:5px;font:500 15px TWIco,system-ui">${mapOpts(builtKey||CFG.map)}</select><button class="go alt" id="prbMapG">Cambiar mapa</button>`;
             const q=$('resume'); if(q&&q.parentNode===p) p.insertBefore(d,q); else p.appendChild(d);
             d.querySelector('#prbMapG').onclick=()=>{ const m=d.querySelector('#prbMapS').value; if(!WORLDS[m]) return; CFG.map=m; CFG.tank=tut.key; save(); changeMap(); }; } } }catch(e){ console.warn('prb menú',e); }
       return r; }; }
