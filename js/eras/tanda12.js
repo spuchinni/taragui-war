@@ -208,4 +208,5 @@
   copias((k,w)=>w.jp==='hago',{L:4.38,W:2.07,H:2.28,tz:.1,tw:1.15,th:.45,tl:1.2,gl:1.13,gr:.028,numZ:.0},{deck:1.6,trW:.25,tx:.1,ref:'hagoB'});
   for(const k in VEH){ const V=VEH[k]; if(!V.m||V.support||!((V.m.w2&&V.m.w2.fr==='s35')||(k==='s35'&&V.m.iw))) continue; GF44.setM(k,{ww1:'w2',L:5.38,W:2.12,H:2.62,tz:.62,tw:1.35,th:.64,tl:1.6,gl:1.23,gr:.045,numZ:-.3},{deck:1.71,trW:.34,ins:(V.m.w2||V.m.iw).ins,ref:'s35b'}); }
   Object.assign(R,{m13b,semB,chihaB,hagoB,s35b});
+  window.T12={fila,remX,remY,remZ,pegar,ranura,tensora,rodillo};   // ayudas para tanda13.js
 })();
