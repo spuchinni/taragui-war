@@ -42,7 +42,7 @@
     for(const s of [-1,1]){ box(root,.04,.42,1.1,s*(hw-.02),1.18,.62,mat); box(root,.04,.3,1.1,s*(hw-.02),1.52,.62,mat).rotation.z=s*-.06;   // puerta y chapa de arriba
       box(root,.05,.03,.2,s*hw,1.3,.25,darkMat); }                                                               // manija
     box(root,W-.12,.22,.06,0,1.22,1.12,darkMat);                                                                 // tablero
-    { const sw=new THREE.Mesh(new THREE.TorusGeometry(.2,.022,6,16),darkMat); sw.position.set(-.42,1.42,.88); sw.rotation.x=-1.0; root.add(sw); cyl(root,.025,.025,.5,-.42,1.25,.98,6,darkMat).rotation.x=-1.0; }
+    { const sw=new THREE.Mesh(new THREE.TorusGeometry(.2,.022,6,16),darkMat); sw.position.set(.42,1.42,.88); sw.rotation.x=-1.0; root.add(sw); cyl(root,.025,.025,.5,.42,1.25,.98,6,darkMat).rotation.x=-1.0; }
     for(const s of [-1,1]){ rbox(root,.5,.12,.5,s*.42,1.22,.42,darkMat,.04); box(root,.36,.32,.36,s*.42,1.0,.42,darkMat); }   // asientos de adelante, con su base
     // ---- caja de atrás: piso, costados bajos con la chapa de arriba rebatida hacia afuera, popa con puerta, cajones ----
     box(root,W-.1,.06,3.1,0,fy,-1.48,darkMat);
@@ -84,13 +84,13 @@
       if(o.sit) sit(P,o.sit); if(o.arms){ P.parts.armL.rotation.x=o.arms[0]; P.parts.armR.rotation.x=o.arms[1]; }
       parent.add(P.g); (t.deco||(t.deco=[])).push(P.g); L.push({P,seat}); return P; };
     if(!t.T.static){
-      crew('driver',root,-.42,fy-.2,.38,0,{sit:1.5,arms:[-1.1,-1.1]});                                          // conductor, manos en el volante
-      crew('commander',root,.42,fy-.2,.38,0,{sit:1.5,arms:[-.3,-.6]});                                         // jefe
+      crew('driver',root,.42,fy-.2,.38,0,{sit:1.5,arms:[-1.1,-1.1]});                                          // conductor, manos en el volante
+      crew('commander',root,-.42,fy-.2,.38,0,{sit:1.5,arms:[-.3,-.6]});                                         // jefe
       crew('gunner',tur,0,-.04,-.06,0,{sit:1.45,arms:[-1.35,-1.35]});                                             // apuntador en el asiento del montaje
       crew('loader',root,-.7,fy+.04,-2.75,.5,{arms:[-.5,-.9]}); crew('loader',root,.72,fy+.04,-2.7,-.6,{arms:[-.7,-.4]}); }   // cargadores
     collider(tur,1.9,1.0,1.0,0,.8,0,t,'turret'); collider(root,W,1.5,6.1,0,.8,0,t,'hull');
     t.hTop=1.55; t.topH=2.34; t.aimH=1.2; t.glL=.6;
-    t.seatPos={driver:V3(-.42,1.25,.4),commander:V3(.42,1.25,.4),gunner:V3(0,1.6,mz),loader:V3(0,1.3,-2.7),mg1:V3(0,1.3,-2.7),
+    t.seatPos={driver:V3(.42,1.25,.4),commander:V3(-.42,1.25,.4),gunner:V3(0,1.6,mz),loader:V3(0,1.3,-2.7),mg1:V3(0,1.3,-2.7),
       engine:V3(0,1.0,2.0),trans:V3(0,.7,1.0),ammo:V3(.72,1.15,-.4),breech:V3(0,2.0,mz+.2)};
   }
 })();

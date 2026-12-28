@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-28f',fecha:'28/12/2026',es:['Semiorugas de la 2ª Guerra rehechos con medidas reales: el Sd.Kfz. 251 alemán y el M3 estadounidense, con el pelotón sentado en los bancos y el tirador en su puesto.'],
+   en:['WWII half-tracks rebuilt to real measurements: the German Sd.Kfz. 251 and the American M3, with the squad seated on the benches and the gunner at his post.']},
     {id:'2026-12-28e',fecha:'28/12/2026',es:['Cinco tanques livianos de la 2ª Guerra rehechos con medidas reales: Hotchkiss H39, Panzer 38(t) y los chinos Vickers 6 toneladas, T-26 y M3A3 Stuart.'],
    en:['Five WWII light tanks rebuilt to real measurements: Hotchkiss H39, Panzer 38(t) and the Chinese Vickers 6-ton, T-26 and M3A3 Stuart.']},
     {id:'2026-12-28d',fecha:'28/12/2026',es:['Tripulación: al comprar un tanque también pagás entrenarla. En cada batalla gana experiencia y la usás para mejorar conductor, artillero, cargador, mecánico y resistencia. Cada tanque puede tener además su entrenamiento experto.','Las reparaciones y los proyectiles que tirás ahora cuestan Yaguaretés. Se descuentan al final de la batalla, nunca más del 70 % de lo que ganaste, y los tanques de reserva se reparan gratis.'],
