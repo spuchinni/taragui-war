@@ -197,7 +197,7 @@ function reliefTex(){ if(_relief) return _relief;
   const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=Math.min(4,ANISO); _relief=t; return t; }
 
 // qué tanques llevan qué (por tanque; la 1ª Guerra y Entreguerras casi todos remachados)
-const RIVETED=['m3stuart','valentine','crusader3','pz38t','hago','chiha','chihe','l640','m1340','sem7518','p40','h39','v6cn','t26cn','m3a3cn','bt7','kv2','achilles','m10'];
+const RIVETED=['m3stuart','valentine','crusader3','pz38t','hago','chiha','chihe','l640','m1340','sem7518','p40','v6cn','t26cn','bt7','kv2','achilles','m10'];
 const CAST=['repot','m4a1','m4a3e8','m4a2fr','m4a4cn','matilda2','is2','t3485','s35f','h39','m26','churchill7','firefly','m36','chinu'];
 const ZIMMERIT=['pz4h','panther','tiger1','stug3g','jagdpanther','tiger2'];
 for(const k in VEH){ const V=VEH[k]; if(V.static) continue;

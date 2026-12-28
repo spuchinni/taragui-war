@@ -126,10 +126,10 @@ test('apoyos: cada tanque pide lo suyo y los cazas atacan', async ({ page }) => 
     const T = (key, mods) => ({ key, isPlayer: true, mods, crew: {} });
     const e = tanks.find(t => t.team === 1 && !t.dead), n = planes.length;
     const by = { team: 0, name: 'Prueba', _ak: 'caza', T: { label: '' }, pos: e.pos.clone().add(new THREE.Vector3(300, 0, 0)), crew: { sp: 200, nation: 'us' } };
-    const pidio = callAirstrike(by, e.pos.clone()), otra = callAirstrike(by, e.pos.clone());
+    const pidio = callAirstrike(by, e.pos.clone()), otra = callAirstrike(by, e.pos.clone()), sp = by.crew.sp;   // antes del ataque: si los cazas abaten algo, suman puntos
     let tiros = 0;
     for (let i = 0; i < 700; i++) { now += 1 / 30; updateArty(1 / 30); const P = planes.find(p => p.by === by); if (P) tiros = Math.max(tiros, P.caza.n | 0); }
-    return { ligero: supOf('t70'), medio: supOf('m4a1'), pesado: supOf('tiger1'), cazat: supOf('su100'), sin: supCan(T('tiger1', 0), 'air'), con: supCan(T('tiger1', 256), 'air'), arty: supCan(T('tiger1', 511), 'arty'), pidio, otra, sp: by.crew.sp, tiros };
+    return { ligero: supOf('t70'), medio: supOf('m4a1'), pesado: supOf('tiger1'), cazat: supOf('su100'), sin: supCan(T('tiger1', 0), 'air'), con: supCan(T('tiger1', 256), 'air'), arty: supCan(T('tiger1', 511), 'arty'), pidio, otra, sp, tiros };
   });
   expect(r).toEqual({ ligero: ['art'], medio: ['art', 'caz'], pesado: ['bom'], cazat: ['caz'], sin: false, con: true, arty: false, pidio: true, otra: false, sp: 0, tiros: 8 });
   sinErrores(errores);

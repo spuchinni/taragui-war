@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+    {id:'2026-12-28e',fecha:'28/12/2026',es:['Cinco tanques livianos de la 2ª Guerra rehechos con medidas reales: Hotchkiss H39, Panzer 38(t) y los chinos Vickers 6 toneladas, T-26 y M3A3 Stuart.'],
+   en:['Five WWII light tanks rebuilt to real measurements: Hotchkiss H39, Panzer 38(t) and the Chinese Vickers 6-ton, T-26 and M3A3 Stuart.']},
     {id:'2026-12-28d',fecha:'28/12/2026',es:['Tripulación: al comprar un tanque también pagás entrenarla. En cada batalla gana experiencia y la usás para mejorar conductor, artillero, cargador, mecánico y resistencia. Cada tanque puede tener además su entrenamiento experto.','Las reparaciones y los proyectiles que tirás ahora cuestan Yaguaretés. Se descuentan al final de la batalla, nunca más del 70 % de lo que ganaste, y los tanques de reserva se reparan gratis.'],
    en:['Crews: buying a tank now includes training its crew. They earn XP every battle, which you spend on driver, gunner, loader, mechanic and vitality. Each tank can also get expert training.','Repairs and the shells you fire now cost Yaguaretés. They are deducted after the battle, never more than 70% of what you earned, and reserve tanks are repaired for free.']},
     {id:'2026-12-28c',fecha:'28/12/2026',es:['Otra tanda de tanques de la 2ª Guerra rehechos con medidas reales: M24 Chaffee (también el uruguayo), Sherman Firefly, Comet, P40, Chi-He y Chi-Nu.','El Sherman y el Firefly argentinos estrenan el casco soldado largo del M4A4, con sus bogies separados. También se renuevan el M4A4 chino y el M4A2 francés.'],

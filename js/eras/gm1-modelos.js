@@ -5,7 +5,7 @@
 
 // ---- Pintura de cada vehículo (no la de la nación) ----
 const _vehCamo={};
-function ww1Paint(cols,mode){ return (x,s)=>{
+function ww1Paint(cols,mode,rem=1){ return (x,s)=>{
   x.fillStyle=cols[0]; x.fillRect(0,0,s,s);
   if(mode==='fr'){ // camuflaje francés de 1917: manchas grandes de colores con borde negro
     for(let i=0;i<26;i++){ const c=cols[1+(i%(cols.length-1))]; const cx=Math.random()*s, cy=Math.random()*s, P=[];
@@ -22,11 +22,11 @@ function ww1Paint(cols,mode){ return (x,s)=>{
       for(let j=0;j<9;j++){ const a=j/9*Math.PI*2, r=rand(18,60); x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.6); } x.fill(); } x.globalAlpha=1; }
   else { for(let i=0;i<40;i++){ x.globalAlpha=rand(.03,.08); x.fillStyle=Math.random()<.5?cols[1]:cols[2]; x.fillRect(Math.random()*s,Math.random()*s,rand(20,90),rand(10,60)); } x.globalAlpha=1; }
   // remaches, óxido y barro de trinchera
-  x.fillStyle='rgba(20,18,14,.55)'; for(let yy=10;yy<s;yy+=42) for(let xx=6;xx<s;xx+=14) x.fillRect(xx,yy,2.5,2.5);
+  x.fillStyle='rgba(20,18,14,.55)'; if(rem) for(let yy=10;yy<s;yy+=42) for(let xx=6;xx<s;xx+=14) x.fillRect(xx,yy,2.5,2.5);
   for(let i=0;i<60;i++){ x.globalAlpha=rand(.08,.25); x.fillStyle=Math.random()<.5?'#6b5638':'#3b3022'; x.beginPath(); x.ellipse(Math.random()*s,Math.random()*s,rand(4,22),rand(3,12),rand(0,3),0,7); x.fill(); }
   x.globalAlpha=.3; x.fillStyle='#8a5a32'; for(let i=0;i<25;i++){ const X=Math.random()*s, Y=Math.random()*s; x.fillRect(X,Y,rand(1,3),rand(8,30)); }
   x.globalAlpha=1; speckle(x,s,s,2200,['#000000','#ffffff','#3a3428'],1,2.5); }; }
-function vehCamo(key){ if(_vehCamo[key]) return _vehCamo[key]; const T=VEH[key], f=ww1Paint(T.camo,T.camoMode);
+function vehCamo(key){ if(_vehCamo[key]) return _vehCamo[key]; const T=VEH[key], f=ww1Paint(T.camo,T.camoMode,(T.era||1)<3||!T.rel||T.rel[0]);
   return _vehCamo[key]=[canvasTex(512,f),canvasTex(512,mudPaint(f))]; }
 
 // ---- Ayudas de geometría ----
