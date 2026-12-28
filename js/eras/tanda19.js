@@ -187,7 +187,7 @@
   S('pz1a',{L:4.02,W:2.06,H:1.72,tz:-.14,tw:1.0,th:.36,tl:1.1,gl:1.05,gr:.012,numZ:-.03},{deck:1.32,trW:.28,tx:-.14,ref:'pz1n'});
   S('pz2a',{L:4.81,W:2.22,H:1.99,tz:.25,tw:1.45,th:.47,tl:1.35,gl:.96,gr:.014,numZ:-.05},{deck:1.46,trW:.3,tx:.07,ref:'pz2n'});
   S('pz3a',{L:5.69,W:2.81,H:2.34,tz:.08,tw:1.7,th:.57,tl:1.75,gl:1.12,gr:.026,numZ:.74},{deck:1.39,trW:.36,ref:'pz3n'});
-  S('pz4a',{L:5.78,W:2.83,H:2.68,tz:-.1,tw:1.95,th:.64,tl:1.95,gl:1.2,gr:.05,numZ:.79},{deck:1.74,trW:.38,ref:'pz4n'});
+  S('pz4a',{L:5.78,W:2.83,H:2.68,tz:-.1,tw:1.95,th:.64,tl:1.95,gl:1.2,gr:.05,numZ:.7},{deck:1.74,trW:.38,ref:'pz4n'});
   S('r35',{L:4.02,W:1.87,H:2.13,tz:-.1,tw:1.14,th:.57,tl:1.3,gl:.38,gr:.03,numZ:0},{deck:1.31,trW:.26,ref:'r35n'});
   igual('b1bis','b1f'); igual('t26','t26cn');
   Object.assign(R,{pz1n,pz2n,pz3n,pz4n,r35n});
