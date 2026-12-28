@@ -45,7 +45,8 @@
   function adentro(tur,G,T,Z,r,cz,gzW){ const fl=cyl(tur,r,r,.03,0,.03,cz,44,gris); fl.castShadow=false; const g=z=>z-gzW; rbox(G.barrel,.3,.28,.46,0,0,g(gzW-.42),darkMat,.03); for(const s of [-1,1]){ rbox(G.barrel,.02,.24,.55,s*.23,0,g(gzW-.86),darkMat,.006); cilZ(G.gp,.045,.045,.8,s*.12,.18,g(gzW-.2),14,_steel); } rbox(G.barrel,.48,.24,.02,0,0,g(gzW-1.13),darkMat,.006); cilZ(G.gp,.035,.04,.55,.3,.06,g(gzW-.15),14,darkMat);
     for(const [x,z] of [[.52,.05],[-.52,-.2]]){ cyl(tur,.17,.18,.05,x,T(2.0),cz+z,24,darkMat); cyl(tur,.03,.03,.2,x,T(1.9),cz+z,10,_steel); } }
   // munición lista contra la pared de atrás
-  const estante=(tur,T,x0,n,z,y,L)=>{ for(let r=0;r<2;r++) for(let i=0;i<n;i++){ const x=x0+i*.135, q=y+r*.14; ns(cilZ(tur,.048,.048,L*.72,x,T(q),z,14,_lat)); ns(cilZ(tur,.012,.046,L*.28,x,T(q),z+L*.5,14,darkMat)); } };
+  const muniE=(i,...L)=>L.forEach(o=>{ o.userData.muni=i; if(window._hgArma) o.userData.noMerge=1; });   // en el garaje se ponen de a uno (tripulacion-garaje.js)
+  const estante=(tur,T,x0,n,z,y,L)=>{ for(let r=0;r<2;r++) for(const dz of [-.2,.16]) ns(rbox(tur,n*.135+.03,.018,.03,x0+(n-1)*.0675,T(y+r*.14)-.058,z+dz,darkMat,.003)); for(const e of [0,1]) for(const dz of [-.2,.16]) ns(rbox(tur,.02,.26,.03,x0-.07+e*(n*.135+.005),T(y)+.05,z+dz,darkMat,.003)); for(let r=0;r<2;r++) for(let i=0;i<n;i++){ const x=x0+i*.135, q=y+r*.14; const a=cilZ(tur,.048,.048,L*.72,x,T(q),z,14,_lat), b=cilZ(tur,.012,.046,L*.28,x,T(q),z+L*.5,14,darkMat); ns(a); ns(b); muniE(r*n+i,a,b); } };
 
   // =================================== M10 y Achilles ===================================
   function m10c(t,M,mat,root,lkL,lkR){ const H=U44, I=M.w2, deck=I.deck, tz=M.tz, ach=!!I.ach, C=cascoM10(mat,root,lkL,lkR,deck,0);

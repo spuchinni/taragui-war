@@ -98,7 +98,7 @@
     const mesh=(geo,mat,o={})=>{ const m=new THREE.Mesh(geo,mat); m.receiveShadow=o.rs!==false; m.castShadow=!!o.cs; H.add(m); return m; };
     const steel=L(0x5d6266), yel=L(0xd2a21e), dark=L(0x2a2c2e), conc=L(0x8f8f88), red=L(0xb4231c);
     // piso y lo de afuera
-    { const f=mesh(new THREE.PlaneGeometry(HX*2,ZF-ZB),L(0x9d9e98,{map:X.floor})); f.rotation.x=-Math.PI/2; f.position.set(0,0,ZM); }
+    { const f=mesh(new THREE.PlaneGeometry(HX*2,ZF-ZB),L(0x9d9e98,{map:X.floor,userData:{k:'suelo'}})); f.rotation.x=-Math.PI/2; f.position.set(0,0,ZM); }
     { const o=mesh(new THREE.PlaneGeometry(1600,1600),L(0x7b7d6c)); o.rotation.x=-Math.PI/2; o.position.y=-.03;
       for(const s of [-1,1]){ const a=mesh(new THREE.PlaneGeometry(70,30),L(0x8c8c84)); a.rotation.x=-Math.PI/2; a.position.set(s*(HX+35),-.01,0); } }
     // líneas del piso: lugar del tanque, pasillos y bordes
@@ -106,8 +106,8 @@
       ln(-7,-6,7,-6); ln(-7,6,7,6); ln(-7,-6,-7,6); ln(7,-6,7,6);                                   // rectángulo del tanque
       for(const z of [-13,13]) ln(-HX+2,z,HX-2,z); for(const x of [-30,30]) ln(x,-13,x,13); ln(-HX+2,-33,HX-2,-33); ln(-HX+2,25,HX-2,25);
       for(const x of [-42,-18,18,42]){ ln(x,-33,x,-13); ln(x,13,x,25); }
-      mesh(merge(G),new THREE.MeshLambertMaterial({color:0xb99a34,polygonOffset:true,polygonOffsetFactor:-1}));
-      const hz=new THREE.MeshLambertMaterial({map:X.haz,polygonOffset:true,polygonOffsetFactor:-1}), HG=[];                  // esquinas del lugar del tanque
+      mesh(merge(G),new THREE.MeshLambertMaterial({color:0xb99a34,polygonOffset:true,polygonOffsetFactor:-1,userData:{k:'linea'}}));
+      const hz=new THREE.MeshLambertMaterial({map:X.haz,polygonOffset:true,polygonOffsetFactor:-1,userData:{k:'linea'}}), HG=[];                  // esquinas del lugar del tanque
       for(const [x,z] of [[-7,-6],[7,-6],[-7,6],[7,6]]){ HG.push(B(2.4,.014,.5,x-Math.sign(x)*1.2+Math.sign(x)*.25,.013,z,0,0)); HG.push(B(.5,.014,2.4,x,.013,z-Math.sign(z)*1.2+Math.sign(z)*.25)); }
       const hm=mesh(merge(HG),hz); X.haz.repeat.set(1,1); }
     // fosas de inspección con rejilla y borde pintado, vías
@@ -137,7 +137,7 @@
       mesh(merge(ch),dark,{cs:true});
       const st=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.5),new THREE.MeshLambertMaterial({map:X.haz})); st.position.set(x0-1.52,13.6,ZM); st.rotation.y=-Math.PI/2; H.add(st); }
     // paredes: ladrillo abajo, chapa arriba, ventanales
-    const brickM=L(0xffffff,{map:X.brick}), corrM=L(0xffffff,{map:X.corr}), winM=new THREE.MeshBasicMaterial({map:X.win});
+    const brickM=L(0xffffff,{map:X.brick,userData:{k:'ladrillo'}}), corrM=L(0xffffff,{map:X.corr,userData:{k:'chapa'}}), winM=new THREE.MeshBasicMaterial({map:X.win,userData:{luz:1}});
     const wall=(len,y0,y1,mat,rep)=>{ const g=new THREE.PlaneGeometry(len,y1-y0), u=g.attributes.uv; for(let i=0;i<u.count;i++) u.setXY(i,u.getX(i)*len/rep[0],u.getY(i)*(y1-y0)/rep[1]); g.translate(0,(y0+y1)/2,0); return g; };
     const side=(geo,x,z,ry)=>{ geo.rotateY(ry); geo.translate(x,0,z); return geo; };
     { const BG=[], CG2=[], WG=[];
@@ -157,7 +157,7 @@
         CG2.push(B(.25,.3,ZF-ZB,x+sx*.5,DOOR[2]+.5,ZM));
         // franjas en el marco del portón
         const fr=[]; for(const z of DOOR.slice(0,2)) fr.push(B(.35,DOOR[2],.35,x,DOOR[2]/2,z)); fr.push(B(.35,.6,DOOR[1]-DOOR[0]+.35,x,DOOR[2]+.3,0)); mesh(merge(fr),new THREE.MeshLambertMaterial({map:X.haz})); }
-      mesh(merge(BG),brickM); const cw=mesh(merge(CG2),corrM); cw.material.side=THREE.DoubleSide; mesh(merge(WG),winM,{rs:false});
+      mesh(merge(BG),brickM).userData.muro=1; const cw=mesh(merge(CG2),corrM); cw.userData.muro=1; cw.material.side=THREE.DoubleSide; mesh(merge(WG),winM,{rs:false});
       // zócalo de hormigón
       mesh(merge([B(HX*2,.35,.2,0,.17,ZB+.1),B(HX*2,.35,.2,0,.17,ZF-.1)]),conc); }
     // techo: chapas, cabriadas, correas y lucernarios
@@ -165,7 +165,7 @@
       for(const s of [-1,1]){ const g=wall(HX*2,0,sl,null,[2,2]); g.translate(0,-sl/2,0); g.rotateX(s<0?Math.PI/2+ang:-(Math.PI/2+ang));
         if(s<0) g.rotateY(Math.PI); g.translate(0,(WH+RIDGE)/2,ZM+s*hw/2); RG.push(g);
         for(let x=-HX+6;x<HX;x+=12){ const sg=new THREE.PlaneGeometry(7,4.2); sg.rotateX(Math.PI/2); sg.rotateX(s*ang); sg.translate(x,RIDGE-(RIDGE-WH)*.35-.12,ZM+s*hw*.35); SG.push(sg); } }
-      const rm=mesh(merge(RG),L(0x8a8f8f,{map:X.corr,side:THREE.DoubleSide,emissive:0x2e3234}),{rs:false}); mesh(merge(SG),new THREE.MeshBasicMaterial({color:0xe9f2f7,side:THREE.DoubleSide}),{rs:false});
+      const rm=mesh(merge(RG),L(0x8a8f8f,{map:X.corr,side:THREE.DoubleSide,emissive:0x2e3234,userData:{k:'techo'}}),{rs:false}); rm.userData.muro=1; mesh(merge(SG),new THREE.MeshBasicMaterial({color:0xe9f2f7,side:THREE.DoubleSide,userData:{luz:1}}),{rs:false});
       // cabriadas
       const TG=[]; const bar=(z0,y0,z1,y1,t=.22)=>{ const l=Math.hypot(z1-z0,y1-y0); TG.push(B(.22,t,l,0,(y0+y1)/2,(z0+z1)/2,-Math.atan2(y1-y0,z1-z0),0,0)); };
       bar(ZB+1,WH-.2,ZF-1,WH-.2,.3); bar(ZB+1,WH-.2,ZM,RIDGE-.5,.3); bar(ZM,RIDGE-.5,ZF-1,WH-.2,.3);
@@ -180,10 +180,10 @@
     // lámparas colgadas
     { const LG=[], BG2=[]; for(const x of COLS) for(const z of [ZM-14,ZM,ZM+14]){ const y=RIDGE-1-Math.abs(z-ZM)*.15, ly=11.8;
         LG.push(C(.015,.015,y-ly-.2,x,(y+ly+.2)/2,z,0,0,4),new THREE.ConeGeometry(.6,.45,14,1,true).translate(x,ly,z)); BG2.push(new THREE.CircleGeometry(.45,12).rotateX(Math.PI/2).translate(x,ly-.21,z)); }
-      const lm=mesh(merge(LG),L(0x3c4446,{side:THREE.DoubleSide}),{rs:false}); mesh(merge(BG2),new THREE.MeshBasicMaterial({color:0xfff3d6}),{rs:false}); }
+      const lm=mesh(merge(LG),L(0x3c4446,{side:THREE.DoubleSide}),{rs:false}); mesh(merge(BG2),new THREE.MeshBasicMaterial({color:0xfff3d6,userData:{luz:2}}),{rs:false}); }
     // cuadros y bandera en la pared del fondo
     { const fx=[-42,-24,24,42,-30,30], fz=[ZB+.12,ZB+.12,ZB+.12,ZB+.12,ZF-.12,ZF-.12];
-      fx.forEach((x,i)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(9,6.75),new THREE.MeshLambertMaterial({map:X.post[i]})); m.position.set(x,6.2,fz[i]); if(fz[i]>0) m.rotation.y=Math.PI; H.add(m);
+      fx.forEach((x,i)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(9,6.75),new THREE.MeshLambertMaterial({map:X.post[i]})); m.position.set(x,6.2,fz[i]); if(fz[i]>0) m.rotation.y=Math.PI; H.add(m); m.userData.cuadro=1;
         const lamp=B(1.6,.12,.3,x,9.75,fz[i]+(fz[i]>0?-.35:.35)); mesh(lamp,dark); });
       const f=new THREE.Mesh(new THREE.PlaneGeometry(8.4,5.6),new THREE.MeshLambertMaterial({color:0xffffff})); f.position.set(0,6.4,ZB+.14); H.add(f); baseScene.flag=f; f.userData.still=1;
       mesh(merge([B(9.2,.18,.14,0,9.3,ZB+.22),B(9.2,.12,.12,0,3.5,ZB+.22)]),dark); }
@@ -192,7 +192,7 @@
     return H; }
 
   function props(H,X){ const red=L(0xb4231c);
-    const crM=X.cr.map(t=>new THREE.MeshLambertMaterial({map:t})), BOX=new THREE.BoxGeometry(1,1,1);
+    const real=window.HANGAR_REAL&&HANGAR_REAL.on(), crM=X.cr.map(t=>new THREE.MeshLambertMaterial({map:t})), BOX=new THREE.BoxGeometry(1,1,1);
     const pile=[[],[],[],[]], keep=(x,z)=>!(Math.abs(x)<9&&Math.abs(z)<8)&&!(x>-14&&x<1&&z<-23)&&!(x<-9&&x>-18&&z>-17&&z<-9)&&!(Math.abs(z)<12&&Math.abs(x)>48)&&!(x>-12&&x<-3&&z>-12&&z<-6);
     const stack=(x,z,ry,nx,nz,ny,k)=>{ for(let a=0;a<nx;a++) for(let b=0;b<nz;b++){ const hgt=ny-((a+b)%2&&ny>1?1:0); for(let c=0;c<hgt;c++){ const s=k<2?[1.2,.8,.9]:[1.0,.5,.6];
           const lx=(a-(nx-1)/2)*s[0]*1.04, lz=(b-(nz-1)/2)*s[2]*1.06, px=x+Math.cos(ry)*lx+Math.sin(ry)*lz, pz=z-Math.sin(ry)*lx+Math.cos(ry)*lz; if(!keep(px,pz)) continue;
@@ -200,7 +200,7 @@
     for(const [x,z,ry,nx,nz,ny,k] of [[-52,-31,0,4,2,3,0],[-46,-32,.1,3,2,2,2],[-34,-32,0,3,1,2,0],[-20,-31.5,0,2,2,3,2],[8,-32,0,3,2,2,1],[14,-31,.05,4,1,3,2],[28,-32,0,3,2,3,0],[34,-31,0,2,2,2,2],
       [50,-30,Math.PI/2,3,2,3,1],[-55,-20,Math.PI/2,3,2,2,0],[54,-19,Math.PI/2,2,2,3,2],[-52,22,0,4,2,2,0],[-40,23,0,3,1,3,2],[12,23,0,2,2,2,1],[26,22.5,0,3,2,2,2],[46,23,0,4,2,3,0],[54,17,Math.PI/2,3,2,2,2],
       [-24,-17,.3,2,2,2,2],[20,-18,-.2,2,1,2,0],[-18,17,.2,2,2,1,2]]) stack(x,z,ry,nx,nz,ny,k);
-    pile.forEach((L2,i)=>{ if(!L2.length) return; const im=new THREE.InstancedMesh(BOX,crM[i],L2.length), o=new THREE.Object3D();
+    pile.forEach((L2,i)=>{ if(!L2.length) return; if(real){ HANGAR_REAL.cajones(H,L2,i); return; } const im=new THREE.InstancedMesh(BOX,crM[i],L2.length), o=new THREE.Object3D();
       L2.forEach((p,j)=>{ o.position.set(p[0],p[1],p[2]); o.rotation.set(0,p[3],0); o.scale.set(...p[4]); o.updateMatrix(); im.setMatrixAt(j,o.matrix); }); im.castShadow=im.receiveShadow=true; H.add(im); });
     // estanterías con cajas
     { const RG=[], KG=[], rk=(x,z,ry)=>{ const G=[], K=[]; for(const sx of [-1,1]) for(const sz of [-1,1]) G.push(B(.08,4.2,.08,sx*1.9,2.1,sz*.55));
