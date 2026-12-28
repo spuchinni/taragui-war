@@ -346,7 +346,7 @@ function soldierThink(P,dt){
     else if(P.pos.distanceTo(t.pos)>t.R+1.6){ walk(P,t.pos.x,t.pos.z,4.2,dt); }
     else { P.pose=1; P.heading=Math.atan2(t.pos.x-P.pos.x,t.pos.z-P.pos.z); P.fixT=(P.fixT||0)+dt;
       if(t.repairT>0){ (t.help||(t.help=new Map())).set(P,now); P.fixT=0; }
-      else if(Math.abs(t.speed)<1&&P.fixT>7){ P.fixT=0; t.trackT=0; t.mod.engine=100; t.mod.breech=100; t.mod.trans=100; t.mod.barrel=100; t.trkHP=[100,100]; setBarrelLook(t); t.engT=0; t.breechT=0; t.fireT=0; t.engCD=now+40; tell(t,'Un ingeniero reparó tu tanque','var(--ally)'); P.fix=null; } }
+      else if(Math.abs(t.speed)<1&&P.fixT>18){ P.fixT=0; repairDo(t,'*'); t.engCD=now+40; tell(t,'Un ingeniero reparó tu tanque','var(--ally)'); P.fix=null; } }
     return; }
   if(T){
     P.heading=Math.atan2(T.pos.x-P.pos.x,T.pos.z-P.pos.z); P.fireT-=dt; const d=T.pos.distanceTo(P.pos);

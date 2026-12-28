@@ -206,7 +206,7 @@ const tankXP=k=>(PROG&&PROG.txp&&PROG.txp[k])||0;
 const tankLv=k=>{ const x=tankXP(k); let l=1; for(let i=1;i<LV_XP.length;i++) if(x>=LV_XP[i]) l=i+1; return l; };
 function addTankXP(k,xp){ if(!PROG||!VEH[k]) return []; PROG.txp=PROG.txp||{}; const before=tankLv(k); PROG.txp[k]=tankXP(k)+xp; const after=tankLv(k); saveProg();
   const ups=[]; for(let l=before+1;l<=after;l++) ups.push(l); return ups; }
-function applyLevel(t,lv){ t.lv=lv=clamp(lv|0,1,5); t.noSmk=noSmokeEra(t.key); t.smoke=lv>=2&&!t.noSmk?2:0; t.mgX=lv>=2&&t.noSmk; t.repairK=lv>=3?.6:1; t.penK=lv>=4?1.08:1; t.fcsX=lv>=5&&!t.T.fcs;
+function applyLevel(t,lv){ t.lv=lv=clamp(lv|0,1,5); t.noSmk=noSmokeEra(t.key); t.smoke=lv>=2&&!t.noSmk?2:0; t.mgX=lv>=2&&t.noSmk; t.repairK=lv>=3?.7:1; t.penK=lv>=4?1.08:1; t.fcsX=lv>=5&&!t.T.fcs;
   if(lv>=5&&t.T.fcs) t.reloadMax*=.9; }
 const hasFcs=t=>!!(t&&(t.T.fcs||t.fcsX));
 const usesOf=(crew,key)=>crew.uses[key]||0;

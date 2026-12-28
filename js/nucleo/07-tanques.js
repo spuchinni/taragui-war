@@ -240,7 +240,7 @@ function placeOnGround0(t,dt){
     if(p.y<=gy){ const imp=-t.vy; p.y=gy; t.air=false; t.vy=0;
       if(t.isPlayer) shake=Math.max(shake,Math.min(1.5,imp*.08));
       if(imp>7&&!net.guest&&!(t.immuneT>0)){ for(const m of t.crewM) if(m.alive){ m.hp-=(imp-7)*7*rand(.7,1.2); if(m.hp<=0) m.alive=false; }
-        if(imp>10) t.trackT=Math.max(t.trackT,10); tell(t,`¡Caída de ${Math.round(imp*imp/(2*G))} m!`,'var(--enemy)'); afterHit(t,t.lastBy||null,false); } }
+        if(imp>10) t.trackT=Math.max(t.trackT,ROTO.oruga); tell(t,`¡Caída de ${Math.round(imp*imp/(2*G))} m!`,'var(--enemy)'); afterHit(t,t.lastBy||null,false); } }
   } else { const k=Math.min(1,dt*8); t.pitch+=(tp-t.pitch)*k; t.roll+=(tr-t.roll)*k; p.y=gy; }
   // Suspensión: el casco cabecea al acelerar/frenar y se inclina en las curvas (resorte amortiguado)
   if(dt<.5&&!t.dead){ const acc=(t.speed-(t._ls??t.speed))/dt, yr=wrap(t.heading-(t._lh??t.heading))/dt; t._ls=t.speed; t._lh=t.heading;

@@ -239,8 +239,8 @@
       const im=new THREE.InstancedMesh(g,L(0xb08a3c),P.length), m=new THREE.Matrix4(); P.forEach((p,i)=>{ m.makeTranslation(...p); im.setMatrixAt(i,m); }); im.castShadow=true; H.add(im); }
     // cables tirados en el piso
     { const TG=[]; for(const pts of [[[-18,-34],[-14,-20],[-9,-12],[-4,-7.5]],[[18,-34],[16,-24],[12,-12],[6,-7]],[[-36,26],[-30,18],[-20,12],[-10,8]],[[33,-34],[28,-22],[24,-14]],[[44,26],[36,15],[30,6],[26,-2]]]){
-        const c=new THREE.CatmullRomCurve3(pts.map(([x,z],i)=>new THREE.Vector3(x+(i%2?rnd()*2-1:0),.04,z+(i%2?rnd()*2-1:0)))); TG.push(new THREE.TubeGeometry(c,40,.04,5)); }
-      const m=new THREE.Mesh(merge(TG),L(0x151515)); m.receiveShadow=true; H.add(m); }
+        const c=new THREE.CatmullRomCurve3(pts.map(([x,z],i)=>new THREE.Vector3(x+(i%2?rnd()*5-2.5:rnd()*2-1),.02,z+(i%2?rnd()*4-2:0)))); TG.push(new THREE.TubeGeometry(c,48,.022,5)); }
+      const m=new THREE.Mesh(merge(TG),L(0x34342f)); m.receiveShadow=true; H.add(m); }
     // cartelitos de seguridad
     { const [c,x]=cv(256,128); x.fillStyle='#f0d23a'; x.fillRect(0,0,256,128); x.fillStyle='#111'; x.fillRect(6,6,244,116); x.fillStyle='#f0d23a'; x.fillRect(12,12,232,104);
       x.fillStyle='#111'; x.font='bold 30px Arial,sans-serif'; x.textAlign='center'; x.fillText('¡ATENCIÓN!',128,58); x.font='bold 22px Arial,sans-serif'; x.fillText('PUENTE GRÚA',128,92);

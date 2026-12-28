@@ -226,7 +226,7 @@ function updateHud(){
     if((player.mod.barrel??100)<=0) st.push('cañón destruido'); else if((player.mod.barrel??100)<60) st.push(`cañón dañado ${Math.round(player.mod.barrel)} %`); if(player.mod.breech<=0)st.push(`cierre ${Math.ceil(player.breechT)} s`);
     if(player.trkHP&&!(player.trackT>0)&&Math.min(...player.trkHP)<100) st.push(`oruga ${Math.round(Math.min(...player.trkHP))} %`); if(player.fireT>0)st.push('¡incendio!');
     for(const sn of ['driver','gunner','loader']) if(!player.T.autoL||sn!=='loader') if(player.crewM.some(m=>m.seat===sn)&&!manned(player,sn)) st.push('sin '+SEAT_ES[sn]);
-    txt('modT',player.repairT>0?`Reparando… ${Math.ceil(player.repairT)} s${player.engN?` · ${player.engN} ingeniero${player.engN>1?'s':''} ayudando`:''}`:player.crT>0?`Sumando tripulante… ${Math.ceil(10-player.crT)} s`:player.resupply?'Reabasteciendo munición…':st.length?st.join(', '):'Todo en orden');
+    txt('modT',player.repairT>0?`Reparando${player.repQ&&player.repQ[0]?' '+player.repQ[0].n:''}… ${Math.ceil(player.repairT)} s${player.engN?` · ${player.engN} ingeniero${player.engN>1?'s':''} ayudando`:''}`:player.crT>0?`Sumando tripulante… ${Math.ceil(10-player.crT)} s`:player.resupply?'Reabasteciendo munición…':st.length?st.join(', '):'Todo en orden');
     col('modT',player.repairT>0||player.resupply?'var(--amber)':st.length?'var(--enemy)':'');
     { const mg=player.T.optic||[8]; txt('optT',mg.map((v,i)=>i===(player.magIdx||0)?`<${v}×>`:`${v}×`).join(' ').replace(/</g,'[').replace(/>/g,']')); }
     const A=ammoOf(player); txt('ammoT',`${A.n} (${KIND_ES[A.kind]})`+(player.reloadT>0?' · cargando':'')+(player.thermal?' · térmica':''));

@@ -8,7 +8,7 @@ const MOD_DEF=[
   {id:'smk',bit:1,xp:1500,n:'Lanzahumos',en:'Smoke launchers',d:'2 granadas de humo por salida (tecla de humo)',de:'2 smoke grenades per sortie'},
   {id:'am2',bit:2,xp:1500,n:'2ª munición',en:'2nd ammo',d:'Podés cargar la segunda munición',de:'You can carry the second ammo type'},
   {id:'art',bit:64,xp:2500,n:'Pedir artillería',en:'Call artillery',d:'Pedís artillería por radio: 150 puntos cada vez',de:'Call artillery by radio: 150 points each time'},
-  {id:'rep',bit:4,xp:2500,n:'Reparación rápida',en:'Fast repair',d:'Reparás un 40 % más rápido',de:'Repairs 40 % faster'},
+  {id:'rep',bit:4,xp:2500,n:'Reparación rápida',en:'Fast repair',d:'Reparás un 30 % más rápido',de:'Repairs 30 % faster'},
   {id:'caz',bit:128,xp:4000,n:'Pedir cazas',en:'Call fighters',d:'Un caza baja, ametralla y tira cohetes a los tanques: 200 puntos cada vez',de:'A fighter dives, strafes and fires rockets at tanks: 200 points each time'},
   {id:'am3',bit:8,xp:4000,n:'3ª munición',en:'3rd ammo',d:'Podés cargar la tercera munición',de:'You can carry the third ammo type'},
   {id:'pen',bit:16,xp:4500,n:'Munición mejorada',en:'Improved ammo',d:'+8 % de penetración',de:'+8 % penetration'},
@@ -64,7 +64,7 @@ function modGain(k,xp){ const S=modState(k), L=modsOf(k), done=[]; let left=xp|0
     let mask; if(lv>=100) mask=lv-100; else { lv=lv|0; mask=(lv>=2?3:0)|(lv>=3?12:0)|(lv>=4?16:0)|(lv>=5?32|448:0); }   // número viejo (invitados con la versión anterior)
     const r=_al.call(this,t,1); const has=b=>!!(mask&b);
     t.mods=mask; t.lv=has(1)?2:1;                                                                                 // t.lv>=2 = tiene lanzahumos (lo miran el HUD y la IA)
-    t.smoke=has(1)&&!t.noSmk?2:0; t.mgX=has(1)&&t.noSmk; t.repairK=has(4)?.6:1; t.penK=has(16)?1.08:1; t.fcsX=has(32)&&!t.T.fcs;
+    t.smoke=has(1)&&!t.noSmk?2:0; t.mgX=has(1)&&t.noSmk; t.repairK=has(4)?.7:1; t.penK=has(16)?1.08:1; t.fcsX=has(32)&&!t.T.fcs;
     if(has(32)&&t.T.fcs) t.reloadMax*=.9;
     return r; }; }
 

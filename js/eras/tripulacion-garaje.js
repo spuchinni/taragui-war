@@ -28,7 +28,7 @@
   const datos=t=>{ const M=t.T.m, tp=t.turret?t.turret.position:{x:0,z:0}; return {M,W:M.W/2,tz:tp.z||0,L:M.L}; };
 
   // ---- subir ----
-  function subir(t,nat){ try{ if(!t||t.T.static||t.T.support) return null; const D=datos(t), P=gente(t,nat,nMax(t)); if(!P) return null;
+  function subir(t,nat){ noTrab(); try{ if(!t||t.T.static||t.T.support) return null; const D=datos(t), P=gente(t,nat,nMax(t)); if(!P) return null;
       const G=P.map((p,i)=>{ const con=i===0&&P.length>1, zi=con?D.L*.22:D.tz+[0,.15,-.75,.75][i], x0=D.W+.42, hx=con?.42:[0,.36,-.36,.1][i], hz=con?D.L*.24:D.tz+[0,-.12,-.18,.3][i];
         p.g.position.set(D.W+3.6+i*.55,0,D.L*.42+1.4-i*.95); p.g.rotation.y=-Math.PI/2; return {p,e:0,s:0,w:i*.32,x0,zi,C:camino(t,x0,zi,hx,hz),d:0}; });
       const o={listo:0,T:0,step(dt){ o.T+=dt; let n=0; for(const g of G){ if(g.e===3){ n++; continue; } if(g.w>0){ g.w-=dt; HV().pose(g.p,dt,0); continue; }
@@ -66,5 +66,37 @@
   { const _r=hgRender; hgRender=function(dt){ if(E.on&&hg&&hg.obj){ try{ stepE(Math.min(dt,.1)); }catch(e){ console.warn('equipar',e); finE(); } if(E.on){ const sm=renderer.shadowMap.enabled; renderer.shadowMap.enabled=true; renderer.render(hg.sc,hg.cam); renderer.shadowMap.enabled=sm; return true; } } return _r.apply(this,arguments); }; }
   const skip=e=>{ if(E.on&&E.T>.4){ e.preventDefault(); e.stopPropagation(); finE(); } };
   document.addEventListener('pointerdown',skip,true); document.addEventListener('keydown',e=>{ if(e.key==='Escape') skip(e); },true);
-  window.TRIPGAR={subir,equipar,E,fin:finE};
+  // ---- la tripulación trabajando alrededor del tanque que se muestra (28/12/2026, pedido de Sebastián: "que muestre con la tripulación como
+  // equipando el tanque, si la tuviera"): solo si el tanque es tuyo y tiene tripulación entrenada. Uno pasa la munición, el de arriba la recibe y la guarda,
+  // otro ajusta la oruga y el jefe controla con la planilla. Se esconden en las animaciones de garaje (camión, taller, equipar, salida).
+  const W={t:null,P:null,tp:0,u:0};
+  const conTrip=k=>typeof owned==='function'&&owned(k)&&trained(k)&&!(PROG&&PROG.train);
+  function noTrab(){ if(!W.P) return; for(const p of W.P) if(p.g.parent) p.g.parent.remove(p.g); for(const o of [W.caja,W.sh]) if(o&&o.parent) o.parent.remove(o); W.P=W.t=null; }
+  function trabajar(t){ noTrab(); const k=t.key; if(!conTrip(k)||t.T.static||t.T.support||!HV()||!HV().V.root) return false; const H=HV(), D=datos(t), n=Math.min(gfx==='baja'||gfx==='retro'?2:4,nMax(t)), P=[]; t.root.updateMatrixWorld(true);
+    for(let i=0;i<n;i++){ const p=H.person('crew',VEH[k].nation); if(!p) break; const q=H.V.people.indexOf(p); if(q>=0) H.V.people.splice(q,1); H.V.root.remove(p.g); hg.sc.add(p.g); p.ph=i*2.1; P.push(p); } if(P.length<2){ P.forEach(p=>hg.sc.remove(p.g)); return false; }
+    // arriba: el lugar más alto y parejo del costado izquierdo de la torre (o del casco)
+    let best=null; for(const fx of [.3,.42,.55,.7]) for(const dz of [-.5,-.2,.1,-.9]){ const x=D.W*fx, z=D.tz+dz, y=alto(t,x,z), y2=alto(t,x,z+.28), y3=alto(t,x-.22,z); if(y<.8) continue; const c=Math.abs(y-y2)*4+Math.abs(y-y3)*4-fx*.5+Math.abs(dz)*.2+(y>D.M.H*.97?.2:0); if(!best||c<best.c) best={c,x,y,z}; }
+    if(!best){ P.forEach(p=>hg.sc.remove(p.g)); return false; }                                    // el tanque todavía se está armando: se reintenta
+    P[1].g.position.set(best.x,best.y,best.z); P[1].g.rotation.y=Math.PI/2; P[0].g.position.set(D.W+1.0,0,best.z+.1); P[0].g.rotation.y=-Math.PI/2;
+    if(P[2]){ P[2].g.position.set(D.W+.72,0,Math.abs(best.z-.72+D.L*.27)<1.5?D.L*.24:-D.L*.27); P[2].g.rotation.y=-Math.PI/2; H.llave(P[2]); }
+    if(P[3]){ H.hold(P[3],'clip'); P[3].g.position.set(-D.W*.15,0,D.L*.5+1.5); P[3].pt=[[-D.W*.15,D.L*.5+1.5,Math.PI],[-D.W-1.5,D.L*.18,Math.PI/2],[-D.W-1.5,-D.L*.25,Math.PI/2],[-D.W-1.5,D.L*.18,Math.PI/2]]; P[3].i=0; P[3].w=5; }
+    const caja=new THREE.Group(), wd=new THREE.MeshLambertMaterial({color:0x5b6238}); for(const [w,h,d,x,y,z] of [[.9,.05,.62,0,.03,0],[.9,.34,.04,0,.19,.29],[.9,.34,.04,0,.19,-.29],[.04,.34,.62,.43,.19,0],[.04,.34,.62,-.43,.19,0]]){ const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wd); b.position.set(x,y,z); b.castShadow=b.receiveShadow=true; caja.add(b); }
+    for(let i=0;i<4;i++){ const q=proyectil(); q.rotation.z=Math.PI/2; q.position.set(.2,.12+(i>1?.12:0),-.15+(i%2)*.26); caja.add(q); } caja.position.set(D.W+1.2,0,best.z-.72); caja.rotation.y=.12; hg.sc.add(caja); const sh=proyectil(); sh.visible=false; hg.sc.add(sh);
+    Object.assign(W,{t,P,best,caja,sh,D,tp:2}); return true; }
+  function stepTrab(dt){ const {P,best,sh,D}=W, H=HV(), ver=!E.on&&!/\b(llega|taller)\b/.test(document.body.className); for(const p of P) p.g.visible=ver; W.caja.visible=ver; if(!ver){ sh.visible=false; return; }
+    if(hg.obj!==W.t||!H||!H.V.root){ noTrab(); return; } W.tp=(W.tp+dt)%6; const T=W.tp, a=P[0], b=P[1], z0=best.z, seg=(x,y)=>cl((T-x)/(y-x)), X0=D.W+1.0;
+    // el de abajo: se agacha al cajón (0–1,2), se para con el proyectil (1,2–2), lo pasa para arriba (2–3)
+    const ag=T<1.2?ease(seg(0,.7)):T<2?1-ease(seg(1.2,2)):0, su=T<2?0:T<3?ease(seg(2,2.9)):T<3.5?1-ease(seg(3,3.5)):0; a.mode='idle'; H.pose(a,dt,0); mira(a,-Math.PI/2-1.15*ag*-1,dt);
+    const br=T>.6&&T<3?1:Math.max(0,1-(T-3)*2)*(T>=3?1:0); a.p.armL.rotation.x=a.p.armR.rotation.x=-(.95*Math.max(ag,br))-1.35*su; if(ag>.02) H.bend(a.p,.85*ag); if(a.p.head) a.p.head.rotation.x=-.45*su;
+    // el de arriba: espera con las manos bajas, lo toma (2,8) y se agacha a guardarlo por la escotilla (3,2–4,6)
+    const es=T<2?ease(seg(1,2)):T<3.1?1:T<4.4?1:1-ease(seg(4.4,5.2)), gu=T<3.1?0:T<4.1?ease(seg(3.1,4.1)):1-ease(seg(4.4,5.2)); b.mode='idle'; H.pose(b,dt,0); mira(b,T<3.1||T>4.9?Math.PI/2:Math.PI/2+1.5,dt); b.p.armL.rotation.x=b.p.armR.rotation.x=-.85*es-.35*gu; H.bend(b.p,.62*Math.max(es*.75,gu)); 
+    // el proyectil va de mano en mano
+    sh.visible=T>.7&&T<4.3; if(sh.visible){ const h1=[X0-.42,1.12+.62*su,z0+.1], h0=[X0+.12,.3,z0-.6], u1=ease(seg(1.1,1.9)), u2=ease(seg(2.75,3.1)), u3=ease(seg(3.4,4.2)), h2=[best.x+.52,best.y+.92,z0+.02], h3=[best.x-.1,best.y+.15,z0-.35];
+      const m=(p,q,u)=>p.map((v,i)=>v+(q[i]-v)*u); let q=m(h0,h1,u1); if(T>2.75) q=m(q,h2,u2); if(T>3.4) q=m(h2,h3,u3); sh.position.set(...q); sh.rotation.set(0,0,Math.PI/2-(T>2?ease(seg(2,2.9)):0)*1.2+u3*.9); }
+    if(P[2]){ P[2].mode='aprieta'; H.pose(P[2],dt,0); }
+    if(P[3]){ const c=P[3], q=c.pt[c.i]; if(c.w>0){ c.w-=dt; mira(c,q[2],dt); c.mode='clip'; H.pose(c,dt,0); if(c.w<=0){ c.i=(c.i+1)%c.pt.length; } }
+      else { const n=c.pt[c.i], esq=c.i===1&&!c.e?[-D.W-1.4,D.L*.5+1.3]:c.i===0&&!c.e?[-D.W-1.4,D.L*.5+1.3]:null; if(esq){ if(ir(c,esq[0],esq[1],1.05,dt)) c.e=1; } else if(ir(c,n[0],n[1],1.05,dt)){ c.w=5+Math.random()*4; c.e=0; } } } }
+  { const _r=hgRender; let cad=0; hgRender=function(dt){ try{ if(hg&&hg.obj&&hangarOn()&&!E.on){ if(hg.obj!==W.t){ if(W.P) noTrab(); if(Math.hypot(hg.obj.root.position.x,hg.obj.root.position.z)<.1&&HV()&&HV().V.root&&!HV().V.want&&!/\b(llega|taller)\b/.test(document.body.className)&&(W.no!==hg.obj||(cad+=dt)>.6)){ cad=0; W.no=trabajar(hg.obj)?null:hg.obj; } } }
+        if(W.P) stepTrab(Math.min(dt||.016,.1)); }catch(e){ console.warn('equipar: trabajo',e); noTrab(); W.no=hg&&hg.obj; } return _r.apply(this,arguments); }; }
+  window.TRIPGAR={alto,trabajar,subir,equipar,E,fin:finE,trabajo:W,noTrab};
 })();

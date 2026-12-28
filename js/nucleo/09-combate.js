@@ -23,10 +23,9 @@ function fireGun(t,F){
   shells.push({p:mp.clone(),v:dir.clone().multiplyScalar(A.v),owner:t,m,travel:0,life:4,A,fx:net.guest}); noise(mp,120); if(tut&&t===player) tut.shots=(tut.shots||0)+1;
   if(net.on) netShot(t,mp,dir,F);
   const big=t.T.m.gr*10;
-  if(t.T.auto){ puff(mp,0xffc060,1.2,.06,0,1,true); boom(t.isPlayer?.18:distVol(mp,.15),.12,2200); if(t.isPlayer) shake=Math.max(shake,.06); return true; }
-  // fogonazo y humo más grandes cuanto más lejos está la cámara: en los mapas de 1,5 km un tiro a 400 m tiene que verse
-  const far=t.isPlayer?0:clamp((camera.position.distanceTo(mp)-60)/100,0,6);
-  puff(mp,0xffb050,2.5*big*(1+far*.7),.12+far*.05,0,1,true); for(let i=0;i<4;i++) puff(mp.clone().addScaledVector(dir,i*.8),0xb0aa9a,rand(1.5,3)*(1+far*.5),rand(.8,1.5)*(1+far*.4),.6,.5);
+  if(t.T.auto){ if(window.bocaFX) bocaFX(t,mp,dir); else puff(mp,0xffc060,1.2,.06,0,1,true); boom(t.isPlayer?.18:distVol(mp,.15),.12,2200); if(t.isPlayer) shake=Math.max(shake,.06); return true; }
+  // fogonazo, humo y destello según el calibre: fuego.js (más grandes cuanto más lejos está la cámara: un tiro a 400 m tiene que verse)
+  if(window.bocaFX) bocaFX(t,mp,dir); else puff(mp,0xffb050,2.5*big,.12,0,1,true);
   if(sfx('cannon',mp,t.isPlayer?1.1:.9,{near:t.isPlayer})){ if(t.isPlayer) boom(.35,.5,260); } else boom(t.isPlayer?.6:distVol(mp,.5),.8,t.isPlayer?1200:700);
   if(t.isPlayer) shake=.4*big;
   return true;
@@ -97,9 +96,9 @@ function spall(t,pointW,dirW,kind,by,sc=1,over=1){
     if(dist>r) continue;
     const dmg=S.base*sc*(1-dist/r)*(1-s0/(S.len*1.5))*rand(.75,1.15);
     if(name==='ammo'||name==='ammo2'){ if(dmg>45&&Math.random()<.45*(typeof rackOdds==='function'?rackOdds(t):1)) rack=true; /* menos con poca munición o estiba húmeda (realismo.js) */ else if(Math.random()<.3){ t.fireT=Math.max(t.fireT,30); hurt.push('¡incendio!'); } hurt.push('munición'); continue; }
-    if(name==='engine'){ t.mod.engine-=dmg; if(t.mod.engine<=0){t.engT=20; hurt.push('motor destruido'); if(Math.random()<.4){ t.fireT=Math.max(t.fireT,30); hurt.push('¡incendio!'); } } else hurt.push('motor'); continue; }
+    if(name==='engine'){ t.mod.engine-=dmg; if(t.mod.engine<=0){t.engT=ROTO.motor; hurt.push('motor destruido'); if(Math.random()<.4){ t.fireT=Math.max(t.fireT,30); hurt.push('¡incendio!'); } } else hurt.push('motor'); continue; }
     if(name==='trans'){ t.mod.trans-=dmg; hurt.push(t.mod.trans<=0?'transmisión rota':'transmisión'); continue; }
-    if(name==='breech'){ t.mod.breech-=dmg; if(t.mod.breech<=0){t.breechT=12; hurt.push('cañón inutilizado');} continue; }
+    if(name==='breech'){ t.mod.breech-=dmg; if(t.mod.breech<=0){t.breechT=ROTO.cierre; hurt.push('cañón inutilizado');} continue; }
     const m=t.crewM.find(x=>x.alive&&x.seat===name); if(!m) continue;
     m.hp-=dmg*1.3*(t.vitK||1); if(m.hp<=0){m.alive=false; hurt.push(SEAT_ES[name]+' muerto');} else hurt.push(SEAT_ES[name]+' herido');
   }
@@ -145,14 +144,14 @@ function hitTank(by,hit,dir,pen,kind,A){
         // realista: la de fusil (7,62/7,92) casi no le hace nada; la pesada (12,7 o más) corta la de un liviano o mediano con ráfagas largas
         const heavyT=t.T.cls==='pesado'||(t.T.hp||0)>=150, h0=t.trkHP[sd]; t.trkHP[sd]-=(pen>=25?(heavyT?1.1:4):.3)*rand(.8,1.2); res='trk';
         if(h0>=50&&t.trkHP[sd]<50) res='Oruga dañada';
-        if(t.trkHP[sd]<=0){ t.trkHP[sd]=100; t.trackT=10; hurt.push('oruga rota'); res='Oruga cortada'; afterHit(t,by,false); } } }
+        if(t.trkHP[sd]<=0){ t.trkHP[sd]=100; t.trackT=ROTO.oruga; hurt.push('oruga rota'); res='Oruga cortada'; afterHit(t,by,false); } } }
   } else {
     const k=A.kind, ric=ammoTy(A).ric, eff=ammoEff(A,armor,cos);
     // Orugas: impacto bajo en el costado
     t.root.updateMatrixWorld(true);
     const lp=hit.point.clone().applyMatrix4(new THREE.Matrix4().copy(t.root.matrixWorld).invert()), M=t.T.m;
-    if(zone==='hull'&&Math.abs(lp.x)>M.W/2-.75&&lp.y<trkTop(M)&&Math.random()<.75*Math.sqrt(A.sc||1)){ t.trackT=Math.max(t.trackT,10); hurt.push('oruga rota'); }
-    if(zone==='turret'&&face==='front'&&Math.random()<.22*(A.sc||1)&&t.mod.breech>0){ t.mod.breech=0; t.breechT=12; hurt.push('cañón dañado'); }
+    if(zone==='hull'&&Math.abs(lp.x)>M.W/2-.75&&lp.y<trkTop(M)&&Math.random()<.75*Math.sqrt(A.sc||1)){ t.trackT=Math.max(t.trackT,ROTO.oruga); hurt.push('oruga rota'); }
+    if(zone==='turret'&&face==='front'&&Math.random()<.22*(A.sc||1)&&t.mod.breech>0){ t.mod.breech=0; t.breechT=ROTO.cierre; hurt.push('cañón dañado'); }
     if(cos<ric&&k!=='he') res='Rebote';
     else if(pen*rand(.9,1.1)>eff){
       res='Penetración'; if(!(A.sc<1)||Math.random()<.25) addSP(by,15,20,'Penetración'); if(by.crew&&by.crew.st&&(face==='side'||face==='rear')) by.crew.st.side++;
@@ -241,7 +240,7 @@ function heSplash(p,by,A,direct){
   if(A.sc<1&&Math.random()<.5) return;
   for(const t of tanks){ if(t.dead||t.team===by.team||t.immuneT>0) continue; const d=t.pos.distanceTo(p)-t.R*.6; if(d>r) continue;
     const top=t.T.armor.hull.top, side=t.T.armor.hull.side, k=1-Math.max(0,d)/r;
-    if(Math.random()<.5*k){t.trackT=Math.max(t.trackT,8);}
+    if(Math.random()<.5*k){t.trackT=Math.max(t.trackT,ROTO.oruga);}
     if(Math.min(top,side)<A.pen*.6) damage(t,22*k*(A.kind==='he'?1:.7)*(A.sc||1),by,false);
   }
 }
@@ -251,8 +250,8 @@ function damage(t,dmg,by,rack){
   const live=t.crewM.filter(m=>m.alive); if(!live.length) return;
   const n=dmg>12?2:1;
   for(let i=0;i<n;i++){const m=live[(Math.random()*live.length)|0]; m.hp-=dmg*2.2/n*(t.vitK||1); if(m.hp<=0) m.alive=false;}
-  if(dmg>10&&Math.random()<dmg/80) t.trackT=Math.max(t.trackT,8);
-  if(dmg>15&&Math.random()<.25){t.mod.engine-=dmg*1.5; if(t.mod.engine<=0)t.engT=20;}
+  if(dmg>10&&Math.random()<dmg/80) t.trackT=Math.max(t.trackT,ROTO.oruga);
+  if(dmg>15&&Math.random()<.25){t.mod.engine-=dmg*1.5; if(t.mod.engine<=0)t.engT=ROTO.motor;}
   afterHit(t,by,rack);
 }
 // Reparaciones, cambio de puestos e incendios
@@ -276,13 +275,31 @@ function extinguish(t){
   for(let i=0;i<6;i++) puff(t.pos.clone().add(new THREE.Vector3(rand(-1.5,1.5),t.topH+rand(0,1),rand(-1.5,1.5))),0xeeeeee,rand(1.5,2.5),1.2,1.2,.7);
   return true;
 }
+// Tiempos de reparación (28/12/2026, pedido de Sebastián: "es muy rápido, gestionalo"). Antes: 9 s para todo a la vez, y la oruga y el motor se arreglaban
+// solos a los 10–20 s sin hacer nada. Ahora cada daño lleva su tiempo, se arregla de a uno (lo terminado queda aunque se corte) y en este orden: fuego,
+// oruga, motor, transmisión, cierre, cañón. Con la tripulación completa y sin mejoras: oruga cortada 16 s, motor destruido 22 s, cañón destruido 24 s.
+// Si no se repara, la tripulación hace un arreglo de emergencia recién a los ROTO segundos.
+const ROTO={oruga:45,motor:50,cierre:35};
+function repairPlan(t){ const Q=[], m=t.mod, th=t.trkHP||[100,100], d=v=>clamp(1-(v??100)/100,0,1), bl=m.barrel??100;
+  if(t.fireT>0) Q.push({k:'fuego',n:'el incendio',s:6});
+  if(t.trackT>0) Q.push({k:'oruga',n:'la oruga',s:16}); else if(Math.min(...th)<100) Q.push({k:'oruga',n:'la oruga',s:4+10*d(Math.min(...th))});
+  if(m.engine<100) Q.push({k:'motor',n:'el motor',s:6+16*d(m.engine)});
+  if(m.trans<100) Q.push({k:'trans',n:'la transmisión',s:6+12*d(m.trans)});
+  if(m.breech<100) Q.push({k:'cierre',n:'el cierre del cañón',s:5+13*d(m.breech)});
+  if(bl<100) Q.push({k:'canon',n:'el cañón',s:bl<=0?24:5+13*d(bl)});
+  const f=(t.repairK||1)/Math.max(.45,crewAlive(t)/t.crewM.length); let tot=Q.reduce((a,q)=>a+q.s,0)*f;
+  const cap=tut?12:55, g=f*(tot>cap?cap/tot:1); for(const q of Q) q.s*=g; return Q; }
+function repairDo(t,k){ const m=t.mod; if(k==='fuego'||k==='*') t.fireT=0;
+  if(k==='oruga'||k==='*'){ t.trackT=0; t.trkHP=[100,100]; } if(k==='motor'||k==='*'){ m.engine=100; t.engT=0; } if(k==='trans'||k==='*') m.trans=100;
+  if(k==='cierre'||k==='*'){ m.breech=100; t.breechT=0; } if(k==='canon'||k==='*'){ m.barrel=100; setBarrelLook(t); } }
 function startRepair(t){
   if(t.repairT>0){ t.repairT=0; tell(t,'Reparación cancelada','var(--paper)'); return; }
   if(!needsRepair(t)){ tell(t,'No hay nada que reparar','var(--paper)'); return; }
-  const k=crewAlive(t)/t.crewM.length; t.repairMax=t.repairT=Math.round(9/Math.max(.4,k)*(t.repairK||1)); t.speed=0; tell(t,`Reparando… ${t.repairT} s`,'var(--amber)');
+  t.repQ=repairPlan(t); t.repairMax=t.repairT=Math.max(1,t.repQ.reduce((a,q)=>a+q.s,0)); t.speed=0; tell(t,`Reparando ${t.repQ[0].n}… ${Math.ceil(t.repairT)} s en total`,'var(--amber)');
 }
 function updateModules(t,dt){
-  if(!t.isPlayer&&!t.net&&!isRemote(t)&&(t.mod.barrel??100)<=0&&!(t.repairT>0)&&!t.dead) startRepair(t); // la IA arregla el cañón destruido
+  if(!t.isPlayer&&!t.net&&!isRemote(t)&&((t.mod.barrel??100)<=0||(t.trackT>0&&!tut&&now>(t.trkFix||(t.trkFix=now+rand(2,5)))))&&!(t.repairT>0)&&!t.dead) startRepair(t); // la IA arregla el cañón destruido y la oruga cortada
+  if(!(t.trackT>0)) t.trkFix=0;
   { const lost=t.crewM.some(m=>!m.alive), mine=t.team===0?1:-1;
     if(lost&&Math.abs(t.speed)<1&&zones.some(Z=>Z.owner===mine&&Math.hypot(Z.x-t.pos.x,Z.z-t.pos.z)<Z.r)){ t.crT=(t.crT||0)+dt;
       if(t.crT>=10){ t.crT=0; const m=t.crewM.find(x=>!x.alive); m.alive=true; m.hp=80; tell(t,`Nuevo ${SEAT_RADIO[m.seat]||'tripulante'} a bordo`,'var(--ally)'); t.hp=t.T.hp*t.crewM.reduce((a,x)=>a+Math.max(0,x.hp),0)/(t.crewM.length*100); } }
@@ -294,7 +311,8 @@ function updateModules(t,dt){
   else t.sinkT=0;
   if(t.repairT>0){ let nh=0; if(t.help) for(const [P,tm] of t.help){ if(P.dead||now-tm>.4) t.help.delete(P); else nh++; } t.engN=nh;
     if(nh&&!t.engMsg){ t.engMsg=true; tell(t,nh>1?`${nh} ingenieros te ayudan: reparación más rápida`:'Un ingeniero te ayuda: reparación más rápida','var(--ally)'); }
-    t.repairT-=dt*(1+.8*Math.min(3,nh)); if(t.repairT<=0){ t.engMsg=false; t.repairT=0; t.trackT=0; t.mod.engine=100; t.mod.breech=100; t.mod.trans=100; t.mod.barrel=100; t.trkHP=[100,100]; setBarrelLook(t); t.engT=0; t.breechT=0; t.fireT=0;
+    { const p=dt*(1+.6*Math.min(3,nh)); t.repairT-=p; const Q=t.repQ, q=Q&&Q[0]; if(q&&Q.length>1){ q.s-=p; if(q.s<=0){ Q.shift(); repairDo(t,q.k); tell(t,`Listo ${q.n} · ahora ${Q[0].n}`,'var(--ally)'); } } }
+    if(t.repairT<=0){ t.engMsg=false; t.repairT=0; if(t.repQ) for(const q of t.repQ) repairDo(t,q.k); else repairDo(t,'*'); t.repQ=null;
     tell(t,'Reparación terminada','var(--ally)'); if(t.isPlayer){ radio('¡Tripulación lista! ¡Adelante!'); if(tut) tut.rep=true; } } }
   if(t.trackT>0) t.trackT-=dt;
   if(t.mod.engine<=0){ t.engT-=dt; if(t.engT<=0&&t.fireT<=0) t.mod.engine=40; }
@@ -402,7 +420,7 @@ function fireMG(t){
   { const s=propsOnRay(o,d,dist,t,'mg'); if(s>=0){dist=s;hit=null;} }
   for(let s=3;s<dist;s+=3){const p=o.clone().addScaledVector(d,s); if(p.y<heightAt(p.x,p.z)){dist=s;hit=null; if(typeof matHit==='function') matHit(p,{kind:'mg'}); else debris(p,2,dirtMat,2,.5);break;}}
   const end=o.clone().addScaledVector(d,dist);
-  if(t.mgN++%3===0) tracer(o,end,t.team===0?0xffd080:0xff9a70);
+  if(window.mgFX) mgFX(t,o,end,d); else if(t.mgN++%3===0) tracer(o,end,t.team===0?0xffd080:0xff9a70);
   if(hit&&hit.object.userData.wplane){ debris(hit.point,2,sparkMat,2,.5); wplaneHit(hit.object.userData.wplane,3,t,hit.point); hit=null; }
   if(hit&&hit.object.userData.plane){ debris(hit.point,2,sparkMat,2,.5); planeHit(hit.object.userData.plane,2,t,hit.point,null); hit=null; }
   if(hit){ const tr=treeOf(hit); if(tr){ tr.hp-=1; if(typeof matHit==='function') matHit(hit.point,{mat:'wood',kind:'mg',leaves:1}); else debris(hit.point,2,leafMat,2,.5); if(tr.hp<=0) knockTree(tr,d.x,d.z); }
@@ -450,11 +468,11 @@ function splash(p,by,r,power,bldDmg){
     const top=t.T.armor.hull.top, side=t.T.armor.hull.side, k=Math.pow(1-d/(r+1),1.4), thin=clamp(35/Math.max(top,10),.6,3), dmg=power*55*k*thin;
     if(t.immuneT<=0) addSP(by,10,10,'Daño por explosión');
     if(t.isPlayer) hitFrom(p.x,p.z,1);
-    if(t.immuneT<=0){ if(Math.random()<k*.85) t.trackT=Math.max(t.trackT,10); if(Math.random()<k*.5){t.mod.engine-=60*k*power; if(t.mod.engine<=0)t.engT=20;}
+    if(t.immuneT<=0){ if(Math.random()<k*.85) t.trackT=Math.max(t.trackT,ROTO.oruga); if(Math.random()<k*.5){t.mod.engine-=60*k*power; if(t.mod.engine<=0)t.engT=ROTO.motor;}
       if(d<2.5&&top<=power*25&&Math.random()<.5) t.fireT=Math.max(t.fireT,30);
       // Esquirlas: atraviesan blindaje fino y hieren a la tripulación (más si el tanque es liviano o la explosión fue cerca)
       const sh=clamp(25/Math.max(side,8),.15,2.5)*k*power*.55; for(const m of t.crewM) if(m.alive&&Math.random()<sh){ m.hp-=rand(25,55)*k*power*(t.vitK||1); if(m.hp<=0){m.alive=false; if(t.isPlayer) hitMsg('Esquirlas: tripulante herido','var(--enemy)');} }
-      if(Math.random()<k*.35*power) { t.mod.breech-=40*k; if(t.mod.breech<=0){t.mod.breech=0;t.breechT=12;} } }
+      if(Math.random()<k*.35*power) { t.mod.breech-=40*k; if(t.mod.breech<=0){t.mod.breech=0;t.breechT=ROTO.cierre;} } }
     if(t.mech&&t.mech.g.position.distanceTo(p)<r+2&&t.immuneT<=0) mechKill(t,by);
     if(Math.random()<k*.3) { t.mod.barrel=Math.max(0,(t.mod.barrel??100)-50*k*power); setBarrelLook(t); }
     damage(t,dmg,by,false);
