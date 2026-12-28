@@ -169,12 +169,19 @@ const SHELL_COL={ke:'#e6dcb4',heat:'#5aa6e6',hesh:'#e08a3a',he:'#e0603a'};
 const shellIcon=k=>`<svg viewBox="0 0 26 40"><path d="M9 38V15l4-12 4 12v23z" fill="#c9a24a"/><path d="M9 15l4-12 4 12z" fill="${SHELL_COL[k]||'#ccc'}"/><rect x="8" y="34" width="10" height="4" fill="#8a6d2c"/></svg>`;
 function updateAmmoBar(t){
   const box=$('ammoSlots'), L=t.T.ammo, c=playerCrew, AI=airInfo(t), okA=supCan(t,'arty'), okV=!!RULE().sup.air&&supCan(t,'air');   // solo aparecen los apoyos que pide este tanque
-  const slots=[...L.map((A,i)=>({id:'a'+i,key:binds['ammo'+(i+1)],ic:window.munFotoHTML?munFotoHTML(A):shellIcon(A.kind),title:`${A.n} (${KIND_ES[A.kind]})`})),
-    ...(L.length>1?[{id:'auto',key:binds.ammoAuto,ic:ICO.auto+'<small class="aut">AUTO</small>',title:'Munición automática'}]:[]),{gap:1},
-    ...(okA?[{id:'arty',key:binds.arty,ic:ICO.arty,title:'Artillería'}]:[]),...(okV?[{id:'air',key:binds.air,ic:AI.caza&&ICO.caza||ICO.air,title:AI.caza?'Cazas con cohetes':'Bombardeo'}]:[]),...(infOK()?[{id:'inf',key:binds.inf,ic:ICO.inf,title:'Pedir infantería'}]:[]),...(RULE().sup.nuke?[{id:'nuke',key:binds.nuke,ic:ICO.nuke,title:'Nuke'}]:[]),
-    {id:'rep',key:binds.repair,ic:ICO.rep,title:'Reparar'},{id:'crew',key:binds.crewSwap,ic:ICO.crew,title:'Reemplazar tripulante con infantería'},...(t.noSmk?[]:[{id:'smk',key:binds.smoke,ic:ICO.smk,title:'Granadas de humo (nivel 2)'}]),{id:'ext',key:binds.ext,ic:ICO.ext,title:'Extintor'},
-    ...(t.T.thermal?[{id:'th',key:binds.thermal,ic:ICO.th,title:'Visión térmica'}]:[]),...(t.troops?[{id:'tr',key:binds.troops,ic:ICO.tr,title:'Bajar infantería'}]:[])];
-  const sig=t.T.label+'|'+okA+okV+AI.caza+'|'+(W.era||5)+'|'+JSON.stringify(binds);
+  // 28/12/2026 (pedido de Sebastián: "la cinta menos cargada"): solo la munición equipada; humo, artillería y avión si están desbloqueados en este tanque; la nuke
+  // y la infantería al juntar los puntos; reparar, reemplazar tripulante y extintor cuando sirven (las teclas andan igual). `_abFull`: el cartel que los explica los muestra a todos.
+  const full0=now<(window._abFull||0), eq=L.map((A,i)=>i===t.ammoIdx||(!(t.ammoLock&&t.ammoLock[i])&&!(t.ammoMax&&!(t.ammoMax[i]>0)))), nEq=eq.filter(Boolean).length;
+  const slots=[...L.map((A,i)=>({id:'a'+i,key:binds['ammo'+(i+1)],ic:window.munFotoHTML?munFotoHTML(A):shellIcon(A.kind),title:`${A.n} (${KIND_ES[A.kind]})`})).filter((_,i)=>eq[i]),
+    ...(nEq>1?[{id:'auto',key:binds.ammoAuto,ic:ICO.auto+'<small class="aut">AUTO</small>',title:'Munición automática'}]:[]),{gap:1},
+    ...(okA?[{id:'arty',key:binds.arty,ic:ICO.arty,title:'Artillería'}]:[]),...(okV?[{id:'air',key:binds.air,ic:AI.caza&&ICO.caza||ICO.air,title:AI.caza?'Cazas con cohetes':'Bombardeo'}]:[]),
+    ...(!t.noSmk&&(t.lv>=2||full0)?[{id:'smk',key:binds.smoke,ic:ICO.smk,title:'Granadas de humo'}]:[]),
+    ...(t.T.thermal?[{id:'th',key:binds.thermal,ic:ICO.th,title:'Visión térmica'}]:[]),...(t.troops?[{id:'tr',key:binds.troops,ic:ICO.tr,title:'Bajar infantería'}]:[]),
+    ...(infOK()&&(c.sp>=INF_COST||full0)?[{id:'inf',key:binds.inf,ic:ICO.inf,title:'Pedir infantería'}]:[]),
+    ...(t.repairT>0||needsRepair(t)||full0?[{id:'rep',key:binds.repair,ic:ICO.rep,title:'Reparar'}]:[]),...(t.ext>0&&t.fireT>0||full0?[{id:'ext',key:binds.ext,ic:ICO.ext,title:'Extintor'}]:[]),
+    ...(t.crewM.length>crewAlive(t)?[{id:'crew',key:binds.crewSwap,ic:ICO.crew,title:'Reemplazar tripulante con infantería'}]:[]),
+    ...(RULE().sup.nuke&&(nuke||c.sp>=NUKE_COST)?[{id:'nuke',key:binds.nuke,ic:ICO.nuke,title:'Nuke'}]:[])];
+  const sig=t.T.label+'|'+slots.map(S=>S.id||'-').join()+AI.caza+'|'+(W.era||5)+'|'+JSON.stringify(binds);
   if(box._sig!==sig){ box._sig=sig; box.innerHTML=slots.map(S=>S.gap?'<span class="gap"></span>':`<div class="as" data-id="${S.id}" title="${S.title}"><div class="k">${keyName(S.key)}</div><div class="ic">${S.ic}<span class="n"></span><span class="cd"></span></div></div>`).join('');
     box._els=Object.fromEntries([...box.querySelectorAll('.as')].map(el=>[el.dataset.id,{el,n:el.querySelector('.n'),cd:el.querySelector('.cd')}])); }
   const E=box._els, set=(id,cls,n,cd)=>{ const o=E[id]; if(!o) return; const C='as'+cls; if(o.el._c!==C){o.el._c=C;o.el.className=C;} n=String(n??''); if(o.n.textContent!==n) o.n.textContent=n; const h=Math.round(clamp(cd||0,0,1)*100)+'%'; if(o.cd._h!==h){o.cd._h=h;o.cd.style.height=h;} };

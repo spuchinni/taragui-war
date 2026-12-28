@@ -99,7 +99,7 @@
     if(CI.on&&sc===scene&&renderer.getRenderTarget()===null){
       if(state!=='play'&&state!=='lesson'&&state!=='paused'&&!(CI.keep&&['deploy','spectate','end'].includes(state))){ cineEnd(); return _rr.call(this,sc,c); }
       const k=(now-CI.t0)/CI.dur; if(k>=1){ cineEnd(); return _rr.call(this,sc,c); }
-      try{ cam.aspect=c.aspect; cam.fov=50; CI.upd(k,now-CI.t0,cam); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cullWith(cam); return _rr.call(this,sc,cam); }catch(e){ console.warn('cine',e); cineEnd(); } }
+      try{ cam.aspect=c.aspect; cam.fov=50; CI.upd(k,now-CI.t0,cam); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cullWith(cam); return cieloEn(cam,()=>_rr.call(this,sc,cam)); }catch(e){ console.warn('cine',e); cineEnd(); } }
     return _rr.call(this,sc,c); };
 
   // ---- batería de 4 piezas detrás de la base (solo para la animación) ----
@@ -197,7 +197,9 @@
           if(G.rt!=null){ const a=t-G.rt; br.position.z=G.g.userData.brZ-Math.max(0,.6*(1-a/.7))*(a<.06?a/.06:1); } } },
       end:()=>{ scene.remove(grp); grp.traverse(o=>{ if(o.geometry&&o.geometry.dispose&&!o.geometry._keep) o.geometry.dispose(); }); }});
   }
-  function airCine(by,point,n0,short){ const P=planes[planes.length-1]; if(!P||planes.length<=n0) return;
+  function airCine(by,point,n0,short,P0){ const P=P0||planes[planes.length-1]; if(!P||!P0&&planes.length<=n0) return;
+    // el del enemigo sale de su aeródromo: la toma corta empieza cuando ya viene entrando, no mientras carretea
+    { const F=P._hold&&P._ferry; if(F&&F.path&&now<F.t0+F.path.tIn){ supQ.push({t:F.t0+F.path.tIn,f:()=>{ if(cineOk()&&!CI.on&&planes.includes(P)) airCine(by,point,n0,short,P); }}); return; } }
     const dir=P.dir.clone(), sd=new THREE.Vector3(-dir.z,0,dir.x), gh=heightAt(point.x,point.z); let last=null;
     const F=P._hold&&P._ferry, ex=F?Math.max(0,F.T-(now-F.t0)):0, tV=P.caza?6.6:4.4;   // avión que viene del aeródromo (apoyo-bases.js)
     cineStart({dur:short?3+ex:(P.caza?11.5:8)+ex,title:short?(EN()?'⚠ Enemy aircraft!':'⚠ ¡Aviones enemigos!'):P.caza?(EN()?'✈ Fighters diving in':'✈ Llegan los cazas'):(EN()?'✈ Air support is coming in':'✈ Llega el apoyo aéreo'),
@@ -239,23 +241,16 @@
         if(N.phase>=1||N.hit){ if(tC==null){ tC=t; CI.dur=t+7; } const W2=wide(), f=Math.min(1,(t-tC)/1.4), s=f*f*(3-2*f);
           pos=last?last.clone().lerp(W2.pos,s):W2.pos; look=W2.look.clone().setY(W2.look.y-80+80*Math.min(1,(t-tC)/5)); }      // sube con el hongo
         else if(N.bomb){ const b=N.bomb.m.position; pos=b.clone().addScaledVector(sd,34).addScaledVector(dir,-26).setY(b.y+8); look=b.clone(); }
+        else if(N.plane&&N.ferry&&!N.ferry.done){ const F=N.ferry, A=F.A, g=N.plane.g.position, tt=now-F.t0;                          // 28/12/2026: en la pista, de cerca y bajo; después el despegue pasa por arriba
+          pos=tt<3.4?A.lw(-228+tt*3,19-tt*.8).setY(A.y0+1.9+tt*.2):A.lw(-20,30).setY(A.y0+2.4); look=g.clone().setY(g.y+(tt<3.4?1:0)); }
+        else if(N.plane&&!N.plane.dropped&&now<N.t-7.6){ const g=N.plane.g.position, u=1-clamp((N.t-7.6-now)/2,0,1); pos=g.clone().addScaledVector(dir,60-u*8).addScaledVector(sd,-30).setY(g.y-7); look=g.clone(); }   // de frente, contra el cielo
         else if(N.plane){ const g=N.plane.g.position; pos=g.clone().addScaledVector(dir,-52).addScaledVector(sd,20).setY(g.y+7); look=g.clone().addScaledVector(dir,40).setY(g.y-4); }
         else { const W2=wide(); pos=W2.pos; look=W2.look; }
         c.far=6000; c.position.copy(pos); c.lookAt(look); last=pos.clone(); },
       end:()=>{ CI.keep=false; } });
     CI.keep=true; if(player&&!player.dead) player.immuneT=Math.max(imm,13); }   // cineStart lo dejaba inmune 61 s: solo hasta que cae la bomba (la onda igual lo destruye)
-  // Sirenas antiaéreas (19/12/2026, pedido de Sebastián): desde que se pide la bomba hasta que estalla suena una sirena mecánica sintetizada
-  // (sube 4 s y baja 4 s, con armónicos y algo de eco), para los dos bandos; con la mira puesta se oye filtrada (extBus).
-  function nukeSiren(N){ try{ if(!AC||!extBus) return; const t0=AC.currentTime, out=AC.createGain(); out.gain.setValueAtTime(0,t0); out.gain.linearRampToValueAtTime(.22,t0+2.5);
-      const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2400; const dl=AC.createDelay(1), fb=AC.createGain(); dl.delayTime.value=.33; fb.gain.value=.32;
-      lp.connect(out); lp.connect(dl); dl.connect(fb).connect(dl); dl.connect(out); out.connect(extBus);
-      const osc=[]; for(const [m,ty,v] of [[1,'sawtooth',.5],[2,'square',.12],[1.5,'triangle',.25]]){ const o=AC.createOscillator(), g=AC.createGain(); o.type=ty; g.gain.value=v; o.connect(g).connect(lp); osc.push([o,m]); }
-      const lo=170, hi=560, per=8; for(let k=0;k<12;k++){ const a=t0+k*per; for(const [o,m] of osc){ o.frequency.setValueAtTime(lo*m,a); o.frequency.exponentialRampToValueAtTime(hi*m,a+per*.5); o.frequency.exponentialRampToValueAtTime(lo*m,a+per); } }
-      for(const [o] of osc) o.start(t0);
-      const stop=()=>{ clearInterval(iv); const t=AC.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value,t); out.gain.linearRampToValueAtTime(0,t+1.2); for(const [o] of osc) o.stop(t+1.3); };
-      const iv=setInterval(()=>{ if(nuke!==N||!N||N.phase>=1||!['play','paused','deploy','spectate'].includes(state)) stop(); },200);
-    }catch(e){ console.warn('sirena',e); } }
-  const _cn=callNuke; callNuke=function(by){ const ok=_cn.apply(this,arguments); if(ok) nukeSiren(nuke);
+  // 28/12/2026 (pedido de Sebastián): queda una sola sirena, la grabada (callNuke, 09-combate.js); se sacó la sintetizada que seguía hasta que estallaba.
+  const _cn=callNuke; callNuke=function(by){ const ok=_cn.apply(this,arguments);
     try{ if(ok&&by&&cineOk(1)&&!CI.on){ const enemy=player.team!==by.team; if(state==='play') nukeCine(enemy); else supQ.push({t:now,f:()=>{ if(cineOk()&&!CI.on) nukeCine(enemy); }}); } }catch(e){ console.warn(e); }
     return ok; };
   // al salir de la batalla se corta

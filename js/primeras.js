@@ -187,7 +187,7 @@
       B.l4on=1; document.body.classList.add('supOn');
       try{ const c=playerCrew; c.artyCD=0; c.airCD=0; c.cazaCD=0; window._supTeach=W; { const f=supOf(player.key)[0], S=modState(player.key); if(f&&!S.d.includes(f)){ S.d.push(f); player.mods|=SUP_BIT[f]; saveProg(); } }   // el tanque con el que se aprende queda con su primer apoyo
         c.sp=Math.max(c.sp,ARTY_COST+(air?airInfo(player).cost:0)); $('spT').textContent=c.sp; }catch(e){}   // por única vez: listos y con puntos para probar los dos
-      try{ updateAmmoBar(player); }catch(e){}   // aparecen los botones de apoyo y se marcan
+      window._abFull=now+15; try{ updateAmmoBar(player); }catch(e){}   // aparecen los botones de apoyo y se marcan
       const AI=airInfo(player), S=id=>document.querySelector(`#ammoSlots .as[data-id="${id}"]`), en=EN();
       const dom=[['rep',en?'Repair':'Reparar'],['arty',en?`Artillery · ${ARTY_COST} · ${ARTY_CD} s`:`Artillería · ${ARTY_COST} · ${ARTY_CD} s`],['air',en?`${AI.caza?'Fighters':'Bombing run'} · ${AI.cost} · ${AI.max} s`:`${AI.caza?'Cazas':'Bombardeo'} · ${AI.cost} · ${AI.max} s`],['inf',en?`Infantry · ${INF_COST}`:`Infantería · ${INF_COST}`],['smk',en?'Smoke':'Humo'],['ext',en?'Extinguisher':'Extintor']].map(([id,txt])=>({el:S(id),txt})).filter(o=>o.el);
       if(lesson(EN()?'Now your tank can take damage':'Ahora tu tanque puede recibir daño',EN()

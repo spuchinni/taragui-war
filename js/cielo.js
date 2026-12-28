@@ -32,3 +32,7 @@ function skyUpdate(){ const th=document.body.classList.contains('thermal'), menu
   U.cc.value.set(P.cc); U.cov.value=P.c; U.stars.value=P.st||0; U.t.value=performance.now()/1000;
   const sp=(menu?WXS.dia:WX).sunPos||[40,90,25]; U.sunDir.value.set(sp[0],sp[1],sp[2]).normalize(); U.sunCol.value.copy(sun.color).multiplyScalar(menu?1:Math.min(1,(WX.sun??.85)*1.2)); }
 { const _cu=cullUpdate; cullUpdate=function(){ skyUpdate(); _cu(); }; }
+/* 28/12/2026 (pedido de Sebastián: "se ve el cielo como si fuera una esfera/domo"): el cielo es una esfera de 800 m que sigue a TU cámara; las animaciones filman con otra, a
+   cientos de metros, y la veían descentrada o desde afuera. cieloEn(cam,dibujar) la centra en la cámara que filma mientras se dibuja y después la devuelve. */
+function cieloEn(cam,f){ const p=skyDome.position, x=p.x, y=p.y, z=p.z, sc=skyDome.scale.x; p.copy(cam.position); if(cam.far<820) skyDome.scale.setScalar(cam.far/820); skyDome.updateMatrixWorld();
+  try{ return f(); }finally{ p.set(x,y,z); skyDome.scale.setScalar(sc); skyDome.updateMatrixWorld(); } }

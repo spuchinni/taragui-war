@@ -32,7 +32,8 @@
   function Kit(B){ this.B=B; this.parts=new Map(); }
   Kit.prototype.add=function(g,mat,x,y,z,ry=0,rx=0,rz=0,sx=1,sy=1,sz=1){ const B=this.B, c=Math.cos(B.a), s=Math.sin(B.a);
     const wx=B.x+x*c+z*s, wz=B.z-x*s+z*c; const m=new THREE.Matrix4().compose(new THREE.Vector3(wx,B.y(wx,wz)+y,wz),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,B.a+ry,rz,'YXZ')),new THREE.Vector3(sx,sy,sz));
-    let gg=g.index?g.toNonIndexed():g.clone(); gg.applyMatrix4(m); if(!gg.attributes.uv) gg.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(gg.attributes.position.count*2),2));
+    let gg=g.index?g.toNonIndexed():g.clone(); gg.applyMatrix4(m);
+    { gg.computeBoundingBox(); const b=gg.boundingBox; if(b.max.x-b.min.x>.3||b.max.y-b.min.y>.8) (B.occ||(B.occ=[])).push([b.min.x,b.max.x,b.min.z,b.max.z]); }   // lo que ocupa: la batería (apoyo-bases.js) no se pone encima if(!gg.attributes.uv) gg.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(gg.attributes.position.count*2),2));
     if(!this.parts.has(mat)) this.parts.set(mat,[]); this.parts.get(mat).push(gg); return {wx,wz}; };
   Kit.prototype.box=function(w,h,d,mat,x,y,z,ry,rx,rz){ return this.add(new THREE.BoxGeometry(w,h,d),mat,x,y,z,ry,rx,rz); };
   Kit.prototype.cyl=function(r,h,mat,x,y,z,n=10,rx=0,rz=0,ry=0,r2){ return this.add(new THREE.CylinderGeometry(r,r2==null?r:r2,h,n),mat,x,y,z,ry,rx,rz); };
