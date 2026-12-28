@@ -1,0 +1,66 @@
+/* Camuflajes del garaje con esquemas reales (28/12/2026, Sebastián: "son muy dibujados, hacemos más realistas"). Va después de diario.js.
+   Antes eran polígonos y rayas rectas. Ahora cada uno sale de ruido continuo (la textura se repite sin costura, 1 vuelta ≈ 3,3 m) y copia un esquema de verdad:
+     desierto  arena con manchas pardas rociadas (bordes difusos)        invierno  lechada de cal a brocha sobre verde oliva, saltada por el uso
+     urbano    bloques rectos con cinta, como la Brigada de Berlín       tarague   selva: tres verdes de borde neto y trazos negros
+     tigre     "tiger stripe" de Vietnam: trazos horizontales cortados    digital   pixelado de dos tamaños (CADPAT)
+     dorado    pintura metálica cepillada, sin manchas                   franjas   1944: amarillo oscuro con franjas onduladas rociadas
+     pampa     cuatro colores MERDC (ondas y patas de gallo)             nocturno  azul grisáceo de poco contraste
+     turba     "emboscada" de 1944: manchas con puntitos del color contrario
+   Envuelve camoFor (07-tanques.js); `camoMuestra(k,tanque)` da el pedacito de textura para la ventana del garaje. */
+(()=>{
+  if(typeof camoFor!=='function') return;
+  const rng=s=>()=>{ s|=0; s=s+0x6D2B79F5|0; let t=Math.imul(s^s>>>15,1|s); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+  const G=256, hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)), mix=(a,b,k)=>a+(b-a)*k, ss=(a,b,v)=>{ v=(v-a)/(b-a); v=v<0?0:v>1?1:v; return v*v*(3-2*v); };
+  // campo de ruido que se repite: fx y fy = celdas por vuelta; sale ordenado de 0 a 1 por cantidad, así un umbral de .3 pinta el 30 %
+  const CC={}; function campo(...a){ return CC[a]||(CC[a]=campo0(...a)); }
+  function campo0(fx,fy,oct,seed,onda){ const F=new Float32Array(G*G), R=rng(seed); let amp=1;
+    for(let o=0;o<oct;o++,amp*=.5){ const nx=fx<<o, ny=fy<<o, L=new Float32Array(nx*ny).map(()=>R()); for(let j=0;j<G;j++){ const y=j/G*ny, y0=y|0, ty=y-y0, wy=ty*ty*(3-2*ty), a=y0%ny*nx, b=(y0+1)%ny*nx; for(let i=0;i<G;i++){ const x=i/G*nx, x0=x|0, tx=x-x0, wx=tx*tx*(3-2*tx), c=x0%nx, d=(x0+1)%nx; F[j*G+i]+=amp*mix(mix(L[a+c],L[a+d],wx),mix(L[b+c],L[b+d],wx),wy); } } }
+    if(onda) for(let j=0;j<G;j++) for(let i=0;i<G;i++) F[j*G+i]=Math.sin(6.2832*(onda[0]*i/G+onda[1]*j/G)+F[j*G+i]*onda[2]);
+    const S=Float32Array.from(F).sort(), n=S.length; for(let k=0;k<n;k++){ let a=0,b=n; const v=F[k]; while(a<b){ const m=a+b>>1; S[m]<v?a=m+1:b=m; } F[k]=a/n; } return F; }
+  const lee=(F,u,v)=>{ u=(u-Math.floor(u))*G; v=(v-Math.floor(v))*G; const x=u|0,y=v|0,a=u-x,b=v-y,x1=(x+1)%G,y0=y%G*G,y1=(y+1)%G*G; return mix(mix(F[y0+x%G],F[y0+x1],a),mix(F[y1+x%G],F[y1+x1],a),b); };
+  // dibuja con copias en los bordes para que la vuelta no se note
+  const vuelta=(x,s,cx,cy,r,f)=>{ for(const dx of [-s,0,s]) for(const dy of [-s,0,s]) if(cx+dx>-r&&cx+dx<s+r&&cy+dy>-r&&cy+dy<s+r){ x.save(); x.translate(cx+dx,cy+dy); f(); x.restore(); } };
+  // capas: {f:campo, t:cuánto cubre, b:difuso del borde, c:color, w:cuánto lo tuerce el campo de torsión}
+  const ESQ={
+    desierto:{base:'#b39a6c',capas:R=>[{f:campo(3,4,2,11),t:.36,b:.055,c:'#8a6d47',w:.05},{f:campo(4,3,2,12),t:.1,b:.05,c:'#c5ae82',w:.05}],polvo:.5},
+    invierno:{base:'#4c5238',capas:()=>[],cal:1,polvo:.2},
+    urbano:{base:'#777a78',capas:()=>[],bloques:['#b9bab3','#4f4a43','#5f6463'],polvo:.35},
+    tarague:{base:'#4b5a30',capas:()=>[{f:campo(4,4,3,21),t:.36,b:.008,c:'#2f3d22',w:.08},{f:campo(4,5,3,22),t:.2,b:.008,c:'#6d7040',w:.08},{f:campo(4,10,2,23),t:.13,b:.008,c:'#1b1e17',w:.1}],polvo:.3},
+    tigre:{base:'#6d6c42',capas:()=>[{f:campo(3,9,2,31),t:.3,b:.01,c:'#4a5230',w:.07},{f:campo(3,8,3,32),t:.36,b:.008,c:'#20201a',w:.09}],polvo:.35},
+    digital:{base:'#66704c',capas:()=>[{f:campo(5,5,3,41),t:.36,b:.001,c:'#3b472e',w:.05,px:96},{f:campo(6,6,3,42),t:.17,b:.001,c:'#8b8762',w:.05,px:96},{f:campo(7,7,3,43),t:.12,b:.001,c:'#23271d',w:.05,px:96}],polvo:.3},
+    dorado:{base:'#a2812f',capas:()=>[],cepillo:1,polvo:.1},
+    franjas:{base:'#97834f',capas:()=>[{f:campo(4,3,2,51,[1,3,6]),t:.24,b:.09,c:'#4f5a37',w:.03},{f:campo(3,4,2,52,[-1,3,6]),t:.2,b:.09,c:'#66402b',w:.03}],polvo:.4},
+    pampa:{base:'#5b6238',capas:()=>[{f:campo(3,2,2,61,[1,1,7]),t:.4,b:.007,c:'#8b7643',w:.05},{f:campo(5,4,2,62,[1,-2,8]),t:.09,b:.006,c:'#b5a272',w:.05},{f:campo(5,4,2,63,[2,1,9]),t:.075,b:.006,c:'#22221c',w:.05}],polvo:.4},
+    nocturno:{base:'#33393f',capas:()=>[{f:campo(3,3,2,71,[1,2,6]),t:.42,b:.05,c:'#22262b',w:.05},{f:campo(4,3,2,72),t:.17,b:.05,c:'#49525a',w:.05}],polvo:.22},
+    turba:{base:'#857349',capas:()=>[{f:campo(3,3,2,81),t:.36,b:.02,c:'#48502f',w:.05},{f:campo(3,3,2,82),t:.27,b:.02,c:'#5b3b28',w:.05}],puntos:['#a08c5c','#3d4428'],polvo:.35}};
+  for(const k in ESQ) if(CAMOS[k]){ CAMOS[k].cols=CAMOS[k].cols||[ESQ[k].base,ESQ[k].base,ESQ[k].base]; delete CAMOS[k].mode; CAMOS[k].real=1; }
+
+  const LZ={};
+  function lienzo(k,s){ if(LZ[k+s]) return LZ[k+s]; const E=ESQ[k], R=rng(k.length*131+k.charCodeAt(1)*7), c=document.createElement('canvas'); c.width=c.height=s; const x=c.getContext('2d'), z=s/1024, im=x.createImageData(s,s), D=im.data;
+    const C=E.capas(R).map(q=>({...q,c:hex(q.c)})), B=hex(E.base), T1=campo(8,8,3,5), T2=campo(8,8,3,6), tono=campo(5,5,3,7), fino=campo(64,64,2,8), M=new Uint8Array(s*s);
+    const cal=E.cal&&campo(6,7,4,91), chorro=E.cal&&campo(40,4,2,92), brocha=(E.cal||E.cepillo)&&campo(3,110,1,93), W=[206,205,195];
+    for(let j=0;j<s;j++) for(let i=0;i<s;i++){ const u=i/s, v=j/s, fn=lee(fino,u,v)-.5, w1=lee(T1,u,v)-.5, w2=lee(T2,u,v)-.5; let r=B[0], g=B[1], b=B[2], m=0;
+      for(let q=0;q<C.length;q++){ const L=C[q]; let U=u, V=v, a1=w1, a2=w2; if(L.px){ U=(Math.floor(u*L.px)+.5)/L.px; V=(Math.floor(v*L.px)+.5)/L.px; a1=lee(T1,U,V)-.5; a2=lee(T2,U,V)-.5; }
+        let val=lee(L.f,U+a1*L.w,V+a2*L.w); if(L.px) val+=(lee(fino,U,V)-.5)*.16; else val+=fn*Math.min(.05,L.b*.9+.004); const a=1-ss(L.t-L.b,L.t+L.b,val); if(a>0){ r=mix(r,L.c[0],a); g=mix(g,L.c[1],a); b=mix(b,L.c[2],a); if(a>.5) m=q+1; } }
+      if(cal){ // cal aguada: más fina entre brochazos, saltada en manchas y lavada en chorros
+        const h=lee(cal,u+w1*.04,v+w2*.04)*.72+lee(chorro,u,v)*.28+fn*.16, a=ss(.2,.34,h)*(.74+.22*lee(brocha,v*.02+u,v)+.05*w1); r=mix(r,W[0],a); g=mix(g,W[1],a); b=mix(b,W[2],a); }
+      let l=1+(lee(tono,u,v)-.5)*.15+fn*.07; if(E.cepillo) l+=(lee(brocha,u,v)-.5)*.16; const o=(j*s+i)*4; D[o]=r*l; D[o+1]=g*l; D[o+2]=b*l; D[o+3]=255; M[j*s+i]=m; }
+    x.putImageData(im,0,0);
+    if(E.bloques){ // rectángulos con cinta, un poco corridos; el borde queda apenas levantado
+      for(let q=0;q<21;q++){ const w=(90+R()*190)*z, h=(90+R()*150)*z; x.fillStyle=E.bloques[q%3]; vuelta(x,s,R()*s,R()*s,w,()=>{ x.globalAlpha=.94; x.fillRect(-w/2,-h/2,w,h); x.globalAlpha=.25; x.strokeStyle='#25231f'; x.lineWidth=1.4*z; x.strokeRect(-w/2,-h/2,w,h); }); }
+      x.globalAlpha=1; const q=x.getImageData(0,0,s,s), A=q.data; for(let j=0;j<s;j++) for(let i=0;i<s;i++){ const l=1+(lee(tono,i/s,j/s)-.5)*.16+(lee(fino,i/s,j/s)-.5)*.08, o=(j*s+i)*4; A[o]*=l; A[o+1]*=l; A[o+2]*=l; } x.putImageData(q,0,0); }
+    if(E.puntos) for(let q=0;q<1150;q++){ const a=R()*s, b=R()*s, m=M[(b|0)*s+(a|0)], r=(3.2+R()*3.4)*z; x.globalAlpha=.85; x.fillStyle=E.puntos[m?0:1]; vuelta(x,s,a,b,r*2,()=>{ x.beginPath(); x.ellipse(0,0,r,r*(.75+R()*.2),0,0,7); x.fill(); }); }
+    // uso: tierra, chorreaduras, rayones y saltaduras con óxido
+    for(let q=0;q<46;q++){ const r=(40+R()*110)*z, k2=R()<.7?'146,124,88':'48,40,28'; vuelta(x,s,R()*s,R()*s,r,()=>{ const g=x.createRadialGradient(0,0,0,0,0,r); g.addColorStop(0,`rgba(${k2},${E.polvo*.42})`); g.addColorStop(1,`rgba(${k2},0)`); x.globalAlpha=1; x.fillStyle=g; x.scale(1,.5); x.fillRect(-r,-r,2*r,2*r); }); }
+    for(let q=0;q<46;q++){ const l=(50+R()*150)*z, w=(2+R()*6)*z, ox=R()<.3; vuelta(x,s,R()*s,R()*s,l,()=>{ const g=x.createLinearGradient(0,0,0,l); g.addColorStop(0,ox?'rgba(96,52,26,.34)':'rgba(28,24,18,.3)'); g.addColorStop(1,'rgba(28,24,18,0)'); x.fillStyle=g; x.fillRect(0,0,w,l); }); }
+    x.lineCap='round'; for(let q=0;q<130;q++){ const a=R()*6.3, l=(8+R()*42)*z; x.globalAlpha=.16+R()*.26; x.strokeStyle=R()<.6?'#cfc6ae':'#2b2720'; x.lineWidth=(.7+R())*z; vuelta(x,s,R()*s,R()*s,l,()=>{ x.beginPath(); x.moveTo(0,0); x.lineTo(Math.cos(a)*l,Math.sin(a)*l*.6); x.stroke(); }); }
+    for(let q=0;q<120;q++){ const r=(1.3+R()*R()*6)*z, P=[]; for(let i=0;i<7;i++){ const a=i*.9+R()*.5, h=r*(.45+R()*.8); P.push([Math.cos(a)*h*1.3,Math.sin(a)*h]); } const tr=(k2,col,al)=>{ x.globalAlpha=al; x.fillStyle=col; x.beginPath(); P.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0]*k2,p[1]*k2)); x.closePath(); x.fill(); }; vuelta(x,s,R()*s,R()*s,r*3,()=>{ tr(1.35,'#6b4327',.45); tr(1,'#2d2925',.85); }); }
+    x.globalAlpha=1; return LZ[k+s]=c; }
+
+  const RT={}, chico=()=>document.body.classList.contains('movil')||(typeof Q==='function'&&Q().sh===0);
+  const _cf=camoFor; camoFor=function(nat,cid){ if(!ESQ[cid]||!CAMOS[cid]) return _cf.apply(this,arguments); if(RT[cid]) return RT[cid];
+    try{ const s=chico()?512:1024, c=lienzo(cid,s), f=(x,n)=>x.drawImage(c,0,0,n,n); return RT[cid]=[canvasTex(s,f),canvasTex(s,mudPaint(f))]; }catch(e){ console.warn('camuflajes',e); return _cf.apply(this,arguments); } };
+  const MU={};
+  window.camoMuestra=(k,key)=>{ const id=k==='base'?'base|'+key:k; if(MU[id]) return MU[id]; let c; try{ c=ESQ[k]?lienzo(k,384):(VEH[key].camo&&typeof vehCamo==='function'?vehCamo(key):camoFor(VEH[key].nation,k))[0].image; }catch(e){ return ''; }
+    const o=document.createElement('canvas'); o.width=240; o.height=104; o.getContext('2d').drawImage(c,0,0,c.width*.72,c.width*.72*104/240,0,0,240,104); return MU[id]=o.toDataURL('image/jpeg',.85); };
+})();

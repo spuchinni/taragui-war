@@ -37,6 +37,24 @@
       vo+=c; }
     const G=new THREE.BufferGeometry(); G.setAttribute('position',new THREE.BufferAttribute(pos,3)); G.setAttribute('normal',new THREE.BufferAttribute(nor,3));
     G.setAttribute('uv',new THREE.BufferAttribute(uv,2)); G.setIndex(new THREE.BufferAttribute(idx,1)); G.computeBoundingSphere(); G.computeBoundingBox(); return G; }
+  // Pintura proyectada (28/12/2026): las UV de cada pieza venían de su caja o su torno y el camuflaje salía estirado en rayas (más del 60 % de la
+  // superficie en el TAM y el Abrams). Acá se recalculan por la posición en el casco o la torre, 1 vuelta = 3,3 m: costados y techo comparten
+  // u=z y v=y∓x (así la mancha dobla el borde sin cortarse y nunca se estira más de 1,4), el frente y la cola usan x,y. Cada triángulo elige
+  // por su normal; los vértices de dos clases se duplican. Actualiza start/count de las piezas (las usa shedParts).
+  function pintar(G,parts){ const P=G.attributes.position.array, N=G.attributes.normal.array, I=G.index.array, nv=P.length/3, map=new Int32Array(nv*5).fill(-1), src=[], cls=[], out=new Array(I.length), K=.3;
+    let pi=0, lim=parts[0].start+parts[0].count, st=0; const fin=()=>{ parts[pi].start=st; parts[pi].count=src.length-st; st=src.length; };
+    for(let i=0;i<I.length;i+=3){ const a=I[i], b=I[i+1], c=I[i+2]; while(a>=lim){ fin(); pi++; lim+=parts[pi].count; }
+      const ax=P[a*3],ay=P[a*3+1],az=P[a*3+2], ux=P[b*3]-ax,uy=P[b*3+1]-ay,uz=P[b*3+2]-az, wx=P[c*3]-ax,wy=P[c*3+1]-ay,wz=P[c*3+2]-az;
+      let nx=uy*wz-uz*wy, ny=uz*wx-ux*wz, nz=ux*wy-uy*wx; const l=Math.hypot(nx,ny,nz)||1; nx/=l; ny/=l; nz/=l;
+      if(nx*N[a*3]+ny*N[a*3+1]+nz*N[a*3+2]<0){ nx=-nx; ny=-ny; nz=-nz; }
+      const k=nz>.75||nz<-.75?0:nx<-.25?(ny<-.25?2:1):(nx>.25&&ny<-.25?4:3);
+      for(let j=0;j<3;j++){ const v=I[i+j], q=v*5+k; if(map[q]<0){ map[q]=src.length; src.push(v); cls.push(k); } out[i+j]=map[q]; } }
+    fin(); for(pi++;pi<parts.length;pi++){ parts[pi].start=src.length; parts[pi].count=0; }
+    const n=src.length, p2=new Float32Array(n*3), n2=new Float32Array(n*3), uv=new Float32Array(n*2);
+    for(let i=0;i<n;i++){ const s=src[i]*3, k=cls[i], x=P[s], y=P[s+1], z=P[s+2]; p2[i*3]=x; p2[i*3+1]=y; p2[i*3+2]=z; n2[i*3]=N[s]; n2[i*3+1]=N[s+1]; n2[i*3+2]=N[s+2];
+      uv[i*2]=(k===0?x+(z>0?.4:1.7):k===1||k===2?z+1.3:z)*K; uv[i*2+1]=(k===0?y:k===1||k===4?y+x:y-x)*K; }
+    G.setAttribute('position',new THREE.BufferAttribute(p2,3)); G.setAttribute('normal',new THREE.BufferAttribute(n2,3)); G.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+    G.setIndex(new THREE.BufferAttribute(n>65535?new Uint32Array(out):new Uint16Array(out),1)); return G; }
   window.mergePartsTW=mergeParts;   // la usa tam3.js para juntar las piezas del cañón
   function radiusOf(o){ const g=o.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); o.getWorldScale(_s); return g.boundingSphere.radius*Math.max(_s.x,_s.y,_s.z); }
   // 1) lo fijo de una raíz (casco o torre)
@@ -48,8 +66,8 @@
       let G=groups.get(key); if(!G){ G={mat:o.material,cs:o.castShadow,rs:o.receiveShadow,det,parts:[]}; groups.set(key,G); }
       G.parts.push({g:o.geometry,m:new THREE.Matrix4().multiplyMatrices(_inv,o.matrixWorld),r,o}); }
     let made=0;
-    for(const G of groups.values()){ if(G.parts.length<2) continue;
-      const geo=mergeParts(G.parts), M=new THREE.Mesh(geo,G.mat); M.castShadow=G.cs; M.receiveShadow=G.rs; M.userData.merged=1; geo.userData.partes=G.parts.map(p=>p.start); if(G.det) M.userData.lodDet=1; R.add(M); made++;
+    for(const G of groups.values()){ const pin=G.mat===t.mat||G.mat===t.mud; if(G.parts.length<2&&!pin) continue;
+      const geo=pin?pintar(mergeParts(G.parts),G.parts):mergeParts(G.parts), M=new THREE.Mesh(geo,G.mat); M.castShadow=G.cs; M.receiveShadow=G.rs; M.userData.merged=1; geo.userData.partes=G.parts.map(p=>p.start); if(G.det) M.userData.lodDet=1; R.add(M); made++;
       for(const p of G.parts){ p.o.parent&&p.o.parent.remove(p.o); if(p.r>=.06&&p.r<=.9){ _sph.copy(p.g.boundingSphere).applyMatrix4(p.m); vp.push({R,g:p.g,mat:G.mat,m:p.m,mesh:M,start:p.start,count:p.count,c:_sph.center.clone(),r:p.r}); } } }
     return made; }
   // 2) ruedas: todas en una malla articulada por material (un hueso por rueda, como en War Thunder). La rueda de verdad queda invisible

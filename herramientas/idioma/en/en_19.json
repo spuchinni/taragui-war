@@ -30,5 +30,7 @@
  "Prisionero": "Prisoner",
  "Prisionero abatido": "Prisoner shot",
  "Se rindió un {}": "A {} surrendered",
- "{} (rendido)": "{} (surrendered)"
+ "{} (rendido)": "{} (surrendered)",
+ "Premio diario": "Daily reward",
+ "Se gana con el premio diario": "Won with the daily reward"
 }
