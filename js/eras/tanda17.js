@@ -200,5 +200,5 @@
     collider(B.tur,1.5,.85,.25,0,.05,.3,t,'turret'); collider(root,1.8,1.0,S.mz+.4,0,.55,-S.mz/2+.1,t,'hull');
     t.hTop=1.0; t.topH=1.7; t.aimH=S.fy; t.glL=.3;
     t.seatPos={gunner:V3(.44,.9,-.62),loader:V3(-.5,.9,-.86),commander:V3(S.mx*.52+.85,1.0,-1.25),driver:V3(-(S.mx*.62+.8),1.0,-1.7),mg1:V3(0,.9,-1.6),ammo:V3(-(S.mx*.55+.95),.3,-1.05),engine:V3(0,.4,-1.8),trans:V3(0,.4,-1.4),breech:V3(0,S.fy,-.3)}; };
-  window.T17={D};
+  window.T17={D,laton,placa,volante,mira,cierra,gente,municion,unir,proyectil};   // ayudas para los cañones de campaña de la 1.ª Guerra (tanda23.js)
 })();
