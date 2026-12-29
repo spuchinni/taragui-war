@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+{id:'2026-12-29d',fecha:'29/12/2026',es:['Camuflaje francés nuevo: el Somua lleva franjas onduladas verdes, marrones y ocres con borde oscuro, como en 1940. También cambian el Renault R35, el Hotchkiss, el B1 bis y los tres de la 1ª Guerra.'],
+en:['New French camouflage: the Somua wears wavy green, brown and ochre bands with dark edges, as in 1940. The Renault R35, Hotchkiss, B1 bis and the three WWI tanks change too.']},
 {id:'2026-12-29c',fecha:'29/12/2026',es:['El tripulante que repara ya no atraviesa el tanque: sale por la escotilla, baja por el costado, camina hasta el daño y vuelve a entrar antes de terminar. Si cancelás la reparación, vuelve corriendo.'],
 en:['The crewman doing repairs no longer walks through the tank: they climb out of the hatch, get down the side, walk to the damage and climb back in before the job is done. If you cancel the repair, they run back.']},
 {id:'2026-12-29b',fecha:'29/12/2026',es:['La ametralladora de los semiorugas ahora se ve rota: caño doblado y cortado, con el pedazo en el suelo. También la pueden romper las balas.','Panzer IV Ausf. A: frente rehecho con fotos de época (visor del conductor con bisagras, chapa en diagonal y montaje de la ametralladora).'],
