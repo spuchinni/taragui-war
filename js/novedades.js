@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+{id:'2026-12-29i',fecha:'29/12/2026',es:['Explosión nuclear nueva: el hongo es humo de verdad, con luz que lo atraviesa, brasas que se van apagando adentro y una ola de polvo que corre por el terreno.','Garaje: en el SK-105, el Patagón y otros, el tripulante de arriba pasa los proyectiles por una escotilla abierta y ya no a través de la torre.'],
+en:['New nuclear blast: the mushroom cloud is real volumetric smoke, with light passing through it, embers dying down inside and a wave of dust rolling over the terrain.','Garage: on the SK-105, the Patagón and others, the crewman on top now passes the shells through an open hatch instead of straight through the turret.']},
 {id:'2026-12-29h',fecha:'29/12/2026',es:['Garaje más fluido: se prepara mientras estás en la portada, y al cambiar de tanque o de nación el nuevo aparece enseguida.','Pintura de época para los alemanes de la 2ª Guerra: Tiger, Panther, Panzer IV y StuG en amarillo oscuro con verde y pardo, y el camuflaje "emboscada" con puntitos en el Tiger II y el Jagdpanther.'],
 en:['Smoother garage: it gets ready while you are on the home screen, and when you switch tank or nation the new one shows up right away.','Period paint for the German WWII tanks: Tiger, Panther, Panzer IV and StuG in dark yellow with green and brown, and the dotted "ambush" camouflage on the Tiger II and Jagdpanther.']},
 {id:'2026-12-29g',fecha:'29/12/2026',es:['Pintura de época para los Panzer I, II, III y IV de preguerra, gris oscuro con manchas pardas, y para los japoneses: tres colores a pincel, y el Ha-Go con su banda amarilla.'],

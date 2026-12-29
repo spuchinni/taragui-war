@@ -16,7 +16,9 @@
   const T2=(es,en)=>window.LANG==='en'?en:es, cl=u=>u<0?0:u>1?1:u, ease=u=>u*u*(3-2*u), HV=()=>window.HANGAR_VIDA, V3=(x,y,z)=>new THREE.Vector3(x,y,z), UP=V3(0,1,0), med=L=>{ L.sort((a,b)=>a-b); return L[L.length>>1]; };
   // ---------------- mapa de alturas del tanque (celdas de 4 cm) ----------------
   const CE=.04;
-  function mapa(t){ if(t._mapaG) return t._mapaG; const M=t.T.m, X=M.W/2+.6, Z=Math.max(M.L/2,3)+1, nx=Math.ceil(2*X/CE), nz=Math.ceil(2*Z/CE), H=new Float32Array(nx*nz), no=new Set([t.barrel,t.gunPivot,...(t.mgs||[]).map(m=>m&&m.base)]), m4=new THREE.Matrix4(), v=V3(0,0,0);
+  // torre oscilante (SK-105, Patagón): la mitad de arriba cuelga del pivote del cañón, así que ahí el pivote sí es techo
+  const osc=t=>{ let o=false; if(t.gunPivot) t.gunPivot.traverse(q=>{ if(q.userData.turShell) o=true; }); return o; };
+  function mapa(t){ if(t._mapaG) return t._mapaG; const M=t.T.m, X=M.W/2+.6, Z=Math.max(M.L/2,3)+1, nx=Math.ceil(2*X/CE), nz=Math.ceil(2*Z/CE), H=new Float32Array(nx*nz), no=new Set([t.barrel,osc(t)?null:t.gunPivot,...(t.mgs||[]).map(m=>m&&m.base)]), m4=new THREE.Matrix4(), v=V3(0,0,0);
     const malla=(g,mw)=>{ const P=g.attributes.position, I=g.index, n=P.count, W=new Float32Array(n*3); for(let i=0;i<n;i++){ v.fromBufferAttribute(P,i).applyMatrix4(mw); W[i*3]=(v.x+X)/CE; W[i*3+1]=v.y; W[i*3+2]=(v.z+Z)/CE; }
       const q=I?I.count:n; for(let i=0;i<q;i+=3){ const a=(I?I.getX(i):i)*3, b=(I?I.getX(i+1):i+1)*3, c=(I?I.getX(i+2):i+2)*3, ax=W[a], az=W[a+2], bx=W[b], bz=W[b+2], cx=W[c], cz=W[c+2], d=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz); if(Math.abs(d)<1e-6) continue;
         const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx)-.5)), x1=Math.min(nx-1,Math.floor(Math.max(ax,bx,cx)-.5)), z0=Math.max(0,Math.ceil(Math.min(az,bz,cz)-.5)), z1=Math.min(nz-1,Math.floor(Math.max(az,bz,cz)-.5));
@@ -31,28 +33,34 @@
   // disco de radio r: altura del medio y cuánto varía
   const RINGS=[[0,0]]; for(const r of [.09,.18]) for(let i=0;i<8;i++) RINGS.push([Math.cos(i*Math.PI/4)*r,Math.sin(i*Math.PI/4)*r]);
   function disco(m,x,z,k=1){ const L=RINGS.map(q=>m.h(x+q[0]*k,z+q[1]*k)).sort((a,b)=>a-b); return {y:L[8],s:L[14]-L[2]}; }
+  // cúpula o tapa redonda, aunque sea abombada: alturas parejas en cada aro (no entre el medio y el borde). y = arriba de todo, b = borde
+  const AR=[.07,.14,.21]; function redondo(m,x,z){ let s=0, y=m.h(x,z), b=y; for(const r of AR){ const L=[]; for(let i=0;i<10;i++) L.push(m.h(x+Math.cos(i*.628)*r,z+Math.sin(i*.628)*r)); L.sort((a,b)=>a-b); s=Math.max(s,L[8]-L[1]); y=Math.max(y,L[8]); b=L[5]; } return {y,b,s:Math.max(s,(y-b)*.35)}; }
   const borde=(m,x,z,r)=>{ const L=[]; for(let i=0;i<10;i++) L.push(m.h(x+Math.cos(i*.628)*r,z+Math.sin(i*.628)*r)); return med(L); };
   const datos=t=>{ const M=t.T.m, tp=t.turret?t.turret.position:{z:0}; return {M,W:M.W/2,tz:tp.z||0,L:M.L}; };
 
   // ---------------- escotillas: {x,y,z,r}. TC jefe y apuntador, TL cargador, HD conductor, HC ayudante ----------------
   function escotillas(t){ if(t._escG) return t._escG; const m=mapa(t), D=datos(t), M=D.M, T=[], C=[], u=V3(0,0,0), abierta=!!(t.crewFig&&t.crewFig.some(c=>c.seat==='gunner')), tur=t.turret&&t.turret.children.length&&(M.tw||0)>.6;
     t.root.traverse(o=>{ const hs=o.userData.hats; if(!hs) return; if(u.set(0,1,0).transformDirection(o.matrixWorld).y<.75) return; let ent=false; for(let q=o;q;q=q.parent) if(q===t.turret) ent=true;
-      for(const h of hs){ const w=o.localToWorld(V3(h[0],h[1],h[2])), d=disco(m,w.x,w.z), e={x:w.x,y:d.y,z:w.z,r:Math.max(.2,Math.min(.3,h[3]))}; if(d.y<.7) continue; const L=ent?T:C; if(!L.some(q=>Math.hypot(q.x-e.x,q.z-e.z)<.3)) L.push(e); } });
+      for(const h of hs){ const w=o.localToWorld(V3(h[0],h[1],h[2])), d=disco(m,w.x,w.z), e={x:w.x,y:d.y,z:w.z,r:Math.max(.2,Math.min(.3,h[3])),o:'hats'}; if(d.y<.7) continue; const L=ent?T:C; if(!L.some(q=>Math.hypot(q.x-e.x,q.z-e.z)<.3)) L.push(e); } });
     const tw=M.tw||D.W, tl=M.tl||D.L*.4, ry=t.turret?t.turret.rotation.y:0, cx=t.turret?t.turret.position.x:0, loc=(x,z)=>[cx+x*Math.cos(ry)+z*Math.sin(ry),D.tz-x*Math.sin(ry)+z*Math.cos(ry)];
     let TC=null, TL=null; const R={abierta};
     if(abierta){ const w=(sx)=>{ const [x,z]=loc(sx*tw*.24,-tl*.12); let y=0; for(let i=0;i<14;i++) y=Math.max(y,m.alto(x+Math.sign(sx)*i*.06,z)); return {x,y:Math.max(y,1.4),z,r:.3,ab:1}; }; TC=w(-1); TL=w(1); }
     else { if(tur){ if(T.length) TC=T.slice().sort((a,b)=>b.y+b.r*.6-a.y-a.r*.6)[0];
-          else { let b=null; for(let lx=-tw*.42;lx<=tw*.42;lx+=.06) for(let lz=-tl*.45;lz<=tl*.3;lz+=.06){ const [x,z]=loc(lx,lz), d=disco(m,x,z); if(d.s>.07||d.y<1) continue; const bu=Math.min(.35,Math.max(0,d.y-borde(m,x,z,.42))), c=d.y+bu*2-Math.abs(lz)*.05; if(!b||c>b.c) b={c,x,y:d.y,z,r:.25}; } TC=b; }
+          else { let b=null; for(let lx=-tw*.42;lx<=tw*.42;lx+=.06) for(let lz=-tl*.45;lz<=tl*.3;lz+=.06){ const [x,z]=loc(lx,lz), d=redondo(m,x,z); if(d.s>.075||d.y<1) continue; const bu=Math.min(.35,Math.max(0,d.y-borde(m,x,z,.44))), c=d.y+bu*2-d.s*2-Math.abs(lz)*.05; if(!b||c>b.c) b={c,x,y:d.y,z,r:.25,o:'cupula',f:d.y-d.b}; } TC=b; }
           if(TC){ TL=T.find(q=>q!==TC); if(!TL&&tw>1.35){ let b=null; const dx=TC.x-cx, s=Math.abs(dx)<.15?1:-Math.sign(dx); for(const ax of [.24,.18,.3,.12]) for(const dz of [0,-.15,.15,-.3,.3]){ const x=cx+s*tw*ax, z=TC.z+dz; if(Math.hypot(x-TC.x,z-TC.z)<.52) continue; const d=disco(m,x,z), c=d.s*6+Math.abs(dz)*.5+Math.abs(ax-.24); if(d.y<TC.y-.75||d.s>.12) continue; if(!b||c<b.c) b={c,x,y:d.y,z,r:.24}; } TL=b; } } }
       if(!TC){ const q=C.filter(c=>c.z<D.L*.25).sort((a,b)=>b.y-a.y||Math.abs(a.z)-Math.abs(b.z))[0]; if(q) TC=q; else { let b=null; for(let x=-D.W*.55;x<=D.W*.55;x+=.08) for(let z=-D.L*.25;z<=D.L*.25;z+=.08){ const d=disco(m,x,z), c=d.y-d.s*5-Math.hypot(x+D.W*.3,z)*.12; if(d.y>.8&&(!b||c>b.c)) b={c,x,y:d.y,z,r:.25}; } TC=b; } } }
     if(!TC) TC={x:0,y:Math.max(1,alto(t,0,D.tz)),z:D.tz,r:.25}; R.TC=TC; R.TL=TL||TC;
     let F=C.filter(c=>c!==TC&&c.z>Math.max(0,D.tz-.2)&&c.y<TC.y+.05).sort((a,b)=>b.z-a.z).slice(0,2);
     if(!F.length){ for(const s of [-1,1]){ let b=null; for(let ax=.14;ax<=.34;ax+=.05) for(let z=D.L*.14;z<=D.L*.4;z+=.06){ const x=s*ax*M.W, d=disco(m,x,z), c=d.s*8+Math.abs(ax-.24)-(tur?0:d.y*.6); if(tur){ const ex=x-cx, ez=z-D.tz, lx=ex*Math.cos(ry)-ez*Math.sin(ry), lz=ex*Math.sin(ry)+ez*Math.cos(ry); if(d.y>TC.y-.45||Math.abs(lx)<tw/2+.1&&lz<tl/2+.12) continue; } if(d.s>.09||d.y<.75||d.y>TC.y-.12||borde(m,x,z,.34)>d.y+.12) continue; if(!b||c<b.c) b={c,x,y:d.y,z,r:.22}; } if(b) F.push(b); } }
     F.sort((a,b)=>a.x-b.x); R.HD=F[0]||TC; R.HC=F[1]||F[0]||R.TL; R.casco=!!F.length; return t._escG=R; }
+  // dónde se para el que carga: guardabarros o techo del lado izquierdo, cerca de la escotilla, con piso para los dos pies y sin nada que lo atraviese
+  const PIE=[]; for(const x of [-.14,-.05,.05,.14]) for(const z of [-.14,-.05,.05,.14]) PIE.push([x,z]);
+  function lugarCarga(m,D,Hc){ let b=null; for(let x=D.W-.08;x>D.W*.2;x-=.07) for(let z=Hc.z-1.1;z<=Hc.z+1.1;z+=.1){ const y=m.alto(x,z); if(y<.6) continue; let ch=0, fi=0; for(const p of PIE){ const v=m.h(x+p[0],z+p[1])-y; if(v>.16) ch++; else if(v>-.1) fi++; } ch/=16; fi/=16; const dh=Math.hypot(x-Hc.x,z-Hc.z), al=Hc.y-y;
+      const c=ch*5+(1-fi)*1.6+Math.max(0,.42-dh)*4+Math.max(0,dh-.75)*1.1+Math.max(0,al-1.15)*3+Math.max(0,-al)*2+(D.W-x)*.9+Math.max(0,y-1.6)*.9; if(!b||c<b.c) b={c,x,y,z,ch,fi}; } return b; }
   // tapa abierta encima del modelo: aro, agujero oscuro y tapa con bisagra
   const NEG=new THREE.MeshBasicMaterial({color:0x070605}), CG=new THREE.CylinderGeometry(1,1,1,22);
   function abrir(t,H,ya){ if(H.ab) return H; if(H.g){ H.ob=1; return H; } const g=new THREE.Group(), r=H.r, c=(sx,sy,y,m,p)=>{ const q=new THREE.Mesh(CG,m); q.scale.set(sx,sy,sx); q.position.y=y; q.castShadow=q.receiveShadow=true; (p||g).add(q); return q; };
-      c(r+.035,.05,.02,t.mat); c(r-.01,.02,.04,NEG); const b=new THREE.Group(), s=Math.abs(H.x)>.12?Math.sign(H.x):0; b.position.set(0,.05,0); const ej=s>0?[-1,0]:s<0?[1,0]:[0,-1]; b.position.x=ej[0]*(r+.02); b.position.z=ej[1]*(r+.02); g.add(b); const l=c(r+.02,.045,.02,t.mat,b); l.position.x=-ej[0]*(r+.02); l.position.z=-ej[1]*(r+.02); const as=new THREE.Mesh(new THREE.TorusGeometry(.05,.011,6,14,Math.PI),t.mat); as.position.set(l.position.x,-.005,l.position.z); as.rotation.x=Math.PI; b.add(as);
+      { const f=Math.min(.22,(H.f||0)+.03); c(r+.035,.05+f,.02-f/2,t.mat); } c(r-.01,.02,.04,NEG); const b=new THREE.Group(), s=Math.abs(H.x)>.12?Math.sign(H.x):0; b.position.set(0,.05,0); const ej=s>0?[-1,0]:s<0?[1,0]:[0,-1]; b.position.x=ej[0]*(r+.02); b.position.z=ej[1]*(r+.02); g.add(b); const l=c(r+.02,.045,.02,t.mat,b); l.position.x=-ej[0]*(r+.02); l.position.z=-ej[1]*(r+.02); const as=new THREE.Mesh(new THREE.TorusGeometry(.05,.011,6,14,Math.PI),t.mat); as.position.set(l.position.x,-.005,l.position.z); as.rotation.x=Math.PI; b.add(as);
       g.position.set(H.x,H.y,H.z); hg.sc.add(g); H.g=g; H.b=b; H.ej=ej; H.ob=1; H.a=ya?1:0; giraTapa(H); return H; }
   const giraTapa=H=>{ const a=1.9*ease(H.a); H.b.rotation.set(H.ej[1]*a,0,-H.ej[0]*a); };
   const stepTapas=(t,dt)=>{ const R=t._escG; if(!R) return; for(const k of ['TC','TL','HD','HC']){ const H=R[k]; if(!H.g||H.f===W.fr) continue; H.f=W.fr; const d=H.ob-H.a; if(d){ H.a+=Math.sign(d)*Math.min(Math.abs(d),dt*1.8); giraTapa(H); } } };
@@ -125,8 +133,7 @@
     const n=cuantos(k), P=[]; for(let i=0;i<n;i++){ const p=H.person('crew',VEH[k].nation); if(!p) break; const q=H.V.people.indexOf(p); if(q>=0) H.V.people.splice(q,1); H.V.root.remove(p.g); hg.sc.add(p.g); p.ph=i*2.1; p.q=[]; p.i=i; P.push(p); } if(!P.length) return false;
     Object.assign(W,{t,P,D,R,cosas:[],rep:null,quieto:false,apura:false,T:0,sube:false,est:null,naf:null}); const q=W.q=medida(k);
     // dónde se para el que carga: guardabarros o casco del costado izquierdo, cerca de la escotilla del cargador
-    const Hc=W.H=R.TL.x>=R.TC.x||R.TL===R.TC?R.TL:R.TC; let b=null; for(let x=D.W-.08;x>D.W*.2;x-=.07) for(let z=Hc.z-1;z<=Hc.z+1;z+=.1){ const y=m.alto(x,z); if(y<.6) continue; const d=[m.h(x+.12,z),m.h(x-.12,z),m.h(x,z+.14),m.h(x,z-.14)].reduce((s,v)=>s+Math.min(.4,Math.abs(v-y)),0), dh=Math.hypot(x-Hc.x,z-Hc.z), al=Hc.y-y, tapaC=Math.max(0,m.h(x-.2,z)-y-.35)+Math.max(0,m.h(x+.2,z)-y-.1);
-        const c=d*2.2+tapaC*.8+Math.max(0,.38-dh)*4+Math.max(0,dh-.7)*1.1+Math.max(0,al-1.15)*3+Math.max(0,-al)*2+(D.W-x)*.9+Math.max(0,y-1.6)*.9; if(!b||c<b.c) b={c,x,y,z}; }
+    const Hc=W.H=R.TL.x>=R.TC.x||R.TL===R.TC?R.TL:R.TC; const b=lugarCarga(m,D,Hc);
     if(!b){ noTrabP(P); W.P=null; W.cosas=[]; return false; } W.best=b; const X0=Math.max(b.x+.8,D.W+.36), h0=Math.max(0,b.y+.32-1.82); W.h0=h0<.05?0:Math.min(.75,h0); W.X=V3(X0-.31,Math.min(W.h0+1.82,b.y+1.05),b.z); W.A={x:X0,z:b.z};
     // si la escotilla queda lejos, camina por arriba hasta ella
     { const dx=b.x-Hc.x, dz=b.z-Hc.z, d=Math.hypot(dx,dz); if(d>.8||Hc.y-b.y>1.25){ let s=null; for(let a=0;a<16;a++) for(const r of [.48,.6]){ const x=Hc.x+Math.cos(a*.3927)*r, z=Hc.z+Math.sin(a*.3927)*r, y=m.alto(x,z), c=Math.abs(m.h(x+.1,z)-m.h(x-.1,z))*3+Math.abs(m.h(x,z+.1)-m.h(x,z-.1))*3+Math.max(0,Hc.y-y-.9)*4+Math.max(0,y-Hc.y)*2+Math.hypot(x-b.x,z-b.z)*.6; if(y>.6&&(!s||c<s.c)) s={c,x,y,z}; } if(s) W.cam=camino(t,b.x,b.y,b.z,s.x,s.y,s.z); else W.cam=null; } else W.cam=null; }
@@ -249,5 +256,8 @@
   { const _r=hgRender; let cad=0; hgRender=function(dt){ try{ if(hg&&hg.obj&&hangarOn()&&!E.on&&!W.sube){ const oc=/\b(llega|taller)\b/.test(document.body.className); if(hg.obj!==W.t){ if(W.P) noTrab(); if(!oc&&Math.hypot(hg.obj.root.position.x,hg.obj.root.position.z)<.1&&HV()&&HV().V.root&&!HV().V.want&&(W.no!==hg.obj||(cad+=dt)>.6)){ cad=0; W.no=trabajar(hg.obj)?null:hg.obj; } }
           if(W.P){ if(W.oc!==oc){ W.oc=oc; for(const p of W.P) p.g.visible=!oc; for(const o of W.cosas) o.visible=!oc; const R=W.R; for(const k of ['TC','TL','HD','HC']) if(R[k].g) R[k].g.visible=!oc; } if(!HV()||!HV().V.root) noTrab(); else if(!oc) stepGente(Math.min(dt||.016,.1)); } } }catch(e){ console.warn('equipar: trabajo',e); noTrab(); W.no=hg&&hg.obj; } return _r.apply(this,arguments); }; }
   { const _s=hgShow; hgShow=function(){ window._hgArma=1; try{ return _s.apply(this,arguments); }finally{ window._hgArma=0; } }; }
-  window.TRIPGAR={alto,mapa,escotillas,trabajar,subir,equipar,E,fin:finE,trabajo:W,noTrab};
+  // para revisar: de dónde sale cada escotilla y cuánto la tapa el modelo; dónde se para el que carga y si algo lo atraviesa
+  const tapado=(m,H,k=.75)=>{ let n=0,c=0; for(let a=0;a<12;a++) for(const q of [.3,.65,1]){ n++; if(m.h(H.x+Math.cos(a*.524)*H.r*k*q,H.z+Math.sin(a*.524)*H.r*k*q)>H.y+.06) c++; } return c/n; };
+  function auditar(t){ t._mapaG=t._escG=null; const m=mapa(t), R=escotillas(t), D=datos(t), Hc=R.TL.x>=R.TC.x||R.TL===R.TC?R.TL:R.TC, b=lugarCarga(m,D,Hc), f=v=>v.toFixed(2), q=H=>`${H.o||'?'}(${f(H.x)},${f(H.y)},${f(H.z)}) tap ${f(H.ab?0:tapado(m,H))}`; return `TC ${q(R.TC)} TL ${R.TL===R.TC?'=':q(R.TL)} HD ${R.HD===R.TC?'=':q(R.HD)} | ${b?`pie (${f(b.x)},${f(b.y)},${f(b.z)}) choca ${f(b.ch)} firme ${f(b.fi)} dh ${f(Math.hypot(b.x-Hc.x,b.z-Hc.z))} al ${f(Hc.y-b.y)}`:'SIN PIE'}`; }
+  window.TRIPGAR={auditar,alto,mapa,escotillas,trabajar,subir,equipar,E,fin:finE,trabajo:W,noTrab};
 })();

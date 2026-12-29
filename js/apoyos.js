@@ -243,7 +243,7 @@
       upd:(k,t,c)=>{ if(nuke!==N){ CI.dur=Math.max(.01,t-.01); return; }
         let pos, look;
         if(N.phase>=1||N.hit){ if(tC==null){ tC=t; CI.dur=t+7; } const W2=wide(), f=Math.min(1,(t-tC)/1.4), s=f*f*(3-2*f);
-          pos=last?last.clone().lerp(W2.pos,s):W2.pos; look=W2.look.clone().setY(W2.look.y-80+80*Math.min(1,(t-tC)/5)); }      // sube con el hongo
+          pos=last?last.clone().lerp(W2.pos,s):W2.pos; look=W2.look.clone().setY(W2.look.y-80+175*Math.min(1,(t-tC)/7)); }      // sube con el hongo
         else if(N.bomb){ const b=N.bomb.m.position; pos=b.clone().addScaledVector(sd,34).addScaledVector(dir,-26).setY(b.y+8); look=b.clone(); }
         else if(N.plane&&N.ferry&&!N.ferry.done){ const F=N.ferry, A=F.A, g=N.plane.g.position, tt=now-F.t0;                          // 28/12/2026: en la pista, de cerca y bajo; después el despegue pasa por arriba
           pos=tt<3.4?A.lw(-228+tt*3,19-tt*.8).setY(A.y0+1.9+tt*.2):A.lw(-20,30).setY(A.y0+2.4); look=g.clone().setY(g.y+(tt<3.4?1:0)); }
