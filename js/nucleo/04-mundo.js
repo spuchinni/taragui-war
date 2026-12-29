@@ -347,6 +347,12 @@ function setGrass(G){ _pq.setFromAxisAngle(new THREE.Vector3(0,1,0),G.a); _pm.co
 function knockProp(P,dx,dz){ if(P.fallen||P.crushed) return; if(P.kind==='car'){ P.crushed=true; setPropMatrix(P); burnCar(P,.55); return; }
   P.fallen=true; const l=Math.hypot(dx,dz)||1; P.axis=new THREE.Vector3(dz/l,0,-dx/l); }
 function burnCar(P,k){ const c=new THREE.Color(P.col).multiplyScalar(k); propIM.car.setColorAt(P.i,c); propIM.cab.setColorAt(P.i,c.multiplyScalar(.6)); propIM.car.instanceColor.needsUpdate=propIM.cab.instanceColor.needsUpdate=true; }
+// Árboles cerca de un punto (29/12/2026): cada tanque recorría los miles de árboles del mapa en cada cuadro. Grilla de 16 m que se rehace si cambia la lista.
+let _tnG=null, _tnF=null, _tnN=-1, _tnR=0; const _tnO=[];
+function treesNear(x,z,r){ if(_tnF!==trees||_tnN!==trees.length){ _tnF=trees; _tnN=trees.length; _tnG=new Map(); _tnR=0;
+    for(const t of trees){ const k=Math.floor(t.x/16)*7919+Math.floor(t.z/16); let a=_tnG.get(k); if(!a) _tnG.set(k,a=[]); a.push(t); if(t.r>_tnR) _tnR=t.r; } }
+  _tnO.length=0; r+=_tnR; for(let i=Math.floor((x-r)/16);i<=Math.floor((x+r)/16);i++) for(let j=Math.floor((z-r)/16);j<=Math.floor((z+r)/16);j++){ const a=_tnG.get(i*7919+j); if(a) for(const t of a) _tnO.push(t); }
+  return _tnO; }
 function propsNear(x,z,r,fn){ for(let i=Math.floor((x-r)/PCELL);i<=Math.floor((x+r)/PCELL);i++) for(let j=Math.floor((z-r)/PCELL);j<=Math.floor((z+r)/PCELL);j++){ const a=propGrid.get(i+','+j); if(a) for(const P of a) fn(P); } }
 function grassNear(x,z,r,fn){ for(let i=Math.floor((x-r)/PCELL);i<=Math.floor((x+r)/PCELL);i++) for(let j=Math.floor((z-r)/PCELL);j<=Math.floor((z+r)/PCELL);j++){ const a=grassCells.get(i+','+j); if(a) for(const G of a) fn(G); } }
 function updateProps(dt){

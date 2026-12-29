@@ -149,7 +149,7 @@ function runningGear(t,dt){
   const hw=M.W/2, dP=-yr*hw*dt, dN=yr*hw*dt; // lo que agrega el giro a cada lado (en metros este cuadro)
   if(t.trk&&t.trk.mats&&t.trk.mats.length===2&&!M.wheeled){ t.trk.top.map.offset.x=(t.trk.top.map.offset.x+dP*.42)%1; t.trk.sideP.map.offset.x=(t.trk.sideP.map.offset.x+dN*.42)%1; }
   const susp=!t.dead&&!M.wheeled&&t.pos.distanceToSquared(camera.position)<100*100; let F=0,nF=0;
-  if(susp) t.root.updateMatrixWorld(true);
+  if(susp) t.root.updateWorldMatrix(true,false);   // alcanza con el casco: abajo solo se usa su matriz
   let sum=0,n=0;
   for(const w of t.wheels){ const o=w.w;
     if(!M.wheeled) o.rotation.y+=(o.position.x>0?dP:dN)/w.r;

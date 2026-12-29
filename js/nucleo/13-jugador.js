@@ -176,7 +176,7 @@ function updateAmmoBar(t){
   const slots=[...L.map((A,i)=>({id:'a'+i,key:binds['ammo'+(i+1)],ic:window.munFotoHTML?munFotoHTML(A):shellIcon(A.kind),title:`${A.n} (${KIND_ES[A.kind]})`})).filter((_,i)=>eq[i]),
     ...(nEq>1?[{id:'auto',key:binds.ammoAuto,ic:ICO.auto+'<small class="aut">AUTO</small>',title:'Munición automática'}]:[]),{gap:1},
     ...(okA?[{id:'arty',key:binds.arty,ic:ICO.arty,title:'Artillería'}]:[]),...(okV?[{id:'air',key:binds.air,ic:AI.caza&&ICO.caza||ICO.air,title:AI.caza?'Cazas con cohetes':'Bombardeo'}]:[]),
-    ...(!t.noSmk&&(t.lv>=2||full0)?[{id:'smk',key:binds.smoke,ic:ICO.smk,title:'Granadas de humo'}]:[]),
+    ...(!t.noSmk&&t.lv>=2?[{id:'smk',key:binds.smoke,ic:ICO.smk,title:'Granadas de humo'}]:[]),
     ...(t.T.thermal?[{id:'th',key:binds.thermal,ic:ICO.th,title:'Visión térmica'}]:[]),...(t.troops?[{id:'tr',key:binds.troops,ic:ICO.tr,title:'Bajar infantería'}]:[]),
     ...(infOK()&&(c.sp>=INF_COST||full0)?[{id:'inf',key:binds.inf,ic:ICO.inf,title:'Pedir infantería'}]:[]),
     ...(t.repairT>0||needsRepair(t)||full0?[{id:'rep',key:binds.repair,ic:ICO.rep,title:'Reparar'}]:[]),...(t.ext>0&&t.fireT>0||full0?[{id:'ext',key:binds.ext,ic:ICO.ext,title:'Extintor'}]:[]),

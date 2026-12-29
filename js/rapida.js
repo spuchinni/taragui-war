@@ -112,7 +112,7 @@
     const first=window.coach&&(window.coach.closeNext);   // la primera batalla tiene su propio reloj de 2 minutos (arranque.js)
     Q.on=!spectator&&!special&&!first&&!(typeof net!=='undefined'&&net.guest); const m=modo(); Q.close=m==='azar'?Math.random()<.5:m==='rapida'; Q.t0=null;
     const r=_sb.apply(this,arguments); if(tut||curSpecial) Q.on=false;
-    if(Q.on&&m==='azar') setTimeout(()=>{ try{ const L=EN(); banner(Q.close?(L?'Quick battle':'Batalla rápida'):(L?'Big battle':'Batalla grande'),
+    if(Q.on&&m==='azar') setTimeout(()=>{ try{ const L=EN(); if(tut) return; banner(Q.close?(L?'Quick battle':'Batalla rápida'):(L?'Big battle':'Batalla grande'),
       Q.close?(L?'Close bases':'Bases cerca'):(L?'Full map':'Mapa entero'),3); }catch(e){} },1500);
     return r; };
   const _sc=spawnCrew; spawnCrew=function(crew,key,sp){

@@ -270,7 +270,9 @@ button:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
 .camM{display:grid;grid-template-columns:28px 1fr auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:8px 10px;background:#262b33;border:1px solid #4d5562;color:#e8e4da;cursor:pointer;font:13px TWIco,system-ui,sans-serif}
 .camM .n{grid-row:1/3;font:700 20px 'Saira Condensed',sans-serif;color:var(--khaki);text-align:center} .camM b{font-size:15px} .camM small{grid-column:2;opacity:.75}
 .camM i{grid-row:1/3;grid-column:3;font-style:normal;font-weight:700;color:var(--amber)} .camM.ok{border-color:rgba(127,176,105,.6)} .camM.ok i{color:var(--ally)}
-.camM.lock{opacity:.45;cursor:not-allowed} .camM:not(.lock):hover{filter:brightness(1.2)}
+.camM.lock{cursor:default;background:rgba(30,33,30,.85)} .camM.lock>.n,.camM.lock>b,.camM.lock>small{opacity:.55} .camM.lock>i{color:#a9a48f}
+.camF{grid-column:2/4;display:flex;flex-direction:column;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.12);line-height:1.5} .camF>b{color:var(--khaki)} .camF .no{color:#f0c27a} .camF .si{color:#9fce88} .camF b{font-size:13px}
+.camK{background:#3b402d;border:1px solid #7d8261;border-radius:3px;color:#f0ead6;font:13px TWIco,system-ui,sans-serif;padding:3px 8px;cursor:pointer;margin:1px 2px 1px 0;text-align:left} .camK:hover{filter:brightness(1.2)} .camM:not(.lock):hover{filter:brightness(1.2)}
 @media (max-width:900px){.hgE small{display:none}}
 /* Vehículos: miniatura del tanque en cada fila y ficha técnica grande al pasar el mouse */
 .tree{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))!important}

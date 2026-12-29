@@ -55,7 +55,11 @@
   // ---- 1) salida a la misión ----
   const S={on:false}; let ini=null;
   const roll=(t,ds,gira)=>{ const dP=ds-(gira||0), dN=ds+(gira||0);                             // gira = lo que avanza cada oruga al girar en el lugar (x+ para atrás, x− para adelante)
-    if(t.trk){ const f=(m,q)=>{ if(m&&m.map) m.map.offset.x=(m.map.offset.x+q*.42)%1; }; f(t.trk.sideP,dP); f(t.trk.sideN,-dN); f(t.trk.top,ds||dP); } for(const w of t.wheels||[]) w.w.rotation.y+=(w.w.position.x>0?dP:dN)/w.r; };
+    if(t.trk){ const f=(m,q)=>{ if(m&&m.map) m.map.offset.x=(m.map.offset.x+q*.42)%1; }; f(t.trk.sideP,dP); f(t.trk.sideN,-dN); f(t.trk.top,ds||dP); } for(const w of t.wheels||[]) w.w.rotation.y+=(w.w.position.x>0?dP:dN)/w.r;
+    if(window.ruedasSync) ruedasSync(t); const f0=(t._tl||[]).map(K=>K.ph); eslab(t);
+    if(f0.length) t._tl.forEach((K,i)=>{ const w=f0[i]+(K.band.position.x>0?dP:dN); if(Math.abs(K.ph-w)>1e-4){ K.ph=w; if(K.im.visible){ K.last=w; trkLinksPose(K); } } }); };   // la textura puede ser una sola: al girar en el lugar cada oruga va para su lado   // 29/12/2026: lo que se ve son la malla con huesos y los eslabones, que en batalla mueve tankFX: acá no se movían
+  const eslab=t=>{ if(t&&t.trk&&t.root&&typeof trkLinksDe==='function') trkLinksDe(t,ORUGAS_LUZ.links&&Q().sh>0); };
+  { const _r=hgRender; hgRender=function(){ try{ if(hg&&hg.obj&&!hg.obj._tl) eslab(hg.obj); }catch(e){ console.warn('eslabones',e); hg.obj._tl=[]; } return _r.apply(this,arguments); }; }
   window.garajeRueda=roll;
   function snd(){ try{ if(!AC||!SFX.drive||!SFX.drive.length) return null; const s=AC.createBufferSource(), g=AC.createGain(); s.buffer=SFX.drive[0]; s.loop=true; g.gain.value=0; s.connect(g).connect(master); s.start(); return {set(v,r){ g.gain.setTargetAtTime(v,AC.currentTime,.2); s.playbackRate.setTargetAtTime(r,AC.currentTime,.25); },stop(){ g.gain.setTargetAtTime(0,AC.currentTime,.25); s.stop(AC.currentTime+1.2); }}; }catch(e){ return null; } }
   const veil=document.createElement('div'); veil.style.cssText='position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:65;display:none'; document.body.appendChild(veil);

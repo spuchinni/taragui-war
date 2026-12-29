@@ -538,7 +538,8 @@ function updateArty(dt){
   for(let i=supQ.length-1;i>=0;i--) if(now>=supQ[i].t){ const q=supQ[i]; supQ.splice(i,1); q.f(); }
   for(let i=arty.length-1;i>=0;i--){ const a=arty[i]; if(!a.fl&&now>=a.t-3.2){ a.fl=true; gunFlash(a.by.team,a.p); } // fogonazo de la batería, 3 s antes de caer
     if(!a.w&&now>=a.t-1.6){ a.w=true; incoming(a.p.clone().setY(heightAt(a.p.x,a.p.z)),a.t-now,.5,'shell'); } if(now<a.t) continue;
-    a.p.y=heightAt(a.p.x,a.p.z); blast(a.p,1); addCrater(a.p,3.4,1.1); splash(a.p,a.by,13,1.25,120); arty.splice(i,1); }
+    a.p.y=heightAt(a.p.x,a.p.z); blast(a.p,1); addCrater(a.p,2.3,.6);   // obús de 105–155: unos 4 m de ancho y medio metro de hondo
+    splash(a.p,a.by,13,1.25,120); arty.splice(i,1); }
   for(let i=planes.length-1;i>=0;i--){ const P=planes[i]; if(P.down){ if(planeFall(P,dt)){ if(P.snd) P.snd.stop(); scene.remove(P.g); unhit(P); planes.splice(i,1); } continue; } if(P.caza&&window.cazaStep) cazaStep(P,dt); else P.g.position.addScaledVector(P.dir,P.v*dt); P.life-=dt; if(P.snd) P.snd.set(P.g.position);
     for(const d of P.drops){ if(d.done) continue; const rel=P.g.position.clone().sub(d.at); rel.y=0;
       if(rel.dot(P.dir)>=0){ d.done=true; const m=new THREE.Mesh(bombGeo,darkMat); m.position.copy(P.g.position).setY(P.g.position.y-1); m.lookAt(m.position.clone().add(P.dir));

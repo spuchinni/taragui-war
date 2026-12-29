@@ -15,6 +15,7 @@
   const dirOf=(y,p)=>V(Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p));
   // bombardeo: 6 bombas desde unos 200 m; caen frenadas por el aire (VHB m/s hacia adelante) para que la mira apunte bien hacia abajo
   PI.LEJOS=1100; PI.altBom=(q,d)=>Math.max(heightAt(q.x,q.z)+200,rutaAlta(q,d,-PI.LEJOS,700,60)+70);
+  const tope=()=>tut&&tut.apoyo?180:S.bom?DURB:DUR;   // en la práctica (practica-apoyos.js) hay más tiempo
   const hpMax=()=>S&&S.bom?HPB:90;
   function cae1(P){ const p=P.g.position, L=Math.hypot(P.dir.x,P.dir.z)||1, dx=P.dir.x/L*VHB, dz=P.dir.z/L*VHB; let t=6; for(let i=0;i<5;i++) t=Math.sqrt(Math.max(.5,2*(p.y-1-heightAt(p.x+dx*t,p.z+dz*t))/G)); return {t,p:V(p.x+dx*t,heightAt(p.x+dx*t,p.z+dz*t),p.z+dz*t),vx:dx,vz:dz}; }
   const byId=id=>planes.find(P=>P.pil&&P.pil.id===id);
@@ -29,7 +30,7 @@
   // el avión sale: queda en manos del que lo pidió
   { const _a=airPass; airPass=function(by,point,dir){ if(!by||!by._man) return _a.apply(this,arguments); if(by._ghost) return; const bom=by._man===2; by._man=0;
       const P=nuevo(by,point,dir,0,null,bom); if(!P) return; if(P._hold){ P._pend={by,point,dir}; return; } arranca(P,by,point); };   // el bombardero viene volando desde el aeródromo: el mando se toma cuando llega
-    function arranca(P,by,point){ P._pend=null; const bom=!!P.pil.bom; P.pil.seen=now; P.pil.tp.copy(P.g.position); P.life=(bom?DURB:DUR)+8;
+    function arranca(P,by,point){ P._pend=null; const bom=!!P.pil.bom; P.pil.seen=now; P.pil.tp.copy(P.g.position); P.life=(tut&&tut.apoyo?180:bom?DURB:DUR)+8;
       const c=by.crew, solo=by.isPlayer||by._pilP, vivo=solo?player&&!player.dead&&(state==='play'||state==='paused')&&!PI.on:!by.dead&&net.conns.some(q=>q.peer===c.peer&&q.open);
       if(!vivo){ c.sp+=bom?AIR_COST:CAZA_COST; c[bom?'airCD':'cazaCD']=0; if(solo) hitMsg(T('El avión se volvió: te devolvieron los puntos','The plane turned back: points refunded'),'var(--paper)'); seVa(P); return; }
       const s=P.pil, p=P.g.position; s.net=!solo;
@@ -38,7 +39,7 @@
     PI.arranca=arranca;
     function nuevo(by,point,dir,id,pos,bom){ const n=planes.length; if(id||!bom) by._ak=bom?'air':'caza'; by._airCine=0; _a(by,point,dir); if(planes.length<=n) return null; const P=planes[planes.length-1], p=P.g.position;
       const b=(W.bx||700)+250, bz=(W.bz||700)+250; if(pos) p.set(...pos); else if(bom){ p.copy(point).addScaledVector(dir,-PI.LEJOS); p.y=PI.altBom(point,dir); if(P._hold) P._start.copy(p); } else { p.copy(point).addScaledVector(dir,-820); p.x=cl(p.x,-b,b); p.z=cl(p.z,-bz,bz); let g=-1e9; const u=V(point.x-p.x,0,point.z-p.z), L=u.length()||1; u.multiplyScalar(1/L); for(let s=0;s<Math.min(L,600);s+=30) g=Math.max(g,heightAt(p.x+u.x*s,p.z+u.z*s)); p.y=g+130; P.dir.copy(u); }
-      P.v=bom?VELB:VEL; P.life=(bom?DURB:DUR)+8; P.hp=bom?HPB:90; if(bom){ P.drops=[]; P.caza={ph:0,p:point.clone()}; } P.pil={bom:!!bom,max:bom?NB:RKT,id:id||seq++,f:false,am:AMMO,rk:0,rt:0,cd:0,gt:0,gn:0,tp:p.clone(),td:P.dir.clone(),seen:now,roll:0,yaw:Math.atan2(P.dir.x,P.dir.z)}; P.caza.g37=CAZAS.g37(P); P.caza.n=0; return P; }
+      P.v=bom?VELB:VEL; P.life=(tut&&tut.apoyo?180:bom?DURB:DUR)+8; P.hp=bom?HPB:90; if(bom){ P.drops=[]; P.caza={ph:0,p:point.clone()}; } P.pil={bom:!!bom,max:bom?NB:RKT,id:id||seq++,f:false,am:AMMO,rk:0,rt:0,cd:0,gt:0,gn:0,tp:p.clone(),td:P.dir.clone(),seen:now,roll:0,yaw:Math.atan2(P.dir.x,P.dir.z)}; P.caza.g37=CAZAS.g37(P); P.caza.n=0; return P; }
     PI.nuevo=nuevo; }
 
   // ---- tomar y soltar el mando ----
@@ -111,7 +112,7 @@
       S.t+=dt; const P=S.P, p=P.g.position;
       if(player!==S.tn||!player||player.dead||state!=='play') return suelta();
       if(P.down||(s&&s.dn)){ if(!S.fin){ S.fin=now; S.cp0=(S.cam||P.g.position.clone().add(V(0,12,-25))).clone(); } if(now-S.fin>2.6) return suelta(); }
-      else if(!P.pil||!planes.includes(P)||S.t>(S.bom?DURB:DUR)||S.out>(S.bom?7:5)||S.ult&&now>S.ult) return suelta();
+      else if(!P.pil||!planes.includes(P)||S.t>tope()||S.out>(S.bom?7:5)||S.ult&&now>S.ult) return suelta();
       const a=dirOf(S.ay,S.ap); S.sh=Math.max(0,S.sh-dt*1.2); if(s&&s.f&&s.am>0) S.sh=Math.max(S.sh,.12); if(P.hp<(S.hp??hpMax())) S.sh=.8; S.hp=P.hp;
       P.g.visible=!S.bom||!!S.fin; let fov=62;
       if(S.fin){ camera.position.copy(S.cp0); camera.position.y=Math.max(camera.position.y,heightAt(S.cp0.x,S.cp0.z)+4); camera.lookAt(p); }
@@ -148,7 +149,7 @@
     { const q=project(p.clone().addScaledVector(dirOf(S.ay,S.ap),500)); if(q){ g.strokeStyle='rgba(239,231,210,.9)'; g.lineWidth=2; g.beginPath(); g.arc(q.x,q.y,13,0,6.3); g.stroke(); }
       const H=pega(P,p.clone(),P.dir.clone().normalize(),900), c=project(H?H.p:p.clone().addScaledVector(P.dir,900)); if(c){ const on=H&&(H.k==='tanque'||H.k==='avion'), col=on?RJ:H&&H.L<480?AM:BL; g.strokeStyle='rgba(0,0,0,.6)'; for(const lw of [4,2]){ g.lineWidth=lw; if(lw===2) g.strokeStyle=col; g.beginPath(); for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){ g.moveTo(c.x+a*5,c.y+b*5); g.lineTo(c.x+a*19,c.y+b*19); } g.stroke(); } if(H){ F(13); tx(Math.round(H.L)+' m',c.x+24,c.y+18,col,'left'); } } }
     // datos
-    const y0=h-(mv?16:26), cx=w/2; F(mv?15:19); const L=Math.max(0,DUR-S.t); tx(`${Math.round(P.v*3.6)} km/h`,cx-215,y0,BL); tx(`${Math.max(0,Math.round(p.y-heightAt(p.x,p.z)))} m`,cx-125,y0,S.lev?RJ:BL); tx(`${T('Cañones','Cannons')} ${Math.round(s.am/AMMO*100)}%`,cx-15,y0,s.am?BL:RJ);
+    const y0=h-(mv?16:26), cx=w/2; F(mv?15:19); const L=Math.max(0,tope()-S.t); tx(`${Math.round(P.v*3.6)} km/h`,cx-215,y0,BL); tx(`${Math.max(0,Math.round(p.y-heightAt(p.x,p.z)))} m`,cx-125,y0,S.lev?RJ:BL); tx(`${T('Cañones','Cannons')} ${Math.round(s.am/AMMO*100)}%`,cx-15,y0,s.am?BL:RJ);
     for(let i=0;i<RKT;i++){ const x=cx+72+i*11, u=i<RKT-s.rt; g.fillStyle=u?AM:'rgba(239,231,210,.22)'; g.beginPath(); g.moveTo(x,y0-15); g.lineTo(x+3,y0-10); g.lineTo(x+3,y0+1); g.lineTo(x-3,y0+1); g.lineTo(x-3,y0-10); g.fill(); } tx(`${Math.ceil(L)} s`,cx+190,y0,L<6?RJ:BL);
     const hp=cl(P.hp/hpMax(),0,1); g.fillStyle='rgba(0,0,0,.5)'; g.fillRect(cx-90,y0-34,180,7); g.fillStyle=hp>.6?'#8fe07a':hp>.3?AM:RJ; g.fillRect(cx-89,y0-33,178*hp,5);
     if(S.t<7&&!mv){ F(17); tx(T('Mouse: rumbo · Clic: cañones · Clic derecho o Espacio: cohetes · W/S: motor · Esc: volver al tanque','Mouse: steer · Click: cannons · Right click or Space: rockets · W/S: throttle · Esc: back to the tank'),cx,h*.14,BL); } else if(S.t<7){ F(15); tx(T('Deslizá a la derecha: rumbo · Fuego: cañones · Ametralladora: cohetes','Swipe on the right: steer · Fire: cannons · Machine gun: rockets'),cx,h*.27,BL); }
@@ -162,7 +163,7 @@
       if(own){ const c=project(q0); if(c){ F(16,800); tx(T('¡TU TANQUE!','YOUR TANK!'),c.x,c.y+34,'#8fe07a'); } }
       const rb=wr(Math.atan2(S.point.x-q0.x,S.point.z-q0.z)-S.yaw), dd=Math.hypot(S.point.x-q0.x,S.point.z-q0.z); if(dd>60&&Math.abs(rb)>.06){ const k=rb>0?-1:1, x=cx+k*R*.8; g.fillStyle=AM; g.beginPath(); g.moveTo(x+k*16,cy); g.lineTo(x,cy-13); g.lineTo(x,cy+13); g.fill(); F(14); tx(T('OBJETIVO','TARGET'),x-k*4,cy+30,AM); } }
     const y0=h-(mv?16:26); F(mv?15:19); tx(`${Math.max(0,Math.round(p.y-heightAt(p.x,p.z)))} m`,cx-150,y0,BL); const N=NB; for(let i=0;i<N;i++){ const x=cx-46+i*19, u=i<N-s.rt; g.fillStyle=u?AM:'rgba(239,231,210,.22)'; g.beginPath(); g.ellipse(x,y0-6,4.2,8,0,0,6.3); g.fill(); g.fillRect(x-4,y0-17,8,3.5); g.fillRect(x-1,y0-16,2,6); }
-    tx(`${Math.ceil(Math.max(0,DURB-S.t))} s`,cx+140,y0,DURB-S.t<7?RJ:BL); const hp=cl(P.hp/HPB,0,1); g.fillStyle='rgba(0,0,0,.5)'; g.fillRect(cx-90,y0-34,180,7); g.fillStyle=hp>.6?'#8fe07a':hp>.3?AM:RJ; g.fillRect(cx-89,y0-33,178*hp,5);
+    tx(`${Math.ceil(Math.max(0,tope()-S.t))} s`,cx+140,y0,DURB-S.t<7?RJ:BL); const hp=cl(P.hp/HPB,0,1); g.fillStyle='rgba(0,0,0,.5)'; g.fillRect(cx-90,y0-34,180,7); g.fillStyle=hp>.6?'#8fe07a':hp>.3?AM:RJ; g.fillRect(cx-89,y0-33,178*hp,5);
     if(S.t<8){ F(mv?15:17); tx(mv?T('Deslizá a la derecha: virar · Fuego: soltar bomba · Largavista: acercar','Swipe on the right: turn · Fire: drop bomb · Binoculars: zoom'):T('Mouse: virar · Clic: soltar bomba · Clic derecho: acercar · W/S: subir o bajar · Esc: volver al tanque','Mouse: turn · Click: drop bomb · Right click: zoom · W/S: climb or descend · Esc: back to the tank'),cx,h*(mv?.22:.12),BL); }
     if(S.lejos){ F(28,800); tx(T('Volvé al combate','Return to the battle'),cx,h*.3,AM); } else if(now-S.flak<1.2&&!S.ult){ F(18,800); tx(T('ANTIAÉREOS','FLAK'),cx,h*(mv?.36:.2),AM); } }
   { const _d=drawOverlay; drawOverlay=function(){ const r=_d.apply(this,arguments); if(PI.on) try{ tablero(); }catch(e){ if(!PI.err){ PI.err=e; console.warn('piloto',e&&e.stack||e); } } return r; }; }

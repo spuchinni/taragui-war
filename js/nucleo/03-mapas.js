@@ -1003,8 +1003,10 @@ const WORLDS={
 let W=WORLDS.sor;
 // Cráteres: hunden la malla del terreno y también la altura que usan tanques y soldados.
 const craters=[]; let groundMeshes=[];
-function craterH(x,z){ let h=0; for(const C of craters){ const dx=x-C.x, dz=z-C.z; if(Math.abs(dx)>C.r*1.4||Math.abs(dz)>C.r*1.4) continue;
-    const q=Math.hypot(dx,dz)/C.r; h+=q<1?-C.d*(1-q*q):q<1.4?C.d*.22*Math.sin((q-1)/.4*Math.PI):0; } return h; }
+// 29/12/2026 (Sebastián: "¿por qué se hunde tanto el suelo?"): antes los cráteres se sumaban y una andanada en el mismo lugar cavaba 5 m o más.
+// Ahora donde se pisan vale el pozo más hondo: la tierra que salta de uno rellena el otro. El borde levantado se apaga adentro de otro pozo.
+function craterH(x,z){ let h=0, b=0; for(const C of craters){ const dx=x-C.x, dz=z-C.z; if(Math.abs(dx)>C.r*1.4||Math.abs(dz)>C.r*1.4) continue;
+    const q=Math.hypot(dx,dz)/C.r; if(q<1) h=Math.min(h,-C.d*(1-q*q)); else if(q<1.4) b=Math.max(b,C.d*.22*Math.sin((q-1)/.4*Math.PI)); } return h+b*Math.max(0,1+h/.3); }
 // Fuera del mapa el terreno sigue: se repite la altura del borde (zona fuera del campo de batalla)
 const OUT=130;
 // Fuera del mapa el escenario sigue "en espejo": se refleja el borde (mismo relieve, calles, casas y árboles)
@@ -1018,19 +1020,21 @@ const heightAt=(x,z)=>{ const ex=W.ex||W.bx+30, ez=W.ez||W.bz+30;
   return W.h(x,z)+(craters.length?craterH(x,z):0); };
 function findGround(){ groundMeshes=[]; worldGroup.traverse(o=>{ if(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry'&&(o.userData.ground||o.geometry.attributes.position.count>4000)) groundMeshes.push(o); }); }
 const craterQ=[];
-function craterDeform(C){ const r=C.r, d=C.d, R=r*1.4;
+// rehace el suelo dibujado alrededor de C: altura original (y0) + cráteres de ahora. Sirve al abrir uno y al borrar uno viejo
+function craterDeform(C){ const r=C.r, R=r*1.4;
   for(const m of groundMeshes){ const pos=m.geometry.attributes.position; if(!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const bb=m.geometry.boundingBox;
     if(C.x+R<bb.min.x+m.position.x||C.x-R>bb.max.x+m.position.x||C.z+R<bb.min.z+m.position.z||C.z-R>bb.max.z+m.position.z) continue;   // sectores que no toca: ni se recorren
-    let ch=false;
+    let ch=false, y0=m.geometry.userData.y0; if(!y0){ y0=m.geometry.userData.y0=new Float32Array(pos.count); for(let i=0;i<pos.count;i++) y0[i]=pos.getY(i); }
     for(let i=0;i<pos.count;i++){ const X=pos.getX(i)+m.position.x, Z=pos.getZ(i)+m.position.z, dx=X-C.x, dz=Z-C.z; if(dx>R||dx<-R||dz>R||dz<-R) continue;
-      const q=Math.hypot(dx,dz)/r; if(q>=1.4) continue; pos.setY(i,pos.getY(i)+(q<1?-d*(1-q*q):d*.22*Math.sin((q-1)/.4*Math.PI))); ch=true; }
+      if(Math.hypot(dx,dz)>=R) continue; pos.setY(i,y0[i]+craterH(X,Z)); ch=true; }
     if(ch){ pos.needsUpdate=true; m.geometry.computeVertexNormals(); } } }
 function craterTick(){ if(craterQ.length) craterDeform(craterQ.shift()); }
 function addCrater(p,r,d){
   if(W&&W.onDeck&&W.onDeck(p.x,p.z)&&p.y>pH0(p.x,p.z)+2) return; // sobre el puente no se abren cráteres
   if(W&&W.deckAt){ const d=W.deckAt(p.x,p.z); if(d!==null&&p.y>d-2) return; }
   if(!W||W.water!==undefined&&W.h(p.x,p.z)<W.water+.2) return; // en el agua no queda cráter
-  const C={x:p.x,z:p.z,r,d}; craters.push(C); if(craters.length>90) craters.shift();
+  const C={x:p.x,z:p.z,r,d}; craters.push(C);
+  if(craters.length>90){ let k=0, m=-1; for(let i=0;i<45;i++){ const q=craters[i], e=Math.hypot(q.x-camera.position.x,q.z-camera.position.z)-(q.r>20?1e4:0); if(e>m){ m=e; k=i; } } craterQ.push(craters.splice(k,1)[0]); }   // de los viejos se tapa el más lejano, en el juego y en el dibujo
   // el suelo dibujado se hunde después, un cráter por cuadro (craterTick): con artillería y bombas caían 8–10 juntos y cada uno
   // recorría y recalculaba las normales de los sectores de terreno en el mismo cuadro (tirón visible). La altura del juego (craterH) ya cambia acá.
   craterQ.push(C);

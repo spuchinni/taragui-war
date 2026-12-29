@@ -55,13 +55,16 @@ function trkLinksPose(K){ const A=K.im.instanceMatrix.array, {P,S,n,pitch}=K, N=
     const i=(((q+sh)%n)+n)%n, o=i*16;                                                                                     // base: x × y(normal) = z(tangente)
     A[o]=1;A[o+1]=0;A[o+2]=0;A[o+3]=0; A[o+4]=0;A[o+5]=ny;A[o+6]=nz;A[o+7]=0; A[o+8]=0;A[o+9]=-nz;A[o+10]=ny;A[o+11]=0; A[o+12]=0;A[o+13]=a[1]+(b[1]-a[1])*f;A[o+14]=a[0]+(b[0]-a[0])*f;A[o+15]=1; }
   K.im.instanceMatrix.needsUpdate=true; }
+// eslabones de un tanque: los crea la primera vez y los corre lo que se corrió la textura. También los usa el garaje (garaje.js)
+function trkLinksDe(t,near){
+    if(near&&!t._tl){ t._tl=[]; const B=[]; t.root.traverse(o=>{ if(o.userData&&o.userData.tl&&o.visible) B.push(o); }); for(const b of B) t._tl.push(trkLinksMake(b)); if(t._lod) t._lod.t=0; envTank(t); }
+    if(!t._tl) return;
+    for(const K of t._tl){ const off=K.mat.map.offset.x; if(K.off!=null){ let d=off-K.off; d-=Math.round(d); K.ph+=d/.42; } K.off=off;
+      K.im.visible=near&&K.band.visible; if(K.im.visible&&K.ph!==K.last){ K.last=K.ph; trkLinksPose(K); } } }
 function trkLinksTick(){ const on=ORUGAS_LUZ.links&&Q().sh>0, z=Math.min(1,camera.fov/60);
   for(const t of tanks){ if(!t.root||!t.trk) continue;
     const near=on&&!t.dead&&(t===player||t.pos.distanceTo(camera.position)*z<ORUGAS_LUZ.dist);
-    if(near&&!t._tl){ t._tl=[]; const B=[]; t.root.traverse(o=>{ if(o.userData&&o.userData.tl&&o.visible) B.push(o); }); for(const b of B) t._tl.push(trkLinksMake(b)); if(t._lod) t._lod.t=0; envTank(t); }
-    if(!t._tl) continue;
-    for(const K of t._tl){ const off=K.mat.map.offset.x; if(K.off!=null){ let d=off-K.off; d-=Math.round(d); K.ph+=d/.42; } K.off=off;
-      K.im.visible=near&&K.band.visible; if(K.im.visible&&K.ph!==K.last){ K.last=K.ph; trkLinksPose(K); } } } }
+    trkLinksDe(t,near); } }
 
 // ---- 2) barro de las ruedas (lo usa fusion.js en los materiales de la malla articulada) ----
 const wheelDustU={value:new THREE.Color(0x8a7350)};

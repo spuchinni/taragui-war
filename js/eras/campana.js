@@ -41,9 +41,9 @@ const allMissions=()=>CAMPAIGN.flatMap(ch=>ch.missions.map(m=>({...m,era:ch.era}
 const missionById=id=>allMissions().find(m=>m.id===id);
 const missionDone=id=>!!(PROG&&PROG.camp&&PROG.camp[id]);
 // Una misión se juega si tenés comprado alguno de sus tanques (y cumpliste la anterior del capítulo)
-// la primera misión de cada capítulo se juega con el tanque que presta la campaña (así se puede empezar enseguida)
+// 29/12/2026 (Sebastián): la campaña no presta tanques, tampoco en la primera misión; con la tripulación entrenada, como en la batalla
 const chapterOf=id=>CAMPAIGN.find(ch=>ch.missions.some(m=>m.id===id));
-const missionTank=M=>M.plu.some(owned)||CAMPAIGN.some(ch=>ch.missions[0]&&ch.missions[0].id===M.id);
+const missionTank=M=>M.plu.some(k=>owned(k)&&trained(k));
 const missionNeed=M=>`comprar el ${M.plu.map(k=>VEH[k].label).join(' o el ')}`;
 // la anterior y la próxima se buscan dentro del capítulo (una época puede tener más de uno: Entreguerras y la Guerra del Chaco)
 function missionPrevDone(id){ const ch=chapterOf(id); if(!ch) return true; if(!PROG.eraOpen[ch.era]) return allMissions()[0].id===id;
@@ -75,15 +75,27 @@ function missionResult(M,win){
   else if(campChapterDone(M.id)) html+=`<br><b>¡Terminaste el capítulo "${chapterOf(M.id).title}"!</b>`;
   saveProg(); return {html:html+'</div>',next:N&&missionOpen(N.id)?N:null,un}; }
 
+// Qué falta para abrir una misión: la anterior y su tanque, con el paso que sigue en cada uno (tocar el tanque lo muestra en el hangar)
+function missionFalta(M){ const E=window.LANG==='en', T=(a,b)=>E?b:a, num=x=>Math.max(0,x).toLocaleString(T('es-AR','en-US')), ch=chapterOf(M.id), i=ch.missions.findIndex(m=>m.id===M.id), L=[];
+  const fila=(ok,h)=>`<span class="${ok?'si':'no'}">${ok?'':''} ${h}</span>`;
+  if(!PROG.eraOpen[ch.era]) L.push(fila(false,T('Que se abra la época','The era must be open')));
+  if(i>0){ const a=ch.missions[i-1]; L.push(fila(missionDone(a.id),`${T('Ganar la misión','Win mission')} ${i}: <b>${a.title}</b>`)); }
+  const paso=k=>{ const s=hgStatus(k); if(s.own) return trained(k)?T('ya lo tenés','you own it'):`${T('entrenar la tripulación','train the crew')}: ${ypTxt(trainCost(k))}`;
+    if(s.done) return `${T('comprarlo','buy it')}: ${ypTxt(s.yc)}`; if(s.res||s.can) return `${T('investigarlo: faltan','research it:')} ${num(s.cost-s.have)} ${T('PI','RP left')}${T(', y después comprarlo',', then buy it')}`; const n=VEH[k].nation; if(window.natReqLocked&&natReqLocked(n)) return `${T('primero abrí','first open')} ${NATIONS[n].label}: ${natReqTxt(n)}`; return s.why||T('bloqueado','locked'); };
+  L.push(fila(missionTank(M),`${M.plu.length>1?T('Tener uno de estos tanques:','Own one of these tanks:'):T('Tener el tanque:','Own the tank:')} ${M.plu.map(k=>`<button class="camK" data-k="${k}"><b>${VEH[k].label}</b> · <span>${paso(k)}</span></button>`).join(' ')}`));
+  return `<div class="camF"><b>${T('Para desbloquearla','To unlock it')}</b>${L.join('')}</div>`; }
+
 // Ventana de la campaña (en el hangar)
 function hgCampaign(){ const box=$('hgModal'); if(!box) return;
-  const rows=CAMPAIGN.filter(ch=>eraList().includes(ch.era)).map(ch=>`<h2 style="margin:10px 0 4px">${ch.anios?ch.title:ERAS[ch.era].n} <small style="opacity:.7">(${ch.anios||ERAS[ch.era].y})${eventTxt(ch.era)?' · '+eventTxt(ch.era):''}</small></h2>`+ch.missions.map((m,i)=>{ const M={...m,era:ch.era}, open=missionOpen(m.id), done=missionDone(m.id), tank=missionTank(M);
-      const why=!PROG.eraOpen[ch.era]?' '+eventTxt(ch.era):!missionPrevDone(m.id)?' Cumplí la anterior':!tank?` Necesitás ${M.plu.map(k=>VEH[k].label).join(' o ')}`:'';
-      return `<button class="camM${open?'':' lock'}${done?' ok':''}" data-m="${m.id}" ${open?'':'disabled'}><span class="n">${i+1}</span><b>${m.title}</b><small>${m.date} · ${NATIONS[m.ally]?(NAT_ERA[ch.era]&&NAT_ERA[ch.era][m.ally]||NATIONS[m.ally]).label:''} · ${m.plu.map(k=>VEH[k].label).join(' / ')}${why?` · ${why}`:''}</small><i>${done?' Cumplida':open?'Jugar ▸':''}</i></button>`; }).join('')).join('')
+  const rows=CAMPAIGN.filter(ch=>eraList().includes(ch.era)).map(ch=>`<h2 style="margin:10px 0 4px">${ch.anios?ch.title:ERAS[ch.era].n} <small style="opacity:.7">(${ch.anios||ERAS[ch.era].y})${eventTxt(ch.era)?' · '+eventTxt(ch.era):''}</small></h2>`+ch.missions.map((m,i)=>{ const M={...m,era:ch.era}, open=missionOpen(m.id), done=missionDone(m.id);
+      const info=`${m.date} · ${NATIONS[m.ally]?(NAT_ERA[ch.era]&&NAT_ERA[ch.era][m.ally]||NATIONS[m.ally]).label:''} · ${m.plu.map(k=>VEH[k].label).join(' / ')}`;
+      if(open) return `<button class="camM${done?' ok':''}" data-m="${m.id}"><span class="n">${i+1}</span><b>${m.title}</b><small>${info}</small><i>${done?' Cumplida':'Jugar ▸'}</i></button>`;
+      return `<div class="camM lock${done?' ok':''}"><span class="n">${i+1}</span><b>${m.title}</b><small>${info}</small><i>${done?' Cumplida':''}</i>${missionFalta(M)}</div>`; }).join('')).join('')
     +eraList().filter(e=>!CAMPAIGN.some(c=>c.era===e)).map(e=>`<h2 style="margin:10px 0 4px;opacity:.55">${ERAS[e].n} <small>(${ERAS[e].y})</small></h2><p class="s" style="opacity:.55">Próximamente.</p>`).join('');
-  box.innerHTML=`<div class="hgM camW"><h2>Campaña histórica</h2><p class="s">Las batallas reales, en orden. Cada misión se abre cuando cumpliste la anterior y tenés comprado su tanque. La primera vez que la ganás da un premio extra de PI y ${YP}.</p>
+  box.innerHTML=`<div class="hgM camW"><h2>Campaña histórica</h2><p class="s">Las batallas reales, en orden. Cada misión se abre cuando cumpliste la anterior y tenés su tanque con la tripulación entrenada. La primera vez que la ganás da un premio extra de PI y ${YP}.</p>
     <div class="camL">${rows}</div><button class="go alt" id="mClose" style="margin:8px 0 0">Cerrar</button></div>`;
   $('mClose').onclick=()=>{ box.innerHTML=''; };
+  box.querySelectorAll('.camK').forEach(b=>b.onclick=()=>{ const k=b.dataset.k; box.innerHTML=''; if(NATIONS[VEH[k].nation]) chosenNation=VEH[k].nation; hgSel=k; renderHangar(); });
   box.querySelectorAll('.camM:not(.lock)').forEach(b=>b.onclick=goWrap(()=>startMission(b.dataset.m))); }
 
 // Pestañas de rango del hangar y del árbol (línea única, 26/11/2026): solo cambian qué parte de la línea se mira (viewRank);

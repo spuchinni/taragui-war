@@ -9,7 +9,7 @@
 //    y se gastan rápido. Tus aliados son ases (puntería y recarga al máximo) y los enemigos flojos; tu barra no baja del 25 %
 //    y a los 2:00 gana tu equipo (arranque.js).
 //  · Batallas 1 y 2: tu tanque no recibe daño y no hay artillería ni bombardeo (todavía no se explicaron). En la 3ª se explican
-//    la reparación, los refuerzos y los apoyos y desde ahí todo funciona normal (antes en la 4ª; pedido de Sebastián). Las batallas 2 y 3 son más cortas (barras de 150 y 250).
+//    la reparación, el extintor y la infantería (los apoyos no: son mejoras, 29/12/2026) y desde ahí todo funciona normal (antes en la 4ª; pedido de Sebastián). Las batallas 2 y 3 son más cortas (barras de 150 y 250).
 //  · Cada explicación nueva detiene la partida hasta que el jugador la lee y aprieta "Seguir" (antes tapaba el tanque y la acción seguía).
 //  · Premio de la 1ª batalla: 1.000 Yaguaretés. Al terminar la 3ª (fin del entrenamiento) la caja regala el primero de la línea de la nación elegida.
 //  · Pedido de Sebastián ("demasiado cargado"): menos tanques (1ª: 2 aliados y 3 enemigos; 2ª: 3 y 4), sin infantería suelta ni
@@ -183,17 +183,16 @@
     if(B.lvl===3&&!B.said.l3&&t>4&&lesson(EN()?'New: your tank and crew':'Nuevo: tu tanque y tu tripulación',EN()
         ?`<p>Bottom left you see your <b>tank and its crew</b>. When something gets hit it turns red, and if a crew member falls, another one takes their place.</p>`
         :`<p>Abajo a la izquierda ves tu <b>tanque y su tripulación</b>. Lo que recibe un impacto se pone rojo y, si cae un tripulante, otro toma su lugar.</p>`)) B.said.l3=1;
-    if(B.teach&&B.said.l3&&!B.said.l4&&t>14){ const air=RULE().sup&&RULE().sup.air;
-      B.l4on=1; document.body.classList.add('supOn');
-      try{ const c=playerCrew; c.artyCD=0; c.airCD=0; c.cazaCD=0; window._supTeach=W; { const f=supOf(player.key)[0], S=modState(player.key); if(f&&!S.d.includes(f)){ S.d.push(f); player.mods|=SUP_BIT[f]; saveProg(); } }   // el tanque con el que se aprende queda con su primer apoyo
-        c.sp=Math.max(c.sp,ARTY_COST+(air?airInfo(player).cost:0)); $('spT').textContent=c.sp; }catch(e){}   // por única vez: listos y con puntos para probar los dos
-      window._abFull=now+15; try{ updateAmmoBar(player); }catch(e){}   // aparecen los botones de apoyo y se marcan
-      const AI=airInfo(player), S=id=>document.querySelector(`#ammoSlots .as[data-id="${id}"]`), en=EN();
-      const dom=[['rep',en?'Repair':'Reparar'],['arty',en?`Artillery · ${ARTY_COST} · ${ARTY_CD} s`:`Artillería · ${ARTY_COST} · ${ARTY_CD} s`],['air',en?`${AI.caza?'Fighters':'Bombing run'} · ${AI.cost} · ${AI.max} s`:`${AI.caza?'Cazas':'Bombardeo'} · ${AI.cost} · ${AI.max} s`],['inf',en?`Infantry · ${INF_COST}`:`Infantería · ${INF_COST}`],['smk',en?'Smoke':'Humo'],['ext',en?'Extinguisher':'Extintor']].map(([id,txt])=>({el:S(id),txt})).filter(o=>o.el);
-      if(lesson(EN()?'Now your tank can take damage':'Ahora tu tanque puede recibir daño',EN()
-        ?`<p>${K('repair')} <b>Repair</b>: the tank stops and the crew fixes tracks, engine and gun, and puts out fires. Do it behind cover.</p><p>${K('arty')} <b>Artillery</b>${air?` · ${K('air')} <b>${AI.caza?'Fighters':'Bombing run'}</b>`:''}: press the key and click on the map where it should land. Artillery costs <b>${ARTY_COST} points</b> and can be used every <b>${ARTY_CD} s</b>${air?`; the plane costs <b>${AI.cost} points</b> and can be used every <b>${Math.floor(AI.max/60)}:${String(AI.max%60).padStart(2,'0')} min</b>`:''}. You earn points by fighting and the button shows the wait. <b>This time they are ready</b> so you can try them now. Each tank calls its own support: unlock it in <b>Upgrades</b>.</p>${infOK()?`<p>${K('inf')} <b>Call infantry</b>: ${INF_COST} points. Pick a point on the map and a half-track or paratroopers bring soldiers there to capture or defend it.</p>`:''}<p>${K('smoke')} <b>Smoke</b>: throws smoke grenades to hide your tank. ${K('ext')} <b>Extinguisher</b>: puts out fires.</p>`
-        :`<p>${K('repair')} <b>Reparar</b>: el tanque se queda quieto y la tripulación arregla orugas, motor y cañón y apaga el fuego. Hacelo a cubierto.</p><p>${K('arty')} <b>Artillería</b>${air?` · ${K('air')} <b>${AI.caza?'Cazas':'Bombardeo'}</b>`:''}: apretá la tecla y hacé clic en el mapa donde querés que caiga. La artillería cuesta <b>${ARTY_COST} puntos</b> y se puede usar cada <b>${ARTY_CD} s</b>${air?`; el avión cuesta <b>${AI.cost} puntos</b> y se puede usar cada <b>${Math.floor(AI.max/60)}:${String(AI.max%60).padStart(2,'0')} min</b>`:''}. Los puntos se ganan peleando y el botón muestra cuánto falta. <b>Esta vez te los dejo listos</b> para que los pruebes ya. Cada tanque pide lo suyo: se desbloquea en <b>Mejoras</b>.</p>${infOK()?`<p>${K('inf')} <b>Pedir infantería</b>: ${INF_COST} puntos. Elegís un punto en el mapa y un semioruga o paracaidistas llevan soldados para capturarlo o defenderlo.</p>`:''}<p>${K('smoke')} <b>Humo</b>: tira granadas de humo para esconder tu tanque. ${K('ext')} <b>Extintor</b>: apaga el fuego.</p>`,{dom})) B.said.l4=1; }
-    // rescate y taller (08/12/2026, rescate.js): en la 3ª batalla del entrenamiento, un rato después de los apoyos, le rompen el motor al jugador
+    // 29/12/2026 (Sebastián): acá se explica solo lo que el tanque tiene desde el principio. La artillería y los aviones se desbloquean en Mejoras y tienen su práctica
+    // (practica-apoyos.js); el humo se nombra únicamente si este tanque ya lo tiene.
+    if(B.teach&&B.said.l3&&!B.said.l4&&t>14){ const inf=infOK(), hum=!player.noSmk&&player.smoke>0;
+      B.l4on=1; document.body.classList.add('supOn'); window._abFull=now+15; try{ updateAmmoBar(player); }catch(e){}   // aparecen los botones y se marcan
+      const S=id=>document.querySelector(`#ammoSlots .as[data-id="${id}"]`), en=EN();
+      const dom=[['rep',en?'Repair':'Reparar'],...(inf?[['inf',en?`Infantry · ${INF_COST}`:`Infantería · ${INF_COST}`]]:[]),...(hum?[['smk',en?'Smoke':'Humo']]:[]),['ext',en?'Extinguisher':'Extintor']].map(([id,txt])=>({el:S(id),txt})).filter(o=>o.el);
+      if(lesson(en?'Now your tank can take damage':'Ahora tu tanque puede recibir daño',en
+        ?`<p>${K('repair')} <b>Repair</b>: the tank stops and the crew fixes tracks, engine and gun, and puts out fires. Do it behind cover.</p><p>${K('ext')} <b>Extinguisher</b>: puts out a fire at once.</p>${inf?`<p>${K('inf')} <b>Call infantry</b>: ${INF_COST} points, which you earn by fighting. Pick a point on the map and a half-track or paratroopers bring soldiers there to capture or defend it.</p>`:''}${hum?`<p>${K('smoke')} <b>Smoke</b>: throws smoke grenades to hide your tank.</p>`:''}<p>Your tank earns experience in battle and unlocks more things in its <b>Upgrades</b>.</p>`
+        :`<p>${K('repair')} <b>Reparar</b>: el tanque se queda quieto y la tripulación arregla orugas, motor y cañón y apaga el fuego. Hacelo a cubierto.</p><p>${K('ext')} <b>Extintor</b>: apaga el fuego en el momento.</p>${inf?`<p>${K('inf')} <b>Pedir infantería</b>: ${INF_COST} puntos, que se ganan peleando. Elegís un punto en el mapa y un semioruga o paracaidistas llevan soldados para capturarlo o defenderlo.</p>`:''}${hum?`<p>${K('smoke')} <b>Humo</b>: tira granadas de humo para esconder tu tanque.</p>`:''}<p>Tu tanque gana experiencia en batalla y va desbloqueando más cosas en sus <b>Mejoras</b>.</p>`,{dom})) B.said.l4=1; }
+    // rescate y taller (08/12/2026, rescate.js): en la 3ª batalla del entrenamiento, un rato después de ese cartel, le rompen el motor al jugador
     // para enseñarle el rescate; y la primera vez que a cualquiera le rompen el motor, el cartel que lo explica
     if(B.said.l4&&!B.l4t) B.l4t=t;
     if(B.teach&&B.l4t&&!B.said.resc&&t>B.l4t+45&&player&&!player.dead&&W.era===3&&!player.grave&&!player.shop&&!player.towed){ B.said.resc=1; player.mod.engine=0; player.engT=20; hitMsg(EN()?'Hit in the engine!':'¡Impacto en el motor!','var(--enemy)'); }
@@ -300,12 +299,13 @@
     try{ Object.defineProperty(t,'immuneT',{configurable:true,get(){ return protOn()?Math.max(v,1):v; },set(x){ v=x; }});
       Object.defineProperty(t,'prot',{configurable:true,get:protOn}); }catch(e){ console.warn('primeras: protección',e); } }
   // ---- sin artillería ni bombardeo hasta que se expliquen (4ª batalla) ----
-  const offMsg=()=>hitMsg(EN()?'Artillery and air strikes unlock in battle 3':'La artillería y el bombardeo se habilitan en la 3ª batalla','var(--paper)');
+  const offMsg=()=>hitMsg(EN()?'Artillery and aircraft are unlocked in each tank’s Upgrades':'La artillería y los aviones se desbloquean en las Mejoras de cada tanque','var(--paper)');
   { const _k=supKey; supKey=function(k){ if(protOn()){ if(k==='inf') hitMsg(EN()?'Calling infantry unlocks in battle 3':'Pedir infantería se habilita en la 3ª batalla','var(--paper)'); else offMsg(); return; } return _k.apply(this,arguments); }; }
   // nadie (ni los bots aliados ni los enemigos) usa artillería, bombardeo, humo ni morteros hasta la 4ª
-  { const _a=callArtillery; callArtillery=function(by){ if(protOn()){ if(by&&by.isPlayer) offMsg(); return false; } return _a.apply(this,arguments); }; }
-  { const _a=callAirstrike; callAirstrike=function(by){ if(protOn()){ if(by&&by.isPlayer) offMsg(); return false; } return _a.apply(this,arguments); }; }
-  { const _a=callNuke; callNuke=function(by){ if(protOn()){ if(by&&by.isPlayer) offMsg(); return false; } return _a.apply(this,arguments); }; }
+  const sinApoyo=()=>protOn()||!!(B&&B.teach);   // en las 3 del entrenamiento nadie pide artillería ni aviones, tampoco los bots
+  { const _a=callArtillery; callArtillery=function(by){ if(sinApoyo()){ if(by&&by.isPlayer) offMsg(); return false; } return _a.apply(this,arguments); }; }
+  { const _a=callAirstrike; callAirstrike=function(by){ if(sinApoyo()){ if(by&&by.isPlayer) offMsg(); return false; } return _a.apply(this,arguments); }; }
+  { const _a=callNuke; callNuke=function(by){ if(sinApoyo()){ if(by&&by.isPlayer) offMsg(); return false; } return _a.apply(this,arguments); }; }
   { const _a=deploySmoke; deploySmoke=function(t){ if(curLvl()<3) return; return _a.apply(this,arguments); }; }
   { const _a=makePerson; makePerson=function(kind){ if(kind==='mortar'&&curLvl()<3){ const a=[...arguments]; a[0]='rifle'; return _a.apply(this,a); } return _a.apply(this,arguments); }; }
   // 1ª y 2ª: sin escuadras de infantería ni refuerzos (en la 3ª se presentan); los soldados del nido del punto sí

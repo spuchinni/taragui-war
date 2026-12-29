@@ -52,6 +52,7 @@
     return true; };
   const natOpen=n=>!(NATIONS[n]&&NATIONS[n].abre)||(PROG&&(PROG.reqN||[]).includes(n));
   window.natReqLocked=n=>!natOpen(n);
+  window.natReqTxt=n=>reqTxt(n);   // la usa la campaña
   const reqTxt=n=>{ const A=NATIONS[n].abre; return A.txt||(A.veh?`Investigá el ${VEH[A.veh].label}`:`Investigá ${A.cant||1} tanque${(A.cant||1)>1?'s':''} de rango ${RANK_ROMAN[A.rango]} de cualquier nación`); };
   // Abre las naciones cuyo requisito se cumplió: el primero de su línea en la puerta de entrada queda investigado (no se regala: hay que
   // comprarlo, 26/11/2026, pedido de Sebastián: "no regalamos nada salvo los tanques de reserva") y avisa

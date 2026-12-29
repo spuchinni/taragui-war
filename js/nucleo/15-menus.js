@@ -108,7 +108,7 @@ function renderHangar(){
   $('setB').onclick=()=>{ menuScreen='settings'; mainMenu(); };
   if($('hgGar')) $('hgGar').onclick=()=>{ const G=garRef(chosenNation); const i=G.indexOf(hgSel);
     if(i>=0){ if(G.length>1) G.splice(i,1); } else { if(G.length>=garMax()) G.shift(); G.push(hgSel); } saveProg(); renderHangar(); };
-  if($('hgTut')) $('hgTut').onclick=goWrap(()=>startTutorial(hgSel));
+  if($('hgTut')) $('hgTut').onclick=()=>hgTutor();
   if($('hgBuy')) $('hgBuy').onclick=()=>{ if(buyTank(hgSel)) renderHangar(); };
   if($('hgRes')) $('hgRes').onclick=()=>{ setResearch(hgSel); renderHangar(); };
   if($('hgCam')) $('hgCam').onclick=()=>hgCamo();
@@ -116,7 +116,7 @@ function renderHangar(){
   $('hgPlay').onclick=goWrap(()=>{
     if(playMode==='camp') hgCampaign(); else if(playMode==='battle') (window.salidaMision||(f=>f()))(()=>jugarOnline()); else if(playMode==='watch') startBattle(true);
     else if(playMode==='esp') startBattle($('espWatch').checked,'puente',{ally:specialSide,foe:specialSide==='ctes'?'chaco':'ctes'});
-    else if(playMode==='tut') startTutorial(hgSel); else if(playMode==='online') hgOnline(); });
+    else if(playMode==='tut') hgTutor(); else if(playMode==='online') hgOnline(); });
 }
 function hgChallenges(){ const D=ensureDaily(), box=$('hgModal'); if(!box) return;
   box.innerHTML=`<div class="hgM"><h2>Desafíos de hoy</h2><p class="s">Cada desafío cumplido da 1 medalla  y 1.000 XP. Con las medallas desbloqueás camuflajes. Se renuevan cada día.</p>

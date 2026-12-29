@@ -28,7 +28,7 @@ function clearBattle(){
   nukeView=null; { const b=document.getElementById('nukeSum'); if(b) b.style.display='none'; }
 }
 function newCrew(name,team,nation,isPlayer){
-  const S=curSpecial, lu=(S&&S.lu)?(isPlayer&&S.plu?S.plu:S.lu[team]).slice():(!S&&!tut&&battleBR&&!NATIONS[nation].special)?(isPlayer?listosDe(nation):mmLineup(nation,battleBR)):NATIONS[nation].lineup.slice();
+  const S=curSpecial, lu=(S&&S.lu)?(isPlayer&&S.plu?(S.plu.some(k=>owned(k)&&trained(k))?S.plu.filter(k=>owned(k)&&trained(k)):S.plu):S.lu[team]).slice():(!S&&!tut&&battleBR&&!NATIONS[nation].special)?(isPlayer?listosDe(nation):mmLineup(nation,battleBR)):NATIONS[nation].lineup.slice();
   return {st:{side:0,inf:0,smoke:0},tk:{},name,team,nation,isPlayer,lineup:isPlayer?lu:[...shuffle(lu.filter(k=>!VEH[k].uses)),...lu.filter(k=>VEH[k].uses)],uses:{},sp:SP_START,artyCD:0,airCD:0,supT:rand(10,25),spawns:0,kills:0,deaths:0,caps:0,score:0,tank:null,respawnT:0,out:false};
 }
 let mapBag=[];
@@ -213,12 +213,11 @@ function buildTutSteps(P){
   if(T.troops) S.push({t:'Infantería',x:`Tu vehículo lleva soldados. Apretá ${K('troops')} para bajarlos: capturan puntos y tienen un antitanque.`,ok:()=>!player.troops});
   if(T.auto) S.push({t:'Ráfaga',x:'Tu cañón es automático: mantené el clic y dispará una ráfaga al tanque lejano. Al vaciar el cargador hay una recarga larga.',enter:U=>{U.shots=0;},ok:U=>U.shots>=3});
   else if(T.autoL) S.push({t:'Cargador automático',x:'Tu tanque tiene cargador automático: recarga a la misma velocidad aunque pierdas tripulantes. Disparale dos veces al tanque lejano.',enter:U=>{U.shots=0;},ok:U=>U.shots>=2});
-  S.push({t:'Artillería',x:`Apretá ${K('arty')}: se abre el mapa; hacé clic en la zona del tanque lejano (o ${K('arty')} otra vez: donde apunta la mira). La dirigís vos desde arriba: mouse para mover la cruz, clic para un tiro de prueba y, cuando ves cuánto se desvió, corregís y ordenás la andanada con clic derecho o Espacio. Tu tanque queda quieto. Se recarga en ${ARTY_CD} s.`,enter:()=>{playerCrew.sp=Math.max(playerCrew.sp,600);playerCrew.artyCD=0;},ok:U=>U.arty});
-  if(RULE().sup.air) S.push({t:'Ataque aéreo',x:`Apretá ${K('air')}: se abre el mapa; hacé clic donde querés que ataque (o ${K('air')} otra vez: donde apunta la mira). ${airInfo(player).caza?'El caza lo pilotás vos: mouse para el rumbo, clic para los cañones y clic derecho para los cohetes':'El bombardero despega y, cuando llega, tomás vos la mira: mouse para virar y clic para soltar cada una de las 6 bombas donde marca la cruz'}; tarda unos segundos en llegar. Se recarga en ${airInfo(player).max} s. Cada tanque pide lo suyo: los medios y cazatanques, cazas; los pesados, bombardeo.`,enter:()=>{playerCrew.sp=Math.max(playerCrew.sp,600);playerCrew.airCD=0;playerCrew.cazaCD=0;},ok:U=>U.air});
+  // artillería, cazas y bombardeo son mejoras: tienen su propia práctica (practica-apoyos.js)
   S.push({t:'Rematar',x:'Terminá con el tanque lejano como quieras.',skip:U=>U.d[2].dead,ok:U=>U.d[2].dead});
   if(T.arc!=null) S.splice(2,0,{t:'Sin torre',x:`Tu ${T.label} no tiene torre: el cañón gira solo ${Math.round(T.arc*180/Math.PI)}° a cada lado${T.m.ww1==='rhombo'?' (dispara el de la barbeta del costado hacia donde apuntás)':''}. Para apuntar más allá, girá el casco: dá media vuelta con ${K('left')} o ${K('right')}.`,enter:U=>{U.h0=player.heading;},ok:U=>Math.abs(wrap(player.heading-U.h0))>1.4});
-  if(!RULE().sup.nuke) S.push({t:'¡Contraataque enemigo!',x:`¡Entran 5 tanques enemigos! Pedí artillería con ${K('arty')} sobre ellos y destruí al menos dos. Tu tanque está protegido en esta prueba.`,
-    enter:U=>{ playerCrew.sp=Math.max(playerCrew.sp,600); playerCrew.artyCD=0; $('spT').textContent=playerCrew.sp; player.immuneT=120; tutAttack(U); },ok:U=>U.attack&&U.attack.filter(t=>t.dead).length>=2});
+  if(!RULE().sup.nuke) S.push({t:'¡Contraataque enemigo!',x:`¡Entran 5 tanques enemigos! Esperalos de frente, apuntá a los costados y destruí al menos dos. Tu tanque está protegido en esta prueba.`,
+    enter:U=>{ player.immuneT=120; tutAttack(U); },ok:U=>U.attack&&U.attack.filter(t=>t.dead).length>=2});
   else S.push({t:'¡Ataque enemigo! Nuke',x:`¡Entran 5 tanques enemigos! Te damos ${NUKE_COST} puntos: apretá ${K('nuke')}. Un B-29 cruza, suelta la bomba y arrasa a todos. Tu tanque está protegido en esta prueba.`,
     enter:U=>{ playerCrew.sp=Math.max(playerCrew.sp,NUKE_COST); $('spT').textContent=playerCrew.sp; player.immuneT=90; tutAttack(U); },ok:()=>nuke&&nuke.phase>=1});
   const nx=[2,3,4,5].filter(l=>l>P.lv).map(l=>`nivel ${l}: ${lvUp(l,P.key).n.toLowerCase()}`);
@@ -264,7 +263,7 @@ function tutDone(failed){
   if(document.pointerLockElement) document.exitPointerLock();
   stopAllLoops(); const key=tut&&tut.key; tut=null; document.body.classList.remove('tut'); state='summary'; document.body.classList.add('menu'); $('overlay').style.display='flex';
   $('panel').innerHTML=failed?`<h1>Te destruyeron</h1><p>Probá de nuevo: en el tutorial conviene mostrar el frente y usar la mira.</p>
-    <button class="go" id="tgo">Repetir el tutorial</button><button class="go alt" id="tmenu">Volver al hangar</button>`:`<h1>Tutorial completo</h1><p>Ya sabés moverte, apuntar, aprovechar el blindaje, capturar, reabastecer, reparar, recuperar tripulantes y pedir apoyo.</p>
+    <button class="go" id="tgo">Repetir el tutorial</button><button class="go alt" id="tmenu">Volver al hangar</button>`:`<h1>Tutorial completo</h1><p>Ya sabés moverte, apuntar, aprovechar el blindaje, capturar, reabastecer, reparar y recuperar tripulantes. La artillería y los aviones se desbloquean en las Mejoras de cada tanque y tienen su propia práctica en Tutorial.</p>
     <button class="go" id="tgo">Repetir con este tanque</button><button class="go alt" id="tmenu">Volver al hangar</button>`;
   $('tgo').onclick=()=>{initAudio(); startTutorial(key);}; $('tmenu').onclick=()=>{menuScreen='hangar'; mainMenu();};
 }

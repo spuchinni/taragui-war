@@ -103,7 +103,7 @@
       geo.userData.partes=G.parts.map(p=>p.start); geo.setAttribute('aWh',new THREE.BufferAttribute(wh,2));
       geo.setAttribute('skinIndex',new THREE.BufferAttribute(si,4)); geo.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));
       const M=new THREE.SkinnedMesh(geo,skMat(t,G.mat)); M.castShadow=G.cs; M.receiveShadow=true; M.userData.skW=1; M.frustumCulled=false; R.add(M); M.bind(sk); meshes.push(M); }
-    for(const w of W){ w.w.visible=false; w.w.userData.wheelReal=1; }
+    for(const w of W){ w.w.visible=false; w.w.userData.wheelReal=1; w.w._ocu=1; }
     return {bones,W,meshes}; }
   function skinSync(t){ const S=t._fu&&t._fu.sk; if(!S) return; for(let i=0;i<S.W.length;i++){ const o=S.W[i].w, b=S.bones[i]; b.position.copy(o.position); b.quaternion.copy(o.quaternion); b.scale.copy(o.scale); }
     if(t._skM) for(const [m,c] of t._skM){ c.emissive.copy(m.emissive); c.color.copy(m.color); c.opacity=m.opacity; } }
@@ -119,7 +119,7 @@
     try{ if(typeof apoyarPiezas==='function') apoyarPiezas(t); }catch(e){ console.warn('apoyar',e); }   // piezas en el aire: se apoyan en la chapa antes de unir (apoyar.js)
     try{ if(typeof pegarPiezas==='function') pegarPiezas(t); }catch(e){ console.warn('pegar',e); }   // las chicas que quedaron a unos centímetros (pegado.js)
     try{ if(window.FUSION!==false) fuse(t); }catch(e){ console.warn('fusion',e); } return t; };
-  window.fuseTank=fuse;
+  window.fuseTank=fuse; window.ruedasSync=skinSync;
 
   // ---- rendimiento.js: las mallas unidas chicas siguen siendo "detalle"; las ruedas de verdad de cerca y la copia de lejos ----
   if(typeof lodScan==='function'){

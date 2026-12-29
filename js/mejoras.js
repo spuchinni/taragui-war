@@ -22,8 +22,8 @@ const SUP_CLS={3:{ligero:['art'],medio:['art','caz'],cazatanques:['caz'],pesado:
 const SUP_BIT={art:64,caz:128,bom:256};
 function supOf(k){ const V=VEH[k]; if(!V||V.support||V.cls==='cañón'||V.cls==='antiaéreo') return []; const e=V.era||5, E=ERAS[e];
   if(!(E&&E.sup&&E.sup.air)) return ['art']; return SUP_K[k]||(SUP_CLS[e<5?3:5][V.cls])||[]; }
-// ¿este tanque puede pedir 'arty' o 'air'? Los bots, según su clase; las personas, si tienen la mejora. En entrenamiento y pruebas, todos.
-function supCan(t,w){ if(!t||!t.key||!VEH[t.key]||tut||(window._supTeach&&window._supTeach===W)) return true;
+// ¿este tanque puede pedir 'arty' o 'air'? Los bots, según su clase; las personas, si tienen la mejora. En la práctica de apoyos (practica-apoyos.js), todos.
+function supCan(t,w){ if(!t||!t.key||!VEH[t.key]) return true; if(tut&&tut.apoyo) return (w==='arty')===(tut.apoyo==='art');
   const id=supOf(t.key).find(i=>w==='arty'?i==='art':i!=='art'); if(!id) return false; if(!t.isPlayer&&!t.net) return true;
   const l=t.net&&t.crew&&t.crew.lvs&&t.crew.lvs[t.key]|0, m=l?(l>=100?l-100:511):t.mods|0; return !!(m&SUP_BIT[id]); }
 // qué ataque aéreo pide: cazas o bombardeo, con su costo y su recarga (f = campo de la recarga en la tripulación)
@@ -36,7 +36,7 @@ function modsOf(k){ const V=VEH[k]; if(!V) return []; const nA=(V.ammo||[]).leng
 function modState(k){ if(!PROG||!VEH[k]) return {d:[],c:null,x:0}; PROG.mods=PROG.mods||{}; let S=PROG.mods[k];
   if(!S){ const lv=tankLv(k), d=[]; if(lv>=2) d.push('smk','am2'); if(lv>=3) d.push('rep','am3'); if(lv>=4) d.push('pen'); if(lv>=5) d.push('fcs');   // lo que ya tenía por su nivel viejo
     S=PROG.mods[k]={d:d.filter(id=>modsOf(k).some(m=>m.id===id)),c:null,x:0}; }
-  if(!S.sp&&!window._modAll){ S.sp=1; const a=supOf(k)[0]; if(a&&tankXP(k)>0&&!S.d.includes(a)) S.d.push(a); }   // los tanques ya usados arrancan con su primer apoyo: nadie pierde lo que tenía
+  if(!S.sp&&!window._modAll){ S.sp=1; const a=supOf(k)[0]; if(a&&!PROG.train&&tankXP(k)>0&&!S.d.includes(a)) S.d.push(a); }   // los tanques ya usados arrancan con su primer apoyo: nadie pierde lo que tenía
   if(S.c&&(S.d.includes(S.c)||!modsOf(k).some(m=>m.id===S.c))) S.c=null;
   // automático (26/11/2026, pedido de Sebastián: "que me deje poner automático o elegir qué mejorar"): elige solo la próxima que falte;
   // sin automático, al terminar una mejora la experiencia queda guardada (S.pool) hasta que elijas otra
@@ -85,7 +85,7 @@ function modGain(k,xp){ const S=modState(k), L=modsOf(k), done=[]; let left=xp|0
       ${S.pool?`<p class="s"><b>${fmt(S.pool)} XP ${T2('guardada','saved')}</b>: ${T2('tocá una mejora para usarla','tap an upgrade to use it')}</p>`:''}
       <ul>${L.map(m=>{ const ok=S.d.includes(m.id), cur=S.c===m.id, f=cur?S.x/m.xp:0;
         return `<li class="${ok?'ok':''}${cur?' cur':''}" data-mod="${m.id}"><b>${ok?'':cur?'':'○'} ${EN()?m.en:m.n}</b><small>${ds(m)}</small>
-          <span class="mx">${ok?T2('Lista','Done'):cur?`${fmt(S.x)} / ${fmt(m.xp)} XP`:`${fmt(m.xp)} XP · ${T2('investigar','research')}`}</span>${cur?`<i class="pb"><i style="width:${Math.round(f*100)}%"></i></i>`:''}</li>`; }).join('')}</ul>
+          <span class="mx">${ok?T2('Lista','Done'):cur?`${fmt(S.x)} / ${fmt(m.xp)} XP`:`${fmt(m.xp)} XP · ${T2('investigar','research')}`}</span>${SUP_BIT[m.id]&&window.practicaApoyo&&!net.on?`<button class="hgB" data-prac="${m.id}">${T2('Practicar','Practice')}</button>`:''}${cur?`<i class="pb"><i style="width:${Math.round(f*100)}%"></i></i>`:''}</li>`; }).join('')}</ul>
       <div style="text-align:center;margin-top:10px"><button class="go" id="mdOk">${T2('Listo','Done')}</button></div></div>`;
     bx.querySelectorAll('li[data-mod]').forEach(li=>li.onclick=()=>{ if(li.classList.contains('ok')) return; modPick(k,li.dataset.mod); modal(k); });
     $('mdAuto').onchange=e=>{ modAuto(k,e.target.checked); modal(k); };
