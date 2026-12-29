@@ -90,7 +90,7 @@ I18N.add({
 "Dificultad de los enemigos": "Enemy difficulty",
 "Fácil y Normal: apuntan peor y piden artillería y aviones con menos frecuencia. \"Se adapta a vos\" sube o baja según cómo jugás. Se aplica en la próxima partida.": "Easy and Normal: they aim worse and call artillery and aircraft less often. \"Adapts to you\" goes up or down depending on how you play. Applies from the next battle.",
 "Calidad gráfica": "Graphics quality",
-"Retro: imagen pixelada estilo PlayStation, sin sombras. Baja: sin sombras ni pasto, para PCs viejas. Alta: sombras nítidas y resplandores. Ultra: suma sombras de contacto, para PCs con buena placa de video. Las sombras y el pasto se aplican en la próxima partida.": "Retro: pixelated PlayStation-style image, no shadows. Low: no shadows or grass, for old PCs. High: sharp shadows and glow. Ultra: adds contact shadows, for PCs with a good graphics card. Shadows and grass apply from the next battle.",
+"Retro: imagen pixelada estilo PlayStation, sin sombras. Baja: sin sombras ni pasto, para PCs viejas. Alta: sombras nítidas, resplandores y suelo con relieve. Ultra: suma sombras de contacto y más profundidad en el suelo, para PCs con buena placa de video. Las sombras y el pasto se aplican en la próxima partida.": "Retro: pixelated PlayStation-style image, no shadows. Low: no shadows or grass, for old PCs. High: sharp shadows, glow and detailed ground. Ultra: adds contact shadows and deeper ground relief, for PCs with a good graphics card. Shadows and grass apply from the next battle.",
 "Pantalla": "Screen",
 "Pantalla completa al salir a la partida": "Fullscreen when the battle starts",
 "Ver la intro": "Watch the intro",

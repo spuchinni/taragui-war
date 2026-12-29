@@ -57,6 +57,7 @@ Voz de radio en castellano (`voz/radio/`: coordenadas, números, "¡Fuego!", Alf
 ## Imágenes
 - `img/portada-nueva.jpg` y el logo: ilustración del autor hecha con herramientas de IA (Gemini / ChatGPT). Se pueden usar; la protección legal de imágenes hechas con IA todavía no está clara.
 - Texturas del hangar (`img/hangar/`): **Poly Haven, CC0** ✅ (https://polyhaven.com/license): concrete_floor_worn_001, garage_floor, factory_brick, corrugated_iron, brown_planks_09 y green_metal_rust, bajadas del espejo github.com/zuujis-cc0 (28/12/2026) y compactadas con `herramientas/hangar/texturas.py`.
+- Texturas del suelo (`img/suelo/capas.webp` y `capas_n.webp`): **CC0** ✅. Poly Haven (https://polyhaven.com/license): brown_mud_dry, dense_sand y brown_mud_03; ambientCG (https://docs.ambientcg.com/license/): Grass004 y Rock030. Bajadas del espejo github.com/zuujis-cc0 (29/12/2026) y compactadas con `herramientas/suelo/fotos.py`.
 - Texturas del suelo y del acero: hechas por código (`herramientas/suelo/`).
 - Mapas reales de Corrientes: datos de © colaboradores de OpenStreetMap (ODbL, **pide mencionarlo**: el juego muestra "© colaboradores de OpenStreetMap" junto al minimapa en esos mapas y en Ajustes → Créditos) y relieve de las teselas Terrarium (Mapzen/AWS, datos públicos).
 
