@@ -372,9 +372,10 @@ function buildZones(){
     for(let i=0;i<24;i++){const a=i/24*Math.PI*2,x=Z.x+Math.sin(a)*Z.r,z=Z.z+Math.cos(a)*Z.r;
       if(gridQuery(x,z,1).some(b=>obInside(b,x,z))||(W.water!=null&&heightAt(x,z)<W.water)) continue;
       const p=new THREE.Mesh(pg,Z.mat);p.position.set(x,heightAt(x,z)+.6,z);worldGroup.add(p);}
+    const ax=Z.x+(Z.asta?Z.asta[0]:0), az=Z.z+(Z.asta?Z.asta[1]:0);   // asta corrida: en el centro de la zona hay un monumento
     const pole=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,8,8),new THREE.MeshLambertMaterial({color:0x777066}));
-    pole.position.set(Z.x,heightAt(Z.x,Z.z)+4,Z.z);pole.castShadow=true;worldGroup.add(pole);
-    const flag=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.4),Z.mat); flag.position.set(Z.x+1.1,heightAt(Z.x,Z.z)+7.2,Z.z); worldGroup.add(flag);
+    pole.position.set(ax,heightAt(ax,az)+4,az);pole.castShadow=true;worldGroup.add(pole);
+    const flag=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.4),Z.mat); flag.position.set(ax+1.1,heightAt(ax,az)+7.2,az); worldGroup.add(flag);
   }
 }
 

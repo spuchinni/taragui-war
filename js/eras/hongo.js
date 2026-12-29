@@ -72,6 +72,8 @@
         x=Math.cos(Q.th+t*.1)*w*Q.rr*.7; z=Math.sin(Q.th+t*.1)*w*Q.rr*.7; y=hh*(H-r*.9); s=stemR*.62*Q.sz*(1+hh*.25); sh=.35+.4*hh; ht=heat*(1-hh)*.9; op=Math.min(1,hh*14)*Math.min(1,(1-hh)*10+.2); }
       else if(Q.k==='base'){ const rr=stemR*2.4*Q.rr*(.6+.4*e(2)); x=Math.cos(Q.th)*rr; z=Math.sin(Q.th)*rr; y=4+stemR*.5*(1-Q.rr)+Q.j*6; s=stemR*.8*Q.sz*(.5+.5*e(1.5)); sh=.45; ht=heat*.8; }
       else if(Q.k==='surge'){ const rr=surgeR*Q.rr; x=Math.cos(Q.th)*rr; z=Math.sin(Q.th)*rr; y=4+Q.sz*5; s=(18+32*e(2))*Q.sz*Math.max(.35,1-t/34); sh=.55; ht=0; op=Math.min(1,t*1.5); }
+      if(Q.k==='surge'||Q.k==='base'){ const h=heightAt(cur.p.x+x,cur.p.z+z)-cur.p.y; Q.gy=Q.gy==null?h:Q.gy+(h-Q.gy)*.25; y+=Q.gy;      // la nube baja corre por el terreno: baja por las quebradas y trepa hasta donde le da
+        if(Q.gy>55){ const f=Math.max(0,1-(Q.gy-55)/70); s*=f; if(f<=.02) continue; } }
       const sq=Q.k==='surge'?.42:Q.k==='base'?.55:Q.k==='torus'?.8:1;
       E.set(Q.rot,Q.rot*1.7+t*.05*(Q.j-.5),0); Q2.setFromEuler(E); S.set(s,s*sq,s); V.set(x,y,z); M.compose(V,Q2,S); im.setMatrixAt(n,M);
       aD.setXYZW(n,Math.min(1.2,ht),sh,Q.seed,op*fade); n++; }

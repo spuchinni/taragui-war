@@ -232,9 +232,13 @@
   // ---- nuke (pedido de Sebastián: "falta la animación del B-29 llegando y foco en la explosión") ----
   // 1) detrás y al costado del B-29 que llega, 2) sigue a la Fat Man que cae, 3) toma lejana y alta de la detonación y el hongo (7 s).
   // La batalla sigue mientras tanto; con CI.keep no se corta si te destruye la onda (despliegue, espectador o fin de la partida).
-  function nukeCine(enemy){ const N=nuke; if(!N||!N.plane) return; const dir=N.plane.dir.clone(), sd=new THREE.Vector3(-dir.z,0,dir.x), p0=N.p.clone(); let last=null, tC=null;
+  const _UP=new THREE.Vector3(0,1,0);
+  function nukeCine(enemy){ const N=nuke; if(!N||!N.plane) return; const dir=N.plane.dir.clone(), sd=new THREE.Vector3(-dir.z,0,dir.x), p0=N.p.clone(); let last=null, tC=null, W0=null;
     const imm=player?player.immuneT||0:0;
-    const wide=()=>{ const gh=heightAt(N.p.x,N.p.z); return {pos:N.p.clone().addScaledVector(dir,-620).addScaledVector(sd,420).setY(gh+95),look:N.p.clone().setY(gh+110)}; };
+    const wide=()=>{ const gh=heightAt(N.p.x,N.p.z); if(W0&&W0.p.distanceTo(N.p)<1) return W0;
+      // el lado de siempre; si un cerro lo tapa, el que se ve con la cámara más baja (09-combate.js, alturaVista)
+      const q=N.p.clone().setY(gh+45); let b=null; for(let k=0;k<16;k++){ const o=(k%2?1:-1)*Math.ceil(k/2)*Math.PI/8, v=dir.clone().multiplyScalar(-620).addScaledVector(sd,420).applyAxisAngle(_UP,o), x=N.p.x+v.x, z=N.p.z+v.z, y=Math.max(gh+95,alturaVista(x,z,q)), c=y-gh+Math.abs(o)*14; if(!b||c<b.c-1e-6) b={c,x,y,z}; if(!k&&y<=gh+95) break; }
+      return W0={p:N.p.clone(),pos:new THREE.Vector3(b.x,b.y,b.z),look:N.p.clone().setY(gh+110)}; };
     cineStart({dur:60,title:enemy?(EN()?' Enemy nuclear strike!':' ¡Ataque nuclear enemigo!'):'',   // propio: sin cartel (antes "Llega el B-29" con cualquier nación), solo las sirenas
       upd:(k,t,c)=>{ if(nuke!==N){ CI.dur=Math.max(.01,t-.01); return; }
         let pos, look;
@@ -246,6 +250,7 @@
         else if(N.plane&&!N.plane.dropped&&now<N.t-7.6){ const g=N.plane.g.position, u=1-clamp((N.t-7.6-now)/2,0,1); pos=g.clone().addScaledVector(dir,60-u*8).addScaledVector(sd,-30).setY(g.y-7); look=g.clone(); }   // de frente, contra el cielo
         else if(N.plane){ const g=N.plane.g.position; pos=g.clone().addScaledVector(dir,-52).addScaledVector(sd,20).setY(g.y+7); look=g.clone().addScaledVector(dir,40).setY(g.y-4); }
         else { const W2=wide(); pos=W2.pos; look=W2.look; }
+        pos.y=Math.max(pos.y,heightAt(pos.x,pos.z)+(tC==null?6:32));   // nunca adentro del cerro
         c.far=6000; c.position.copy(pos); c.lookAt(look); last=pos.clone(); },
       end:()=>{ CI.keep=false; } });
     CI.keep=true; if(player&&!player.dead) player.immuneT=Math.max(imm,13); }   // cineStart lo dejaba inmune 61 s: solo hasta que cae la bomba (la onda igual lo destruye)

@@ -17,7 +17,18 @@
       for(let k=0;k<o.count;k++){ v.set(a[k*16+12],a[k*16+13],a[k*16+14]).applyMatrix4(M); if(Math.abs(v.x)<LX+6&&v.z>Z0-6&&v.z<Z1+6){ Z.setPosition(a[k*16+12],-900,a[k*16+14]); for(let e=0;e<16;e++) a[k*16+e]=Z.elements[e]; ch=1; n++; } }
       if(ch) o.instanceMatrix.needsUpdate=true; }); return n; }
   // talud: del borde del terreno propio baja al suelo de alrededor (antes era una pared oscura de 40 m)
-  function talud(grp,mat,y0){ const pos=[], idx=[], uv=[], N=4, W1=70, pts=[]; const st=25; for(let x=-LX;x<LX;x+=st) pts.push([x,Z1,0,1]); for(let z=Z1;z>Z0;z-=st) pts.push([LX,z,1,0]); for(let x=LX;x>-LX;x-=st) pts.push([x,Z0,0,-1]); for(let z=Z0;z<Z1;z+=st) pts.push([-LX,z,-1,0]);
+  // En la montaña (29/12/2026, Paso Cristo Redentor): la meseta quedaba con un paredón gris liso de más de 100 m. Ahora baja como una ladera de roca y nieve, ancha e irregular, hasta el suelo real.
+  function ladera(grp,y0){ const N=16, st=20, pts=[], pos=[], col=[], idx=[], v=new THREE.Vector3(), roca=new THREE.Color(0x8a6350), osc=new THREE.Color(0x5c4438), nieve=new THREE.Color(0xe6eaee), c=new THREE.Color();
+    for(let x=-LX;x<LX;x+=st) pts.push([x,Z1,0,1]); for(let z=Z1;z>Z0;z-=st) pts.push([LX,z,1,0]); for(let x=LX;x>-LX;x-=st) pts.push([x,Z0,0,-1]); for(let z=Z0;z<Z1;z+=st) pts.push([-LX,z,-1,0]);
+    const rd=(a0,b0)=>{ const a=a0+46*Math.sin(b0*.013+a0*.0067), b=b0+58*Math.sin(a0*.0091+2.1); return Math.sin(a*.031+b*.017)*.5+Math.sin(a*.071-b*.053+1.7)*.3+Math.sin(a*.17+b*.13+.4)*.2; }, n=pts.length;
+    pts.forEach((p,i)=>{ let nx=0,nz=0; for(let k=-5;k<=5;k++){ const q=pts[(i+k+n)%n]; nx+=q[2]; nz+=q[3]; } const l=Math.hypot(nx,nz)||1; nx/=l; nz/=l;       // en las esquinas se abre en abanico
+      const alt=(k)=>{ v.set(p[0]+nx*k,0,p[1]+nz*k).applyMatrix4(grp.matrixWorld); const y=heightAt(v.x,v.z); return isFinite(y)?y-y0:-6; };
+      let W1=60; for(;W1<260&&-alt(W1)>W1*.62;W1+=10); W1*=1+.12*rd(i*14,3); const hO=alt(W1)-3;
+      for(let j=0;j<=N;j++){ const f=j/N, x=p[0]+nx*W1*f, z=p[1]+nz*W1*f, s=Math.sin(f*Math.PI), e=f*.75+.25*f*f*(3-2*f); let y=-.06+(hO+.06)*e+s*rd(x*1.6,z*1.6)*Math.min(16,-hO*.16); if(j) y=Math.min(-.1,y); if(j&&j<N) y=Math.max(y,alt(W1*f)-2); pos.push(x,j?Math.min(y,-.1):-.06,z);
+        const q=rd(x*2.3+f*40,z*2.3)+rd(x*7,z*6)*.45, sn=Math.max(0,Math.min(1,.5+q*1.5-s*.35)); c.copy(roca).lerp(osc,Math.max(0,Math.min(1,.4-q))).lerp(nieve,j<1?1:sn); col.push(c.r,c.g,c.b); } });
+    for(let i=0;i<n;i++) for(let j=0;j<N;j++){ const a=i*(N+1)+j, b=((i+1)%n)*(N+1)+j; idx.push(a,a+1,b,b,a+1,b+1); }
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); g.setIndex(idx); g.computeVertexNormals(); const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})); m.receiveShadow=true; grp.add(m); }
+  function talud(grp,mat,y0){ if(W.nieveY){ ladera(grp,y0); return; } const pos=[], idx=[], uv=[], N=4, W1=70, pts=[]; const st=25; for(let x=-LX;x<LX;x+=st) pts.push([x,Z1,0,1]); for(let z=Z1;z>Z0;z-=st) pts.push([LX,z,1,0]); for(let x=LX;x>-LX;x-=st) pts.push([x,Z0,0,-1]); for(let z=Z0;z<Z1;z+=st) pts.push([-LX,z,-1,0]);
     // en las esquinas la normal es la diagonal, así el talud no queda abierto
     const v=new THREE.Vector3(); pts.forEach((p,i)=>{ const q=pts[(i+pts.length-1)%pts.length]; let nx=p[2]+(q[2]!==p[2]||q[3]!==p[3]?q[2]:0), nz=p[3]+(q[2]!==p[2]||q[3]!==p[3]?q[3]:0);
       const h=(k)=>{ v.set(p[0]+nx*k,0,p[1]+nz*k).applyMatrix4(grp.matrixWorld); let y=heightAt(v.x,v.z); return isFinite(y)?y-y0:-6; }; const hO=Math.max(-90,h(W1))-.6;

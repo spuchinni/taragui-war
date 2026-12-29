@@ -128,7 +128,8 @@ function nukeEnd(winner){
 function nukeCam(dt){
   const V=nukeView; V.t+=dt; V.a+=dt*.035; const C=nuke&&nuke.cloud, H=C?40+300*(1-Math.exp(-C.age/4)):150;
   const r=430, x=V.p.x+Math.sin(V.a)*r, z=V.p.z+Math.cos(V.a)*r;
-  camera.position.set(x,Math.max(heightAt(x,z)+25,V.p.y+45),z); camera.lookAt(V.p.x,V.p.y+H*.55,V.p.z);
+  const yy=Math.max(heightAt(x,z)+25,V.p.y+45,alturaVista(x,z,{x:V.p.x,y:V.p.y+45,z:V.p.z})); V.y=V.y==null?yy:V.y+(yy-V.y)*Math.min(1,dt*1.5);   // por encima del cerro que tape el hongo
+  camera.position.set(x,Math.max(V.y,heightAt(x,z)+15),z); camera.lookAt(V.p.x,V.p.y+H*.55,V.p.z);
   camera.fov=65; camera.updateProjectionMatrix();
 }
 function spectatorCam(dt){

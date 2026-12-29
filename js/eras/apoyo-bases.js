@@ -141,13 +141,14 @@
   function buildAirfield(team){ const R=RULE&&RULE().sup||{}; if(!R.air&&!R.nuke) return null; const b=mainBase(team); if(!b) return null;
     const B=b.B, era=W.era||(W.osm?5:3), bk={x:-Math.sin(B.a),z:-Math.cos(B.a)};                                    // hacia atrás de la base
     let t=0; for(;t<3000;t+=20){ const x=B.x+bk.x*t, z=B.z+bk.z*t; if(!inPlay(x,z,0)) break; }
-    const D=PISTA.lugar(B,bk,B.a,t), cx=B.x+bk.x*D, cz=B.z+bk.z*D, ra=B.a;                                                             // pista paralela al borde del mapa
+    let D=PISTA.lugar(B,bk,B.a,t); if(W.nieveY){ let bd=D, bs=1e9; const c=Math.cos(B.a), sn=Math.sin(B.a); for(let q=D+60;q<=D+260;q+=40){ let m=-1e9, s=0, n=0; for(let u=-500;u<=500;u+=50) for(let v=-160;v<=200;v+=40){ const h=heightAt(B.x+bk.x*q+u*c+v*sn,B.z+bk.z*q-u*sn+v*c); m=Math.max(m,h); s+=h; n++; } const k=m-s/n; if(k<bs){ bs=k; bd=q; } } D=bd; }   // en la montaña, donde menos sobresale
+    const cx=B.x+bk.x*D, cz=B.z+bk.z*D, ra=B.a;                                                             // pista paralela al borde del mapa
     // a la altura del punto más alto del terreno que queda debajo (si el mapa sigue más allá del borde), así nada lo tapa
     let y0=heightAt(B.x+bk.x*(t-10),B.z+bk.z*(t-10)); { const c=Math.cos(ra), sn=Math.sin(ra); for(let u=-500;u<=500;u+=25) for(let v=-160;v<=200;v+=20){ const wx=cx+u*c+v*sn, wz=cz-u*sn+v*c; const h=heightAt(wx,wz); if(isFinite(h)&&h>y0) y0=h; } }
     y0+=y0>150?6:.3;   // en la montaña la malla del suelo de afuera (24 m por cuadro) asoma entre las muestras
     const grp=new THREE.Group(); grp.position.set(cx,y0,cz); grp.rotation.y=ra; grp.userData.team=team; scene.add(grp); grp.updateMatrixWorld(true); PISTA.limpiar(grp);                    // local: x = a lo largo de la pista, +z = hacia el mapa
     const add=(geo,mat,x,y,z,ry=0,cast=false)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.rotation.y=ry; m.castShadow=cast; m.receiveShadow=true; grp.add(m); return m; };
-    const gc=W.dust===0xc8b48a?0xcab38a:W.dust===0xd8dde0?0xe2e6e8:era>=4?0x6f7a4a:0x657447;
+    const gc=W.dust===0xc8b48a?0xcab38a:(W.dust===0xd8dde0||W.nieveY&&y0>W.nieveY+30)?0xe2e6e8:era>=4?0x6f7a4a:0x657447;
     const gtex=(()=>{ const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,128,128);
       for(let i=0;i<500;i++){ const g=200+Math.random()*55|0; x.fillStyle=`rgba(${g},${g},${g},.5)`; x.beginPath(); x.arc(Math.random()*128,Math.random()*128,1+Math.random()*5,0,7); x.fill(); }
       for(let i=0;i<120;i++){ x.fillStyle='rgba(120,110,90,.18)'; x.fillRect(Math.random()*128,Math.random()*128,1+Math.random()*3,1+Math.random()*3); }
@@ -166,7 +167,7 @@
     // pista, rodaje, plataforma, torre y todo lo demás: aerodromo.js
     { const flat=(w,d,m,x,y,z)=>{ const g=new THREE.PlaneGeometry(w,d); g.rotateX(-Math.PI/2); return add(g,m,x,y,z); }, ov=(map,op)=>new THREE.MeshLambertMaterial({map,transparent:true,depthWrite:false,opacity:op,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
       const rum=(((Math.atan2(Math.cos(ra),-Math.sin(ra))*18/Math.PI)%36+36)%36)||36, n1=Math.max(1,Math.round(rum)), n2=((n1+17)%36)+1, dos=n=>String(n).padStart(2,'0');
-      PISTA.armar({grp,add,era,wall,concrete,steel,white,dark,glass,pspMat,flat,ov,wearTex,edgeTex,snow:W.dust===0xd8dde0,desert:W.dust===0xc8b48a,nPista:[dos(n1),dos(n2)]}); }
+      PISTA.armar({grp,add,era,wall,concrete,steel,white,dark,glass,pspMat,flat,ov,wearTex,edgeTex,snow:W.dust===0xd8dde0||!!(W.nieveY&&y0>W.nieveY+30),desert:W.dust===0xc8b48a,nPista:[dos(n1),dos(n2)]}); }
     // hangares del otro lado de la pista, con la boca hacia la pista. 17/12/2026, 2.ª versión (pedido de Sebastián: "el hangar está incompleto";
     // la chapa curva estaba girada para abajo y quedaba enterrada): hangar tipo J de la RAF copiado de "j type hanger" de ElectricLeo en Sketchfab
     // (solo para mirar; por código): techo en arco rebajado de chapa acanalada con costillas, paredes laterales de ladrillo/hormigón con pilastras
@@ -235,7 +236,7 @@
         for(const [x,z,r] of [[-15,-80,0],[-130,-80,0],[100,-80,0],[-120,96,2.6]]){ const q=parked.length?p.clone():p; q.position.set(x,.02-py,z); q.rotation.y=r; grp.add(q); parked.push(q); }
         const rr=span/2+4, sb=new THREE.MeshLambertMaterial({color:0x8a7c5a}); for(let a=-125;a<=125;a+=360/(2*Math.PI*rr/2.4)){ const w=a*Math.PI/180+2.6+Math.PI; for(let k=0;k<2;k++) add(new THREE.BoxGeometry(2.5,.8,1.3-k*.4),sb,-120+Math.sin(w)*rr,.4+k*.78,96+Math.cos(w)*rr,w,true); } }catch(e){ console.warn('estacionados',e); } }
     let nk=null; if(R.nuke){ try{ const f=(window.NUKE_BOMBER||{})[natOf(team)]||makeB29; const g=f(); const py=piso(g); g.userData.parked=1; g.position.set(-272,.02-py,0); g.rotation.y=Math.PI/2; grp.add(g); parked.push(g); nk=g; }catch(e){ console.warn('bombardero en pista',e); } }
-    if(W.dust!==0xc8b48a){ const snow=W.dust===0xd8dde0, N=150, tg=new THREE.ConeGeometry(1,1,7); tg.translate(0,.5,0);
+    if(W.dust!==0xc8b48a&&!W.nieveY){ const snow=W.dust===0xd8dde0, N=150, tg=new THREE.ConeGeometry(1,1,7); tg.translate(0,.5,0);
       const tm=new THREE.MeshLambertMaterial({color:snow?0x3c4a3a:0x2f4526}), im=new THREE.InstancedMesh(tg,tm,N), M=new THREE.Matrix4(), Q=new THREE.Quaternion(), S=new THREE.Vector3(), V=new THREE.Vector3();
       for(let i=0;i<N;i++){ const far=i<N*.55, x=-490+Math.random()*980, z=far?-157+Math.random()*4:192+Math.random()*7, h=7+Math.random()*8, r=2.2+Math.random()*1.8;
         V.set(x,0,z); S.set(r,h,r); M.compose(V,Q,S); im.setMatrixAt(i,M); }
@@ -260,15 +261,22 @@
   // radio, cuando un avión a esa velocidad con 40–50° de ladeo necesita más de 1 km (y el B-29, casi 3). Ahora se filma como en el cine, con cortes: 1) sale del hangar y dobla ancho a la calle
   // de rodaje, 2) carretea por la pista, despega y sube derecho, 3) aparece lejos, ya en vuelo, y entra a la pasada con un viraje amplio de verdad (hasta 38° de ladeo) y un tramo recto.
   // Cada tramo está en `cuts` (índice del primer punto) y no se une con el anterior. La nuke arranca ya alineada en la cabecera y va directo a su ruta.
+  // sube un tramo lo justo para pasar los cerros, con una curva suave (antes pegaba el salto punto por punto y se lo veía temblar o meterse en la ladera).
+  // fijo=1: el primer punto no se mueve (despegue); fijo=0: el que no se mueve es el último (donde empieza la pasada)
+  function elevar(seg,fijo,m){ const n=seg.length; if(n<3) return; const e=seg.map(q=>{ const g=heightAt(q.x,q.z)+m-q.y; return isFinite(g)?Math.max(0,g):0; }); if(!e.some(v=>v>0)) return;
+    const sl=1.6; for(let i=1;i<n;i++) e[i]=Math.max(e[i],e[i-1]-sl); for(let i=n-2;i>=0;i--) e[i]=Math.max(e[i],e[i+1]-sl);
+    const w=12, r=e.map((_,i)=>{ let s=0,c=0; for(let k=-w;k<=w;k++){ const j=Math.max(0,Math.min(n-1,i+k)); s+=e[j]; c++; } return Math.max(e[i]*.75,s/c); });
+    for(let i=0;i<n;i++){ const d=fijo?i:n-1-i, f=Math.min(1,d/30); seg[i].y+=r[i]*f*f*(3-2*f); } }
   function flightPath(A,end,endDir,o){ const lw=A.lw, dt=.05, pts=[], ts=[], cuts=[]; let t=0; const push=q=>{ pts.push(q); ts.push(t); t+=dt; }, corte=()=>cuts.push(pts.length), Y=A.y0+o.gy; let H=null, tOut=0;
     if(o.hang&&A.hang&&A.hang.length){ H=A.hang[0]; const r=17, zT=-50-r; for(let k=0;k<Math.round(o.doorT/dt);k++) push(lw(H.x,H.z).setY(Y));                    // se abren los portones
       let z=H.z, v=0; while(z<zT){ v=Math.min(8,v+2.2*dt); z=Math.min(zT,z+v*dt); push(lw(H.x,z).setY(Y)); } tOut=t;
       for(let d=v*dt;d<Math.PI/2*r;d+=v*dt){ const a=d/r; push(lw(H.x-(r-r*Math.cos(a)),zT+r*Math.sin(a)).setY(Y)); } }                                    // hacia la cabecera
     const tRoll=t; corte(); let x=o.x0, v=o.v0||0; while(v<o.vLift){ v+=o.acc*dt*(v<8?.55:1); x+=v*dt; push(lw(x,0).setY(Y)); }
     const tLift=t; let vy=0, y=Y; for(let k=0;k<o.tClimb/dt;k++){ v+=o.acc*.6*dt; vy=Math.min(o.vy,vy+o.vy/2.6*dt); x+=v*dt; y+=vy*dt; push(lw(x,0).setY(y)); }
+    { const i=pts.length-Math.round(o.tClimb/dt); if(i>0){ const sub=pts.slice(i); elevar(sub,1,16); } }
     if(o.runIn){ corte(); const V=o.v, w0=9.8*Math.tan(.66)/V, tT=5.5, tR=1.4, rec=2.2, seg=[]; let q=end.clone(), h=Math.atan2(endDir.x,endDir.z), side=o.side||1;    // se integra para atrás desde la entrada
       for(let k=0,tt=0;tt<rec+tT;k++,tt+=dt){ seg.push(q.clone()); const u=tt-rec, w=u<0?0:w0*Math.min(1,u/tR,(tT-u)/tR); h+=side*Math.max(0,w)*dt; q=q.clone(); q.x-=Math.sin(h)*V*dt; q.z-=Math.cos(h)*V*dt; q.y=end.y+38*Math.pow(Math.max(0,tt-1)/(rec+tT),1.5); }
-      seg.reverse(); for(const e of seg){ const g=heightAt(e.x,e.z)+28; if(isFinite(g)&&e.y<g) e.y=g; push(e); } }
+      seg.reverse(); elevar(seg,0,28); for(const e of seg) push(e); }
     return {pts,ts,T:t,H,tOut,tRoll,tLift,cuts,tIn:o.runIn?ts[cuts[1]]:t}; }
   function pathAt(F,t){ const {pts,ts,cuts}=F.path, n=pts.length; let i=Math.max(0,Math.min(n-1,Math.floor(t/.05))), s=0; for(const c of cuts) if(i>=c) s=c; const fin=(cuts.find(c=>c>i)||n)-1;
     if(F._s!==s){ F._s=s; F.salto=1; }                                                                                              // empieza otro tramo: orientación desde cero
@@ -289,7 +297,7 @@
   const FERRY=[];
   function launchStrike(by,point){ ensure(); const A=AERO[by.team]; if(!A) return; const mk=planeMaker(by.team); if(!mk) return;
     const dir=V3(point.x-by.pos.x,0,point.z-by.pos.z); if(dir.lengthSq()<1) dir.set(0,0,1); dir.normalize();
-    const end=point.clone().addScaledVector(dir,-420); end.y=heightAt(point.x,point.z)+65;
+    const end=point.clone().addScaledVector(dir,-420); end.y=altAire(point,dir);
     const g=window.fundirAvion?fundirAvion(mk()):mk(); scene.add(g); const y0=piso(g);
     const F={by,point:point.clone(),dir,g,t0:now,endDir:dir,yaw:null,done:false,P:null,path:flightPath(A,end,dir,{gy:.02-y0,hang:1,doorT:2.4,x0:-225,v0:9,acc:10,vLift:45,tClimb:4.2,vy:11,runIn:1,v:105,side:Math.random()<.5?1:-1})};
     F.T=F.path.T; F.A=A; FERRY.push(F);

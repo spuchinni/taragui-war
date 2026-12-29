@@ -50,10 +50,10 @@ const OSM_CFG={
     spawns:{0:[{label:'Base oeste, Perito Moreno',x:600,z:-200},{label:'Base noroeste, Necochea',x:620,z:250}],
             1:[{label:'Base este, Av. Armando Romero',x:-600,z:150},{label:'Base sudeste, descampado',x:-620,z:-200}]}},
   cordillera:{label:'Paso Cristo Redentor',desc:'El paso real a 3.832 m entre Mendoza y Chile: el Cristo Redentor de los Andes en la cumbre, el camino de cornisa argentino y los caracoles del lado chileno. Laderas que muchos tanques no pueden subir.',
-    propK:.1,sky:0xc8d4dc,fog:[420,1150],ground:'#8a7f6c',nieve:240,smooth:1,step:4,talud:7,eastNat:['ar','ctes'],
+    propK:.1,sky:0xc8d4dc,fog:[420,1150],ground:'#8a6350',nieve:240,smooth:1,step:4,talud:7,eastNat:['ar','ctes'],
     sp:{calle:['tojo'],parque:['tojo'],bosque:['tojo']},
-    hitos:o=>osmEstatua(o.poi('Monumento del Cristo'),{base:7,ped:9,alto:7,col:0x5a5246,rot:-1.2}),
-    zones:[{id:'A',x:397,z:324,r:24,label:'Camino argentino'},{id:'B',x:-4,z:2,r:26,label:'Al pie del Cristo'},{id:'C',x:191,z:-252,r:24,label:'Caracoles chilenos'}],
+    hitos:o=>cristoAndes(o.poi('Monumento del Cristo')),
+    zones:[{id:'A',x:397,z:324,r:24,label:'Camino argentino'},{id:'B',x:-4,z:2,r:26,label:'Al pie del Cristo',asta:[-11,-8]},{id:'C',x:191,z:-252,r:24,label:'Caracoles chilenos'}],
     spawns:{east:[{label:'Mendoza, Acceso al Cristo',x:291,z:700},{label:'Mendoza, cornisa',x:357,z:493}],
             west:[{label:'Chile, caracoles',x:494,z:-464},{label:'Chile, Portillo',x:76,z:-668}]}},
   carrefour:{label:'Av. Independencia (Carrefour)',desc:'Av. Independencia de doble mano entre el Carrefour, el Cinemacenter y el Hospital Pediátrico, con los barrios Villa Celia, Santa Teresita y Villa Chiquita a cada lado. Calles reales, a escala.',
@@ -361,7 +361,7 @@ function osmOuter(){
 }
 // Los mapas de la Guerra Fría que pasan a ser reales (reemplazan a los comprimidos)
 for(const k in OSM_CFG){ const C=OSM_CFG[k], D0=WORLDS[k]||{};
-  WORLDS[k]={key:k,label:C.label,desc:C.desc,osm:true,bx:C.bx||750,bz:C.bz||750,sky:C.sky||D0.sky,fog:C.fog||[240,780],h:(x,z)=>0,zones:C.zones,spawns:C.spawns,eastNat:C.eastNat,city:!!C.urban,dust:C.dust}; }
+  WORLDS[k]={key:k,label:C.label,desc:C.desc,osm:true,bx:C.bx||750,bz:C.bz||750,sky:C.sky||D0.sky,fog:C.fog||[240,780],h:(x,z)=>0,zones:C.zones,spawns:C.spawns,eastNat:C.eastNat,city:!!C.urban,dust:C.dust,nieveY:C.nieve||0}; }
 
 // B° Sor Asunta: las casas de la captura (SOR_BLD y SOR_OUT de 03-mapas.js) ubicadas sobre el mapa real con toW; se corren de las calles de OSM
 // (la captura y OSM difieren 3–5 m) y no van donde OSM tiene calle. b.sorH = casa de la captura (barrio.js le pone galería).
@@ -404,15 +404,6 @@ function osmCupula(P,o){ if(!P) return; let best=null; for(const b of bList){ co
   const cup=new THREE.Mesh(new THREE.SphereGeometry(o.r*1.04,24,12,0,Math.PI*2,0,Math.PI/2),Mc); cup.scale.y=1.25; cup.position.y=o.tambor; grp.add(cup);
   const lin=new THREE.Mesh(new THREE.CylinderGeometry(o.r*.18,o.r*.2,o.r*.5,12),M); lin.position.y=o.tambor+o.r*1.3+o.r*.2; grp.add(lin);
   const cruz=new THREE.Mesh(new THREE.BoxGeometry(.5,4,.5),new THREE.MeshLambertMaterial({color:0xc9b26a})); cruz.position.y=o.tambor+o.r*1.3+o.r*.5+2; grp.add(cruz);
-  grp.traverse(m=>{ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; } }); worldGroup.add(grp); grp.updateMatrixWorld(true); grp.children.forEach(m=>osmHitoMs.push(m)); }
-// Estatua sobre un pedestal (Cristo Redentor de los Andes)
-function osmEstatua(P,o){ if(!P) return; const g=heightAt(P.x,P.z); addBuilding(P.x,P.z,o.base,o.base,o.ped,0,0xa8a49a,0x8e8a80,false,1e9,false); bList[bList.length-1].hp=bList[bList.length-1].max=1e9;
-  const M=new THREE.MeshLambertMaterial({color:o.col||0x5f5a4e}), grp=new THREE.Group(); grp.position.set(P.x,g+o.ped,P.z); grp.rotation.y=o.rot||0; const H=o.alto;
-  const tun=new THREE.Mesh(new THREE.CylinderGeometry(H*.09,H*.17,H*.78,12),M); tun.position.y=H*.39; grp.add(tun);
-  const pecho=new THREE.Mesh(new THREE.CylinderGeometry(H*.1,H*.09,H*.16,12),M); pecho.position.y=H*.83; grp.add(pecho);
-  const bra=new THREE.Mesh(new THREE.BoxGeometry(H*.7,H*.06,H*.07),M); bra.position.y=H*.84; grp.add(bra);
-  const cab=new THREE.Mesh(new THREE.SphereGeometry(H*.065,12,10),M); cab.position.y=H*.96; grp.add(cab);
-  const cruz=new THREE.Mesh(new THREE.BoxGeometry(H*.04,H*.5,H*.04),M); cruz.position.set(H*.12,H*.55,0); grp.add(cruz);
   grp.traverse(m=>{ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; } }); worldGroup.add(grp); grp.updateMatrixWorld(true); grp.children.forEach(m=>osmHitoMs.push(m)); }
 // Paredón de la represa: un muro de hormigón debajo del camino (los tramos de puente sobre el agua)
 function osmPresa(o){ const M=new THREE.MeshLambertMaterial({color:0xb4b0a6}), gs=[];

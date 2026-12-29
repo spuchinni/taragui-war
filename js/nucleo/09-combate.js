@@ -512,13 +512,21 @@ function callAirstrike(by,point){
   supNet(cz?'caza':'air',by,point); feed(cz?`${by.name} pidió cazas`:`${by.name} pidió un bombardeo`,by.team===0?'var(--amber)':'var(--enemy)');
   return true;
 }
+// ---------- vuelo y cámaras según el relieve (29/12/2026, captura de Sebastián en Paso Cristo Redentor: "la nuke atraviesa las montañas") ----------
+// Los aviones iban a una altura fija sobre el blanco y las cámaras de la nuke no miraban el cerro. En los mapas llanos todo esto devuelve lo de antes.
+// terreno más alto a lo largo de una pasada (de s=a a s=b metros desde p en la dirección dir), con el ancho de las alas
+function rutaAlta(p,dir,a,b,w=22){ let m=-1e9; for(let s=a;s<=b;s+=20) for(const k of [-w,0,w]){ const h=heightAt(p.x+dir.x*s-dir.z*k,p.z+dir.z*s+dir.x*k); if(h>m) m=h; } return m; }
+// altura mínima que tiene que tener la cámara en (x,z) para ver el punto q sin que lo tape un cerro
+function alturaVista(x,z,q,marg=8){ const dx=x-q.x, dz=z-q.z, L=Math.hypot(dx,dz)||1; let y=heightAt(x,z)+marg*2; for(let s=40;s<L;s+=16){ const h=heightAt(q.x+dx*s/L,q.z+dz*s/L)+marg; if(h>q.y) y=Math.max(y,q.y+(h-q.y)*L/s); } return y; }
+// altura del bombardeo: la de siempre sobre el blanco, o lo que haga falta para pasar a 32 m del cerro más alto de la pasada
+const altAire=(point,dir,base=65,a=-440,b=540)=>Math.max(heightAt(point.x,point.z)+base,rutaAlta(point,dir,a,b,10)+32);
 function airPass(by,point,dir){
   const g=new THREE.Group(), pm=new THREE.MeshLambertMaterial({color:by.team===0?0x4b5440:0x5a5348});
   box(g,1.3,1.3,10,0,0,0,pm); box(g,13,.25,2.4,0,0,.5,pm); box(g,4.6,.2,1.3,0,.1,-4.3,pm); box(g,.2,1.8,1.4,0,1,-4.3,pm);
   cyl(g,.5,.7,1.2,0,0,5.3,8,darkMat).rotation.x=Math.PI/2;
-  const cz=airInfo(by).caza, alt=heightAt(point.x,point.z)+(cz?95:65), start=point.clone().addScaledVector(dir,cz?-1000:-420); start.y=alt;
+  const cz=airInfo(by).caza, alt=cz?heightAt(point.x,point.z)+95:altAire(point,dir), start=point.clone().addScaledVector(dir,cz?-1000:-420); start.y=cz?Math.max(alt,heightAt(start.x,start.z)+70):alt;
   g.position.copy(start); g.lookAt(start.clone().add(dir)); scene.add(g);
-  const drops=(cz?[]:[-13,-4,5,14]).map(o=>point.clone().addScaledVector(dir,o)), tf=Math.sqrt(2*65/G);
+  const drops=(cz?[]:[-13,-4,5,14]).map(o=>point.clone().addScaledVector(dir,o)), tf=Math.sqrt(2*Math.max(65,alt-heightAt(point.x,point.z))/G);
   planes.push({g,dir,v:105,by,drops:drops.map(d=>({at:d.clone().addScaledVector(dir,-105*tf),hit:d,done:false})),caza:cz?{ph:0,p:point.clone()}:null,life:cz?19:9,snd:movingLoop(SFX.plane&&SFX.plane.length?'plane':'prop',2.6,{rate:1,start:rand(0,15),ref:80})});
   if(AC&&SFX.prop&&SFX.prop.length){ /* el sonido viaja con el avión (ver updateArty) */ }
   else if(AC){const t=AC.currentTime,o=AC.createOscillator(),gn=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(70,t);o.frequency.linearRampToValueAtTime(140,t+4);o.frequency.linearRampToValueAtTime(60,t+7);
@@ -553,7 +561,12 @@ function callNuke(by){
   nuke={by,team:by.team,p,t:now+12,phase:0}; markZone(p,90,0xff2a1a,now+16);
   { const home=W.sp[by.team], hx=home.reduce((a,q)=>a+q.x,0)/home.length, hz=home.reduce((a,q)=>a+q.z,0)/home.length;
     const dir=new THREE.Vector3(p.x-hx,0,p.z-hz); if(dir.lengthSq()<1) dir.set(1,0,0); dir.normalize();
-    const v=110, alt=150, tf=Math.sqrt(2*alt/G), start=p.clone().addScaledVector(dir,-(v*12)); start.y=p.y+alt;
+    const v=110, r0=dir.clone(); let alt=150, bc=1e9;
+    // entra por el lado que obliga a subir menos (si el camino directo está libre queda como siempre) y a la altura que pasa todos los cerros
+    for(let k=0;k<24;k++){ const o=(k%2?1:-1)*Math.ceil(k/2)*Math.PI/12, d=new THREE.Vector3(r0.x*Math.cos(o)+r0.z*Math.sin(o),0,r0.z*Math.cos(o)-r0.x*Math.sin(o));
+      let A=Math.max(150,rutaAlta(p,d,-1400,1100)+45-p.y); for(let g=0;g<20;g++,A+=20){ let ok=true; for(let s=60;s<v*Math.sqrt(2*A/G);s+=20){ const y=p.y+A-G*.5*Math.pow(Math.sqrt(2*(A-30)/G)-s/v,2); if(heightAt(p.x-d.x*s,p.z-d.z*s)+34>y){ ok=false; break; } } if(ok) break; }
+      const c=A+Math.abs(o)*28; if(c<bc-1e-6){ bc=c; alt=A; dir.copy(d); } if(!k&&A<=150) break; }
+    const tf=Math.sqrt(2*(alt-32.5)/G), start=p.clone().addScaledVector(dir,-(v*12)); start.y=p.y+alt;
     const g=makeB29(); g.position.copy(start); g.lookAt(start.clone().add(dir)); scene.add(g);
     nuke.plane={g,dir,v,rel:v*tf,dropped:false,snd:movingLoop(SFX.plane&&SFX.plane.length?'plane':'flyover',3.6,{rate:.72,start:rand(0,15),ref:160,lp:3500})}; }
   supNet('nuke',by,p); banner('¡Ataque nuclear!',`${by.name} lo pidió. Impacto en 12 s`,4); feed(`${by.name} pidió un ataque nuclear`,'var(--enemy)');
@@ -654,7 +667,11 @@ function updateNuke(dt){
     blast(p,5); shake=2.5; boom(1,4,300); boom(.8,6,120); nukeSound(p);
     nuke.cloud=nukeCloud(p); addCrater(p,38,6); camera.far=5000; camera.updateProjectionMatrix();
     const sw=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:0xfff2d8,transparent:true,opacity:.8,depthWrite:false,fog:false}));
-    sw.position.copy(p).setY(p.y+.5); scene.add(sw); fx.push({m:sw,life:3.5,max:3.5,shock:true,size:420});
+    // la onda corre pegada al suelo: sube los cerros y baja las quebradas (antes era un disco plano que los cortaba)
+    { const N=144, K=5, g=new THREE.BufferGeometry(), P=new Float32Array((N+1)*K*3), I=[]; for(let k=0;k<K-1;k++) for(let i=0;i<N;i++){ const a=k*(N+1)+i, b=a+N+1; I.push(a,b,a+1,b,b+1,a+1); }
+      g.setAttribute('position',new THREE.BufferAttribute(P,3)); g.setIndex(I); sw.geometry=g; sw.material.side=THREE.DoubleSide; sw.frustumCulled=false; sw.position.set(p.x,0,p.z); scene.add(sw);
+      const paso=r=>{ for(let k=0,o=0;k<K;k++){ const q=r*(.9+.1*k/(K-1)); for(let i=0;i<=N;i++){ const a=i/N*Math.PI*2, x=Math.cos(a)*q, z=Math.sin(a)*q; P[o++]=x; P[o++]=heightAt(p.x+x,p.z+z)+1.2; P[o++]=z; } } g.attributes.position.needsUpdate=true; }; paso(1);
+      fx.push({m:sw,life:3.5,max:3.5,onda:paso,size:420}); }
     { const d=Math.round(Math.hypot(p.x-camera.position.x,p.z-camera.position.z)); hitMsg(`¡Detonación nuclear a ${d} m!`,'#ffb060'); }
     if(!net.guest){ for(const t of tanks) if(!t.dead){ if(tut&&t.isPlayer) continue; t.immuneT=0; destroy(t,t.team===nuke.team?null:by,Math.random()<.5); }
       if(!tut) for(const c of crews) c.out=true; }

@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+{id:'2026-12-29e',fecha:'29/12/2026',es:['Nuevo monumento en Paso Cristo Redentor, copiado del real: la figura de bronce con la cruz al hombro, el pilar blanco con sus placas, las banderas de Argentina y Chile y los refugios de techo verde.','La bomba nuclear ya no atraviesa las montañas: el avión pasa por arriba de los cerros, la onda y el polvo corren por las laderas y la cámara no queda tapada. Los bombarderos y los cazas también esquivan los cerros.'],
+  en:['New monument at Cristo Redentor Pass, modelled on the real one: the bronze figure with the cross on its shoulder, the white pillar with its plaques, the Argentine and Chilean flags and the green-roofed shelters.','The nuclear bomb no longer goes through the mountains: the aircraft flies over the peaks, the shockwave and dust follow the slopes and the camera is never blocked. Bombers and fighters now clear the hills too.']},
 {id:'2026-12-29d',fecha:'29/12/2026',es:['Camuflaje francés nuevo: el Somua lleva franjas onduladas verdes, marrones y ocres con borde oscuro, como en 1940. También cambian el Renault R35, el Hotchkiss, el B1 bis y los tres de la 1ª Guerra.'],
 en:['New French camouflage: the Somua wears wavy green, brown and ochre bands with dark edges, as in 1940. The Renault R35, Hotchkiss, B1 bis and the three WWI tanks change too.']},
 {id:'2026-12-29c',fecha:'29/12/2026',es:['El tripulante que repara ya no atraviesa el tanque: sale por la escotilla, baja por el costado, camina hasta el daño y vuelve a entrar antes de terminar. Si cancelás la reparación, vuelve corriendo.'],

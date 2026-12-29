@@ -75,7 +75,7 @@ function a10Strike(t){
   if(net.host) netAll({t:'a10',id:t.id});
   // viene de frente a donde mira el jugador (así lo ve venir); los demás, desde el centro del mapa
   const dir=t===player?new THREE.Vector3(-Math.sin(camYaw),0,-Math.cos(camYaw)):t.pos.clone().setY(0); if(dir.lengthSq()<1) dir.set(1,0,0); dir.normalize();
-  const g=(W.era||5)<5&&typeof makeP47==='function'?makeP47():makeA10(); g.scale.setScalar(1.5); const alt=heightAt(t.pos.x,t.pos.z), start=t.pos.clone().addScaledVector(dir,-1300); start.y=alt+110;
+  const g=(W.era||5)<5&&typeof makeP47==='function'?makeP47():makeA10(); g.scale.setScalar(1.5); const alt=heightAt(t.pos.x,t.pos.z), start=t.pos.clone().addScaledVector(dir,-1300); start.y=Math.max(alt+110,heightAt(start.x,start.z)+60);
   g.position.copy(start); scene.add(g);
   a10s.push({g,t,dir,v:120,alt,phase:0,fired:0,snd:movingLoop('flyover',3.6,{rate:1.35,start:2,ref:160,lp:5000}),life:22});
   if(t.isPlayer) radio('¡Avión enemigo!',2);
@@ -87,7 +87,8 @@ function updateA10(dt){
     if(A.phase<2){ const aim=tp.clone().add(new THREE.Vector3(0,1.5,0)).sub(P).normalize(); const vdir=A.phase===0?new THREE.Vector3(aim.x,Math.max(aim.y,-.32),aim.z).normalize():aim;
       A.vel=(A.vel||vdir.clone()).lerp(vdir,Math.min(1,dt*1.5)).normalize(); }
     else A.vel.y=Math.min(.45,A.vel.y+dt*.5);
-    P.addScaledVector(A.vel,A.v*dt); A.g.lookAt(P.clone().add(A.vel)); if(A.snd) A.snd.set(P); A.life-=dt;
+    if(dh>170||A.phase===2) for(const s of [60,130]){ if(A.phase<2&&s>dh-60) break; const k=(heightAt(P.x+A.vel.x*s,P.z+A.vel.z*s)+16-P.y)/s; if(k>A.vel.y) A.vel.y+=(Math.min(.8,k)-A.vel.y)*Math.min(1,dt*5); }   // pasa por arriba de los cerros
+    P.addScaledVector(A.vel,A.v*dt); { const h=heightAt(P.x,P.z)+8; if(P.y<h) P.y=h; } A.g.lookAt(P.clone().add(A.vel)); if(A.snd) A.snd.set(P); A.life-=dt;
     // pasada de tiro: entre 1000 y 280 m dispara y los impactos "caminan" hasta el tanque
     if(A.phase===0&&dh<750){ A.phase=1; A.fireT=0; gau8Sound(P.clone(),2.2); }
     if(A.phase===1){ A.fireT+=dt; const k=Math.min(1,A.fireT/2.1), hit=tp.clone().addScaledVector(A.vel.clone().setY(0).normalize(),-55*(1-k)+rand(-2,2)); hit.x+=rand(-2,2); hit.y=heightAt(hit.x,hit.z);

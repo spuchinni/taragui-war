@@ -43,8 +43,9 @@ function updateFx(dt){
     if(f.sprite){f.m.material.opacity=f.op*f.life/f.max;f.m.position.y+=f.vy*dt;f.m.scale.addScalar(f.grow*dt);}
     if(f.line) f.m.material.opacity=Math.max(0,f.life/f.max)*.85;
     if(f.shock){ const k=1-f.life/f.max; f.m.scale.setScalar(1+f.size*k); f.m.material.opacity=.7*(1-k); }
+    if(f.onda){ const k=1-f.life/f.max; f.onda(1+f.size*Math.min(1,k)); f.m.material.opacity=.7*(1-k); }
     if(f.g){f.v.y-=12*dt;f.m.position.addScaledVector(f.v,dt);}
-    if(f.life<=0){scene.remove(f.m);if(f.sprite||f.line||f.shock)f.m.material.dispose();if(f.line)f.m.geometry.dispose();fx.splice(i,1);}
+    if(f.life<=0){scene.remove(f.m);if(f.sprite||f.line||f.shock||f.onda)f.m.material.dispose();if(f.line||f.onda)f.m.geometry.dispose();fx.splice(i,1);}
   }
 }
 

@@ -33,6 +33,7 @@
       if(dh<290&&C.n<8){ C.rt-=dt; if(C.rt<=0){ C.rt=.075; launch(P,C,T2&&C.n>=4?A2:A1); C.n++; } }
       if(dh<120||pas||p.y<gh+16) C.ph=2; }
     else { const y=p.y<gh+90?.42:.06; d.y+=(y-d.y)*Math.min(1,dt*1.8); if(p.y<gh+13) d.y=Math.max(d.y,.12); d.normalize(); }
+    { const f=Math.hypot(d.x,d.z)||1; let k=0; for(const s of [60,130,210]){ if(C.ph===0&&s>dh-40) break; k=Math.max(k,(heightAt(p.x+d.x/f*s,p.z+d.z/f*s)+20-p.y)/s); } if(k>0&&d.y<k){ d.y+=(Math.min(.8,k)-d.y)*Math.min(1,dt*5); d.normalize(); } }   // un cerro adelante: levanta antes de llegar
     p.addScaledVector(d,P.v*dt); if(p.y<gh+9) p.y=gh+9;
     const yaw=Math.atan2(d.x,d.z), yr=((yaw-C.yaw+Math.PI*3)%(Math.PI*2)-Math.PI)/Math.max(dt,1e-3); C.yaw=yaw; C.roll+=(Math.max(-.8,Math.min(.8,-yr*1.2))-C.roll)*Math.min(1,dt*3); P.g.rotation.order='YXZ'; P.g.rotation.set(-Math.asin(clamp(d.y,-1,1)),yaw,C.roll); };
   function step(dt){ for(let i=RK.length-1;i>=0;i--){ const R=RK[i]; R.t+=dt; const s=Math.min(R.L,R.t*R.sp*(R.g37?1:Math.min(1,.45+R.t))), q=R.o.clone().addScaledVector(R.v,s);
