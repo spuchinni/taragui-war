@@ -40,7 +40,10 @@
     // alemanes de la 1ª Guerra (29/12/2026)
     de18:{base:'#676c66',capas:()=>[],reg:{cols:['#676c66','#46553c','#85724a','#58402f'],celdas:5,w:-.01},polvo:.4},                 // A7V 504: gris de campaña con manchas verdes, ocres y óxido, sin línea
     beute18:{base:'#a59c80',capas:()=>[],reg:{cols:['#3f4e38','#a59c80','#573d30'],celdas:4,w:-.01},polvo:.45},                       // Mark IV capturado: crema, rojo pardo y verde, los colores de los talleres ferroviarios belgas de Charleroi
-    bunt18:{base:'#58633f',capas:()=>[],reg:{cols:['#58633f','#97793f','#64422d'],celdas:4,recto:1,w:.006},polvo:.3}};                // LK II: orden de julio de 1918, ocre, verde y óxido en planos rectos con línea negra
+    bunt18:{base:'#58633f',capas:()=>[],reg:{cols:['#58633f','#97793f','#64422d'],celdas:4,recto:1,w:.006},polvo:.3},
+    pz37:{base:'#43484a',capas:()=>[{f:campo(3,3,2,121),t:.34,b:.03,c:'#473a30',w:.07}],polvo:.35},                                    // Panzer I a IV de preguerra: gris oscuro con un tercio de pardo oscuro (orden de julio de 1937), bordes rociados
+    jp37:{base:'#7f7044',capas:()=>[],reg:{cols:['#7f7044','#48532f','#573c28'],celdas:4,w:-.01},banda:'#c29a2e',polvo:.35},          // japoneses hasta 1941: tres colores a pincel y la banda amarilla cortada
+    jp42:{base:'#94824f',capas:()=>[],reg:{cols:['#94824f','#525c36','#614530'],celdas:4,w:-.01},polvo:.35}};                          // desde 1942: caqui más claro ("pasto seco") y sin la banda                // LK II: orden de julio de 1918, ocre, verde y óxido en planos rectos con línea negra
   for(const k in ESQ) if(CAMOS[k]){ CAMOS[k].cols=CAMOS[k].cols||[ESQ[k].base,ESQ[k].base,ESQ[k].base]; delete CAMOS[k].mode; CAMOS[k].real=1; }
 
   // regiones de color entero con su borde: franjas (campo ondulado cortado en pasos) o manchas (celdas torcidas). Devuelve color y cuánto hay de línea en cada punto
@@ -65,6 +68,9 @@
     if(E.bloques){ // rectángulos con cinta, un poco corridos; el borde queda apenas levantado
       for(let q=0;q<21;q++){ const w=(90+R()*190)*z, h=(90+R()*150)*z; x.fillStyle=E.bloques[q%3]; vuelta(x,s,R()*s,R()*s,w,()=>{ x.globalAlpha=.94; x.fillRect(-w/2,-h/2,w,h); x.globalAlpha=.25; x.strokeStyle='#25231f'; x.lineWidth=1.4*z; x.strokeRect(-w/2,-h/2,w,h); }); }
       x.globalAlpha=1; const q=x.getImageData(0,0,s,s), A=q.data; for(let j=0;j<s;j++) for(let i=0;i<s;i++){ const l=1+(lee(tono,i/s,j/s)-.5)*.16+(lee(fino,i/s,j/s)-.5)*.08, o=(j*s+i)*4; A[o]*=l; A[o+1]*=l; A[o+2]*=l; } x.putImageData(q,0,0); }
+    if(E.banda){ // una a lo largo y otra de arriba abajo, onduladas y de ancho desparejo; se repiten sin costura
+      x.fillStyle=E.banda; x.globalAlpha=.93; for(const [c0,vert] of [[.17,0],[.62,0],[.2,1],[.7,1]]){ const f=(t,d)=>{ const k=t*6.2832, m=c0+.05*Math.sin(k+1)+.022*Math.sin(3*k+c0*9), w=.0145+.003*Math.sin(5*k)+.0015*Math.sin(11*k); return [t*s,(m+d*w)*s]; };
+        x.beginPath(); for(let i=0;i<=120;i++){ const [a,b]=f(i/120,-1); vert?x.lineTo(b,a):x.lineTo(a,b); } for(let i=120;i>=0;i--){ const [a,b]=f(i/120,1); vert?x.lineTo(b,a):x.lineTo(a,b); } x.closePath(); x.fill(); } x.globalAlpha=1; }
     if(E.puntos) for(let q=0;q<1150;q++){ const a=R()*s, b=R()*s, m=M[(b|0)*s+(a|0)], r=(3.2+R()*3.4)*z; x.globalAlpha=.85; x.fillStyle=E.puntos[m?0:1]; vuelta(x,s,a,b,r*2,()=>{ x.beginPath(); x.ellipse(0,0,r,r*(.75+R()*.2),0,0,7); x.fill(); }); }
     // uso: tierra, chorreaduras, rayones y saltaduras con óxido
     for(let q=0;q<46;q++){ const r=(40+R()*110)*z, k2=R()<.7?'146,124,88':'48,40,28'; vuelta(x,s,R()*s,R()*s,r,()=>{ const g=x.createRadialGradient(0,0,0,0,0,r); g.addColorStop(0,`rgba(${k2},${E.polvo*.42})`); g.addColorStop(1,`rgba(${k2},0)`); x.globalAlpha=1; x.fillStyle=g; x.scale(1,.5); x.fillRect(-r,-r,2*r,2*r); }); }
@@ -77,7 +83,7 @@
   const _cf=camoFor; camoFor=function(nat,cid){ if(!ESQ[cid]||!CAMOS[cid]) return _cf.apply(this,arguments); if(RT[cid]) return RT[cid];
     try{ const s=chico()?512:1024, c=lienzo(cid,s), f=(x,n)=>x.drawImage(c,0,0,n,n); return RT[cid]=[canvasTex(s,f),canvasTex(s,mudPaint(f))]; }catch(e){ console.warn('camuflajes',e); return _cf.apply(this,arguments); } };
   // pintura de fábrica francesa: reemplaza los polígonos rectos de ww1Paint('fr')
-  const FR={s35:'fr40v',s35f:'fr40v'}, DE={a7v:'de18',beute4:'beute18',lk2:'bunt18'}, hoja=k=>{ if(RT[k]) return RT[k]; const s=chico()?512:1024, c=lienzo(k,s), f=(x,n)=>x.drawImage(c,0,0,n,n); return RT[k]=[canvasTex(s,f),canvasTex(s,mudPaint(f))]; };
+  const FR={s35:'fr40v',s35f:'fr40v'}, DE={a7v:'de18',beute4:'beute18',lk2:'bunt18',pz1a:'pz37',pz2a:'pz37',pz3a:'pz37',pz4a:'pz37',hago:'jp37',tase:'jp37',chiha:'jp42',chihe:'jp42',chinu:'jp42'}, hoja=k=>{ if(RT[k]) return RT[k]; const s=chico()?512:1024, c=lienzo(k,s), f=(x,n)=>x.drawImage(c,0,0,n,n); return RT[k]=[canvasTex(s,f),canvasTex(s,mudPaint(f))]; };
   if(typeof vehCamo==='function'){ const _vc=vehCamo; vehCamo=function(key){ const T=VEH[key]; if(T&&(T.camoMode==='fr'||DE[key])) try{ return hoja(DE[key]||FR[key]||((T.era||1)<2?'fr17':'fr40h')); }catch(e){ console.warn('camuflajes',e); } return _vc.apply(this,arguments); }; }
   // ---- Automático (29/12/2026, pedido de Sebastián): el tanque sale con el camuflaje tuyo que mejor va con el mapa, la nieve o la noche ----
   // PROG.camo[tanque] = 'auto' o uno fijo; PROG.camoDef = 'auto' vale para los que no tienen nada elegido. Solo usa los desbloqueados.

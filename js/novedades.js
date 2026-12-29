@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+{id:'2026-12-29g',fecha:'29/12/2026',es:['Pintura de época para los Panzer I, II, III y IV de preguerra, gris oscuro con manchas pardas, y para los japoneses: tres colores a pincel, y el Ha-Go con su banda amarilla.'],
+en:['Period paint for the pre-war Panzer I, II, III and IV, dark grey with brown patches, and for the Japanese tanks: three brushed colours, and the Ha-Go with its yellow band.']},
 {id:'2026-12-29f',fecha:'29/12/2026',es:['Pintura nueva para los alemanes de la 1ª Guerra: el A7V con manchas verdes, ocres y óxido sobre gris, el Mark IV capturado en crema, pardo y verde, y el LK II con planos rectos separados por líneas negras.'],
 en:['New paint for the German WWI tanks: the A7V with green, ochre and rust patches over grey, the captured Mark IV in cream, brown and green, and the LK II with straight blocks split by black lines.']},
 {id:'2026-12-29e',fecha:'29/12/2026',es:['Nuevo monumento en Paso Cristo Redentor, copiado del real: la figura de bronce con la cruz al hombro, el pilar blanco con sus placas, las banderas de Argentina y Chile y los refugios de techo verde.','La bomba nuclear ya no atraviesa las montañas: el avión pasa por arriba de los cerros, la onda y el polvo corren por las laderas y la cámara no queda tapada. Los bombarderos y los cazas también esquivan los cerros.'],
