@@ -95,7 +95,7 @@ void sCapa(vec2 p,vec2 gx,vec2 gy,float c,float e,float m,out vec3 col,out vec3 
   let hu=null; const huella=()=>hu||(hu=(()=>{ const c=document.createElement('canvas'); c.width=64; c.height=128; const x=c.getContext('2d'), D=x.createImageData(64,128), R=mulberry0(77);
     for(let j=0;j<128;j++) for(let i=0;i<64;i++){ const u=Math.abs(i-31.5)/32, f=(j/128*6)%1, b=f>.12&&f<.5?1:.52, e=Math.min(1,Math.max(0,(.98-u)*5+(R()-.5)*.5)), k=(j*64+i)*4, v=255*b*e*(.8+.25*R())*(u<.1?.75:1); D.data[k]=D.data[k+1]=D.data[k+2]=Math.min(255,v); D.data[k+3]=255; }
     x.putImageData(D,0,0); const t=new THREE.CanvasTexture(c); t.anisotropy=Math.min(8,ANISO); return t; })());
-  const _tk=tracksMesh; tracksMesh=function(){ const M=_tk(), a=SU.usa()?huella():null; if(M.material.alphaMap!==a){ M.material.alphaMap=a; M.material.opacity=Math.min(.9,M.material.opacity*(a?1.35:1/1.35)); M.material.needsUpdate=true; } return M; };
+  const _tk=tracksMesh; tracksMesh=function(){ const M=_tk(), a=SU.usa()?huella():null; if(M.material.alphaMap!==a){ M.material.alphaMap=a; const u=M.material.userData; if(u.op0===undefined) u.op0=M.material.opacity; M.material.opacity=a?Math.min(.95,u.op0*2.1):u.op0; M.material.needsUpdate=true; } return M; };
   const _gd=groundDetail; groundDetail=function(mat){ const m=_gd(mat); PARES.push([m,null]); if(gfx==='alta'||gfx==='ultra') carga(); return m; };
   const _bw=buildWorld; buildWorld=function(){ const r=_bw.apply(this,arguments); pone(); return r; };
   const _ag=applyGfx; applyGfx=function(){ const r=_ag.apply(this,arguments); if(gfx==='alta'||gfx==='ultra') carga(); pone(); return r; };
