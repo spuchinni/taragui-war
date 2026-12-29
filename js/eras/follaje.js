@@ -67,7 +67,12 @@
     const L=lote(); HACE[t](L,sp,S,mulberry0(sp.length*7919+sp.charCodeAt(0)*31+sp.charCodeAt(1)),poco); const g=L.fin(); if(t==='ancha') g.scale(1/S.cs[0],1/S.cs[1],1/S.cs[2]); CC[key]=g; return g.clone(); };
 
   const mat=()=>{ const m=new THREE.MeshLambertMaterial({color:0xffffff,map:tex,alphaTest:.42,vertexColors:true}); m.onBeforeCompile=viento; m.customProgramCacheKey=()=>'follaje'; return m; };
-  const viento=sh=>{ sh.uniforms.uWT=WT; sh.vertexShader='uniform float uWT;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  const viento=sh=>{ sh.uniforms.uWT=WT;
+    // a contraluz el sol atraviesa las hojas
+    sh.fragmentShader=sh.fragmentShader.replace('#include <fog_fragment>',`#if defined(USE_FOG) && defined(CON_LUZ) && (NUM_DIR_LIGHTS > 0)
+ { float cs=max(0.,dot(normalize(vec3(vFogP.xy,-vFogP.z)),directionalLights[0].direction)); gl_FragColor.rgb+=diffuseColor.rgb*vec3(1.1,1.15,.5)*directionalLights[0].color*cs*cs*cs*.55; }
+#endif
+#include <fog_fragment>`); sh.vertexShader='uniform float uWT;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  #ifdef USE_INSTANCING
   { float fa=uWT+instanceMatrix[3].x*.21+instanceMatrix[3].z*.17; float am=.012*max(0.,position.y); transformed.x+=am*(sin(fa)+.5*sin(fa*2.7+position.z*1.3)); transformed.z+=am*.8*sin(fa*1.3+position.x); transformed.y+=.012*sin(fa*3.1+position.x*2.+position.z*2.); }
  #endif`); };
