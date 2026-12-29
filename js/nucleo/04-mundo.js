@@ -34,13 +34,15 @@ function addBuilding(x,z,w,d,h,a,wall,roof,check=true,hp=100,pitched=false){
   let mnx=1e9,mxx=-1e9,mnz=1e9,mxz=-1e9,base=1e9;
   for(const [lx,lz] of [[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]]){
     const wx=x+lx*c+lz*s, wz=z-lx*s+lz*c; mnx=Math.min(mnx,wx);mxx=Math.max(mxx,wx);mnz=Math.min(mnz,wz);mxz=Math.max(mxz,wz);base=Math.min(base,heightAt(wx,wz));}
-  base-=1; const top=heightAt(x,z)+h;
-  const box=new THREE.Box3(new THREE.Vector3(mnx,base,mnz),new THREE.Vector3(mxx,top+.4,mxz));
+  base-=1; const pie=base; let top=heightAt(x,z)+h;
+  // apoyado en el punto más alto del terreno que pisa: antes se apoyaba en el más bajo y en las lomas quedaba medio enterrado. El desnivel lo tapa el cimiento (cimientos.js)
+  if(h>=2.5&&hp<1e8){ let g=heightAt(x,z); for(const [u,v] of [[-1,-1],[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0]]){ const lx=u*w/2, lz=v*d/2; g=Math.max(g,heightAt(x+lx*c+lz*s,z-lx*s+lz*c)); } base=g-1; top=g+h; }
+  const box=new THREE.Box3(new THREE.Vector3(mnx,pie,mnz),new THREE.Vector3(mxx,top+.4,mxz));
   box.ob={cx:x,cz:z,c,s,hw:w/2,hd:d/2};
   if(check){if(gridQuery(x,z,Math.max(w,d)).some(o=>obPush(x,z,Math.max(w,d)*.5,o)))return false;}
   gridAdd(box); houseBoxes.push(box);
   hp=Math.min(320,Math.max(hp,110+w*d*1.1));
-  const rec={x,z,w,d,a,base,top,wall,roof,hp,max:hp,box,i:bList.length,pitched}; box.bld=rec; bList.push(rec); return true;
+  const rec={x,z,w,d,a,base,pie,top,wall,roof,hp,max:hp,box,i:bList.length,pitched}; box.bld=rec; bList.push(rec); return true;
 }
 // Fachadas: ventanas con marco, alféizar y línea de piso, repetidas según el tamaño real de cada pared (una cada 3,5 m de ancho y 3 m de alto)
 const facadeTex=(()=>{ const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); x.fillStyle='#f4f2ec'; x.fillRect(0,0,256,256);

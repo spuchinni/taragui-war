@@ -98,7 +98,7 @@
     batch('chapa',G.box,scaledMat(chapaTex,.62)); batch('teja',G.box,scaledMat(tejaTex,1.25)); batch('tank',G.tank,new THREE.MeshLambertMaterial({color:0xffffff}));
     batch('antenna',G.antenna,dark,false); batch('ac',G.ac,new THREE.MeshLambertMaterial({color:0xffffff})); batch('acg',G.acGrill,new THREE.MeshLambertMaterial({color:0x5a5e60}),false);
     batch('pillar',G.pillar,new THREE.MeshLambertMaterial({color:0xffffff})); batch('meter',G.meter,new THREE.MeshLambertMaterial({color:0xd8d8d0}),false);
-    for(const hs of H.houses){ const {b,F}=hs, r=hs.r, top=b.top, g=heightAt(b.x,b.z), Wd=F.W, D=F.D, wall=hs.brick?0xf6f0ea:hs.col;
+    for(const hs of H.houses){ const {b,F}=hs, r=hs.r, top=b.top, g=b.base+1, Wd=F.W, D=F.D, wall=hs.brick?0xf6f0ea:hs.col;
       b.wall=wall; wallsIM.setColorAt(b.i,_c.set(wall));
       // ---- techo ----
       if(hs.roof!=='losa'){ roofsIM.setMatrixAt(b.i,Z0); b.sag=true; if(rtankIM) rtankIM.setMatrixAt(b.i,Z0); }
@@ -129,10 +129,10 @@
         else { put('box',hs,'g',mat(F,gx,y,zc+.1,gw+.2,.18,gd+.2),wall); put('box',hs,'g',mat(F,gx,y+.13,z0+gd+.17,gw+.24,.1,.08),0xd8d4cc); }
         const n=gw>6?3:2, py=g, ph=y-py-(chap?gd*Math.tan(.1):0);
         for(let i=0;i<n;i++){ const x=gx-gw/2+.15+i*(gw-.3)/(n-1); put('box',hs,'g',mat(F,x,py+ph/2,z0+gd-.12,thin?.1:.22,ph,thin?.1:.22),pc); }
-        put('box',hs,'g',mat(F,gx,g+.06,zc,gw,.14,gd),r()<.6?0x9a4e3e:0x9c9a94);                                                     // piso de baldosa colorada o cemento
+        put('box',hs,'g',mat(F,gx,(g+.13+b.pie+.6)/2,zc,gw,g+.13-b.pie-.6,gd),r()<.6?0x9a4e3e:0x9c9a94);                                                     // piso de baldosa colorada o cemento
         put('box',hs,'g',mat(F,gx,g+.03,z0+gd+.22,Math.min(1.4,gw),.08,.4),0xa8a69e); }                                             // escalón
       // ---- pilar de luz con el medidor, al frente ----
-      if(hs.dF>=1.2&&r()<.7){ const x=(r()<.5?-1:1)*(Wd/2-.4), z=D/2+hs.dF-.3; put('pillar',hs,'g',mat(F,x,g,z,1,1,1),hs.brick?0xb4806a:wall); put('meter',hs,'g',mat(F,x,g,z,1,1,1),0xd8d8d0); }
+      if(hs.dF>=1.2&&r()<.7){ const x=(r()<.5?-1:1)*(Wd/2-.4), z=D/2+hs.dF-.3, [qx,qz]=F.P(x,z), gp=heightAt(qx,qz); put('pillar',hs,'g',mat(F,x,gp,z,1,1,1),hs.brick?0xb4806a:wall); put('meter',hs,'g',mat(F,x,gp,z,1,1,1),0xd8d8d0); }
       // ---- cerco del frente (props: se planifican acá y se arman en buildProps) ----
       if(hs.fence) planFence(hs); }
     wallsIM.instanceColor.needsUpdate=true; roofsIM.instanceMatrix.needsUpdate=true; if(rtankIM) rtankIM.instanceMatrix.needsUpdate=true;

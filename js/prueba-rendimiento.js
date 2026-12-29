@@ -27,6 +27,8 @@
       try{ return _f.apply(this,arguments); }finally{ renderer.info.autoReset=true; if(M){ const js=performance.now()-ini; if(M.sync){ gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px); M.tot.push(performance.now()-ini); M.js.push(js); } else if(M.n++) M.d.push(d); M.calls=renderer.info.render.calls; M.tris=renderer.info.render.triangles; } } }; }
   const med=a=>a.length?a.slice().sort((x,y)=>x-y)[a.length>>1]:0, prom=a=>a.reduce((x,y)=>x+y,0)/Math.max(1,a.length);
   const hasta=async(ms,min,max)=>{ const t=performance.now(); let n0=E.n; while(performance.now()-t<max&&(performance.now()-t<ms||E.n-n0<min)){ await esp(40); if(E.fin) throw E.fin; } };
+  // el tiempo forzado (leer un píxel) en celulares sale inflado: si los cuadros reales fueron más, valen esos
+  const puede=x=>Math.round(Math.max(1000/x.ms,x.fps));
   const E={n:0,fin:null,modo:'',c:null,rng:null};
   async function medir(ms){ E.n=0; await hasta(1300,8,9000);                                        // calienta: programas y texturas que se arman
     M={n:0,d:[],tot:[],js:[],sync:false}; await hasta(ms*.62,6,ms*3); M.sync=true; await hasta(ms*.38,5,ms*2); const m=M; M=null;
@@ -63,7 +65,7 @@
     try{ gfx=QS[0]; applyGfx(); PR.on=true; if(vol!=null) master.gain.value=0; armar(); const tot=QS.length*3+1; let i=0, buena=null;
       for(const q of QS){ gfx=q; applyGfx(); const r={q,w:renderer.domElement.width,h:renderer.domElement.height}; res.push(r);
         for(const [k,es,en] of ESC){ E.modo=k; pinta(`${nom(q)} · ${T(es,en)}`,i++/tot); r[k]=await medir(ms); }
-        if(!buena||1000/r.combate.ms>=28) buena=q; if(1000/r.combate.ms<14&&!o.todas) break; }
+        if(!buena||puede(r.combate)>=28) buena=q; if(puede(r.combate)<14&&!o.todas) break; }
       if(o.nuke!==false){ gfx=buena; applyGfx(); E.modo='nuke'; pinta(`${nom(buena)} · Nuke`,.97); const p=new THREE.Vector3(E.c.x+500,0,E.c.z); p.y=heightAt(p.x,p.z); nuke={p,team:0,phase:2,end:now,plane:null,t:now,cloud:nukeCloud(p)}; const v=await medir(ms*1.3); v.q=buena; res.nuke=v; } }
     catch(e){ err=e; if(e!=='esc') console.warn('prueba',e&&e.stack||e); }
     M=null; try{ clearBattle(); }catch(e){ console.warn(e); } nuke=null; PR.on=false; tut=null; document.body.classList.remove('perf','tut','cine'); bar.style.display='none'; if(vol!=null) master.gain.value=vol;
@@ -72,14 +74,14 @@
     const I=PR.info=informe(res,g0); if(!o.callado) mostrar(I); return I; }
   addEventListener('keydown',e=>{ if(PR.on&&e.code==='Escape') E.fin='esc'; },true); document.addEventListener('visibilitychange',()=>{ if(PR.on&&document.hidden) E.fin='esc'; });
 
-  function informe(res,g0){ const p=placa(), soft=sinPlaca(p), f=x=>Math.round(1000/x.ms), nvl=q=>Math.min(f(q.combate),f(q.tanques));
-    let rec=res[0].q; for(const r of res) if(nvl(r)>=(soft?30:45)) rec=r.q;
+  function informe(res,g0){ const p=placa(), soft=sinPlaca(p), f=puede, nvl=q=>Math.min(f(q.combate),f(q.tanques)), firme=q=>ESC.every(([k])=>q[k].bajo>=22||1000/q[k].ms>=45);   // sin tirones largos en ninguna escena
+    let rec=res[0].q; for(const r of res) if(nvl(r)>=(soft?30:45)&&firme(r)) rec=r.q;
     const c=r=>`${r.q[0].toUpperCase()+r.q.slice(1)} ${r.w}x${r.h}: `+ESC.map(([k,es])=>{ const m=r[k]; return `${es} ${Math.round(m.fps)} fps (bajo ${Math.round(m.bajo)}) ${m.ms.toFixed(1)}ms js ${m.js.toFixed(1)}`; }).join(' | ')+` | ${r.combate.calls} dib ${(r.combate.tris/1e6).toFixed(2)}M tri`;
     const bt=leer('tw2_rend')||[], L=[`TaraWar rendimiento v${window.GAME_V||'?'} ${new Date().toISOString().slice(0,10)}`,`Placa: ${p||'?'}${soft?' (SIN PLACA: dibuja el procesador)':''}`,`Equipo: ${navigator.hardwareConcurrency||'?'} núcleos, ${navigator.deviceMemory?navigator.deviceMemory+(navigator.deviceMemory>=8?'+':'')+' GB':'memoria ?'}, ${naveg()}`,`Pantalla: ${innerWidth}x${innerHeight} x${(+devicePixelRatio).toFixed(2)}, usa ${g0}`,...res.map(c)];
     if(res.nuke){ const n=res.nuke; L.push(`Nuke en ${n.q}: ${Math.round(n.fps)} fps (bajo ${Math.round(n.bajo)}) ${n.ms.toFixed(1)}ms js ${n.js.toFixed(1)}`); }
     if(bt.length) L.push('Batallas: '+bt.map(b=>`${b.m} ${b.q} ${b.f} fps (bajo ${b.b})${b.r<100?' res '+b.r+'%':''}`).join('; ')); L.push('Sugerida: '+rec);
     return {res,rec,soft,placa:p,texto:L.join('\n').slice(0,1500),f}; }
-  function mostrar(I){ const R=I.res, col=v=>v>=55?'#8fe07a':v>=30?'#ffd24a':'#ff8a70', cel=m=>`<td style="color:${col(1000/m.ms)}">${Math.min(999,Math.round(1000/m.ms))}</td>`, u=R[R.length-1], js=u.combate.js/u.combate.ms;
+  function mostrar(I){ const R=I.res, col=v=>v>=55?'#8fe07a':v>=30?'#ffd24a':'#ff8a70', cel=m=>`<td style="color:${col(puede(m))}">${Math.min(999,puede(m))}</td>`, u=R[R.length-1], js=u.combate.js/u.combate.ms;
     box.innerHTML=`<div class="card"><h2>${T('Prueba de rendimiento','Performance test')}</h2><p>${T('Placa','Graphics card')}: <b>${I.placa.replace(/</g,'&lt;')||'?'}</b>${I.soft?' — '+T('tu navegador está dibujando sin placa de video. Si la PC tiene una (aunque sea la integrada), fijate que la aceleración por hardware del navegador esté prendida.','your browser is drawing without a graphics card. If the PC has one (even integrated), check that hardware acceleration is on in the browser.'):''}</p>
       <table><tr><th>${T('Cuadros por segundo que puede dar','Frames per second it can reach')}</th>${ESC.map(e=>`<th>${T(e[1],e[2])}</th>`).join('')}</tr>${R.map(r=>`<tr><td>${nom(r.q)}${r.q===I.rec?' · '+T('sugerida','suggested'):''}</td>${ESC.map(e=>cel(r[e[0]])).join('')}</tr>`).join('')}${R.nuke?`<tr><td>Nuke (${nom(R.nuke.q)})</td><td></td><td></td>${cel(R.nuke)}</tr>`:''}</table>
       <p>${js>.6?T('Lo que más frena es el procesador.','The processor is the main limit.'):T('Lo que más frena es la placa de video.','The graphics card is the main limit.')} ${T('60 o más es fluido; menos de 30 se nota lento.','60 or more is smooth; under 30 feels slow.')}</p><pre>${I.texto.replace(/</g,'&lt;')}</pre>

@@ -22,7 +22,7 @@
 
   function openDoor(G){ for(const D of doors) if(Math.hypot(D.x-G.x,D.z-G.z)<1){ D.t=0; return; }
     const B=G.B, m=new THREE.Mesh(doorG,doorM.clone());
-    const x=G.x-G.n.x*.33, z=G.z-G.n.z*.33; m.position.set(x,B.base+1.02,z); m.rotation.y=Math.atan2(G.n.x,G.n.z); scene.add(m); doors.push({m,x:G.x,z:G.z,t:0}); }
+    const x=G.x-G.n.x*.33, z=G.z-G.n.z*.33; m.position.set(x,Math.min(B.base+1.02,heightAt(G.x,G.z)+.02),z); m.rotation.y=Math.atan2(G.n.x,G.n.z); scene.add(m); doors.push({m,x:G.x,z:G.z,t:0}); }
 
   { const _ct=civThink; civThink=function(P,dt){
       if(P.kind==='dog') return _ct.apply(this,arguments);

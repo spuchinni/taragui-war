@@ -90,7 +90,7 @@
   function mergeC(list){ const out=new THREE.BufferGeometry(); for(const name of ['position','normal','uv','color']){ const arrs=list.map(g=>g.attributes[name].array), len=arrs.reduce((a,b)=>a+b.length,0), A=new Float32Array(len); let o=0; for(const a of arrs){ A.set(a,o); o+=a.length; }
       out.setAttribute(name,new THREE.BufferAttribute(A,list[0].attributes[name].itemSize)); } return out; }
   const _bt=buildTrees;
-  buildTrees=function(list){ _bt.apply(this,arguments); if(!(Q().grass>0)||PASTO==='no') return;
+  buildTrees=function(list){ _bt.apply(this,arguments); if(window.FOLLAJE||!(Q().grass>0)||PASTO==='no') return;   // follaje.js ya trae las hojas en la copa
     const big=list.length>400;
     for(const key in treeSets){ const set=treeSets[key], sp=key.split('@')[0], S=SPECIES[sp]; if(!S||!broad(sp,S)) continue; const crown=set[1], recs=crown.userData.treeList;
       const im=new THREE.InstancedMesh(cardsGeo(sp,S),cardMat,crown.count); im.instanceMatrix.array.set(crown.instanceMatrix.array); im.instanceMatrix.needsUpdate=true;

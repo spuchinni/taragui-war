@@ -388,7 +388,7 @@ let osmHitoMs=[];
 // Basílica de Itatí (basilica-itati.js, a escala real) sobre los pedazos de planta que trae OSM: los pedazos quedan como basamento bajo (siguen frenando a los tanques)
 // y se suman tres bloques bajos con la cruz completa (63 x 81 m). El frente (+Z del modelo) mira al pueblo, lejos del río.
 function osmBasilica(P){ if(!P) return; let best=null; for(const b of bList){ const d=Math.hypot(b.x-P.x,b.z-P.z); if(d<30&&(!best||b.w*b.d>best.w*best.d)) best=b; } if(!best) return;
-  const a=best.a, gy=heightAt(best.x,best.z), low=r=>{ r.top=gy+1; r.box.max.y=r.top+.4; r.hp=r.max=1e9; r.wall=0xcdbfa6; r.roof=0xcdbfa6; r.pitched=false; };
+  const a=best.a, gy=heightAt(best.x,best.z), low=r=>{ r.base=r.pie; r.top=gy+1; r.box.max.y=r.top+.4; r.hp=r.max=1e9; r.wall=0xcdbfa6; r.roof=0xcdbfa6; r.pitched=false; };
   for(const b of bList) if(b!==best&&Math.hypot(b.x-best.x,b.z-best.z)<48&&Math.abs(Math.sin(b.a-a))<.05) low(b); low(best);
   const c=Math.cos(a), s=Math.sin(a), at=(lx,lz)=>[best.x+lx*c+lz*s,best.z-lx*s+lz*c];
   // casas de relleno que caían encima de la planta completa: se achican a nada (no se sacan de bList para no correr los índices)
@@ -398,7 +398,7 @@ function osmBasilica(P){ if(!P) return; let best=null; for(const b of bList){ co
   const G=crearBasilicaItati(THREE); G.position.set(best.x,gy-.2,best.z); G.rotation.y=a; worldGroup.add(G); G.updateMatrixWorld(true); G.children.forEach(m=>osmHitoMs.push(m)); }
 // Cúpula de iglesia sobre el edificio más grande cerca del punto (Basílica de Itatí)
 function osmCupula(P,o){ if(!P) return; let best=null; for(const b of bList){ const d=Math.hypot(b.x-P.x,b.z-P.z); if(d<(o.radio||60)&&(!best||b.w*b.d>best.w*best.d)) best=b; } if(!best) return;
-  best.top=best.base+1+o.cuerpo; best.box.max.y=best.top+.4; best.hp=best.max=1e9; best.wall=0xeee6d6; best.roof=0x9a8f80; const g=heightAt(best.x,best.z)+o.cuerpo, M=new THREE.MeshLambertMaterial({color:0xeee6d6}), Mc=new THREE.MeshLambertMaterial({color:o.col||0x6d8fa8});
+  best.top=best.base+1+o.cuerpo; best.box.max.y=best.top+.4; best.hp=best.max=1e9; best.wall=0xeee6d6; best.roof=0x9a8f80; const g=best.base+1+o.cuerpo, M=new THREE.MeshLambertMaterial({color:0xeee6d6}), Mc=new THREE.MeshLambertMaterial({color:o.col||0x6d8fa8});
   const grp=new THREE.Group(); grp.position.set(best.x,g,best.z);
   const tam=new THREE.Mesh(new THREE.CylinderGeometry(o.r,o.r,o.tambor,24),M); tam.position.y=o.tambor/2; grp.add(tam);
   const cup=new THREE.Mesh(new THREE.SphereGeometry(o.r*1.04,24,12,0,Math.PI*2,0,Math.PI/2),Mc); cup.scale.y=1.25; cup.position.y=o.tambor; grp.add(cup);

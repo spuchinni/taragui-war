@@ -41,7 +41,7 @@ void cLuz(vec3 n,float f,float ao){ vec3 N0=normalize(vCn), T=normalize(vCt), B=
    vec4 v1=texture2D(cD,(vCm+s*37.)*.021), v2=texture2D(cD,(vCm.yx+s*11.)*.09); float ma=v1.r, mb=v2.r;
    if(lad){ cCapa(cP,cX,cY,1.,1.35,cc,nn); texelColor.rgb=mix(texelColor.rgb,vec3(.80,.70,.62),mk*.8); diffuseColor.rgb=mix(diffuseColor.rgb,texelColor.rgb*diffuse,mk); }
    else if(pie){ cCapa(cP,cX,cY,5.,1.9,cc,nn); cc=mix(cc,vec3(dot(cc,vec3(.333))),.3); }
-   else { cCapa(cP,cX,cY,0.,2.4,cc,nn); nn.xy*=1.15; vec3 c2,n2; float ro=ma*.72+mb*.28+(1.-smoothstep(.2,1.8,vCr.y))*.09+(s-.5)*.16, hu=smoothstep(.80,.815,ro);   // revoque caído: se ve el ladrillo
+   else { cCapa(cP,cX,cY,0.,2.4,cc,nn); nn.xy*=1.15; vec3 c2,n2; float ro=ma*.72+mb*.28+(1.-smoothstep(.2,1.8,vCr.y))*.09+(s-.5)*.1, hu=smoothstep(.80,.815,ro);   // revoque caído: se ve el ladrillo
      if(hu>0.){ cCapa(cP,cX,cY,1.,1.35,c2,n2); cc=mix(cc,c2,hu); nn=mix(nn,n2,hu); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.50,.32,.24)/max(vColor,vec3(.2)),hu*mk); } nn.y+=(smoothstep(.782,.80,ro)-hu)*.7; }
    float su=1.-.34*(1.-smoothstep(1.,2.6+mb*1.6,vCr.y))*(.5+mb), ch=smoothstep(.62,.8,texture2D(cD,vec2(vCm.x*.23+s*7.,vCm.y*.012)).r)*(.5+.5*smoothstep(0.,3.,vCr.y-vCr.z+3.));                    // tierra abajo y chorreaduras desde el techo
    diffuseColor.rgb*=mix(vec3(1.),cc*2.*mix(vec3(1.),vec3(.93,.9,.84),1.-su)*su*(1.-.13*ch)*(.86+.28*ma),mk); cLuz(nn,mix(.35,.95,cV)*mk,mk*.7); }`;
@@ -51,7 +51,7 @@ void cLuz(vec3 n,float f,float ao){ vec3 N0=normalize(vCn), T=normalize(vCt), B=
     // techo a dos aguas: las dos aguas con teja y el triángulo del frente con el color y el material de su pared (cPar = color de la pared, el mismo dato)
     hastial:cuerpo(2,'2.0','.9',`cc*=mix(vec3(1.),vec3(.78,.86,.66),smoothstep(.62,.8,mb*.6+ma*.4)); if(abs(vCn.y)<.12){ float s=vCr.x; bool la=cEst>1.5&&cEst<2.5, pi=cEst<.5&&s>.66; diffuseColor.rgb=la?vec3(.98,.84,.74)*vPar:vPar*1.36;
       if(la) cCapa(cP,cX,cY,1.,1.35,cc,nn); else if(pi){ cCapa(cP,cX,cY,5.,1.9,cc,nn); cc=mix(cc,vec3(dot(cc,vec3(.333))),.3); } else { cCapa(cP,cX,cY,0.,2.4,cc,nn); nn.xy*=1.15; } }`).replace('map_fragment','color_fragment'),
-    tronco:cuerpo(3,'1.0','1.25',`cc*=vec3(1.12,1.22,1.3);`), cerco:cuerpo(4,'1.6','1.'),
+    tronco:cuerpo(3,'1.0','1.25',`cc*=vec3(1.12,1.22,1.3);`), cerco:cuerpo(4,'1.6','1.'), cimiento:cuerpo(5,'1.9','1.'),
     // copa: más oscura adentro y abajo, manojos de hojas claros y oscuros
     copa:`#include <map_fragment>
  ${INI} if(cF>0.){ float q=texture2D(cD,vCw.xz*.16+vCw.y*.21).r, r=texture2D(cD,vCw.zx*.047+vCw.y*.06).r; diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.5,.54,.5),vec3(1.22,1.16,.98),clamp(vCn.y*.42+.5+(q-.6)*1.5,0.,1.))*(.72+.45*r),cF);
@@ -69,7 +69,7 @@ void cLuz(vec3 n,float f,float ao){ vec3 N0=normalize(vCn), T=normalize(vCt), B=
   function junta(){ MATS=[]; const v=(o,k)=>{ if(o&&o.material) viste(o.material,k); }, ya=m=>m&&m.userData.casa&&MATS.indexOf(m)<0&&MATS.push(m);
     const S=new Set(); for(const b of (typeof buildings!=='undefined'&&buildings)||[]) if(b.S) S.add(b.S);
     if(S.size) for(const s of S){ v(s.w,'pared'); v(s.r,'techo'); has(s.g,s.w); v(s.g,'hastial'); } else { v(wallsIM,'pared'); v(roofsIM,'techo'); has(gablesIM,wallsIM); v(gablesIM,'hastial'); }
-    for(const k in treeSets){ const t=treeSets[k]; v(t[0],'tronco'); v(t[1],'copa'); if(t[2]){ v(t[2],'hoja'); ya(t[2].material); } } if(propIM) v(propIM.fence,'cerco'); }
+    for(const k in treeSets){ const t=treeSets[k]; v(t[0],'tronco'); v(t[1],window.FOLLAJE?'hoja':'copa'); if(t[2]){ v(t[2],'hoja'); ya(t[2].material); } } if(propIM) v(propIM.fence,'cerco'); for(const m of (window.CIMIENTOS||{ims:[]}).ims) v(m,'cimiento'); }
   function pone(){ const u=CA.usa(); for(const m of MATS) if(!!m.userData.casaOn!==u){ m.userData.casaOn=u; m.needsUpdate=true; } }
   CA.pone=pone; CA.mats=()=>MATS;
   const alta=()=>gfx==='alta'||gfx==='ultra';

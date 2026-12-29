@@ -88,21 +88,22 @@ function facadeStyle(){ const k=typeof builtKey==='string'?builtKey:'', w=WORLDS
 facadeMat=function(){ const m=new THREE.MeshLambertMaterial({map:facadeAtlas}), st=facadeStyle(), small=st===3&&typeof W!=='undefined'&&!!W.osm;
   m.onBeforeCompile=sh=>{ sh.uniforms.uStyle={value:st}; sh.uniforms.uBal={value:st===2?.0:.3}; sh.uniforms.uSmall={value:small?1:0};
     const V='varying float vFw; varying float vVar; varying float vTop; varying float vH;\n';
-    sh.vertexShader=V+sh.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+    sh.vertexShader='uniform float uStyle; uniform float uSmall;\n'+V+sh.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
     vTop=0.; vFw=1.; vVar=0.; vH=99.;
     #ifdef USE_INSTANCING
       vec3 sc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
       vVar=(floor(fract(instanceMatrix[3].x*.1371+instanceMatrix[3].z*.3113)*2047.))/2048.;   // en pasos justos: el varying llega con un error mínimo distinto en cada píxel y el sorteo de abajo lo agrandaba (ventanas con puntitos)
       vH=sc.y;
       if(abs(normal.y)>.5){ vTop=1.; vUv=vec2(.5,.5); }
-      else { float w=abs(normal.x)>.5?sc.z:sc.x; vFw=max(1.,floor(w/3.5+.5)); vUv=vec2(uv.x*vFw,uv.y*sc.y/3.); }
+      else { float w=abs(normal.x)>.5?sc.z:sc.x; vFw=max(1.,floor(w/3.5+.5)); // el metro de abajo es zócalo enterrado: la planta baja arranca en el suelo; los pisos se reparten enteros en el alto (sin ventanas cortadas por el techo)
+             float hP=max(.5,sc.y-1.), pi=(uStyle>3.5||(uSmall>.5&&uStyle>2.5&&sc.y<6.45))?3.:hP/max(1.,floor(hP/3.+.4)); vUv=vec2(uv.x*vFw,(uv.y*sc.y-1.)/pi); }
     #endif`);
     sh.fragmentShader='uniform float uStyle; uniform float uBal; uniform float uSmall;\n#define FAC_W '+(FAC_T*FAC_N)+'.\n#define FAC_H '+(FAC_T*2)+'.\n'+V+sh.fragmentShader.replace('#include <map_fragment>',`
     #ifdef USE_MAP
       // una sola lectura de la textura, fuera de los "if" y con las derivadas de la coordenada continua: si se lee dentro de una rama,
       // la placa no sabe qué detalle (mip) usar y en algunas (y en swiftshader) la pared salía llena de puntitos
       float st=uStyle; if(uSmall>.5&&st>2.5&&st<3.5&&vH<6.45) st=4.;   // mapas reales de Corrientes: las casas bajas con la fachada de barrio
-      vec2 q=vUv; if(st>3.5) q.y-=1./3.;                      // barrio: la planta baja arranca en el suelo (el muro empieza 1 m abajo)
+      vec2 q=vUv;
       float fw=floor(vFw+.5), col=floor(q.x), fl=floor(q.y); vec2 f=fract(q); if(fl<0.){ fl=0.; f.y=.02; }   // fw redondeado: el varying llega como 2,9999 en algunos píxeles
       float h=fract(sin(floor(vVar*2048.+.5)/2048.*91.7+col*12.9898+fl*78.233)*43758.5453);
       float tx=st*2.+((st>3.5&&vVar<.28)?2.:0.); float base;
