@@ -25,6 +25,7 @@
     box(T('Instalar TaraWar','Install TaraWar'),`<p>${T('Queda con su ícono y se abre en su propia ventana, sin las barras del navegador.','It gets its own icon and opens in its own window, without the browser bars.')}</p><ol>${L.map(x=>`<li>${x}</li>`).join('')}</ol>`); }
   async function click(){ const e=window._instEv; if(!e){ steps(); return; } window._instEv=null;      // el aviso sirve una sola vez; si lo rechaza, el navegador manda otro o quedan los pasos
     try{ await e.prompt(); }catch(err){ steps(); } }
+  window.instalarTW=click; click.puede=()=>!done;
   function put(){ const cp=document.querySelector('.homeCopy'), old=document.getElementById('instB'); if(done){ if(old) old.remove(); return; } if(!cp||old) return;
     const b=document.createElement('button'); b.className='introL instB'; b.id='instB'; b.setAttribute('data-notr',''); b.textContent=T(' Instalar',' Install'); b.title=T('Instalar en el escritorio','Install on your desktop'); b.onclick=click;
     const L=cp.querySelectorAll('.comB'), a=L[L.length-1]||document.getElementById('opB')||document.getElementById('novB'); if(a) a.after(b); else cp.prepend(b); }

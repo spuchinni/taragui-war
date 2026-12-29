@@ -207,7 +207,7 @@
       crew:{sp:1e7,score:0,artyCD:0,airCD:0,infCD:0,st:null,name:'Pruebas',team}}; by.crew.tank=by; return by; }
   function addSup(k){ const p=lookPoint(), team=teamOf(), by=fakeBy(team,p);
     try{ if(k==='arty') callArtillery(by,p);
-      else if(k==='air'||k==='caza'){ by._ak=k==='caza'?'caza':'air'; by._pilP=k==='caza'&&team===player.team; const S=RULE().sup, o=S.air; S.air=1; try{ callAirstrike(by,p); } finally{ S.air=o; } }
+      else if(k==='air'||k==='caza'){ by._ak=k==='caza'?'caza':'air'; by._pilP=team===player.team; const S=RULE().sup, o=S.air; S.air=1; try{ callAirstrike(by,p); } finally{ S.air=o; } }
       else if(k==='strike'){ // el tanque más cercano a donde mirás que no seas vos (antes iba contra el bando contrario al elegido: con "Enemigo" te atacaba a vos)
         let best=null, bd=1e9; for(const t of tanks){ if(t.dead||t===player) continue; const d=t.pos.distanceTo(p); if(d<bd){ bd=d; best=t; } }
         if(best&&bd<400) a10Strike(best); else banner('Ataque aéreo','No hay ningún tanque cerca de donde mirás (a menos de 400 m)',2.5); }
@@ -256,7 +256,7 @@
   function changeMap(){ const wasF=F.on; PZ.on=false; F.on=false; try{ clearBattle(); }catch(e){ console.warn(e); } start(); if(wasF) setFree(true); }
   // ---- salir: vuelve al menú y a la época de antes, sin premios ----
   { const _cb=clearBattle; clearBattle=function(){ const was=tut&&tut.prb; const o=_cb.apply(this,arguments);
-      if(was){ F.on=false; bar._on=false; bar.style.display='none'; document.body.classList.remove('prb','prbPausa'); menuScreen='home'; if(prevEra!=null){ curEra=prevEra; try{ applyEraNations(curEra); }catch(e){} } }
+      if(was){ F.on=false; bar._on=false; bar.style.display='none'; document.body.classList.remove('prb','prbPausa'); menuScreen=pantInicio(); if(prevEra!=null){ curEra=prevEra; try{ applyEraNations(curEra); }catch(e){} } }
       return o; }; }
   // ---- botón en el menú principal (solo el superusuario) ----
   const _mm=mainMenu; mainMenu=function(){ const r=_mm.apply(this,arguments);

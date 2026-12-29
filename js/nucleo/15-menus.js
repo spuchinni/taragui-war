@@ -56,8 +56,9 @@ function hgGetHTML(k,S){
 function renderHangar(){
   if(!PROG) loadProg(); menuScreen='hangar'; document.body.classList.remove('home');
   const NN=Object.fromEntries(lineNations().map(k=>[k,NATIONS[k]])); if(!NN[chosenNation]) chosenNation=Object.keys(NN)[0];
-  syncLineEra(chosenNation); const strip=eraStripHTML(chosenNation);   // la época de la batalla sale del garaje; las pestañas eligen qué rango se mira
+  syncLineEra(chosenNation);    // la época de la batalla sale del garaje; las pestañas eligen qué rango se mira
   if(hgSel&&VEH[hgSel]&&VEH[hgSel].nation===chosenNation&&lineRanks(chosenNation).includes(rankOf(hgSel))) viewRank=rankOf(hgSel);
+  const strip=eraStripHTML(chosenNation);
   const T=vehTreeE(chosenNation,viewRank); if(!hgSel||!(T.includes(hgSel)||garageOf(chosenNation).includes(hgSel))) hgSel=garageOf(chosenNation).find(k=>T.includes(k))||T[0]||garageOf(chosenNation)[0];   // los tanques especiales (diario.js) no están en el árbol
   hgShow(hgSel,chosenNation);
   const V=VEH[hgSel], S=hgStatus(hgSel), lv=tankLv(hgSel), xp=tankXP(hgSel);
@@ -200,7 +201,7 @@ function renderSettings(){
   document.querySelectorAll('.kb').forEach(b=>b.onclick=()=>{ bindCapture=bindCapture===b.dataset.k?null:b.dataset.k; renderSettings(); });
   $('resetB').onclick=()=>{ binds={...DEF_BINDS}; bindCapture=null; saveSettings(); renderSettings(); };
   $('guideB').onclick=guide;
-  $('back').onclick=()=>{ bindCapture=null; if(state==='paused'){ pausePanel(); return; } menuScreen='home'; mainMenu(); };
+  $('back').onclick=()=>{ bindCapture=null; if(state==='paused'){ pausePanel(); return; } menuScreen=pantInicio(); mainMenu(); };
   if(state==='paused'){ $('introB').style.display='none'; $('back').textContent='Volver al menú'; }   // abierto desde la partida
   const ab=$('ammoSlots'); if(ab) ab._sig=null; // refrescar las teclas mostradas en la barra de munición
 }
@@ -397,7 +398,7 @@ function frame(dt){
   if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner').style.opacity=0;}
   $('scope').style.opacity=scoped&&state==='play'?1:0;
   const fg=WX.fog||W.fog||[150,460]; const fm=boardMode?3:nukeView?2.2:1; scene.fog.near=fg[0]*fm; scene.fog.far=fg[1]*fm;
-  if(window.PILOTO&&PILOTO.on){ scene.fog.near*=1.8; scene.fog.far=Math.max(scene.fog.far,Math.min(950,scene.fog.far*2)); }   // desde el caza se ve más lejos
+  if(window.PILOTO&&PILOTO.on||window.ARTILLERO&&ARTILLERO.on){ scene.fog.near*=1.8; scene.fog.far=Math.max(scene.fog.far,Math.min(950,scene.fog.far*2)); }   // desde el caza se ve más lejos
   if(aerial&&aer.D&&(state==='spectate'||state==='end'||state==='deploy')){ scene.fog.near=Math.max(scene.fog.near,aer.D*.85); scene.fog.far=Math.max(scene.fog.far,aer.D*1.9); } // desde el aire se ve todo el campo
   document.body.classList.toggle('board',boardMode);
   { const th=thermalOn(); if(th!==lastTh){ lastTh=th; const bw=state==='menu'||state==='lobby'?WXS.dia:WX; hemi.intensity=th?.22:(bw.hemi??.75); sun.intensity=th?.15:(bw.sun??.85);

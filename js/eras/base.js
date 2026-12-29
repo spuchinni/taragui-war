@@ -75,13 +75,13 @@ function baseFlag(nat){ const f=baseScene.flag; if(!f||!NATIONS[nat]) return; co
 hgInit=function(){
   if(hg) return hg;
   const sc=baseScene(), cam=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.1,2000);
-  hg={sc,cam,obj:null,key:null,yaw:.9,pitch:.3,zoom:1,drag:null,idle:0,pinch:0};
+  hg={sc,cam,obj:null,key:null,yaw:.9,pitch:.17,zoom:1,drag:null,idle:0,pinch:0};
   const cv=document, touchT=()=>{ hg.idle=0; }, bg=e=>{ const t=e.target; return t===renderer.domElement||t.id==='panel'||t.id==='overlay'||(t.classList&&t.classList.contains('hg')); };   // el fondo del hangar (la capa .hg tapa el canvas)
   cv.addEventListener('mousedown',e=>{ if(hangarOn()&&bg(e)){ hg.drag=[e.clientX,e.clientY]; touchT(); } });
     document.addEventListener('mouseup',()=>{ if(hg) hg.drag=null; });
   document.addEventListener('mousemove',e=>{ if(hg&&hg.drag&&hangarOn()){ hg.yaw-=(e.clientX-hg.drag[0])*.008; hg.pitch=clamp(hg.pitch+(e.clientY-hg.drag[1])*.005,.03,1.25); hg.drag=[e.clientX,e.clientY]; touchT(); } });
   cv.addEventListener('wheel',e=>{ if(!hangarOn()||!bg(e)) return; e.preventDefault(); hg.zoom=clamp(hg.zoom*Math.exp(e.deltaY*.0012),.42,2.6); touchT(); },{passive:false});
-  cv.addEventListener('dblclick',e=>{ if(hangarOn()&&bg(e)){ hg.yaw=.9; hg.pitch=.3; hg.zoom=1; } });
+  cv.addEventListener('dblclick',e=>{ if(hangarOn()&&bg(e)){ hg.yaw=.9; hg.pitch=.17; hg.zoom=1; } });
   // celular: un dedo gira, dos dedos acercan o alejan
   cv.addEventListener('touchstart',e=>{ if(!hangarOn()||!bg(e)) return; touchT(); if(e.touches.length===1) hg.drag=[e.touches[0].clientX,e.touches[0].clientY];
     else if(e.touches.length===2){ hg.drag=null; hg.pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); } },{passive:true});

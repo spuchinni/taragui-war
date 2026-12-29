@@ -191,7 +191,7 @@
     if(L.R&&L.R.rig.parent) L.R.rig.parent.remove(L.R.rig);
     if(L.R) L.R.rig.traverse(o=>{ if(o.isMesh&&o.geometry) o.geometry.dispose(); });
     if(L.truck) L.truck.stop(); if(L.eng) L.eng.stop(); L.truck=L.eng=null;
-    if(H){ H.yaw=.32; H.pitch=.26; H.idle=0; }
+    if(H){ H.yaw=.32; H.pitch=.17; H.idle=0; }
     document.body.classList.remove('llega'); (L.hid||[]).forEach(o=>o.visible=true); L.hid=[];
     if(t&&hg&&hg.obj===t){ const k=L.k; setTimeout(()=>{ if(!L.on&&hangarOn()&&hg.obj===t&&!(window.pedirTrip&&pedirTrip(k))&&!skip&&window.TRIPGAR) TRIPGAR.equipar(t); },60); }   // llegó: hay que entrenar a su tripulación
     const b=S(); if(b){ b.style.opacity=0; setTimeout(()=>{ if(!L.on&&b.parentNode) b.remove(); },700); } }

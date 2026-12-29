@@ -171,8 +171,8 @@ function introEnd(){
   if(state!=='intro') return;
   try{ localStorage.setItem('tw_intro_vista',INTRO_ID); }catch(e){}
   { const bt=$('boot'); if(bt) bt.remove(); }
-  const I=intro; if(I.cover){ const c=$('iCover'); if(c) c.remove(); I.cover=false; $('introUI').hidden=true; document.body.classList.remove('intro'); state='menu'; menuScreen='home'; mainMenu(); return; } if(I.tank){ I.sc.remove(I.tank.root); I.tank=null; } I.fx.forEach(F=>{ I.sc.remove(F.m); F.m.material.dispose(); }); I.fx.length=0; I.on=false; I.vid=false;
+  const I=intro; if(I.cover){ const c=$('iCover'); if(c) c.remove(); I.cover=false; $('introUI').hidden=true; document.body.classList.remove('intro'); state='menu'; if(!PROG) loadProg(); menuScreen=pantInicio(); mainMenu(); return; } if(I.tank){ I.sc.remove(I.tank.root); I.tank=null; } I.fx.forEach(F=>{ I.sc.remove(F.m); F.m.material.dispose(); }); I.fx.length=0; I.on=false; I.vid=false;
   const v=$('iVid'); if(v){ v.pause(); v.hidden=true; } document.querySelectorAll('#introUI .iBar').forEach(b=>b.hidden=false);
   $('introUI').hidden=true; document.body.classList.remove('intro');
-  state='menu'; menuScreen='home'; mainMenu();
+  state='menu'; if(!PROG) loadProg(); menuScreen=pantInicio(); mainMenu();
 }

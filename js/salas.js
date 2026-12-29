@@ -24,12 +24,21 @@ async function salasAbiertas(){
   return q.docs.map(d=>d.data()).filter(s=>s.t&&s.p&&ahora-s.t.toMillis()<SALA_VIVA&&s.n>0&&s.n<MAX_GUESTS+1&&Math.abs(s.br-br)<=SALA_BR&&s.c!==net.code&&bando(s))
     .sort((a,b)=>Math.abs(a.br-br)-Math.abs(b.br-br)||b.n-a.n);
 }
+// Quiénes están jugando (30/12/2026, pedido de Sebastián): se le pregunta a la compu del anfitrión ({t:'who'} → [[nombre, nación, BR]…]); los nombres no pasan por Firestore.
+// null = no contestó (versión vieja o se cerró)
+const quien={};
+function salaQuien(s){ const id=s.c+'/'+s.n; if(quien[id]) return quien[id]; return quien[id]=loadPeer().then(()=>new Promise(ok=>{ let P=null, fin=false; const ya=v=>{ if(fin) return; fin=true; if(!v) delete quien[id]; ok(v); setTimeout(()=>{ try{ P.destroy(); }catch(e){} },300); };
+    P=new Peer(undefined,peerOpts()); P.on('error',()=>ya(null)); setTimeout(()=>ya(null),9000);
+    P.on('open',()=>{ const c=P.connect(s.p,{reliable:true,serialization:'json'}); c.on('open',()=>c.send({t:'who'})); c.on('close',()=>ya(null));
+      c.on('data',d=>{ if(d&&d.t==='whoR'&&Array.isArray(d.p)) ya(d.p.slice(0,MAX_GUESTS+1).filter(Array.isArray).map(([n,k,b])=>({n:cleanName(String(n||''))||'?',nac:NATIONS[k]?NATIONS[k].label:'',br:+b>0?+b:0}))); else if(d&&d.t==='full') ya(null); }); }); })).catch(()=>{ delete quien[id]; return null; }); }
+const quienTxt=L=>L.map(j=>`<b>${esc(j.n)}</b>${j.br?` · BR ${brTxt(j.br)}`:''}${j.nac?` · ${esc(j.nac)}`:''}`).join('<br>');
 function salaPanel(h){ lobbyShell(); $('panel').innerHTML=`<div class="side" style="width:min(560px,96vw)"><h1 class="logo" style="font-size:46px!important">Batalla online</h1>${h}</div>`; }
 function salaMsg(t){ salaPanel(`<p>${esc(t)}</p><button class="go alt" id="lbQuit">Cancelar</button>`); $('lbQuit').onclick=()=>{ sala.busca=false; mainMenu(); }; }
 // Sin servidor de salas: batalla con bots en esta PC
 function jugarSolo(msg){ sala.busca=false; startBattle(false); if(msg) setTimeout(()=>banner('Partida sin conexión',msg,4),400); }
 async function jugarOnline(){
   if(sala.busca) return;
+  if(aviso.pend&&netName){ const s=aviso.pend; aviso.pend=null; avisoUnir(s); return; }   // venía de "Unirme" y faltaba el nombre
   if(navigator.onLine===false){ jugarSolo('Sin conexión a internet: jugás con bots.'); return; }
   if(!nube.on){ jugarSolo('No se pudo conectar al servidor de partidas: jugás con bots.'); return; }
   sala.busca=true; salaMsg(`Buscando partidas con BR ${brTxt(garageBR(chosenNation))}…`);
@@ -40,9 +49,10 @@ async function jugarOnline(){
   if(!L.length){ salaMsg('No hay partidas abiertas de tu BR: armando una. Los que busquen partida van a entrar a la tuya.'); salaNueva(); return; }
   const s=L[0], W0=WORLDS[s.m];
   salaPanel(`<p>Hay ${L.length===1?'una partida en curso':L.length+' partidas en curso'} de tu BR.</p>
-    <p><b>${W0?esc(W0.label):'Batalla'}</b> · ${s.n} ${s.n===1?'jugador':'jugadores'} · BR ${brTxt(s.br)}</p>
+    <p><b>${W0?esc(W0.label):'Batalla'}</b> · ${s.n} ${s.n===1?'jugador':'jugadores'} · BR ${brTxt(s.br)}</p><p id="slQuien" class="s" data-notr></p>
     <p class="s">Si te unís, tomás el lugar de un bot (en el bando que tenga menos jugadores) y entrás en el momento en que está la batalla. Tu nación y tu garaje quedan fijos hasta que termine.</p>
     <button class="go" id="slUnir">Unirme</button><button class="go alt" id="slNueva">Empezar una nueva</button><button class="go alt" id="lbQuit">Cancelar</button>`);
+  salaQuien(s).then(q=>{ const e=$('slQuien'); if(q&&e) e.innerHTML=quienTxt(q); });
   $('slUnir').onclick=()=>salaUnir(L,0); $('slNueva').onclick=()=>{ salaMsg('Armando una partida nueva…'); salaNueva(); };
   $('lbQuit').onclick=()=>{ sala.busca=false; mainMenu(); };
 }
@@ -52,7 +62,7 @@ function salaUnir(L,i){
   salaMsg(`Entrando a la partida (${L[i].n} jugando)…`);
   netJoin(L[i].c,()=>salaUnir(L,i+1),true,L[i].p);
 }
-function salaNueva(){ sala.busca=false; netHost(true); }
+function salaNueva(){ sala.busca=false; listaSalaFuera(); netHost(true); }
 // El anfitrión sigue solo con el próximo mapa al terminar la batalla
 function salaSeguir(){
   if(!net.host||!net.quick) return; let s=SALA_SIGUE; const b=$('again'); if(!b) return;

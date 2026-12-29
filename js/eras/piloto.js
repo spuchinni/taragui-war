@@ -42,7 +42,7 @@
     PI.nuevo=nuevo; }
 
   // ---- tomar y soltar el mando ----
-  function toma(P,point){ const s=P.pil, d=P.dir; s.own=true; P.caza.p=point.clone(); if(artyPick) artyMap(false);
+  function toma(P,point){ const s=P.pil, d=P.dir; s.own=true; P.caza.p=point.clone(); if(window.ARTILLERO) ARTILLERO.cierra(); if(artyPick) artyMap(false);
     S={P,t:0,yaw:Math.atan2(d.x,d.z),pit:0,ay:Math.atan2(d.x,d.z),ap:-.04,wy:0,wp:0,cy:camYaw,cp:camPitch,ly:camYaw,rd:rightDown,sc:scopeOn,mg:false,point:point.clone(),tn:player,far:camera.far,bom:s.bom,nb:0,zm:rightDown,out:0,msg:'',sh:0,flak:0,st:0,gs:0};
     PI.on=true; PI.P=P; scopeOn=false; scoped=false; mouseDown=false; camPitch=0; for(const k in K) K[k]=false; document.body.classList.add('pil');
     if(P.snd){ const L=P.snd; P.snd={set:q=>L.set(camera.position.clone().add(q.clone().sub(camera.position).multiplyScalar(14))),stop:()=>L.stop()}; }   // desde adentro no tapa todo lo demás

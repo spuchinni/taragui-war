@@ -50,7 +50,7 @@ function placeGuns(team,nat,n){
     const pos=findSpawnPos(p), foeB=W.sp[1-team][0], h=Math.atan2(foeB.x-pos.x,foeB.z-pos.z)+rand(-.3,.3);
     c.uses[key]=1; c.spawns=1; const t=makeTank(c,key,pos.x,pos.z,h); t.immuneT=0; c.tank=t; c.respawnT=1e9; crews.push(c); }
 }
-function startBattle(spectator=false,forceMap=null,special=null,noBrief=false){ tut=null; summary._done=false; curSpecial=special; menuScreen='home';
+function startBattle(spectator=false,forceMap=null,special=null,noBrief=false){ tut=null; summary._done=false; curSpecial=special; menuScreen=pantInicio();
   spectating=spectator; const pick=a=>a[(Math.random()*a.length)|0];
   // la época: la de la misión, la del mapa forzado o la de tu tanque de BR más alto (línea única: lineEra)
   if(!special&&!forceMap&&!spectator&&PROG) syncLineEra(chosenNation);
@@ -213,7 +213,7 @@ function buildTutSteps(P){
   if(T.troops) S.push({t:'Infantería',x:`Tu vehículo lleva soldados. Apretá ${K('troops')} para bajarlos: capturan puntos y tienen un antitanque.`,ok:()=>!player.troops});
   if(T.auto) S.push({t:'Ráfaga',x:'Tu cañón es automático: mantené el clic y dispará una ráfaga al tanque lejano. Al vaciar el cargador hay una recarga larga.',enter:U=>{U.shots=0;},ok:U=>U.shots>=3});
   else if(T.autoL) S.push({t:'Cargador automático',x:'Tu tanque tiene cargador automático: recarga a la misma velocidad aunque pierdas tripulantes. Disparale dos veces al tanque lejano.',enter:U=>{U.shots=0;},ok:U=>U.shots>=2});
-  S.push({t:'Artillería',x:`Apretá ${K('arty')}: se abre el mapa; hacé clic sobre el tanque lejano (o ${K('arty')} otra vez para que caiga donde apunta la mira). La batería tarda unos segundos en disparar (apuntá adonde va a estar el enemigo); se recarga en ${ARTY_CD} s y la marcan bengalas en el suelo.`,enter:()=>{playerCrew.sp=Math.max(playerCrew.sp,600);playerCrew.artyCD=0;},ok:U=>U.arty});
+  S.push({t:'Artillería',x:`Apretá ${K('arty')}: se abre el mapa; hacé clic en la zona del tanque lejano (o ${K('arty')} otra vez: donde apunta la mira). La dirigís vos desde arriba: mouse para mover la cruz, clic para un tiro de prueba y, cuando ves cuánto se desvió, corregís y ordenás la andanada con clic derecho o Espacio. Tu tanque queda quieto. Se recarga en ${ARTY_CD} s.`,enter:()=>{playerCrew.sp=Math.max(playerCrew.sp,600);playerCrew.artyCD=0;},ok:U=>U.arty});
   if(RULE().sup.air) S.push({t:'Ataque aéreo',x:`Apretá ${K('air')}: se abre el mapa; hacé clic donde querés que ataque (o ${K('air')} otra vez: donde apunta la mira). ${airInfo(player).caza?'El caza lo pilotás vos: mouse para el rumbo, clic para los cañones y clic derecho para los cohetes':'El bombardero despega y, cuando llega, tomás vos la mira: mouse para virar y clic para soltar cada una de las 6 bombas donde marca la cruz'}; tarda unos segundos en llegar. Se recarga en ${airInfo(player).max} s. Cada tanque pide lo suyo: los medios y cazatanques, cazas; los pesados, bombardeo.`,enter:()=>{playerCrew.sp=Math.max(playerCrew.sp,600);playerCrew.airCD=0;playerCrew.cazaCD=0;},ok:U=>U.air});
   S.push({t:'Rematar',x:'Terminá con el tanque lejano como quieras.',skip:U=>U.d[2].dead,ok:U=>U.d[2].dead});
   if(T.arc!=null) S.splice(2,0,{t:'Sin torre',x:`Tu ${T.label} no tiene torre: el cañón gira solo ${Math.round(T.arc*180/Math.PI)}° a cada lado${T.m.ww1==='rhombo'?' (dispara el de la barbeta del costado hacia donde apuntás)':''}. Para apuntar más allá, girá el casco: dá media vuelta con ${K('left')} o ${K('right')}.`,enter:U=>{U.h0=player.heading;},ok:U=>Math.abs(wrap(player.heading-U.h0))>1.4});
@@ -387,9 +387,11 @@ let menuOpen=null, specialSide='ctes';
 const normalNations=()=>Object.fromEntries(Object.entries(NATIONS).filter(([k,v])=>!v.special));
 function menuSec(id,label,html){ return `<button class="mi${menuOpen===id?' open':''}" data-s="${id}">${label}<i>▾</i></button><div class="sec"${menuOpen===id?'':' hidden'}>${html}</div>`; }
 let menuScreen='home', playMode='battle';
+// después de la intro, de una batalla o de Ajustes se vuelve al hangar (30/12/2026, pedido de Sebastián); las 3 primeras batallas siguen saliendo de la portada, donde se elige el tanque
+const pantInicio=()=>PROG&&!PROG.train&&((PROG.stats&&PROG.stats.battles)||0)>=3?'hangar':'home';
 function mainMenu(){
   stopAllLoops(); if(typeof objUI==='function'){ objUI(''); curObj=null; } if(typeof vfichaOff==='function') vfichaOff();
-  if(net.on) netLeave(); if(wxKey!=='dia') applyWeather('dia');
+  if(net.on) netLeave(); listaSalaFuera(); aviso.pend=null; if(wxKey!=='dia') applyWeather('dia');
   if(document.pointerLockElement) document.exitPointerLock();
   state='menu'; tut=null; bindCapture=null; document.body.classList.add('menu'); document.body.classList.remove('deploy','spec','tut','home'); if(!PROG) loadProg();
   $('banner').style.opacity=0; bannerT=0; $('overlay').style.display='flex'; syncIntro();

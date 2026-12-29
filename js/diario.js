@@ -147,9 +147,10 @@
   const _mm=mainMenu; mainMenu=function(){ const r=_mm.apply(this,arguments);
     // automático (pedido de Sebastián): sin botón; al entrar al menú, si hoy no giró, se abre la ruleta y gira sola.
     // Se puede girar de nuevo desde las 0 h (fecha local del aparato). El que nunca jugó la ve después de su 1ª batalla.
-    if(!document.querySelector('.homeBar')||!PROG) return r;
+    if(!document.querySelector('.homeBar, .hgTop')||!PROG) return r;
     const nb=(PROG.stats&&PROG.stats.battles)||0;
-    if(canClaim()&&nb>=1&&shownDay!==today()){ shownDay=today(); setTimeout(()=>{ if(state==='menu'&&document.body.classList.contains('home')){ showDaily(); setTimeout(()=>{ const g=document.getElementById('dayGo'); if(g&&box.style.display==='flex') g.click(); },900); } },700); }
+    if(canClaim()&&nb>=1&&shownDay!==today()){ shownDay=today(); const abrir=()=>{ if(state==='menu'&&/llega|taller/.test(document.body.className)){ setTimeout(abrir,1200); return; }   // que termine de bajar el tanque del camión
+        if(state==='menu'&&(document.body.classList.contains('home')||hangarOn())){ showDaily(); setTimeout(()=>{ const g=document.getElementById('dayGo'); if(g&&box.style.display==='flex') g.click(); },900); } else shownDay=null; }; setTimeout(abrir,900); }
     return r; };
 
   // ---- mejoras de una batalla ----

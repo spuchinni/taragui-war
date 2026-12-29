@@ -217,10 +217,10 @@
   // (vos o un aliado) se ven enteros; los primeros del enemigo, en versión corta con aviso. Se reinicia en cada partida.
   let CIN={arty:[0,0],air:[0,0]};
   // en pruebas los apoyos se piden desde el menú de Esc (juego en pausa): la animación se programa igual y arranca al volver al combate
-  const cineOk=q=>!(window.PILOTO&&PILOTO.on)&&player&&!player.dead&&(!tut||tut.prb)&&(state==='play'||(q&&tut&&tut.prb&&state==='paused'))&&!(typeof TUT1!=='undefined'&&TUT1&&TUT1.stg<2&&PROG&&PROG.stats&&PROG.stats.battles<1);
+  const cineOk=q=>!(window.PILOTO&&PILOTO.on)&&!(window.ARTILLERO&&ARTILLERO.on)&&player&&!player.dead&&(!tut||tut.prb)&&(state==='play'||(q&&tut&&tut.prb&&state==='paused'))&&!(typeof TUT1!=='undefined'&&TUT1&&TUT1.stg<2&&PROG&&PROG.stats&&PROG.stats.battles<1);
   window.APCINE={start:o=>cineStart(o),ok:q=>cineOk(q),get on(){ return CI.on; }};   // apoyo-bases.js: la salida del avión desde el hangar
   const _ca=callArtillery; callArtillery=function(by,point){ const ok=_ca.apply(this,arguments);
-    try{ if(ok&&by){ if(by.isPlayer){ rb.style.display='none'; radio(point,artyDelay()); }
+    try{ if(ok&&by){ if(by.isPlayer&&by._man!==3){ rb.style.display='none'; radio(point,artyDelay()); }
         const tm=by.team?1:0; if((!CIN.arty[tm]||(tut&&tut.prb))&&cineOk(1)){ CIN.arty[tm]=1; const enemy=player.team!==by.team, D=artyDelay(), pt=point.clone();
           supQ.push({t:now+D-(enemy?2.6:4),f:()=>{ if(cineOk()&&!CI.on) artyCine(by,pt,enemy); }}); } } }catch(e){ console.warn(e); }
     return ok; };

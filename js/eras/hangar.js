@@ -65,9 +65,12 @@
       return T(c,1,1); };
     TX.cr=[crate('TW-43','#a07c4c',0),crate('N° 7','#94714a',0),crate('MUN.','#55603e',1),crate('TW-17','#4d5838',1)];
     // cuadros de tanques (óleo en canvas, sin marcas)
-    TX.post=[0,1,2,3,4,5].map(poster);
+    TX.post=[0,1,2,3,4,5].map(poster); TX.port=portada();
     TX.cot=(()=>{ const [c,x]=cv(64,64); x.fillStyle='#6b6a48'; x.fillRect(0,0,64,64); x.fillStyle='rgba(0,0,0,.15)'; for(let i=0;i<64;i+=4) x.fillRect(i,0,1,64); return T(c,1,1); })();
     return TX; }
+  // la imagen de portada del juego, enmarcada (30/12/2026, pedido de Sebastián)
+  function portada(){ const [c,x]=cv(1200,800), t=new THREE.CanvasTexture(c); t.anisotropy=8; const marco=()=>{ x.strokeStyle='#4a321b'; x.lineWidth=36; x.strokeRect(18,18,1164,764); x.strokeStyle='#d8b15c'; x.lineWidth=6; x.strokeRect(38,38,1124,724); };
+    x.fillStyle='#3a3128'; x.fillRect(0,0,1200,800); marco(); const im=new Image(); im.onload=()=>{ x.drawImage(im,34,34,1132,732); marco(); t.needsUpdate=true; }; im.src=window.LANG==='en'?'img/portada-en.jpg':'img/portada-nueva.jpg'; return t; }
   // cuadro: cielo, tierra y un tanque de perfil (casco, torre, cañón, orugas) con trazos de pintura y marco
   function poster(i){ const [c,x]=cv(512,384), P=[['#c9b48a','#8a6a3c','#4f5a3a'],['#9fb4c4','#6c6a52','#4a5340'],['#d9a86a','#8c5a34','#5a5b3c'],['#b7c2b2','#5f6a4c','#3f4a38'],['#e0c79a','#a07842','#6a6240'],['#a7b8c6','#7a7660','#59604a']][i];
     const sk=x.createLinearGradient(0,0,0,250); sk.addColorStop(0,P[0]); sk.addColorStop(1,'#efe3c6'); x.fillStyle=sk; x.fillRect(0,0,512,384);
@@ -183,7 +186,7 @@
       const lm=mesh(merge(LG),L(0x3c4446,{side:THREE.DoubleSide}),{rs:false}); mesh(merge(BG2),new THREE.MeshBasicMaterial({color:0xfff3d6,userData:{luz:2}}),{rs:false}); }
     // cuadros y bandera en la pared del fondo
     { const fx=[-42,-24,24,42,-30,30], fz=[ZB+.12,ZB+.12,ZB+.12,ZB+.12,ZF-.12,ZF-.12];
-      fx.forEach((x,i)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(9,6.75),new THREE.MeshLambertMaterial({map:X.post[i]})); m.position.set(x,6.2,fz[i]); if(fz[i]>0) m.rotation.y=Math.PI; H.add(m); m.userData.cuadro=1;
+      fx.forEach((x,i)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(i===1?10.8:9,i===1?7.2:6.75),i===1?new THREE.MeshPhongMaterial({map:X.port,emissive:0xffffff,emissiveMap:X.port,emissiveIntensity:.3,shininess:12,specular:0x222222}):new THREE.MeshLambertMaterial({map:X.post[i]})); m.position.set(x,i===1?5:6.2,fz[i]); if(fz[i]>0) m.rotation.y=Math.PI; H.add(m); m.userData.cuadro=1;
         const lamp=B(1.6,.12,.3,x,9.75,fz[i]+(fz[i]>0?-.35:.35)); mesh(lamp,dark); });
       const f=new THREE.Mesh(new THREE.PlaneGeometry(8.4,5.6),new THREE.MeshLambertMaterial({color:0xffffff})); f.position.set(0,6.4,ZB+.14); H.add(f); baseScene.flag=f; f.userData.still=1;
       mesh(merge([B(9.2,.18,.14,0,9.3,ZB+.22),B(9.2,.12,.12,0,3.5,ZB+.22)]),dark); }

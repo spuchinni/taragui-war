@@ -142,7 +142,10 @@ const garageOf=n=>garRef(n).filter(k=>owned(k)&&VEH[k]);
 // que todavía no tienen tripulación. No salen a la batalla hasta entrenarla. Los de antes, los regalados y los de reserva ya la tienen.
 const trained=k=>!(PROG&&PROG.sinT&&PROG.sinT[k]);
 function trainTank(k){ const c=trainCost(k); if(!owned(k)||trained(k)||(PROG.yp||0)<c) return false; PROG.yp-=c; delete PROG.sinT[k]; saveProg(); return true; }
-const listosDe=n=>{ const L=garageOf(n).filter(trained); return L.length?L:Object.keys(PROG.owned).filter(k=>VEH[k]&&VEH[k].nation===n&&trained(k)).slice(0,1); };   // los que pueden salir
+// Unirse a una sala de otro BR (aviso.js): mientras dura esa partida salís con los tanques que le corresponden
+let listaSala=null;
+function listaSalaFuera(){ if(!listaSala) return; const n=listaSala.antes; listaSala=null; if(n&&NATIONS[n]) chosenNation=n; }
+const listosDe=n=>{ if(listaSala&&listaSala.n===n) return listaSala.L.slice(); const L=garageOf(n).filter(trained); return L.length?L:Object.keys(PROG.owned).filter(k=>VEH[k]&&VEH[k].nation===n&&trained(k)).slice(0,1); };   // los que pueden salir
 const garageBR=n=>Math.max(...listosDe(n).map(k=>VEH[k].br),1);
 // Emparejamiento: vehículos de la nación con BR dentro de ±1.0 del de la batalla (si no hay, los más cercanos)
 function mmLineup(n,br){ const T=vehLine(n); let c=T.filter(k=>Math.abs(VEH[k].br-br)<=1.0);

@@ -82,6 +82,7 @@ function hostData(conn,d){
   if(!d||typeof d!=='object') return;
   conn.lastT=performance.now(); if(d.t==='p') return;
   if(d.t==='side'){ if(battleOn()) return; /* en plena batalla no se puede cambiar de bando */ conn.side=d.s?1:0; if(state==='lobby') hostLobby(); else conn.send(lobbyInfo()); return; }
+  if(d.t==='who'){ conn.send({t:'whoR',p:[[net.name,chosenNation,garageBR(chosenNation)],...net.conns.filter(c=>c.ready).map(c=>[c.name,c.nation,Math.max(1,...(c.garage||[]).map(k=>VEH[k].br))])]}); net.conns=net.conns.filter(c=>c!==conn); setTimeout(()=>{ try{ conn.close(); }catch(e){} },1500); return; }   // alguien pregunta quién juega (salas.js, salaQuien): contesta y no ocupa lugar
   if(d.t==='hi'){
     let n=cleanName(d.name)||'Invitado'; const used=new Set([net.name,...net.conns.filter(c=>c.ready).map(c=>c.name)]); let k=2,b=n; while(used.has(n)) n=b+' '+(k++);
     conn.name=n; conn.ready=true; conn.side=d.side?1:0;
@@ -237,7 +238,7 @@ function guestStart(m){
   if(net.startMsg&&net.startMsg.seed===m.seed&&builtKey===m.map&&['play','deploy','paused','end','brief'].includes(state)){ // el anfitrión nuevo sigue la misma batalla
     net.swap=m.side?1:0; net.startMsg=m; if(player&&!player.dead) hostSend({t:'sp',key:player.key,i:0}); return; }
   net.swap=m.side?1:0; net.startMsg=m;
-  curEra=WORLDS[m.map].era||5; applyEraNations(curEra); tut=null; curSpecial=null; spectating=false; allyNation=sw?m.foe:m.ally; foeNation=sw?m.ally:m.foe; builtKey=m.map; battleBR=+m.br||1; allyMixed=false; summary._done=false; menuScreen='home';
+  curEra=WORLDS[m.map].era||5; applyEraNations(curEra); tut=null; curSpecial=null; spectating=false; allyNation=sw?m.foe:m.ally; foeNation=sw?m.ally:m.foe; builtKey=m.map; battleBR=+m.br||1; allyMixed=false; summary._done=false; menuScreen=pantInicio();
   netInf.clear(); withSeed(m.seed,()=>{ clearBattle(); assignSpawns(m.ally); if(sw){ const a=W.sp[0]; W.sp[0]=W.sp[1]; W.sp[1]=a; if(W.infSp){ const b=W.infSp[0]; W.infSp[0]=W.infSp[1]; W.infSp[1]=b; } } }); applyWeather(m.wx||'dia'); $('feed').innerHTML=''; netTanks.clear();
   const gn=garageOf(chosenNation).length||eraNations(curEra).includes(chosenNation)?chosenNation:allyNation;
   playerCrew=newCrew(net.name,0,gn,true); if(!playerCrew.lineup.length) playerCrew.lineup=vehTreeE(gn,curEra).slice(0,2); crews=[playerCrew]; now=0; noises.length=0; updateHud();

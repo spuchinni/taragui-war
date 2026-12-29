@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+{id:'2026-12-30c',fecha:'30/12/2026',es:['Artillería dirigida: mirás el blanco desde arriba, mandás un tiro de prueba, ves cuánto se desvió, corregís y ordenás la andanada. Tu tanque queda quieto mientras tanto.','Después de la intro y de cada batalla entrás directo al hangar. Tiene estilo nuevo: banderas, foto en cada tanque, barras para comparar con los de su BR y el botón «Más». En la pared está el cuadro con la portada del juego.','Cuando alguien está jugando online te decimos quién es, su BR y con qué tanques entrarías. Si no llegás con ninguno, te avisa cuál te falta.'],
+en:['Directed artillery: watch the target from above, fire a ranging shot, see how far off it lands, correct and order the barrage. Your tank stays still meanwhile.','After the intro and after each battle you go straight to the hangar. It has a new look: flags, a picture on every tank, bars to compare with others of its BR and the "More" button. The game cover now hangs on the wall.','When someone is playing online we tell you who, their BR and which tanks you would join with. If none of yours qualifies, it says what you need.']},
 {id:'2026-12-30b',fecha:'30/12/2026',es:['Bombardeo a mano: cuando el bombardero llega, tomás vos la mira. Mouse para virar y clic para soltar cada una de las 6 bombas donde marca la cruz. Con W y S subís o bajás: más bajo es más preciso, pero te pegan más.'],
 en:['Manual bombing: when the bomber arrives, you take the bombsight. Mouse to turn and click to drop each of the 6 bombs where the cross points. W and S climb or descend: lower is more accurate, but you get hit more.']},
 {id:'2026-12-30a',fecha:'30/12/2026',es:['Cazas pilotados: cuando pedís cazas, el avión lo manejás vos. Mouse para el rumbo, clic para los cañones y clic derecho para los cohetes, unos 30 segundos. Ojo: tu tanque queda quieto y le pueden pegar.','Antiaéreos: te tiran con adelanto y te pueden derribar. Virá para esquivar los tiros, o atacalos primero: salen marcados con un rombo. Ahora también hay en los mapas modernos.'],
@@ -410,7 +412,7 @@ en:['All 11 garage camouflages are new and copy real schemes: sprayed 1944 strip
   function closeNov(){ if(box.style.display==='none') return; box.style.display='none'; if(state==='menu') mainMenu(); }
   box.addEventListener('click',e=>{ if(e.target===box) closeNov(); });
   document.addEventListener('keydown',e=>{ if(e.code==='Escape'&&box.style.display==='flex'){ e.preventDefault(); e.stopImmediatePropagation(); closeNov(); } },true);
-  window.showNov=showNov;
+  window.showNov=showNov; window.novSinVer=()=>LS('tw2_nov')!==NOV[0].id;
   const _mm=mainMenu; mainMenu=function(){ const r=_mm.apply(this,arguments);
     const bar=document.querySelector('.homeBar'); if(!bar) return r;
     // menú liviano (pedido de Sebastián: "muy cargada"): Jugar, Campaña, Vehículos y Opciones. El Tutorial está en el garaje.

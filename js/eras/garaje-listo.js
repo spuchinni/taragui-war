@@ -3,7 +3,8 @@
    por vez (LISTO.gen), y se dibujan las miniaturas de tu garaje. Si entrás antes de que termine, sigue por el camino de siempre. LISTO.on=false lo apaga. */
 const LISTO={on:true,paso:'',n:0,ms:0,max:0,fin:false};
 (()=>{
-  const casa=()=>state==='menu'&&!hangarOn()&&!document.hidden&&!document.body.classList.contains('llega');
+  const intr=()=>state==='intro'&&intro&&(intro.vid||intro.cover);   // también mientras corre el video o espera la portada: de ahí se entra derecho al hangar
+  const casa=()=>(state==='menu'&&!hangarOn()||intr())&&!document.hidden&&!document.body.classList.contains('llega');
   // renderer.compile sobre unos pocos objetos, con las luces, la niebla y las sombras de la nave
   function compila(L){ const sc=Object.create(hg.sc,{traverse:{value:f=>L.forEach(f)}}), sm=renderer.shadowMap.enabled; renderer.shadowMap.enabled=true;
     try{ renderer.compile(sc,hg.cam); }finally{ renderer.shadowMap.enabled=sm; } }
@@ -18,6 +19,7 @@ const LISTO={on:true,paso:'',n:0,ms:0,max:0,fin:false};
   let g=null, t0=0;
   function vuelta(){ if(!LISTO.on||LISTO.fin) return;
     if(hangarOn()||hg&&!g){ LISTO.fin=true; return; }                            // ya entraste
+    if(!PROG&&intr()) loadProg();
     if(!casa()||!PROG||PROG.train){ t0=0; setTimeout(vuelta,400); return; }
     if(!t0) t0=performance.now(); if(performance.now()-t0<700){ setTimeout(vuelta,200); return; }   // que la portada se vea primero
     const a=performance.now(); let r; try{ g=g||arma(); r=g.next(); }catch(e){ console.warn('garaje listo',e); LISTO.fin=true; return; }
