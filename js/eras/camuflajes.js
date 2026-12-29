@@ -36,7 +36,11 @@
     // franceses (29/12/2026): colores enteros de borde neto separados por una línea casi negra. No están en CAMOS: son la pintura de fábrica (camoMode 'fr')
     fr40v:{base:'#59603a',capas:()=>[],reg:{cols:['#59603a','#a58c58','#5f432d'],dir:[2,0],amp:1.5,f:[2,3,2,101],w:.0055},polvo:.3},   // Somua: franjas onduladas de arriba abajo
     fr40h:{base:'#59603a',capas:()=>[],reg:{cols:['#59603a','#5f432d','#a58c58'],dir:[0,2],amp:2.1,f:[3,2,2,107],w:.0055},polvo:.3},   // Renault, Hotchkiss y B1: ondas a lo largo
-    fr17:{base:'#8a7a4e',capas:()=>[],reg:{cols:['#8d7b4c','#56633a','#4d3a2a','#ab9a6b'],celdas:4,w:.0075},polvo:.4}};                 // 1917: manchas grandes de cuatro colores
+    fr17:{base:'#8a7a4e',capas:()=>[],reg:{cols:['#8d7b4c','#56633a','#4d3a2a','#ab9a6b'],celdas:4,w:.0075},polvo:.4},                  // 1917: manchas grandes de cuatro colores
+    // alemanes de la 1ª Guerra (29/12/2026)
+    de18:{base:'#676c66',capas:()=>[],reg:{cols:['#676c66','#46553c','#85724a','#58402f'],celdas:5,w:-.01},polvo:.4},                 // A7V 504: gris de campaña con manchas verdes, ocres y óxido, sin línea
+    beute18:{base:'#a59c80',capas:()=>[],reg:{cols:['#3f4e38','#a59c80','#573d30'],celdas:4,w:-.01},polvo:.45},                       // Mark IV capturado: crema, rojo pardo y verde, los colores de los talleres ferroviarios belgas de Charleroi
+    bunt18:{base:'#58633f',capas:()=>[],reg:{cols:['#58633f','#97793f','#64422d'],celdas:4,recto:1,w:.006},polvo:.3}};                // LK II: orden de julio de 1918, ocre, verde y óxido en planos rectos con línea negra
   for(const k in ESQ) if(CAMOS[k]){ CAMOS[k].cols=CAMOS[k].cols||[ESQ[k].base,ESQ[k].base,ESQ[k].base]; delete CAMOS[k].mode; CAMOS[k].real=1; }
 
   // regiones de color entero con su borde: franjas (campo ondulado cortado en pasos) o manchas (celdas torcidas). Devuelve color y cuánto hay de línea en cada punto
@@ -44,7 +48,7 @@
     if(Q.dir){ const F=campo(...Q.f), T=new Float32Array(N); for(let j=0;j<s;j++) for(let i=0;i<s;i++){ const u=i/s, v=j/s; T[j*s+i]=(Q.dir[0]*u+Q.dir[1]*v)*n+(lee(F,u,v)-.5)*Q.amp+(lee(T1,u,v)-.5)*.5; }
       const P=n*(Q.dir[0]+Q.dir[1]), dif=d=>d>P/2?d-P:d<-P/2?d+P:d; for(let j=0;j<s;j++) for(let i=0;i<s;i++){ const k=j*s+i, t=T[k], f=Math.floor(t), gx=dif(T[j*s+(i+1)%s]-t), gy=dif(T[(j+1)%s*s+i]-t), g=Math.max(.0008,Math.hypot(gx,gy)), d=Math.min(t-f,f+1-t)/g; I[k]=((f%n)+n)%n; L[k]=1-ss(Q.w*s-.8,Q.w*s+.8,d); } }
     else { const c=Q.celdas, C=[]; for(let k=0;k<c*c;k++) C.push([(k%c+.15+R()*.7)/c,((k/c|0)+.15+R()*.7)/c,0]); for(let k=0;k<c*c;k++){ const a=k?C[k-1][2]:9, b=k>=c?C[k-c][2]:9, L2=[...Array(n).keys()].filter(q=>q!==a&&q!==b); C[k][2]=L2[R()*L2.length|0]; }
-      const D=new Float32Array(n), CX=Float32Array.from(C,q=>q[0]), CY=Float32Array.from(C,q=>q[1]), CI=C.map(q=>q[2]), m=C.length; for(let j=0;j<s;j++) for(let i=0;i<s;i++){ const u=i/s, v=j/s, x=u+(lee(T1,u,v)-.5)*.16, y=v+(lee(T2,u,v)-.5)*.16; D.fill(9); for(let q=0;q<m;q++){ let dx=x-CX[q], dy=y-CY[q]; dx=dx>.5?dx-1:dx<-.5?dx+1:dx; dy=(dy>.5?dy-1:dy<-.5?dy+1:dy)*1.25; const d=dx*dx+dy*dy; if(d<D[CI[q]]) D[CI[q]]=d; } for(let q=0;q<n;q++) D[q]=Math.sqrt(D[q]);
+      const D=new Float32Array(n), CX=Float32Array.from(C,q=>q[0]), CY=Float32Array.from(C,q=>q[1]), CI=C.map(q=>q[2]), m=C.length; for(let j=0;j<s;j++) for(let i=0;i<s;i++){ const u=i/s, v=j/s, tw=Q.recto?.012:.16, x=u+(lee(T1,u,v)-.5)*tw, y=v+(lee(T2,u,v)-.5)*tw; D.fill(9); for(let q=0;q<m;q++){ let dx=x-CX[q], dy=y-CY[q]; dx=dx>.5?dx-1:dx<-.5?dx+1:dx; dy=(dy>.5?dy-1:dy<-.5?dy+1:dy)*1.25; const d=dx*dx+dy*dy; if(d<D[CI[q]]) D[CI[q]]=d; } for(let q=0;q<n;q++) D[q]=Math.sqrt(D[q]);
         let a=0; for(let q=1;q<n;q++) if(D[q]<D[a]) a=q; let b=9; for(let q=0;q<n;q++) if(q!==a&&D[q]<b) b=D[q]; I[j*s+i]=a; L[j*s+i]=1-ss(Q.w-.001,Q.w+.001,(b-D[a])/2); } }
     return {I,L,cols:Q.cols.map(hex)}; }
   const LZ={};
@@ -73,8 +77,8 @@
   const _cf=camoFor; camoFor=function(nat,cid){ if(!ESQ[cid]||!CAMOS[cid]) return _cf.apply(this,arguments); if(RT[cid]) return RT[cid];
     try{ const s=chico()?512:1024, c=lienzo(cid,s), f=(x,n)=>x.drawImage(c,0,0,n,n); return RT[cid]=[canvasTex(s,f),canvasTex(s,mudPaint(f))]; }catch(e){ console.warn('camuflajes',e); return _cf.apply(this,arguments); } };
   // pintura de fábrica francesa: reemplaza los polígonos rectos de ww1Paint('fr')
-  const FR={s35:'fr40v',s35f:'fr40v'}, hoja=k=>{ if(RT[k]) return RT[k]; const s=chico()?512:1024, c=lienzo(k,s), f=(x,n)=>x.drawImage(c,0,0,n,n); return RT[k]=[canvasTex(s,f),canvasTex(s,mudPaint(f))]; };
-  if(typeof vehCamo==='function'){ const _vc=vehCamo; vehCamo=function(key){ const T=VEH[key]; if(T&&T.camoMode==='fr') try{ return hoja(FR[key]||((T.era||1)<2?'fr17':'fr40h')); }catch(e){ console.warn('camuflajes',e); } return _vc.apply(this,arguments); }; }
+  const FR={s35:'fr40v',s35f:'fr40v'}, DE={a7v:'de18',beute4:'beute18',lk2:'bunt18'}, hoja=k=>{ if(RT[k]) return RT[k]; const s=chico()?512:1024, c=lienzo(k,s), f=(x,n)=>x.drawImage(c,0,0,n,n); return RT[k]=[canvasTex(s,f),canvasTex(s,mudPaint(f))]; };
+  if(typeof vehCamo==='function'){ const _vc=vehCamo; vehCamo=function(key){ const T=VEH[key]; if(T&&(T.camoMode==='fr'||DE[key])) try{ return hoja(DE[key]||FR[key]||((T.era||1)<2?'fr17':'fr40h')); }catch(e){ console.warn('camuflajes',e); } return _vc.apply(this,arguments); }; }
   // ---- Automático (29/12/2026, pedido de Sebastián): el tanque sale con el camuflaje tuyo que mejor va con el mapa, la nieve o la noche ----
   // PROG.camo[tanque] = 'auto' o uno fijo; PROG.camoDef = 'auto' vale para los que no tienen nada elegido. Solo usa los desbloqueados.
   const TER={verde:['Campo verde','Green fields',['pampa','tarague','digital','turba','franjas','tigre']], selva:['Selva','Jungle',['tarague','tigre','digital','pampa','turba']],
