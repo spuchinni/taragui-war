@@ -26,6 +26,8 @@ async function abrir(page, params = '') {
 async function jugar(page, segundos) {
   const t0 = await page.evaluate(() => now);
   await page.waitForTimeout(segundos * 1000);
+  // sin placa de video un cuadro puede tardar 0,7 s y el reloj avanza 0,05 por cuadro: se le da hasta 45 s más para juntar 1 s (si está colgado, falla igual)
+  await page.waitForFunction(t => now > t + 1, t0, { timeout: 45_000 }).catch(() => {});
   const s = await page.evaluate(() => ({ state, now, vivos: tanks.filter(t => !t.dead).length, total: tanks.length }));
   expect(s.now, 'el reloj de la partida no avanza').toBeGreaterThan(t0 + 1);
   expect(s.total, 'no hay tanques en el mapa').toBeGreaterThan(1);
