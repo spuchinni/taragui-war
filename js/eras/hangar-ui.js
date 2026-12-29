@@ -4,8 +4,8 @@
    con lo que antes solo estaba en la portada. La entrada directa al hangar es pantInicio() (14-partida.js) y el cuadro de la portada está en hangar.js. */
 (()=>{
   const T=(a,b)=>window.LANG==='en'?b:a, LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){} return null; };
-  const ban={}, latam=x=>{ ['#ffd100','#0038a8','#ce1126'].forEach((c,i)=>{ x.fillStyle=c; x.fillRect(0,[0,40,60][i],120,[40,20,20][i]); }); };
-  function bandera(n){ if(ban[n]!==undefined) return ban[n]; const f=FLAG_DRAW[n]||(n==='la'?latam:n==='br'?x=>{ x.fillStyle='#009b3a'; x.fillRect(0,0,120,80); x.fillStyle='#fedf00'; x.beginPath(); x.moveTo(60,8); x.lineTo(110,40); x.lineTo(60,72); x.lineTo(10,40); x.fill(); x.fillStyle='#002776'; x.beginPath(); x.arc(60,40,17,0,7); x.fill(); x.strokeStyle='#fff'; x.lineWidth=3; x.beginPath(); x.arc(56,62,27,-1.9,-.75); x.stroke(); }:null);
+  const ban={};
+  function bandera(n){ if(ban[n]!==undefined) return ban[n]; const f=FLAG_DRAW[n];
     if(!f) return ban[n]=null; const c=document.createElement('canvas'); c.width=120; c.height=80; f(c.getContext('2d')); return ban[n]=c.toDataURL(); }
   // barras: cada dato contra el mejor de los tanques a ±1 de su BR (de todas las naciones)
   const pen=V=>Math.max(...(V.ammo||[]).map(a=>a.pen||0),0), DAT=[['Perforación','Penetration',pen,V=>`${pen(V)} mm`],['Cadencia','Rate of fire',V=>60/(V.reload||60),V=>`${String(V.reload).replace('.',T(',','.'))} s`],['Blindaje','Armor',V=>Math.max(V.armor.hull.front,V.armor.turret.front),V=>`${Math.max(V.armor.hull.front,V.armor.turret.front)} mm`],['Velocidad','Speed',V=>V.maxF,V=>`${Math.round(V.maxF*3.6)} km/h`]];

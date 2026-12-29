@@ -66,7 +66,11 @@ const FLAG_DRAW={
   it:x=>{ ['#009246','#fff','#ce2b37'].forEach((c,i)=>{ x.fillStyle=c; x.fillRect(i*40,0,41,80); }); },
   jp:x=>{ x.fillStyle='#fff'; x.fillRect(0,0,120,80); x.fillStyle='#bc002d'; x.beginPath(); x.arc(60,40,22,0,7); x.fill(); },
   cn:x=>{ x.fillStyle='#fe0000'; x.fillRect(0,0,120,80); x.fillStyle='#000095'; x.fillRect(0,0,60,40); x.fillStyle='#fff'; x.beginPath();
-    for(let i=0;i<24;i++){ const a=i*Math.PI/12, r=i%2?7:13; x.lineTo(30+Math.cos(a)*r,20+Math.sin(a)*r); } x.fill(); x.fillStyle='#000095'; x.beginPath(); x.arc(30,20,7.5,0,7); x.fill(); x.fillStyle='#fff'; x.beginPath(); x.arc(30,20,6,0,7); x.fill(); }};
+    for(let i=0;i<24;i++){ const a=i*Math.PI/12, r=i%2?7:13; x.lineTo(30+Math.cos(a)*r,20+Math.sin(a)*r); } x.fill(); x.fillStyle='#000095'; x.beginPath(); x.arc(30,20,7.5,0,7); x.fill(); x.fillStyle='#fff'; x.beginPath(); x.arc(30,20,6,0,7); x.fill(); },
+  br:x=>{ x.fillStyle='#009b3a'; x.fillRect(0,0,120,80); x.fillStyle='#fedf00'; x.beginPath(); x.moveTo(60,8); x.lineTo(110,40); x.lineTo(60,72); x.lineTo(10,40); x.fill(); x.fillStyle='#002776'; x.beginPath(); x.arc(60,40,17,0,7); x.fill(); x.strokeStyle='#fff'; x.lineWidth=3; x.beginPath(); x.arc(56,62,27,-1.9,-.75); x.stroke(); },
+  // Latinoamérica: Bandera de la Raza (Ángel Camblor, Uruguay, 1932; en 1933 la Conferencia Panamericana la adoptó como bandera de las Américas): blanco, tres cruces moradas y el sol que nace detrás de la del medio
+  la:x=>{ x.fillStyle='#fff'; x.fillRect(0,0,120,80); x.fillStyle='#e9a90c'; for(let i=0;i<=12;i++){ const a=-Math.PI*i/12, l=i%2?25:31; x.beginPath(); x.moveTo(60+Math.cos(a-.09)*14,40+Math.sin(a-.09)*14); x.lineTo(60+Math.cos(a)*l,40+Math.sin(a)*l); x.lineTo(60+Math.cos(a+.09)*14,40+Math.sin(a+.09)*14); x.fill(); } x.beginPath(); x.arc(60,40,15,Math.PI,0); x.fill();
+    x.fillStyle='#6b1f7c'; const cr=(cx,cy,w,h,k)=>{ x.beginPath(); [[-w,-k],[-1.5,-1.5],[-k,-h],[k,-h],[1.5,-1.5],[w,-k],[w,k],[1.5,1.5],[k,h],[-k,h],[-1.5,1.5],[-w,k]].forEach(([a,b],i)=>i?x.lineTo(cx+a,cy+b):x.moveTo(cx+a,cy+b)); x.fill(); }; cr(60,46,15,26,6); cr(22,50,11,20,5); cr(98,50,11,20,5); }};
 function baseFlag(nat){ const f=baseScene.flag; if(!f||!NATIONS[nat]) return; const N=NATIONS[nat], c=document.createElement('canvas'); c.width=120; c.height=80; const x=c.getContext('2d');
   if(FLAG_DRAW[nat]) FLAG_DRAW[nat](x);
   else { const cols=N.uni||N.camo||['#556','#999']; cols.forEach((k,i)=>{ x.fillStyle=typeof k==='number'?'#'+k.toString(16).padStart(6,'0'):k; x.fillRect(i*120/cols.length,0,120/cols.length+1,80); }); }
