@@ -58,6 +58,6 @@ void main(){ vec3 c=texture2D(t,vUv).rgb; float l=dot(c,LU), n=curve(l*ex);
     try{ grade(this,CINE_COLOR.P[gar?'garaje':state==='menu'||state==='lobby'?'dia':wxKey]||CINE_COLOR.P.dia); }catch(e){ CINE_COLOR.ok=false; console.warn('color de cine',e&&e.stack||e); }
     return r; };
   { const _rs=renderSettings; renderSettings=function(){ const r=_rs.apply(this,arguments); const h=document.getElementById('gfxR'); if(!h) return r;
-      const d=document.createElement('div'); d.innerHTML=`<label class="chk"><input type="checkbox" id="cineC" ${CINE_COLOR.on?'checked':''}> Color de cine (en Media y Alta)</label>`;
+      const d=document.createElement('div'); d.innerHTML=`<label class="chk"><input type="checkbox" id="cineC" ${CINE_COLOR.on?'checked':''}> Color de cine (desde Media)</label>`;
       (h.nextElementSibling||h).after(d); d.querySelector('input').onchange=e=>{ CINE_COLOR.on=e.target.checked; try{ localStorage.setItem('tw2_cine',CINE_COLOR.on?'si':'no'); }catch(x){} }; return r; }; }
 })();

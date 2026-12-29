@@ -12,7 +12,7 @@
 (()=>{
   const X0=60, Z0=-36, Z1=28, PC=[0,3,-4], WH=14;
   let falla=false;
-  const on=()=>!falla&&typeof gfx!=='undefined'&&gfx!=='baja'&&gfx!=='retro'&&!!renderer.capabilities.isWebGL2, alta=()=>gfx==='alta';
+  const on=()=>!falla&&typeof gfx!=='undefined'&&gfx!=='baja'&&gfx!=='retro'&&!!renderer.capabilities.isWebGL2, alta=()=>gfx==='alta'||gfx==='ultra';
   const TX={}, tx=n=>TX[n]||(TX[n]=(()=>{ pend++; const fin=()=>{ if(!--pend) sucia=true; }, t=new THREE.TextureLoader().load('img/hangar/'+n+'.webp'+(window.GAME_V?'?v='+GAME_V:''),fin,undefined,fin); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy()); return t; })());
   let pend=0, sucia=false;
   const carga=()=>['piso','piso_n','ladrillo','ladrillo_n','chapa','chapa_n','madera','madera_n','pintura','pintura_n','sucio'].forEach(tx);

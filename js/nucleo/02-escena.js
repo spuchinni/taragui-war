@@ -6,7 +6,7 @@ let chosenNation='ar', enemyNation='uk', chosenMap='rand';
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});   // en equipos con dos placas pide la potente
 // Calidad gráfica (Ajustes): baja / media / alta
 let gfx='media'; try{ const S0=JSON.parse(localStorage.getItem('tw_settings')||'null'); if(S0&&S0.gfx) gfx=S0.gfx; }catch(e){}
-const GFX={retro:{pr:.42,sh:0,grass:.5,mir:'medio',retro:1},baja:{pr:.75,sh:0,grass:0,mir:'terreno'},media:{pr:1,sh:1024,grass:.5,mir:'medio'},alta:{pr:2,sh:2048,grass:1,mir:'todo'}};
+const GFX={retro:{pr:.42,sh:0,grass:.5,mir:'medio',retro:1},baja:{pr:.75,sh:0,grass:0,mir:'terreno'},media:{pr:1,sh:1024,grass:.5,mir:'medio'},alta:{pr:2,sh:2048,grass:1,mir:'todo'},ultra:{pr:2,sh:4096,grass:1,mir:'todo',ultra:1}};   // ultra: Alta + sombras de contacto (js/eras/ultra.js)
 const Q=()=>GFX[gfx]||GFX.media;
 document.body.classList.toggle('retro',!!Q().retro); // modo retro: canvas pixelado (ver applyGfx)
 renderer.setPixelRatio(Math.min(devicePixelRatio,Q().pr));

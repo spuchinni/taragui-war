@@ -73,7 +73,7 @@
   let fre=1, tA=0, nF=0; const mide=()=>{ const t=performance.now(), d=t-tA; tA=t; if(d>400) return; VOL.ms+=(d-VOL.ms)*.1; if(++nF>=15){ nF=0; if(VOL.ms>27&&fre>.5) fre=Math.max(.5,fre*.8); } };
   const usa=()=>VOL.on&&HR.on&&HR.ok;
   // lo llama particulas.js con la profundidad ya copiada: devuelve la imagen chica para pegar
-  VOL.activo=()=>!!cur&&usa(); VOL.dibuja=(render,c,dep,w,h)=>{ mide(); const baja=gfx==='baja'||gfx==='retro'||window.MOVIL, H0=VOL.alto||(baja?216:gfx==='alta'?400:320)*fre, k=Math.min(1,H0/h), a=Math.max(2,Math.round(w*k)), b=Math.max(2,Math.round(h*k)); if(!rt||rt.width!==a||rt.height!==b){ if(rt) rt.dispose(); rt=new THREE.WebGLRenderTarget(a,b,{depthBuffer:false,minFilter:THREE.LinearFilter}); rt.texture.encoding=renderer.outputEncoding; }
+  VOL.activo=()=>!!cur&&usa(); VOL.dibuja=(render,c,dep,w,h)=>{ mide(); const baja=gfx==='baja'||gfx==='retro'||window.MOVIL, H0=VOL.alto||(baja?216:gfx==='ultra'?480:gfx==='alta'?400:320)*fre, k=Math.min(1,H0/h), a=Math.max(2,Math.round(w*k)), b=Math.max(2,Math.round(h*k)); if(!rt||rt.width!==a||rt.height!==b){ if(rt) rt.dispose(); rt=new THREE.WebGLRenderTarget(a,b,{depthBuffer:false,minFilter:THREE.LinearFilter}); rt.texture.encoding=renderer.outputEncoding; }
     const P=VOL.pasos||(baja?56:88); if(mat.defines.PASOS!==P){ mat.defines.PASOS=P; mat.needsUpdate=true; }
     U.tDepth.value=dep; U.uRes.value.set(a,b); U.cNear.value=c.near; U.cFar.value=c.far; U.iP.value.copy(c.projectionMatrix).invert(); U.iV.value.copy(c.matrixWorld); U.uC.value.setFromMatrixPosition(c.matrixWorld);
     renderer.setRenderTarget(rt); renderer.setClearColor(0,0); renderer.clear(); render.call(renderer,sc,cam); return rt; };

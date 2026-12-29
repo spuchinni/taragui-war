@@ -68,6 +68,8 @@
       send(d).then(()=>done(true)).catch(()=>{ const q=qGet(); q.push(d); qSet(q); done(false); }); };
   }
   window.darOpinion=open;
+  // informe de la prueba de rendimiento (prueba-rendimiento.js): por el mismo camino; de = 'rendimiento'
+  window.mandarInforme=x=>{ const d=Object.assign({r:0,c:'otro',x:String(x).slice(0,1500),k:'',de:'rendimiento'},ctx()); return send(d).then(()=>true).catch(()=>{ const q=qGet(); q.push(d); qSet(q); return false; }); };
   // menú principal: al lado de Novedades
   const _mm=mainMenu; mainMenu=function(){ const r=_mm.apply(this,arguments);
     try{ const cp=document.querySelector('.homeCopy'); if(cp&&!document.getElementById('opB')){ const b=document.createElement('button'); b.className='introL opB'; b.id='opB'; b.setAttribute('data-notr','');

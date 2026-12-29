@@ -153,20 +153,25 @@
     for(const l of L) for(const q of l.list){ const d=-(E[2]*q.x+E[6]*q.y+E[10]*q.z+E[14]); if(d<.4) continue; const x=(E[0]*q.x+E[4]*q.y+E[8]*q.z+E[12])*kx/d, y=(E[1]*q.x+E[5]*q.y+E[9]*q.z+E[13])*ky/d, rx=q.s*.5*kx/d, ry=q.s*.5*ky/d;
       const w=Math.min(1,x+rx)-Math.max(-1,x-rx), h=Math.min(1,y+ry)-Math.max(-1,y-ry); if(w>0&&h>0) c+=w*h*.25; } return c; }
   const _rr=renderer.render; renderer.render=function(sc,cam){
-    const vo=HR.vol&&HR.vol.activo();   // el hongo nuclear (hongo-volumen.js) también se dibuja chico y se pega acá
-    if(!HR.on||!HR.ok||sc!==scene||renderer.getRenderTarget()!==null||!cam||!cam.isPerspectiveCamera||!EST[state]||!(L[0].mesh.visible||L[1].mesh.visible||vo||!HR.listo)) return _rr.apply(this,arguments);
+    const vo=HR.vol&&HR.vol.activo(), ao=HR.ao&&HR.ao.activo();   // ao = sombras de contacto (ultra.js)
+      // el hongo nuclear (hongo-volumen.js) también se dibuja chico y se pega acá
+    if(!HR.on||!HR.ok||sc!==scene||renderer.getRenderTarget()!==null||!cam||!cam.isPerspectiveCamera||!EST[state]||!(L[0].mesh.visible||L[1].mesh.visible||vo||ao||!HR.listo)) return _rr.apply(this,arguments);
     const cv=HR.cov=coverage(cam), ini=!HR.listo; HR.act=cv>(HR.act?HR.min*.7:HR.min); HR.div=cv>(HR.div===3?HR.alto*.7:HR.alto)?3:2;
-    if(!HR.act&&!ini&&!vo) return _rr.apply(this,arguments);                                          // (la primera vez se hace igual: arma los programas sin tirón)
+    if(!HR.act&&!ini&&!vo&&!ao) return _rr.apply(this,arguments);                                          // (la primera vez se hace igual: arma los programas sin tirón)
     const vis=L.map(l=>l.mesh.visible), au=renderer.autoClear, su=renderer.shadowMap.autoUpdate, ia=renderer.info.autoReset, ca=renderer.getClearAlpha(); renderer.getClearColor(_cc);
     try{ L.forEach(l=>l.mesh.visible=false); _rr.call(this,sc,cam); L.forEach((l,i)=>l.mesh.visible=vis[i]);      // 1) la escena sin humo
       if(ini) hrTest(); else hrTargets(); if(!HR.ok) return _rr.call(this,sc,cam);
       renderer.info.autoReset=false; blit();                                                                 // 2) copia de la profundidad
+      if(ao) HR.ao.pinta(_rr,cam,rtD.depthTexture,HR.w,HR.h,sc);
       if(vo){ renderer.shadowMap.autoUpdate=false; renderer.autoClear=false; const R=HR.vol.dibuja(_rr,cam,rtD.depthTexture,HR.w,HR.h); renderer.setRenderTarget(null); const u=qMat.uniforms; u.t.value=R.texture; u.tDepth.value=rtD.depthTexture; u.lo.value.set(R.width,R.height); u.cNear.value=cam.near; u.cFar.value=cam.far; _rr.call(this,qScene,qCam); }
+      // con poco humo y sin necesidad de achicarlo se dibuja entero, directo a la pantalla
+      if(!HR.act&&!ini){ if(vis[0]||vis[1]){ hrScene.fog=sc.fog; hrM.forEach((m,i)=>{ m.visible=vis[i]; const U=m.material.uniforms; U.tDepth.value=rtD.depthTexture; U.uRes.value.set(HR.w,HR.h); U.cNear.value=cam.near; U.cFar.value=cam.far; }); renderer.shadowMap.autoUpdate=false; renderer.setRenderTarget(null); renderer.autoClear=false; _rr.call(this,hrScene,cam); } return; }
       const T=rtC[HR.div]; hrScene.fog=sc.fog; hrM.forEach((m,i)=>{ m.visible=vis[i]||ini; const U=m.material.uniforms; U.tDepth.value=rtD.depthTexture; U.uRes.value.set(T.width,T.height); U.cNear.value=cam.near; U.cFar.value=cam.far; });
       renderer.shadowMap.autoUpdate=false; renderer.setRenderTarget(T); renderer.setClearColor(0x000000,0); renderer.clear(); renderer.autoClear=false; _rr.call(this,hrScene,cam);   // 3) humo y fogonazos, chicos
       renderer.setRenderTarget(null); const u=qMat.uniforms; u.t.value=T.texture; u.tDepth.value=rtD.depthTexture; u.lo.value.set(T.width,T.height); u.cNear.value=cam.near; u.cFar.value=cam.far; _rr.call(this,qScene,qCam); }   // 4) se pegan encima (algo finito y cercano que no entró en la imagen chica, como la antena propia: sin humo delante)
     catch(e){ console.warn('humo a baja resolución',e&&e.stack||e); HR.ok=false; }
     finally{ L.forEach((l,i)=>l.mesh.visible=vis[i]); renderer.setRenderTarget(null); renderer.setClearColor(_cc,ca); renderer.autoClear=au; renderer.shadowMap.autoUpdate=su; renderer.info.autoReset=ia; } };
+  HR.copia=()=>{ if(!HR.ok) return null; if(!HR.listo) hrTest(); else hrTargets(); if(!HR.ok) return null; blit(); return rtD.depthTexture; };   // profundidad de lo que hay en pantalla
   window.HUMO_MEDIA=HR;
   window.fxStats=()=>({humo:L[0].list.length,fogonazos:L[1].list.length,esquirlas:[...DB.by.values()].reduce((a,P)=>a+P.list.length,0),trazadoras:TR.list.length});
 })();

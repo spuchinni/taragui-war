@@ -36,6 +36,7 @@
 
   // ---- ajuste automático ----
   const A={on:true,res:1,cpu:0,fps:0,js:0,t0:0,n:0,sum:0,calma:0,veto:0,antes:null}; try{ A.on=localStorage.getItem('tw_fluidez')!=='0'; }catch(e){}
+  window.FLUIDEZ=A;
   const movil=typeof MOVIL!=='undefined'&&MOVIL, RES=[1,.88,.77,.68,.6,.52], CPU=[[1,2],[.7,3],[.5,4]];                        // [distancia de detalle, sombra cada tantos cuadros]
   let ri=0;
   function poner(){ A.res=RES[ri]; window.LODK=CPU[A.cpu][0]; if(typeof ORUGAS_LUZ!=='undefined') ORUGAS_LUZ.cada=CPU[A.cpu][1]; if(movil||Q().retro) return;
