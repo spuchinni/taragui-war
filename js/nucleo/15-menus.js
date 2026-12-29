@@ -59,7 +59,7 @@ function renderHangar(){
   syncLineEra(chosenNation);    // la época de la batalla sale del garaje; las pestañas eligen qué rango se mira
   if(hgSel&&VEH[hgSel]&&VEH[hgSel].nation===chosenNation&&lineRanks(chosenNation).includes(rankOf(hgSel))) viewRank=rankOf(hgSel);
   const strip=eraStripHTML(chosenNation);
-  const T=vehTreeE(chosenNation,viewRank); if(!hgSel||!(T.includes(hgSel)||garageOf(chosenNation).includes(hgSel))) hgSel=garageOf(chosenNation).find(k=>T.includes(k))||T[0]||garageOf(chosenNation)[0];   // los tanques especiales (diario.js) no están en el árbol
+  const T=vehTreeE(chosenNation,viewRank); if(!hgSel||!(T.includes(hgSel)||garageOf(chosenNation).includes(hgSel)||VEH[hgSel].special&&VEH[hgSel].nation===chosenNation&&owned(hgSel))) hgSel=garageOf(chosenNation).find(k=>T.includes(k))||T[0]||garageOf(chosenNation)[0];   // los tanques especiales (diario.js) no están en el árbol
   hgShow(hgSel,chosenNation);
   const V=VEH[hgSel], S=hgStatus(hgSel), lv=tankLv(hgSel), xp=tankXP(hgSel);
   const eq=[`Mira ${V.optic.join('/')}×`,`Ametralladora ${String(V.mgc||MG_CAL[hgSel]||7.62).replace('.',',')} mm`,V.arc!=null?`Sin torre: ±${Math.round(V.arc*180/Math.PI)}°`:'',V.trench?`Cruza trincheras de ${String(V.trench).replace('.',',')} m`:'',V.fcs?'Telémetro':'',V.stab?'Estabilizador':'',V.thermal?'Térmica':'',V.autoL?'Cargador automático':'',V.auto?'Cañón automático':'',V.troops?`Lleva ${V.troops} soldados`:''].filter(Boolean);

@@ -9,6 +9,7 @@ Lo que el juego usa y no hizo su autor. Todo lo de esta lista permite uso comerc
 | PeerJS (unpkg) | partidas online P2P | MIT | Sí |
 | Firebase (gstatic) | cuentas y salas | Términos de Google Firebase | Sí |
 | Saira Condensed (Google Fonts) | tipografía | SIL Open Font License | Sí |
+| Anton (Google Fonts, vía @fontsource/anton) | letra del logo `img/logo-tarawar.webp` (hecho con `herramientas/logo/hacer.py`) | SIL Open Font License | Sí |
 | SDK de CrazyGames | solo en el paquete de CrazyGames | Términos de CrazyGames | Sí, dentro de CrazyGames |
 
 ## Sonidos (`snd/`)
