@@ -60,6 +60,27 @@
   const RT={}, chico=()=>document.body.classList.contains('movil')||(typeof Q==='function'&&Q().sh===0);
   const _cf=camoFor; camoFor=function(nat,cid){ if(!ESQ[cid]||!CAMOS[cid]) return _cf.apply(this,arguments); if(RT[cid]) return RT[cid];
     try{ const s=chico()?512:1024, c=lienzo(cid,s), f=(x,n)=>x.drawImage(c,0,0,n,n); return RT[cid]=[canvasTex(s,f),canvasTex(s,mudPaint(f))]; }catch(e){ console.warn('camuflajes',e); return _cf.apply(this,arguments); } };
+  // ---- Automático (29/12/2026, pedido de Sebastián): el tanque sale con el camuflaje tuyo que mejor va con el mapa, la nieve o la noche ----
+  // PROG.camo[tanque] = 'auto' o uno fijo; PROG.camoDef = 'auto' vale para los que no tienen nada elegido. Solo usa los desbloqueados.
+  const TER={verde:['Campo verde','Green fields',['pampa','tarague','digital','turba','franjas','tigre']], selva:['Selva','Jungle',['tarague','tigre','digital','pampa','turba']],
+    desierto:['Desierto','Desert',['desierto','franjas']], seco:['Campo seco','Dry land',['desierto','franjas','pampa','turba']], nieve:['Nieve','Snow',['invierno','urbano']],
+    ciudad:['Ciudad','City',['urbano','digital']], barro:['Barro y turba','Mud and peat',['turba','pampa','franjas']], noche:['Noche','Night',['nocturno']]};
+  const MAPA={alamein:'desierto',kasserine:'desierto',cordillera:'seco',sesena:'seco',jarama:'seco',ebro:'seco',chaco:'seco',chaco2:'seco',ardenas:'nieve',okinawa:'selva',saipan:'selva',
+    centro:'ciudad',carrefour:'ciudad',costanera:'ciudad',plazamayo:'ciudad',berlin:'ciudad',stalingrado:'ciudad',shanghai:'ciudad',cassino:'ciudad',malvinas:'barro',somme:'barro',cambrai:'barro',stmihiel:'barro',berry:'barro'};
+  const pref=(ter,own)=>TER[ter][2].find(k=>own[k]&&CAMOS[k]);
+  const camoAuto=window.camoAuto=(mapa,own,wx)=>(wx&&wx.snow&&pref('nieve',own))||(wx&&wx.night&&pref('noche',own))||pref(MAPA[mapa]||'verde',own)||'base';
+  const camoDe=window.camoDe=key=>PROG&&((PROG.camo||{})[key]||PROG.camoDef)||'base';
+  window.camoCid=(crew,key)=>{ if(!crew||!PROG&&crew.isPlayer) return; const mio=crew.isPlayer||(PROG&&PROG.camo&&crew.cams===PROG.camo), c=mio?camoDe(key):crew.cams&&crew.cams[key]; if(c!=='auto') return c;
+    return crew.isPlayer||!mio?camoAuto(builtKey,(mio?PROG.camoOwn:crew.own)||{},WX):camoAuto(chosenMap,PROG.camoOwn||{}); };   // en el garaje: el mapa elegido (al azar = campo verde)
+  const T2=(e,n)=>window.LANG==='en'?n:e;
+  window.camoAutoHTML=cur=>{ const own=PROG.camoOwn||{}, on=cur==='auto', all=PROG.camoDef==='auto';
+    return `<button class="camI camA${on?' sel':''}" id="camAuto"><b>${T2('Automático según el mapa','Automatic, by map')}${on?` · ${T2('En uso','In use')}`:''}</b><small>${T2('En cada batalla se pone solo el que mejor va, entre los que tenés.','Each battle it picks the best one among those you own.')}</small>
+      <span class="camT">${Object.keys(TER).map(t=>{ const k=pref(t,own), q=k||TER[t][2][0]; return `<span class="${k?'':'no'}"><i style="background:url(${camoMuestra(q,hgSel)}) center/cover"></i>${T2(TER[t][0],TER[t][1])}<em>${k?CAMOS[k].n:T2('de fábrica','factory')}</em></span>`; }).join('')}</span></button>
+      <button class="camI camD" id="camTodos">${all?T2('Sacar el automático de todos mis tanques','Turn automatic off for all my tanks'):T2('Poner automático en todos mis tanques','Use automatic on all my tanks')}</button>`; };
+  window.camoAutoOn=box=>{ const ya=()=>{ saveProg(); if(hg) hg.key=null; renderHangar(); hgCamo(); };
+    const a=box.querySelector('#camAuto'), d=box.querySelector('#camTodos'); if(a) a.onclick=()=>{ PROG.camo[hgSel]='auto'; ya(); };
+    if(d) d.onclick=()=>{ const on=PROG.camoDef!=='auto'; for(const k in PROG.camo) if(on||PROG.camo[k]==='auto') delete PROG.camo[k]; PROG.camoDef=on?'auto':''; ya(); }; };
+
   const MU={};
   window.camoMuestra=(k,key)=>{ const id=k==='base'?'base|'+key:k; if(MU[id]) return MU[id]; let c; try{ c=ESQ[k]?lienzo(k,384):(VEH[key].camo&&typeof vehCamo==='function'?vehCamo(key):camoFor(VEH[key].nation,k))[0].image; }catch(e){ return ''; }
     const o=document.createElement('canvas'); o.width=240; o.height=104; o.getContext('2d').drawImage(c,0,0,c.width*.72,c.width*.72*104/240,0,0,240,104); return MU[id]=o.toDataURL('image/jpeg',.85); };

@@ -19,7 +19,7 @@ function hgInit(){
 }
 const hangarOn=()=>state==='menu'&&menuScreen==='hangar';
 function hgShow(key,nat){
-  hgInit(); const ck=key+'|'+nat+'|'+((PROG.camo||{})[key]||'base'); if(hg.key===ck) return;
+  hgInit(); const ck=key+'|'+nat+'|'+(PROG.camo=PROG.camo||{},typeof camoCid==='function'&&camoCid({cams:PROG.camo},key)||'base'); if(hg.key===ck) return;
   if(hg.obj){ hg.sc.remove(hg.obj.root); hg.obj=null; }
   const t=makeTank({name:'',team:0,nation:nat,isPlayer:false,cams:PROG.camo||{}},key,0,0,0);
   const i=tanks.indexOf(t); if(i>=0) tanks.splice(i,1); colliders=colliders.filter(c=>c.userData.tank!==t);
@@ -122,13 +122,14 @@ function hgChallenges(){ const D=ensureDaily(), box=$('hgModal'); if(!box) retur
     ${D.list.map(c=>`<div class="chI${c.done?' ok':''}"><b>${c.done?' ':''}${chText(c)}</b><i class="pb"><i style="width:${Math.round(c.have/c.need*100)}%"></i></i><small>${c.have} / ${c.need}</small></div>`).join('')}
     <p class="s">Medallas:  ${PROG.medals||0}</p><button class="go alt" id="mClose" style="margin:6px 0 0">Cerrar</button></div>`;
   $('mClose').onclick=()=>{ box.innerHTML=''; }; }
-function hgCamo(){ const box=$('hgModal'); if(!box) return; PROG.camoOwn=PROG.camoOwn||{base:1}; PROG.camo=PROG.camo||{}; const cur=PROG.camo[hgSel]||'base';
+function hgCamo(){ const box=$('hgModal'); if(!box) return; PROG.camoOwn=PROG.camoOwn||{base:1}; PROG.camo=PROG.camo||{}; const cur=typeof camoDe==='function'?camoDe(hgSel):PROG.camo[hgSel]||'base';
   const sw=k=>{ const foto=window.camoMuestra&&camoMuestra(k,hgSel); if(foto) return `<span class="sw" style="height:52px;background:url(${foto}) center/cover"></span>`; const C=CAMOS[k], cols=C.cols||NATIONS[chosenNation].camo; return `<span class="sw" style="background:${C.mode==='stripes'?`repeating-linear-gradient(20deg,${cols[0]} 0 8px,${cols[1]} 8px 13px)`:`linear-gradient(135deg,${cols[0]} 0 40%,${cols[1]} 40% 70%,${cols[2]} 70%)`}"></span>`; };
   box.innerHTML=`<div class="hgM" style="width:min(520px,94vw)"><h2>Camuflaje · ${VEH[hgSel].label}</h2><p class="s">Medallas:  ${PROG.medals||0}. Los camuflajes desbloqueados sirven para todos tus tanques.</p>
-    <div class="camG">${Object.keys(CAMOS).map(k=>{ const C=CAMOS[k], own=!!PROG.camoOwn[k]; return `<button class="camI${k===cur?' sel':''}" data-c="${k}">${sw(k)}<b>${C.n}</b><small>${k===cur?'En uso':own?'Usar':C.daily?' Premio diario':` ${C.cost} para desbloquear`}</small></button>`; }).join('')}</div>
+    ${typeof camoAutoHTML==='function'?camoAutoHTML(cur):''}<div class="camG">${Object.keys(CAMOS).map(k=>{ const C=CAMOS[k], own=!!PROG.camoOwn[k]; return `<button class="camI${k===cur?' sel':''}" data-c="${k}">${sw(k)}<b>${C.n}</b><small>${k===cur?'En uso':own?'Usar':C.daily?' Premio diario':` ${C.cost} para desbloquear`}</small></button>`; }).join('')}</div>
     <button class="go alt" id="mClose" style="margin:6px 0 0">Cerrar</button></div>`;
   $('mClose').onclick=()=>{ box.innerHTML=''; };
-  box.querySelectorAll('.camI').forEach(b=>b.onclick=()=>{ const k=b.dataset.c, C=CAMOS[k];
+  if(typeof camoAutoOn==='function') camoAutoOn(box);
+  box.querySelectorAll('.camI[data-c]').forEach(b=>b.onclick=()=>{ const k=b.dataset.c, C=CAMOS[k];
     if(!PROG.camoOwn[k]){ if(C.daily){ b.querySelector('small').textContent='Se gana con el premio diario'; return; } if((PROG.medals||0)<C.cost){ b.querySelector('small').textContent=`Te faltan ${C.cost-(PROG.medals||0)} medallas`; return; } PROG.medals-=C.cost; PROG.camoOwn[k]=1; }
     PROG.camo[hgSel]=k; saveProg(); if(hg) hg.key=null; renderHangar(); hgCamo(); }); }
 function hgOnline(){
