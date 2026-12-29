@@ -31,9 +31,10 @@
   function mkLayer(add){ const base=new THREE.PlaneGeometry(1,1), g=new THREE.InstancedBufferGeometry();
     g.setIndex(base.index); g.setAttribute('position',base.attributes.position); g.setAttribute('uv',base.attributes.uv);
     const A={pos:new THREE.InstancedBufferAttribute(new Float32Array(MAXP*3),3),size:new THREE.InstancedBufferAttribute(new Float32Array(MAXP),1),
-      col:new THREE.InstancedBufferAttribute(new Float32Array(MAXP*3),3),op:new THREE.InstancedBufferAttribute(new Float32Array(MAXP),1)};
+      col:new THREE.InstancedBufferAttribute(new Float32Array(MAXP*3),3),op:new THREE.InstancedBufferAttribute(new Float32Array(MAXP),1),
+      dat:new THREE.InstancedBufferAttribute(new Float32Array(MAXP*4),4)};   // dat = azar, calor, edad (0-1), dureza: solo lo usan las nubes con volumen (nubes.js)
     for(const k in A) A[k].setUsage(THREE.DynamicDrawUsage);
-    g.setAttribute('iPos',A.pos); g.setAttribute('iSize',A.size); g.setAttribute('iCol',A.col); g.setAttribute('iOp',A.op); g.instanceCount=0;
+    g.setAttribute('iPos',A.pos); g.setAttribute('iSize',A.size); g.setAttribute('iCol',A.col); g.setAttribute('iOp',A.op); g.setAttribute('iDat',A.dat); g.instanceCount=0;
     const m=new THREE.ShaderMaterial({uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:smokeTex}}]),vertexShader:VS,fragmentShader:FS,
       transparent:true,depthWrite:false,fog:true,blending:add?THREE.AdditiveBlending:THREE.NormalBlending});
     m.uniforms.map.value=smokeTex;
@@ -44,16 +45,17 @@
   function attach(){ for(const l of L) if(l.mesh.parent!==scene) scene.add(l.mesh); if(DB.root.parent!==scene) scene.add(DB.root); if(TR.mesh.parent!==scene) scene.add(TR.mesh); }
   puff=function(p,color,size,life,vy=1.5,op=.7,additive=false){ attach(); const l=L[additive?ADD:NRM];
     if(l.list.length>=MAXP){ let k=0,mn=1e9; for(let i=0;i<l.list.length;i++){ const r=l.list[i].life/l.list[i].max; if(r<mn){ mn=r; k=i; } } l.list.splice(k,1); }   // lleno: sale la que estaba por apagarse
-    _c.set(color); l.list.push({x:p.x,y:p.y,z:p.z,s:size,grow:size*.9,life,max:life,vy,op,r:_c.r,g:_c.g,b:_c.b,d:0}); };
+    _c.set(color); const q={x:p.x,y:p.y,z:p.z,s:size,grow:size*.9,life,max:life,vy,op,r:_c.r,g:_c.g,b:_c.b,d:0,rn:Math.random(),h:0,du:.25,fi:0}; l.list.push(q); return q; };   // devuelve la nube: nubes.js le agrega velocidad (vx, vz, fr = freno), peso (pe), calor (h, hk) y dureza (du)
   const _cp=new THREE.Vector3();
   function updParts(dt){ _cp.copy(camera.position);
     for(let li=0;li<2;li++){ const l=L[li], P=l.list;
       for(let i=P.length-1;i>=0;i--){ const q=P[i]; q.life-=dt; if(q.life<=0){ P[i]=P[P.length-1]; P.pop(); continue; }
+        if(q.fi){ const e=Math.exp(-q.fr*dt), u=Math.min(q.fr*dt,1); q.vx*=e; q.vz*=e; q.vy+=(q.up-q.vy)*u-q.pe*dt; q.grow+=(q.g1-q.grow)*Math.min(1,q.gk*dt); q.x+=q.vx*dt; q.z+=q.vz*dt; if(q.y<q.sy){ q.y=q.sy; if(q.vy<0) q.vy=0; } }
         q.y+=q.vy*dt; q.s+=q.grow*dt; if(li===NRM){ const dx=q.x-_cp.x, dy=q.y-_cp.y, dz=q.z-_cp.z; q.d=dx*dx+dy*dy+dz*dz; } }
       if(li===NRM&&P.length>1) P.sort((a,b)=>b.d-a.d);                             // de atrás para adelante, como hacía three con los sprites
       const A=l.A, n=P.length;
       for(let i=0;i<n;i++){ const q=P[i]; A.pos.array[i*3]=q.x; A.pos.array[i*3+1]=q.y; A.pos.array[i*3+2]=q.z; A.size.array[i]=q.s;
-        A.col.array[i*3]=q.r; A.col.array[i*3+1]=q.g; A.col.array[i*3+2]=q.b; A.op.array[i]=q.op*q.life/q.max; }
+        A.col.array[i*3]=q.r; A.col.array[i*3+1]=q.g; A.col.array[i*3+2]=q.b; const u=q.life/q.max; A.op.array[i]=q.op*(q.fi?Math.min(1,u*1.6)*Math.min(1,(1-u)*q.max*14+.25):u); const D=A.dat.array, k=i*4; D[k]=q.rn; D[k+1]=q.h?q.h*Math.exp(-(q.max-q.life)*q.hk):0; D[k+2]=1-u; D[k+3]=q.du; }
       l.g.instanceCount=n; if(n){ for(const k in A){ A[k].needsUpdate=true; A[k].updateRange.offset=0; A[k].updateRange.count=n*A[k].itemSize; } }
       l.mesh.visible=n>0; } }
   // ---- esquirlas: una malla instanciada por material ----
@@ -110,7 +112,7 @@
   // vecino con su misma profundidad (los bordes de tanques y casas quedan nítidos). El humo se funde suave donde toca el suelo o una pared.
   // Si la placa no permite copiar la profundidad, queda como siempre (HR.ok=false).
   const HR={on:true,ok:!!renderer.capabilities.isWebGL2,min:1.6,alto:7,cov:0,act:false,div:2,w:0,h:0,fmt:0,listo:false};
-  HR.barre=f=>{ for(const l of L) l.list=l.list.filter(q=>!f(q)); };   // saca el humo que cumple f (hongo-volumen.js)
+  HR.capas=L; HR.barre=f=>{ for(const l of L) l.list=l.list.filter(q=>!f(q)); };   // saca el humo que cumple f (hongo-volumen.js)
   const gl=renderer.getContext();
   const FS2=`uniform sampler2D map; uniform sampler2D tDepth; uniform vec2 uRes; uniform float cNear; uniform float cFar; uniform float uAdd;
     varying vec2 vUv; varying vec3 vCol; varying float vOp; varying float vZ;
@@ -128,6 +130,7 @@
   const PRE={blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor,transparent:true,depthWrite:false,depthTest:false};
   const hrScene=new THREE.Scene(), hrM=L.map((l,i)=>{ const m=new THREE.ShaderMaterial(Object.assign({uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null},tDepth:{value:null},uRes:{value:new THREE.Vector2()},cNear:{value:.1},cFar:{value:1000},uAdd:{value:i}}]),
       vertexShader:VS2,fragmentShader:FS2,fog:true},PRE)); m.uniforms.map.value=smokeTex; const q=new THREE.Mesh(l.g,m); q.frustumCulled=false; q.renderOrder=i; hrScene.add(q); return q; });
+  HR.chicas=hrM;
   const qCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1), qScene=new THREE.Scene();
   const qMat=new THREE.ShaderMaterial(Object.assign({uniforms:{t:{value:null},tDepth:{value:null},lo:{value:new THREE.Vector2()},cNear:{value:.1},cFar:{value:1000}},vertexShader:'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }',
     fragmentShader:`uniform sampler2D t; uniform sampler2D tDepth; uniform vec2 lo; uniform float cNear; uniform float cFar; varying vec2 u;
@@ -156,8 +159,8 @@
     const vo=HR.vol&&HR.vol.activo(), ao=HR.ao&&HR.ao.activo();   // ao = sombras de contacto (ultra.js)
       // el hongo nuclear (hongo-volumen.js) también se dibuja chico y se pega acá
     if(!HR.on||!HR.ok||sc!==scene||renderer.getRenderTarget()!==null||!cam||!cam.isPerspectiveCamera||!EST[state]||!(L[0].mesh.visible||L[1].mesh.visible||vo||ao||!HR.listo)) return _rr.apply(this,arguments);
-    const cv=HR.cov=coverage(cam), ini=!HR.listo; HR.act=cv>(HR.act?HR.min*.7:HR.min); HR.div=cv>(HR.div===3?HR.alto*.7:HR.alto)?3:2;
-    if(!HR.act&&!ini&&!vo&&!ao) return _rr.apply(this,arguments);                                          // (la primera vez se hace igual: arma los programas sin tirón)
+    const nu=HR.nubes&&HR.nubes()&&(L[0].list.length+L[1].list.length>0), cv=HR.cov=coverage(cam), ini=!HR.listo;   // nu = nubes con volumen (nubes.js): se funden con el suelo, necesitan la profundidad HR.act=cv>(HR.act?HR.min*.7:HR.min); HR.div=cv>(HR.div===3?HR.alto*.7:HR.alto)?3:2;
+    if(!HR.act&&!ini&&!vo&&!ao&&!nu) return _rr.apply(this,arguments);                                          // (la primera vez se hace igual: arma los programas sin tirón)
     const vis=L.map(l=>l.mesh.visible), au=renderer.autoClear, su=renderer.shadowMap.autoUpdate, ia=renderer.info.autoReset, ca=renderer.getClearAlpha(); renderer.getClearColor(_cc);
     try{ L.forEach(l=>l.mesh.visible=false); _rr.call(this,sc,cam); L.forEach((l,i)=>l.mesh.visible=vis[i]);      // 1) la escena sin humo
       if(ini) hrTest(); else hrTargets(); if(!HR.ok) return _rr.call(this,sc,cam);

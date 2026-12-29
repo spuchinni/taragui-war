@@ -103,7 +103,7 @@ function renderHangar(){
   // la ficha arranca debajo de la barra de épocas y naciones (con muchas naciones esa barra ocupa dos renglones)
   // la ficha va debajo de las naciones (con zoom, en el celular, las medidas vienen achicadas)
   fitInfo(); queueMicrotask(fitInfo); requestAnimationFrame(fitInfo); setTimeout(fitInfo,350);   // otra vez cuando los demás archivos sumaron sus botones y cambió el zoom del celular
-  $('hgBack').onclick=()=>{ menuScreen='home'; window.irInicio=1; try{ mainMenu(); }finally{ window.irInicio=0; } };   // el ⌂ va siempre a la portada (el camión no lo devuelve al garaje)
+  $('hgBack').onclick=goWrap(()=>introStart());   // el logo pasa la intro y vuelve al hangar (30/12/2026, pedido de Sebastián)
   $('hgTree').onclick=()=>{ menuScreen='tree'; treeNation=chosenNation; mainMenu(); };
   $('setB').onclick=()=>{ menuScreen='settings'; mainMenu(); };
   if($('hgGar')) $('hgGar').onclick=()=>{ const G=garRef(chosenNation); const i=G.indexOf(hgSel);

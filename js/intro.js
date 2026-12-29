@@ -75,6 +75,7 @@ function coverStart(){
 // Pedido de Sebastián: siempre primero el video y después la portada. Desde el 22/11/2026 se puede saltear siempre ("Saltar intro" o Esc), también la primera vez.
 // Sin un toque previo el navegador no deja arrancar con sonido: arranca mudo y "Tocá para el sonido" lo prende (no lo saltea).
 function coverGo(){ introEnd(); }
+let entro=false;   // ya se entró al juego: la intro repetida (logo del hangar o Ajustes) vuelve derecho, sin "Hacé clic para empezar"
 function videoFirst(){
   if(document.pointerLockElement) document.exitPointerLock();
   stopAllLoops(); state='intro'; intro=intro||{fx:[]}; intro.cover=false; intro.on=false; intro.vid=true;
@@ -92,7 +93,7 @@ function videoFirst(){
 }
 function vidSound(){ const v=$('iVid'); try{ initAudio(); if(AC.state==='suspended') AC.resume(); }catch(e){} if(v&&v.muted){ v.muted=false; v.volume=Math.min(1,volMaster); } const s=$('iSnd'); if(s) s.hidden=true; }
 function afterVideo(){ if(!intro||!intro.vid) return; intro.vid=false; try{ localStorage.setItem('tw_intro_vista',INTRO_ID); }catch(e){}
-  const v=$('iVid'); if(v){ v.pause(); v.hidden=true; v.onclick=null; } const s=$('iSnd'); if(s) s.hidden=true; coverStart(); }
+  const v=$('iVid'); if(v){ v.pause(); v.hidden=true; v.onclick=null; } const s=$('iSnd'); if(s) s.hidden=true; if(entro) introEnd(); else coverStart(); }
 function introStart(){
   if(INTRO_COVER) return INTRO_VIDEO_ON&&introVideoOk?videoFirst():coverStart();
   if(!INTRO_SHOTS.length&&!introVideoOk) return;
@@ -168,7 +169,7 @@ function introFrame(dt){
   renderer.render(I.sc,C);
 }
 function introEnd(){
-  if(state!=='intro') return;
+  if(state!=='intro') return; entro=true;
   try{ localStorage.setItem('tw_intro_vista',INTRO_ID); }catch(e){}
   { const bt=$('boot'); if(bt) bt.remove(); }
   const I=intro; if(I.cover){ const c=$('iCover'); if(c) c.remove(); I.cover=false; $('introUI').hidden=true; document.body.classList.remove('intro'); state='menu'; if(!PROG) loadProg(); menuScreen=pantInicio(); mainMenu(); return; } if(I.tank){ I.sc.remove(I.tank.root); I.tank=null; } I.fx.forEach(F=>{ I.sc.remove(F.m); F.m.material.dispose(); }); I.fx.length=0; I.on=false; I.vid=false;

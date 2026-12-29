@@ -1,5 +1,5 @@
 /* ---------- Hangar: estilo propio (30/12/2026, Sebastián: "mirá el menú de inicio y el hangar, hay cositas que no me gustan, pero no lo quiero parecido a WT") ----------
-   Va después de todos los que envuelven renderHangar. Chapas verde oliva con remaches, placa celeste y blanca del juego (vuelve a la portada), banderas en vez de
+   Va después de todos los que envuelven renderHangar. Chapas verde oliva con remaches, placa celeste y blanca del juego (pasa la intro), banderas en vez de
    muestras de camuflaje, foto en cada tarjeta, cinco barras comparadas con los tanques de su BR (los números quedan en "Ver todos los datos"). Lo que
    antes solo estaba en la portada (Novedades, Opinión, Discord, Instalar) está arriba en Ajustes. La entrada directa al hangar es pantInicio() (14-partida.js) y el cuadro de la portada está en hangar.js. */
 (()=>{
@@ -14,11 +14,11 @@
   // lo que antes solo estaba en la portada va arriba de todo en Ajustes (la tuerca lleva un punto rojo si hay novedades sin ver)
   const punto=()=>typeof novSinVer==='function'&&novSinVer()?'<em></em>':'';
   { const _rs=renderSettings; renderSettings=function(){ const r=_rs.apply(this,arguments); try{ const h=document.querySelector('#panel .settings h1'), K=window.TW_LINKS||{}; if(!h||state==='paused'||$('ajMas')) return r;
-      const L=[window.showNov&&[T('Novedades','News')+punto(),()=>showNov()],window.darOpinion&&[T('Dar opinión','Give feedback'),()=>darOpinion('menu')],K.DISCORD&&['Discord',()=>window.open(K.DISCORD,'_blank','noopener')],window.instalarTW&&instalarTW.puede()&&[T('Instalar en el escritorio','Install on your desktop'),()=>instalarTW()]].filter(Boolean);
+      const u=typeof nube!=='undefined'&&nube.on&&(!window.PLATAFORMA||PLATAFORMA.id==='web')&&nube, L=[u&&[u.user&&!u.user.isAnonymous&&u.user.emailVerified?T('Mi cuenta','My account')+' · '+escH(nubeNombre()):T('Iniciar sesión','Sign in'),()=>nubeAbrir()],window.prbAbrir&&prbAbrir()&&[T('Pruebas','Tests'),()=>prbAbrir()()],window.showNov&&[T('Novedades','News')+punto(),()=>showNov()],window.darOpinion&&[T('Dar opinión','Give feedback'),()=>darOpinion('menu')],K.DISCORD&&['Discord',()=>window.open(K.DISCORD,'_blank','noopener')],window.instalarTW&&instalarTW.puede()&&[T('Instalar en el escritorio','Install on your desktop'),()=>instalarTW()]].filter(Boolean);
       h.insertAdjacentHTML('afterend',`<div id="ajMas" data-notr>${L.map(([t])=>`<button class="hgB">${t}</button>`).join('')}</div>`); [...$('ajMas').children].forEach((b,i)=>b.onclick=L[i][1]); }catch(e){ console.warn('hangar-ui',e); } return r; }; }
   const _rh=renderHangar; renderHangar=function(){ const r=_rh.apply(this,arguments);
     try{ const top=document.querySelector('.hgTop'), bk=$('hgBack'); if(!top) return r;
-      if(bk&&!bk.dataset.pl){ bk.dataset.pl=1; bk.setAttribute('data-notr',''); bk.title=T('Ver la portada','Title screen'); bk.innerHTML='<img src="img/logo-tarawar.webp" alt="TaraWar">'; }
+      if(bk&&!bk.dataset.pl){ bk.dataset.pl=1; bk.setAttribute('data-notr',''); bk.title=T('Ver la intro','Watch the intro'); bk.innerHTML='<img src="img/logo-tarawar.webp" alt="TaraWar">'; }
       top.querySelectorAll('.hgE small').forEach(m=>{ const i=m.textContent.indexOf(' · '); if(i>0) m.textContent=m.textContent.slice(0,i); });   // las fechas del evento quedan en el cartelito al pasar el puntero
       { const g=$('setB'); if(g&&!g.querySelector('em')) g.insertAdjacentHTML('beforeend',punto()); }
       top.querySelectorAll('.hgN[data-n]').forEach(b=>{ const u=bandera(b.dataset.n), i=b.querySelector('i'); if(u&&i&&!i.dataset.b){ i.dataset.b=1; i.style.background=`url(${u}) center/100% 100%`; } if(!b.title) b.title=NATIONS[b.dataset.n].label; if(!b.querySelector('u')){ const t=[...b.childNodes].find(n=>n.nodeType===3&&n.textContent.trim()); if(t){ const u2=document.createElement('u'); t.before(u2); u2.append(t); } } });

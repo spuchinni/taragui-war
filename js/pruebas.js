@@ -259,6 +259,7 @@
       if(was){ F.on=false; bar._on=false; bar.style.display='none'; document.body.classList.remove('prb','prbPausa'); menuScreen=pantInicio(); if(prevEra!=null){ curEra=prevEra; try{ applyEraNations(curEra); }catch(e){} } }
       return o; }; }
   // ---- botón en el menú principal (solo el superusuario) ----
+  window.prbAbrir=()=>SU()&&panel;   // en Ajustes (hangar-ui.js)
   const _mm=mainMenu; mainMenu=function(){ const r=_mm.apply(this,arguments);
     try{ if(SU()){ const cp=document.querySelector('.homeCopy'); if(cp&&!document.getElementById('prbB')){ const b=document.createElement('button'); b.className='introL'; b.id='prbB'; b.style.marginLeft='14px'; b.style.color='#7fd0ff';
         b.innerHTML=I.lab+' Pruebas'; b.onclick=panel; cp.prepend(b); } } }catch(e){}

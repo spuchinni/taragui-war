@@ -376,7 +376,7 @@ function destroy(t,by,rack){
   feed(by?`${by.inf?(by.team===0?allyLabel():NATIONS[foeNation].label)+', '+by.name.toLowerCase():by.name} (${by.T.label})  ${t.name} (${t.T.label})`:`${t.name} (${t.T.label}) ${t.a10K?`fue fusilado por un ${strikeName()} (${t.a10Why?'mató civiles':'fuera del campo de batalla'})`:t.drowned?'se hundió: la tripulación se ahogó':'se incendió'}`, by&&by.isPlayer?'var(--amber)':(t.team===0?'var(--enemy)':'var(--ally)'));
   if(!sfx('expl',t.pos,1.1,{rate:rand(.72,.85)})) boom(distVol(t.pos,.9),1.6,600);
   if(by&&by.isPlayer&&t.team!==by.team) radio('¡Blanco destruido!',2);
-  for(let i=0;i<6;i++) puff(t.pos.clone().add(new THREE.Vector3(rand(-2,2),rand(1,3),rand(-2,2))),0xff8a30,rand(3,6),.5,1,1,true);
+  if(window.NUBES&&NUBES.usa()) NUBES.tanque(t); else for(let i=0;i<6;i++) puff(t.pos.clone().add(new THREE.Vector3(rand(-2,2),rand(1,3),rand(-2,2))),0xff8a30,rand(3,6),.5,1,1,true);
   if(t.isPlayer){ playerDeadT=3.5; banner(t.a10K?'Fusilado por el '+strikeName():t.drowned?'Tanque hundido':'Vehículo destruido',canSpawn(playerCrew)?'Vas a poder elegir el siguiente':'No te quedan vehículos o puntos para reaparecer',3.5); }
   updateHud(); checkEnd();
 }
@@ -455,9 +455,10 @@ function markZone(p,r,color,until){
 }
 function blast(p,big){
   flash.position.copy(p).setY(p.y+3); flash.intensity=7*big;
+  if(window.NUBES&&NUBES.usa()) NUBES.explosion(p,big); else {
   for(let i=0;i<4;i++) puff(p.clone().add(new THREE.Vector3(rand(-1.5,1.5),rand(.5,2.5),rand(-1.5,1.5)).multiplyScalar(big)),0xff8a2a,rand(7,11)*big,rand(.35,.6),3,1,true);
   for(let i=0;i<6;i++) puff(p.clone().add(new THREE.Vector3(rand(-2,2),rand(1,4),rand(-2,2)).multiplyScalar(big)),0x2e2a26,rand(8,13)*big,rand(4,6.5),rand(3.5,6),.8);
-  for(let i=0;i<4;i++) puff(p.clone().add(new THREE.Vector3(rand(-4,4),.5,rand(-4,4)).multiplyScalar(big)),0x7a6a52,rand(8,12)*big,rand(2,3.5),.8,.65);
+  for(let i=0;i<4;i++) puff(p.clone().add(new THREE.Vector3(rand(-4,4),.5,rand(-4,4)).multiplyScalar(big)),0x7a6a52,rand(8,12)*big,rand(2,3.5),.8,.65); }
   debris(p,14,dirtMat,9*big,1.4); debris(p,6,sparkMat,10*big,1);
   const sw=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:0xfff0d0,transparent:true,opacity:.7,depthWrite:false}));
   sw.position.copy(p).setY(p.y+.3); scene.add(sw); fx.push({m:sw,life:.5,max:.5,shock:true,size:20*big});
