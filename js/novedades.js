@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+{id:'2026-12-29c',fecha:'29/12/2026',es:['El tripulante que repara ya no atraviesa el tanque: sale por la escotilla, baja por el costado, camina hasta el daño y vuelve a entrar antes de terminar.'],
+en:['The crewman doing repairs no longer walks through the tank: they climb out of the hatch, get down the side, walk to the damage and climb back in before the job is done.']},
 {id:'2026-12-29b',fecha:'29/12/2026',es:['La ametralladora de los semiorugas ahora se ve rota: caño doblado y cortado, con el pedazo en el suelo. También la pueden romper las balas.','Panzer IV Ausf. A: frente rehecho con fotos de época (visor del conductor con bisagras, chapa en diagonal y montaje de la ametralladora).'],
 en:['Half-track machine guns now show when they are broken: bent and severed barrel, with the piece on the ground. Bullets can break them too.','Panzer IV Ausf. A: front rebuilt from period photos (hinged driver visor, angled plate and machine gun mount).']},
 {id:'2026-12-29a',fecha:'29/12/2026',es:['Camuflaje automático: en la ventana de camuflajes del garaje podés dejar que tu tanque salga con el que mejor va con el mapa, la nieve o la noche, entre los que tenés. También podés ponerlo en todos tus tanques, o elegir uno fijo como siempre.'],

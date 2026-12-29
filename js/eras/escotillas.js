@@ -128,5 +128,5 @@
   { const _nk=netKill; netKill=function(t,rack){ const was=t.dead; _nk.apply(this,arguments); if(!was&&t.dead) try{ abandon(t,rack); }catch(e){ console.warn('escotillas',e); } }; }
   { const _ua=updateArty; updateArty=function(dt){ _ua(dt); updBail(dt); }; }
   { const _cb=clearBattle; clearBattle=function(){ for(const B of bail){ scene.remove(B.P.g); if(B.mats) B.mats.forEach(x=>x.m.dispose()); } bail.length=0; return _cb.apply(this,arguments); }; }
-  window.escotillas={bail,abandon};                                   // para mirar desde la consola
+  window.escotillas={bail,abandon,openHatch};                                   // para mirar desde la consola
 })();
