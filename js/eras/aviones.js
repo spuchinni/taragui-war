@@ -430,7 +430,7 @@
   airPass=function(by,point,dir){ const n=planes.length; _ap.apply(this,arguments); if(planes.length<=n) return; const P=planes[planes.length-1], era=W.era||5;
     const nat=(by&&by.crew&&by.crew.nation)||(typeof teamNation==='function'&&by?teamNation(by.team):by&&by.team===0?allyNation:foeNation), axis=['de','it','jp'].includes(nat);
     const mk=P.caza&&window.cazaMaker?cazaMaker(nat,era):era>=5?((window.SUPPORT_PLANE5||{})[nat]||window.makeA10):(SUPPORT_PLANE[nat]||(axis?makeJu87:makeP47)); const nm=window.fundirAvion?fundirAvion(mk()):mk();
-    for(const ch of P.g.children.slice()) if(ch!==P.hit) P.g.remove(ch); for(const ch of nm.children.slice()) P.g.add(ch); };
+    for(const ch of P.g.children.slice()) if(ch!==P.hit) P.g.remove(ch); P.g.add(nm); };   // el modelo entero: el tren y las hélices miran la posición de su propio grupo (antes quedaba suelto en 0,0,0: volaban con las ruedas afuera)
   // B-29 de la nuke: abre las compuertas unos 3 s antes de soltar y la bomba de adentro desaparece al caer
   if(typeof updateNuke==='function'){ const _un=updateNuke; updateNuke=function(dt){ const PL=typeof nuke!=='undefined'&&nuke&&nuke.plane, U=PL&&PL.g.userData;
       if(U&&U.setBay){ let want=0; if(PL.dropped) want=1; else { const r=nuke.p.clone().sub(PL.g.position); r.y=0; if(r.dot(PL.dir)<=PL.rel+PL.v*3) want=1; }

@@ -397,6 +397,7 @@ function frame(dt){
   if(bannerT>0){bannerT-=dt;if(bannerT<=0)$('banner').style.opacity=0;}
   $('scope').style.opacity=scoped&&state==='play'?1:0;
   const fg=WX.fog||W.fog||[150,460]; const fm=boardMode?3:nukeView?2.2:1; scene.fog.near=fg[0]*fm; scene.fog.far=fg[1]*fm;
+  if(window.PILOTO&&PILOTO.on){ scene.fog.near*=1.8; scene.fog.far=Math.max(scene.fog.far,Math.min(950,scene.fog.far*2)); }   // desde el caza se ve más lejos
   if(aerial&&aer.D&&(state==='spectate'||state==='end'||state==='deploy')){ scene.fog.near=Math.max(scene.fog.near,aer.D*.85); scene.fog.far=Math.max(scene.fog.far,aer.D*1.9); } // desde el aire se ve todo el campo
   document.body.classList.toggle('board',boardMode);
   { const th=thermalOn(); if(th!==lastTh){ lastTh=th; const bw=state==='menu'||state==='lobby'?WXS.dia:WX; hemi.intensity=th?.22:(bw.hemi??.75); sun.intensity=th?.15:(bw.sun??.85);

@@ -217,7 +217,7 @@
   // (vos o un aliado) se ven enteros; los primeros del enemigo, en versión corta con aviso. Se reinicia en cada partida.
   let CIN={arty:[0,0],air:[0,0]};
   // en pruebas los apoyos se piden desde el menú de Esc (juego en pausa): la animación se programa igual y arranca al volver al combate
-  const cineOk=q=>player&&!player.dead&&(!tut||tut.prb)&&(state==='play'||(q&&tut&&tut.prb&&state==='paused'))&&!(typeof TUT1!=='undefined'&&TUT1&&TUT1.stg<2&&PROG&&PROG.stats&&PROG.stats.battles<1);
+  const cineOk=q=>!(window.PILOTO&&PILOTO.on)&&player&&!player.dead&&(!tut||tut.prb)&&(state==='play'||(q&&tut&&tut.prb&&state==='paused'))&&!(typeof TUT1!=='undefined'&&TUT1&&TUT1.stg<2&&PROG&&PROG.stats&&PROG.stats.battles<1);
   window.APCINE={start:o=>cineStart(o),ok:q=>cineOk(q),get on(){ return CI.on; }};   // apoyo-bases.js: la salida del avión desde el hangar
   const _ca=callArtillery; callArtillery=function(by,point){ const ok=_ca.apply(this,arguments);
     try{ if(ok&&by){ if(by.isPlayer){ rb.style.display='none'; radio(point,artyDelay()); }

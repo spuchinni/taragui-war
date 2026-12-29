@@ -38,7 +38,7 @@
   { const _u=updateAI; updateAI=function(t,dt){ if(PR.on){ t.target=null; t.infT=null; drive(t,.55,t._pv||.25,dt); aimAt(t,new THREE.Vector3(t.pos.x+Math.sin(now*.3+t.id)*90,t.pos.y+4,t.pos.z+Math.cos(now*.3+t.id)*90),dt); return; } return _u.apply(this,arguments); };
     const _t=updateTutorial; updateTutorial=function(dt){ if(!PR.on) return _t.apply(this,arguments); tickets[0]=tickets[1]=400; };
     const no=(f)=>function(){ if(PR.on) return; return f.apply(this,arguments); }; damage=no(damage); destroy=no(destroy); if(typeof killInf==='function') killInf=no(killInf); if(typeof exposedKill==='function'){ const e=exposedKill; exposedKill=function(){ return PR.on?false:e.apply(this,arguments); }; } }
-  function armar(){ const R=mulberry0(2912); E.rng=R; battleBR=null; startBattle(false,'villers',null,true); battleBR=null; tut={perf:1,d:[],step:0,okT:0}; applyWeather('dia');
+  function armar(){ const R=mulberry0(2912); E.rng=R; battleBR=null; startBattle(false,'normandia',null,true); battleBR=null; tut={perf:1,d:[],step:0,okT:0}; applyWeather('dia');
     infantry.slice().forEach(removeInf); tanks.slice().forEach(removeTank); crews=[playerCrew]; const nac=n=>['de','it','jp'].includes(n)?1:0;
     // lugar despejado cerca del centro, siempre el mismo
     let c={x:0,z:0}, best=-1; for(let i=0;i<60;i++){ const x=(R()-.5)*500, z=(R()-.5)*500; let m=1e9; for(const b of buildings) m=Math.min(m,Math.hypot(b.x-x,b.z-z)); for(const t of trees) m=Math.min(m,Math.hypot(t.x-x,t.z-z)*1.6); m=Math.min(m,70); if(m>best){ best=m; c={x,z}; } } E.c=c;

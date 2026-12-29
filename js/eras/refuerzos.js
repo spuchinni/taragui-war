@@ -9,6 +9,8 @@ const transports=[], chutes=[], fortProps=[], refPending=[];
 const axisOf=team=>eraSide(W.era||3,teamNation(team))===1;
 const baseOf=team=>{ const B=W.sp[team]; return {x:B.reduce((a,s)=>a+s.x,0)/B.length,z:B.reduce((a,s)=>a+s.z,0)/B.length}; };
 // Un cañón (antitanque o antiaéreo) fijo, manejado por la IA, que no reaparece
+// antiaéreos en toda época con ataque aéreo (30/12/2026: ahora los cazas los pilotea el jugador); los mapas reales no tienen W.era (Guerra Fría)
+const aaEra=()=>W.era===3||((W.era||5)>=4&&RULE().sup.air);
 function rfGun(team,key,x,z,h,label){ if(!key||!VEH[key]) return null; const nat=teamNation(team), c=newCrew(label,team,nat,false); c.lineup=[key]; c.gun=true;
   const p=findSpawnPos({x,z}); c.uses[key]=1; c.spawns=1; const t=makeTank(c,key,p.x,p.z,h); t.immuneT=0; c.tank=t; c.respawnT=1e9; crews.push(c); return t; }
 const sandMat=new THREE.MeshLambertMaterial({color:0x9a8a64}), sandGeo=new THREE.BoxGeometry(.7,.28,.38);
@@ -45,7 +47,7 @@ function fortifyZone(Z,team){
   const rf=makePerson('rifle',team,mx+px*1.2,mz+pz*1.2); rf.hold=true; rf.goal=null;
   const key=(typeof GUN_ERA!=='undefined'&&GUN_ERA[W.era]&&GUN_ERA[W.era][nat])||GUN_OF[nat], h=Math.atan2(dx,dz);
   const gun=PO?rfGun(team,key,PO.pit.x,PO.pit.z,h,`Antitanque del punto ${Z.id}`):rfGun(team,key,Z.x+dx*Z.r*.35-px*9,Z.z+dz*Z.r*.35-pz*9,h,`Antitanque del punto ${Z.id}`);
-  const aa=W.era===3?rfGun(team,axisOf(team)?'aa_de':'aa_al',Z.x-dx*6+px*5,Z.z-dz*6+pz*5,h,`Antiaéreo del punto ${Z.id}`):null;
+  const aa=aaEra()?rfGun(team,axisOf(team)?'aa_de':'aa_al',Z.x-dx*6+px*5,Z.z-dz*6+pz*5,h,`Antiaéreo del punto ${Z.id}`):null;
   Z.fort={team,mg,rf,gun,aa,ring,mount,nx:mg.nest.x,nz:mg.nest.z,post:PO,key,bayP:[]};
   if(PO) for(let i=0;i<Math.min(2,PO.bays.length);i++){ const b=PO.bays[(i*3+1)%PO.bays.length], P=makePerson('rifle',team,b.x,b.z); toPost(P,Z.fort,b); } feed(`${NATIONS[nat].label} fortifica el punto ${Z.id}: ametralladora${gun?', antitanque':''}${aa?' y antiaéreo':''}`,team===0?'var(--ally)':'var(--enemy)');
 }
@@ -151,6 +153,7 @@ function updateAA(t,dt){
   const o=t.muzzle.getWorldPosition(new THREE.Vector3()), end=lead.clone().add(new THREE.Vector3(rand(-1,1),rand(-1,1),rand(-1,1)).multiplyScalar(4+bd*.02));
   tracer(o,end,0xffd27a); puff(o,0xffb050,.8,.08,0,1,true); if(!sfx('mgshot',o,.5,{rate:t.key==='aa_al'?.55:.8,maxD:900})) boom(distVol(o,.06),.05,1500);
   if(t.T.pen>30) puff(end,0x2a2622,rand(2.5,3.5),1.8,.3,.8);                                      // 40 mm: nubecitas negras
+  if(best.P.pil&&window.PILOTO){ PILOTO.aa(best.P,o,end,bd/v,t.T.pen>30?24:10,t); return; }   // avión pilotado: el proyectil llega más tarde y se puede esquivar
   if(Math.random()<clamp(.2-bd/4500,.04,.18)) wplaneHit(best.P,t.T.pen>30?24:10,t,Math.random()<.6?end:null); }
 { const _ai=updateAI; updateAI=function(t,dt){ if(t.T.aa&&t.aaBusy) return; return _ai(t,dt); }; }
 
@@ -180,7 +183,7 @@ function updateRefugeeCars(dt){
 
 // ---- Arranque, cuadro por cuadro y limpieza ----
 function initRefuerzos(){ if(net.guest) return;
-  if(W.era===3) for(const team of [0,1]){ const B=baseOf(team), eb=baseOf(1-team), h=Math.atan2(eb.x-B.x,eb.z-B.z); rfGun(team,axisOf(team)?'aa_de':'aa_al',B.x+rand(-20,20),B.z+(team?-1:1)*rand(25,40),h,'Antiaéreo de la base'); }
+  if(aaEra()) for(const team of [0,1]){ const B=baseOf(team), eb=baseOf(1-team), h=Math.atan2(eb.x-B.x,eb.z-B.z); rfGun(team,axisOf(team)?'aa_de':'aa_al',B.x+rand(-20,20),B.z+(team?-1:1)*rand(25,40),h,'Antiaéreo de la base'); }
   if(W.era<=3) spawnRefugees(); }
 function updRefuerzos(dt){
   for(let i=refPending.length-1;i>=0;i--){ const R=refPending[i]; if(now<R.t) continue; refPending.splice(i,1); if(!net.guest&&R.Z.owner===(R.team===0?1:-1)) sendReinforcements(R.Z,R.team); }
