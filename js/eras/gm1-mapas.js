@@ -131,7 +131,10 @@ function buildWW1Map(key){
     if(Math.abs(z)>(C.spawnZ||bz)-40&&Math.abs(x)<(C.big?160:90)) continue; const r=rr(C.crR[0],C.crR[1])*(R()<.12?1.6:1); crs.push({x,z,r,d:r*rr(.28,.42)}); }
   // ---- grilla de alturas: relieve + caminos + embudos ----
   const A=G.a, TD=G.td;
-  for(let j=0;j<nz;j++){ const z=-EZ+j*res; for(let i=0;i<nx;i++){ const x=-EX+i*res; A[j*nx+i]=base(x,z); } }
+  { // lo mismo que base(x,z) en toda la grilla, con senos y campanas precalculados por fila y por columna
+    const X=n=>new Float64Array(n), s1=X(nx),s2=X(nx),s3=X(nx), HX=hills.map(()=>X(nx)); for(let i=0;i<nx;i++){ const x=-EX+i*res; s1[i]=2.2*Math.sin(x*.021+C.seed); s2[i]=Math.sin(x*.047+1.3); s3[i]=.35*Math.sin(x*.13); hills.forEach((H,q)=>HX[q][i]=Math.exp(-((x-H.x)**2)/(H.r*H.r))); }
+    for(let j=0;j<nz;j++){ const z=-EZ+j*res, c1=Math.cos(z*.017), c2=Math.sin(z*.039+C.seed*.1), c3=Math.cos(z*.11), r0=ridge*(.5+.5*Math.tanh(z/80)), hz=hills.map(H=>H.h*Math.exp(-((z-H.z)**2)/(H.r*H.r)));
+      for(let i=0;i<nx;i++){ let h=r0+s1[i]*c1+s2[i]*c2+s3[i]*c3; for(let q=0;q<hz.length;q++) h+=hz[q]*HX[q][i]; if(CO){ const k=coastK(-EX+i*res,z); h=(h+6)*(1-k)-(CO.d||7)*k; } A[j*nx+i]=h; } } }
   const stamp=(cx,cz,rad,f)=>{ const i0=Math.max(0,Math.floor((cx-rad+EX)/res)), i1=Math.min(nx-1,Math.ceil((cx+rad+EX)/res)), j0=Math.max(0,Math.floor((cz-rad+EZ)/res)), j1=Math.min(nz-1,Math.ceil((cz+rad+EZ)/res));
     for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ const x=-EX+i*res, z=-EZ+j*res; f(j*nx+i,x,z); } };
   for(const S of roadSegs){ if(S.city) continue; const L=Math.hypot(S.bx-S.ax,S.bz-S.az); for(let t=0;t<=L;t+=2){ const x=S.ax+(S.bx-S.ax)*t/L, z=S.az+(S.bz-S.az)*t/L;

@@ -18,16 +18,17 @@ function miniDibujar(key){
   const B=new THREE.Box3().setFromObject(t.root), c=B.getCenter(new THREE.Vector3()), sz=B.getSize(new THREE.Vector3());
   const r=Math.max(sz.x,sz.z*.85,sz.y*1.6)*1.05, d=r/Math.tan(mini.cam.fov*Math.PI/360)*.4;
   mini.cam.position.set(c.x+d*.78,c.y+d*.36,c.z+d*.62); mini.cam.lookAt(c.x,c.y-sz.y*.05,c.z);
-  mini.r.render(mini.sc,mini.cam); const url=mini.r.domElement.toDataURL('image/png');
+  mini.r.render(mini.sc,mini.cam); const url=mini.r.domElement.toDataURL('image/webp',.92);
   mini.sc.remove(t.root); t.root.traverse(o=>{ if(o.geometry) o.geometry.dispose(); });
   return url;
 }
 function miniTick(){
+  if(performance.now()-(mini.quieto||0)<600){ setTimeout(miniTick,200); return; }   // recién cambiaste de tanque: primero que se vea fluido
   const k=mini.cola.shift(); if(!k){ mini.corriendo=false; return; }
   if(!mini.img.has(k)){ try{ mini.img.set(k,miniDibujar(k)); }catch(e){ console.warn('miniatura',k,e); mini.img.set(k,''); } }
   const u=mini.img.get(k); if(u) document.querySelectorAll(`img.vmini[data-k="${k}"]`).forEach(i=>{ i.src=u; i.classList.add('ok'); });
   if($('vficha')&&$('vficha').dataset.k===k) vfichaImg(k);
-  requestAnimationFrame(miniTick);
+  setTimeout(()=>requestAnimationFrame(miniTick),60);
 }
 // Pide las miniaturas de una lista de vehículos (las que ya están se ponen enseguida)
 function miniPedir(keys){

@@ -19,7 +19,7 @@ function hgInit(){
 }
 const hangarOn=()=>state==='menu'&&menuScreen==='hangar';
 function hgShow(key,nat){
-  hgInit(); const ck=key+'|'+nat+'|'+(PROG.camo=PROG.camo||{},typeof camoCid==='function'&&camoCid({cams:PROG.camo},key)||'base'); if(hg.key===ck) return;
+  hgInit(); const ck=key+'|'+nat+'|'+(PROG.camo=PROG.camo||{},typeof camoCid==='function'&&camoCid({cams:PROG.camo},key)||'base'); if(hg.key===ck) return; if(typeof mini!=='undefined') mini.quieto=performance.now();
   if(hg.obj){ hg.sc.remove(hg.obj.root); hg.obj=null; }
   const t=makeTank({name:'',team:0,nation:nat,isPlayer:false,cams:PROG.camo||{}},key,0,0,0);
   const i=tanks.indexOf(t); if(i>=0) tanks.splice(i,1); colliders=colliders.filter(c=>c.userData.tank!==t);

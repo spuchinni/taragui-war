@@ -29,8 +29,10 @@
     x.font='20px sans-serif'; x.fillText(V?`${(NATIONS[V.nation]||{}).label||''} · ${T2('rango','rank')} ${typeof RANK_ROMAN!=='undefined'?RANK_ROMAN[rankOf(k)]||'':''} · ${V.year||''}`:'',632,620,350);
     x.fillText(T2('PLANO N.º ','DRAWING No. ')+String(Math.abs([...k].reduce((a,ch)=>a*31+ch.charCodeAt(0),7))%9000+1000)+'  ·  '+T2('Oficina técnica','Design office'),632,664,350);
     // tanque: bordes de la miniatura en blanco
-    let img=null; try{ if(typeof mini!=='undefined'&&typeof miniInit==='function'&&miniInit()){ let u=mini.img.get(k); if(!u){ u=miniDibujar(k); mini.img.set(k,u); } img=u; } }catch(e){}
-    if(img){ const im=new Image(); im.onload=()=>{ if(BP.k!==k) return; edgeDraw(x,im); BP.tex.needsUpdate=true; }; im.src=img; }
+    const pone=img=>{ const im=new Image(); im.onload=()=>{ if(BP.k!==k) return; edgeDraw(x,im); BP.tex.needsUpdate=true; }; im.src=img; };
+    // la miniatura (arma el tanque y lo dibuja aparte) espera a que el garaje esté quieto: antes frenaba 1,5 s la entrada
+    const espera=()=>{ if(BP.k!==k||typeof mini==='undefined') return; if(!mini.img.has(k)&&performance.now()-(mini.quieto||0)<1400){ setTimeout(espera,300); return; } try{ if(miniInit()){ let u=mini.img.get(k); if(!u){ u=miniDibujar(k); mini.img.set(k,u); } if(u) pone(u); } }catch(e){} };
+    if(typeof mini!=='undefined'&&mini.img.has(k)) espera(); else setTimeout(espera,300);
     // cotas
     if(V&&V.m){ x.strokeStyle='rgba(255,255,255,.7)'; x.lineWidth=1.5; x.font='18px sans-serif';
       x.beginPath(); x.moveTo(110,520); x.lineTo(560,520); x.moveTo(110,510); x.lineTo(110,530); x.moveTo(560,510); x.lineTo(560,530); x.stroke(); x.fillText(`${(V.m.L||0).toFixed(2).replace('.',',')} m`,300,540);

@@ -17,8 +17,10 @@
       for(let i=0;i<n;i++){ const k=I.getX(i)*3; out[i*3]=V[k]; out[i*3+1]=V[k+1]; out[i*3+2]=V[k+2]; } return out; }
     for(let i=0;i<n;i++){ _a.fromBufferAttribute(P,I?I.getX(i):i).applyMatrix4(m.matrixWorld); out[i*3]=_a.x; out[i*3+1]=_a.y; out[i*3+2]=_a.z; }
     return out; }
-  function touches(box,T){ const x0=box.min.x,y0=box.min.y,z0=box.min.z,x1=box.max.x,y1=box.max.y,z1=box.max.z;
-    for(let i=0;i<T.length;i+=9){ // descarte rápido: el triángulo entero cae de un lado de la caja
+  // mallas grandes: una caja cada 32 triángulos (`T.cj`), para saltear de a tramos los que quedan lejos (29/12/2026: el cálculo tardaba ~0,3 s por tanque nuevo)
+  const TR=288; function tramos(T){ if(T.cj) return T.cj; const n=Math.ceil(T.length/TR), B=new Float32Array(n*6); for(let c=0;c<n;c++){ let a=1e9,b=1e9,d=1e9,A=-1e9,Q=-1e9,D=-1e9; for(let i=c*TR,e=Math.min(T.length,i+TR);i<e;i+=3){ const x=T[i],y=T[i+1],z=T[i+2]; if(x<a)a=x; if(x>A)A=x; if(y<b)b=y; if(y>Q)Q=y; if(z<d)d=z; if(z>D)D=z; } B.set([a,b,d,A,Q,D],c*6); } return T.cj=B; }
+  function touches(box,T){ const x0=box.min.x,y0=box.min.y,z0=box.min.z,x1=box.max.x,y1=box.max.y,z1=box.max.z, CJ=tramos(T);
+    for(let i=0;i<T.length;i+=9){ if(i%TR===0){ const c=i/TR*6; if(CJ[c]>x1||CJ[c+3]<x0||CJ[c+1]>y1||CJ[c+4]<y0||CJ[c+2]>z1||CJ[c+5]<z0){ i+=TR-9; continue; } } // descarte rápido: el triángulo entero cae de un lado de la caja
       if((T[i]<x0&&T[i+3]<x0&&T[i+6]<x0)||(T[i]>x1&&T[i+3]>x1&&T[i+6]>x1)||(T[i+1]<y0&&T[i+4]<y0&&T[i+7]<y0)||(T[i+1]>y1&&T[i+4]>y1&&T[i+7]>y1)||(T[i+2]<z0&&T[i+5]<z0&&T[i+8]<z0)||(T[i+2]>z1&&T[i+5]>z1&&T[i+8]>z1)) continue;
       _a.set(T[i],T[i+1],T[i+2]); _b.set(T[i+3],T[i+4],T[i+5]); _c.set(T[i+6],T[i+7],T[i+8]); _t.set(_a,_b,_c); if(box.intersectsTriangle(_t)) return true; } return false; }
   const shown=(o,R)=>{ for(let p=o;p;p=p.parent){ if(!p.visible) return false; if(p===R) return true; } return true; };
@@ -54,13 +56,13 @@
       const small=!hasGear&&G.length<=MAXN&&len<=MAXS, thin=!hasGear&&(!onGun||sz.y>=Math.max(sz.x,sz.z))&&dims[1]<.16&&dims[2]<6, block=G.length<=40&&len<=3.2;   // chico · fino y largo (antenas, barandas, rieles; en el cañón solo las paradas) · conjunto grande cerca (cola del Mark I)
       if(!small&&!thin&&!block) continue;
       // punto más cercano entre los vértices del grupo y los triángulos de lo que está bien
-      const near=bx.clone().expandByScalar(MAXD), cand=base.filter(m=>near.intersectsBox(m.box));
+      const near=bx.clone().expandByScalar(MAXD), cand=base.filter(m=>near.intersectsBox(m.box)), vis=new Set();
       let best=MAXD*MAXD, mv=null;
       for(const g of G){ const T=g.T, step=T.length>2700?Math.ceil(T.length/2700)*3:3;
-        for(let v=0;v<T.length;v+=step){ _p.set(T[v],T[v+1],T[v+2]);
+        for(let v=0;v<T.length;v+=step){ _p.set(T[v],T[v+1],T[v+2]); const id=T[v]+','+T[v+1]+','+T[v+2]; if(vis.has(id)) continue; vis.add(id);   // cada vértice una vez
           for(const c of cand){ if(c.box.distanceToPoint(_p)*c.box.distanceToPoint(_p)>=best) continue; const C=c.T;
-            const px=_p.x,py=_p.y,pz=_p.z;
-            for(let k=0;k<C.length;k+=9){ // la caja del triángulo ya queda más lejos que lo mejor encontrado
+            const px=_p.x,py=_p.y,pz=_p.z, CJ=tramos(C);
+            for(let k=0;k<C.length;k+=9){ if(k%TR===0){ const q=k/TR*6, ex=Math.max(CJ[q]-px,0,px-CJ[q+3]), ey=Math.max(CJ[q+1]-py,0,py-CJ[q+4]), ez=Math.max(CJ[q+2]-pz,0,pz-CJ[q+5]); if(ex*ex+ey*ey+ez*ez>best+1e-9){ k+=TR-9; continue; } } // la caja del triángulo ya queda más lejos que lo mejor encontrado
               const dx=Math.max(Math.min(C[k],C[k+3],C[k+6])-px,0,px-Math.max(C[k],C[k+3],C[k+6])), dy=Math.max(Math.min(C[k+1],C[k+4],C[k+7])-py,0,py-Math.max(C[k+1],C[k+4],C[k+7])), dz=Math.max(Math.min(C[k+2],C[k+5],C[k+8])-pz,0,pz-Math.max(C[k+2],C[k+5],C[k+8]));
               if(dx*dx+dy*dy+dz*dz>best+1e-9) continue;
               _a.set(C[k],C[k+1],C[k+2]); _b.set(C[k+3],C[k+4],C[k+5]); _c.set(C[k+6],C[k+7],C[k+8]); _t.set(_a,_b,_c);
@@ -87,5 +89,5 @@
       t._apoyo=S.out.length; }
     catch(e){ console.warn('apoyar',e); }
     finally{ R.position.copy(keep[0]); R.quaternion.copy(keep[1]); if(tr!=null) t.turret.rotation.y=tr; if(gp!=null) t.gunPivot.rotation.x=gp; R.updateMatrixWorld(true); } };
-  window.apoyarInfo=()=>Object.fromEntries(Object.entries(CACHE).map(([k,v])=>[k,v.out.length]));
+  window.apoyarCache=CACHE; window.apoyarInfo=()=>Object.fromEntries(Object.entries(CACHE).map(([k,v])=>[k,v.out.length]));
 })();

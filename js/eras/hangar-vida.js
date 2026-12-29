@@ -117,7 +117,8 @@
 
   // ---------------- armado ----------------
   function clear(){ if(V.root&&V.root.parent) V.root.parent.remove(V.root); V.root=null; V.bays=[]; V.people=[]; V.sparks=[]; V.conv=null; V.range=null; V.road=null; }
-  function build(){ if(!V.sc||!V.want) return; const {nat,era}=V.want; V.nat=nat; V.era=era; V.want=null; clear(); V.root=new THREE.Group(); V.sc.add(V.root);
+  // en pasos (29/12/2026, Sebastián: "cuando voy cambiando los tanques tiene que ser más fluido"): un tanque o un grupo de gente por vez, con cuadros en el medio
+  function* build(){ if(!V.sc||!V.want) return; const {nat,era}=V.want; V.nat=nat; V.era=era; V.want=null; clear(); V.root=new THREE.Group(); V.sc.add(V.root);
     const keys=candidates(nat,era); if(!keys.length) return; const kk=()=>pick(keys);
     // --- 1) puente grúa: torre colgada ---
     const turreted=keys.filter(k=>['ligero','medio','pesado'].includes(VEH[k].cls)&&!(VEH[k].m&&VEH[k].m.w2&&VEH[k].m.w2.tur==='none'));
@@ -133,7 +134,7 @@
           const an=new THREE.Mesh(new THREE.TorusGeometry(rr,.045,8,48),MAT.steel); an.rotation.x=Math.PI/2; an.position.y=.02; g.add(an); const nD=54, dt=new THREE.InstancedMesh(new THREE.BoxGeometry(.05,.05,.045),MAT.steel,nD), nb=24, bu=new THREE.InstancedMesh(new THREE.CylinderGeometry(.026,.026,.05,6),MAT.dk,nb), m4=new THREE.Matrix4();
           for(let i=0;i<nD;i++){ const q=i/nD*Math.PI*2; m4.makeRotationY(-q).setPosition(Math.cos(q)*(rr-.06),.02,Math.sin(q)*(rr-.06)); dt.setMatrixAt(i,m4); } for(let i=0;i<nb;i++){ const q=i/nb*Math.PI*2; m4.makeTranslation(Math.cos(q)*(rr+.1),.03,Math.sin(q)*(rr+.1)); bu.setMatrixAt(i,m4); } g.add(dt,bu); }
         // dos mecánicos sobre el casco, en lugares donde entran parados al lado de la torre: se miden con rayos (sirve para cualquier tanque)
-        const L1=[]; for(let i=0;i<24;i++){ const q=i/24*Math.PI*2, dx=Math.sin(q), dz=Math.cos(q); if(Math.abs(Math.atan2(Math.sin(q-t.root.rotation.y),Math.cos(q-t.root.rotation.y)))<.5) continue; let R=0;
+        const L1=[]; for(let i=0;i<24;i++){ if(i%4===3) yield; const q=i/24*Math.PI*2, dx=Math.sin(q), dz=Math.cos(q); if(Math.abs(Math.atan2(Math.sin(q-t.root.rotation.y),Math.cos(q-t.root.rotation.y)))<.5) continue; let R=0;
           for(const yy of [.12,.35,.6]){ rc.set(up.set(c0.x+dx*7,c0.y+yy,c0.z+dz*7),new THREE.Vector3(-dx,0,-dz)); rc.far=7; const h=rc.intersectObject(tur,true).find(sirve); if(h) R=Math.max(R,7-h.distance); }
           R=Math.max(R,rr+.1)+.36; const x=c0.x+dx*R, z=c0.z+dz*R, h=alto(x,z), h2=alto(x+dx*.12,z+dz*.12); if(h>top-.4&&h<top+.25&&h2>top-.45) L1.push({q,x,z,h}); }
         let A=null, D2=null, bd=-1; for(const u of L1) for(const w of L1){ const g=Math.abs(Math.atan2(Math.sin(u.q-w.q),Math.cos(u.q-w.q))); if(g>bd){ bd=g; A=u; D2=w; } } if(bd<.9) D2=null;
@@ -143,6 +144,7 @@
         if(w){ w.g.position.set(-22,0,-7.6); w.g.rotation.y=Math.PI; w.mode='weld'; sparks(new THREE.Vector3(-22,.95,-8.15)); const mk=B(.24,.32,.05,0,0,0,L(0x1d2c22),w.g); mk.position.set(0,-.02,.17); B(.13,.06,.02,0,.05,.03,MAT.dk,mk); if(w.p.head) w.p.head.add(mk); }
         workLamp(-18.6,-7.2,-2.3); jack(-24.4,-13.6,.5);
         if(c){ const r=new THREE.Line(new THREE.BufferGeometry().setFromPoints([0,1,2,3,4,5,6,7,8].map(()=>new THREE.Vector3())),new THREE.LineBasicMaterial({color:0xc9b48a})); r.frustumCulled=false; V.root.add(r); B1.rope=r; } } }
+    yield;
     // --- 2) fosa de la derecha: motor afuera ---
     { const t=tank(kk()); if(t){ t.root.position.set(36,0,9); t.root.rotation.y=-Math.PI/2; V.root.add(t.root); const M=(VEH[t.key]||{}).m||{L:6}, top=t.hTop||1.7, Lh=M.L||6;
         // tapas del motor levantadas (atrás del tanque = +x en el mundo)
@@ -158,18 +160,23 @@
         { const w=C(.4,.4,.22,ax+1.6,.4,11.6,MAT.olive,null,0,Math.PI/2,16); w.rotation.y=.3; w.rotation.z=1.35; C(.42,.42,.08,ax+1.65,.42,11.62,MAT.rub,null,0,1.35,16); }
         for(let i=0;i<3;i++) C(.3,.3,.9,ax+2.8,.45,6.6+i*.65,L([0x4f5b3e,0x2d5070,0x8a3a2a][i]),null,0,0,14);
         B(.8,.04,.8,ax-.5,.02,7.4,L(0x1a1612)); } }
+    yield;
     // --- 3) gente ---
     { const a=person('crew',nat), b=person('crew',nat); if(a&&b){ a.pair=b; b.pairOf=a; walker(a,[[-48,4,3,'look'],[-30,3,0],[-29,13,4,'look'],[-47,14,0]],1.15); } }
     { const e=person('eng',nat); if(e){ hold(e,'tool'); walker(e,[[-8,-22,5,'idle'],[-14,-17,0],[-19,-13.5,9,'wrench',Math.PI*.8],[-13,-18,0]],1.3); } }
+    yield;
     { const s=person('rifle',nat); if(s){ hold(s,'crate'); walker(s,[[14,21,2,'idle'],[24,16,0],[31,11.5,3,'idle',Math.PI/2],[22,18,0]],1.1); } }
     { const o=person('crew',nat); if(o){ hold(o,'clip'); walker(o,[[-30,-31,6,'clip',Math.PI],[0,-31.5,0],[30,-31,6,'clip',Math.PI],[0,-30.5,0]],.85); } }
     { const sw=person('crew',nat); if(sw){ hold(sw,'broom'); sw.sweep=1; walker(sw,[[-12,17.5,1,'sweep'],[10,17.5,1,'sweep']],.45); } }
+    yield;
     { for(const [x,z,ry,mate] of [[-46.5,-19.2,.6,1],[-45.2,-20.8,-2.4,0]]){ const P=person('crew',nat); if(!P) continue; P.g.position.set(x,0,z); P.g.rotation.y=ry; P.mode='sit'; P.look=mate?-.4:.5; if(mate) hold(P,'mate');
         B(.55,.42,.4,x-Math.sin(ry)*.1,.21,z-Math.cos(ry)*.1,MAT.crate); }
       const termo=C(.06,.06,.32,-45.9,.16,-19.9,L(0x8a1c1c)); }
     // --- 5) afuera: polígono de tiro (derecha) y camino con columnas (izquierda) ---
-    try{ buildRange(turreted.length?turreted:keys); }catch(e){ console.warn('hangar-vida polígono',e); }
-    try{ buildRoad(keys,era); }catch(e){ console.warn('hangar-vida camino',e); }
+    yield;
+    try{ yield* buildRange(turreted.length?turreted:keys); }catch(e){ console.warn('hangar-vida polígono',e); }
+    yield;
+    try{ yield* buildRoad(keys,era); }catch(e){ console.warn('hangar-vida camino',e); }
     // --- 4) convoy de rescate (se arma en cada vuelta) ---
     V.conv={T:0,phase:'wait',wait:12};
   }
@@ -184,7 +191,7 @@
   function targetTex(){ const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'); x.fillStyle='#d8cfb4'; x.fillRect(0,0,128,128);
     for(const [r,col] of [[56,'#d8cfb4'],[44,'#1c1c1c'],[34,'#d8cfb4'],[22,'#1c1c1c'],[10,'#b8241c']]){ x.fillStyle=col; x.beginPath(); x.arc(64,64,r,0,7); x.fill(); }
     x.fillStyle='rgba(40,30,20,.6)'; for(let i=0;i<14;i++){ x.beginPath(); x.arc(30+Math.random()*68,30+Math.random()*68,2+Math.random()*2,0,7); x.fill(); } return new THREE.CanvasTexture(c); }
-  function buildRange(keys){ const R=new THREE.Group(); V.root.add(R); const RG={R,sh:[],fx:[],tg:[],t:0,next:4,turn:0}; V.range=RG;
+  function* buildRange(keys){ const R=new THREE.Group(); V.root.add(R); const RG={R,sh:[],fx:[],tg:[],t:0,next:4,turn:0}; V.range=RG;
     const dirt=L(0x8f8466), berm=L(0x7c6848), wood=MAT.wood;
     { const g=new THREE.Mesh(new THREE.PlaneGeometry(360,110),dirt); g.rotation.x=-Math.PI/2; g.position.set(310,.02,0); g.receiveShadow=true; R.add(g); }
     for(const [z,w] of [[-38,6],[38,6]]){ const g=new THREE.Mesh(new THREE.PlaneGeometry(340,w),L(0x8a8f6a)); g.rotation.x=-Math.PI/2; g.position.set(310,.03,z); R.add(g); }   // pasto a los costados
@@ -205,7 +212,7 @@
       for(let i=0;i<7;i++){ B(1.0,.06,.3,.0,.4+i*.8,2.2+i*.0,wood,g); } C(.04,.04,4,1.8,10,1.8,MAT.dk,g); const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.0),F(0xc81c1c,{transparent:false,side:THREE.DoubleSide})); fl.position.set(2.6,11.4,1.8); g.add(fl); RG.flag=fl; }
     for(const [x,z] of [[100,-34],[98,30],[120,-30]]) for(let i=0;i<3;i++) B(1.1,.5,.6,x+(i%2)*.4,.25+(i>1?.5:0),z+i*.7,MAT.crate);
     // tiradores: dos tanques de la nación en sus posiciones de sacos, mirando el polígono
-    for(const z of [18,-22]){ const t=tank(pick(keys)); if(!t) continue; t.root.position.set(100,0,z); t.root.rotation.y=Math.PI/2; R.add(t.root);
+    for(const z of [18,-22]){ yield; const t=tank(pick(keys)); if(!t) continue; t.root.position.set(100,0,z); t.root.rotation.y=Math.PI/2; R.add(t.root);
       for(let i=0;i<9;i++){ const a=(i/8-.5)*2.4; B(1.1,.4,.55,100+Math.cos(a)*4.6+1.5,.2+(i%2)*.38,z+Math.sin(a)*4.6,L(0xb7a57c)); }
       const b0=t.barrel?t.barrel.position.z:0; RG.sh.push({t,b0,rec:0,aim:RG.tg[(RG.sh.length*2)%RG.tg.length]}); } }
   function fx(pos,col,size,life,grow,rise,op){ const m=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),F(col,{opacity:op||.8})); m.position.copy(pos); m.scale.setScalar(size); V.range.R.add(m); V.range.fx.push({m,t:0,life,size,grow,rise,op:op||.8}); }
@@ -225,7 +232,7 @@
     RG.fx=RG.fx.filter(E=>{ E.t+=dt; const k=E.t/E.life; if(k>=1){ E.m.parent&&E.m.parent.remove(E.m); E.m.geometry.dispose(); E.m.material.dispose(); return false; }
       E.m.scale.setScalar(E.size*(1+E.grow*k)); E.m.position.y+=E.rise*dt; E.m.material.opacity=E.op*(1-k); return true; }); }
   // ---- el camino de la izquierda ----
-  function buildRoad(keys,era){ const R=new THREE.Group(); V.root.add(R); const RD={R,units:[],inf:[],s:-330,dir:1,wait:3,si:0,sdir:1,swait:12};  V.road=RD;
+  function* buildRoad(keys,era){ const R=new THREE.Group(); V.root.add(R); const RD={R,units:[],inf:[],s:-330,dir:1,wait:3,si:0,sdir:1,swait:12};  V.road=RD;
     { const g=new THREE.Mesh(new THREE.PlaneGeometry(11,900),L(era>=5?0x4a4a48:0x7a6a50)); g.rotation.x=-Math.PI/2; g.position.set(-104,.02,0); g.receiveShadow=true; R.add(g);
       for(const sx of [-1,1]){ const b=new THREE.Mesh(new THREE.PlaneGeometry(2,900),L(0x8a8460)); b.rotation.x=-Math.PI/2; b.position.set(-104+sx*6.5,.025,0); R.add(b); } }
     for(let z=-420;z<=420;z+=32){ C(.12,.16,7.5,-113,3.75,z,L(0x5a4630),R); B(1.6,.1,.1,-113,7.1,z,L(0x5a4630),R); }      // postes del telégrafo
@@ -234,12 +241,15 @@
       const p=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.9),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)})); p.position.set(0,2.3,0); p.rotation.y=Math.PI/2; s.add(p); }
     // la columna: tanques, el camión con el antitanque enganchado y otro tanque atrás
     const add=(o,len)=>{ R.add(o); RD.units.push({o,len}); };
-    for(let i=0;i<2;i++){ const t=tank(pick(keys)); if(t) add(t.root,((VEH[t.key]||{}).m||{}).L||6.5); }
+    for(let i=0;i<2;i++){ yield; const t=tank(pick(keys)); if(t) add(t.root,((VEH[t.key]||{}).m||{}).L||6.5); }
+    yield;
     try{ const ti=era>=5?(window.VEH4&&VEH4.camion):(window.VEH30&&VEH30.I_CAM); if(ti!=null&&typeof carMesh==='function'){ const tr=carMesh((ti<<4)|2); add(tr,8);
         const gk=(GUN_ERA[era]||GUN_ERA[3]||{})[V.nat]||(GUN_ERA[3]||{}).us; if(gk&&VEH[gk]){ const g=tank(gk); if(g){ R.add(g.root); RD.units.push({o:g.root,len:5,gun:1}); } } } }catch(e){ console.warn('hangar-vida camino',e); }
+    yield;
     { const t=tank(pick(keys)); if(t) add(t.root,((VEH[t.key]||{}).m||{}).L||6.5); }
+    yield;
     // infantería que marcha por la banquina
-    for(let i=0;i<8;i++){ const P=person('rifle',V.nat); if(!P) continue; if(P.p.wep) P.p.wep.visible=true; R.add(P.g); P.road=1; RD.inf.push(P); } }
+    for(let i=0;i<8;i++){ if(i===4) yield; const P=person('rifle',V.nat); if(!P) continue; if(P.p.wep) P.p.wep.visible=true; R.add(P.g); P.road=1; RD.inf.push(P); } }
   function stepRoad(dt){ const RD=V.road; if(!RD) return; const hide=document.body.classList.contains('llega'); RD.R.visible=!hide; if(hide) return;
     if(RD.wait>0){ RD.wait-=dt; } else { RD.s+=RD.dir*5.5*dt; if(Math.abs(RD.s)>420){ RD.wait=14+Math.random()*20; RD.dir=-RD.dir; RD.s=-RD.dir*420; } }
     let off=0; for(const U of RD.units){ off+=U.len/2+(U.gun?1.2:5); const z=RD.s-RD.dir*off; U.o.position.set(-104+RD.dir*2.4,0,z); U.o.rotation.y=RD.dir>0?0:Math.PI; U.o.visible=RD.wait<=0||Math.abs(z)<400; off+=U.len/2; }
@@ -283,7 +293,10 @@
     (C.mechs||[]).forEach((P,i)=>{ P.g.visible=work&&(C.phase==='repair'||C.T>4); if(!P.g.visible) return; const sx=i?1:-1; P.g.position.set(tp.x+td.z*sx*2.2,0,tp.z-td.x*sx*2.2); P.g.rotation.y=Math.atan2(-td.z*sx,td.x*sx); P.mode=i?'wrench':'work'; if(i&&!P.carry) hold(P,'tool'); pose(P,dt,0); });
     if(C.guide){ const G=C.guide; G.g.visible=C.phase==='leave'; if(G.g.visible){ const s=C.s2-((((VEH[C.tow.key]||{}).m||{}).L||6)/2)-4.5, p=at(s), d=tan(s); G.g.position.set(p.x,0,p.z); G.g.rotation.y=Math.atan2(d.x,d.z); pose(G,dt,.9*(C.T>1?1:0)); } }
   }
-  function tick(dt){ if(V.want&&!V.busy){ V.busy=true; try{ build(); }catch(e){ console.warn('hangar-vida:',e); } V.busy=false; }
+  // espera a que dejes de cambiar de nación (PAUSA) y arma un paso cada tres cuadros; V.listo = ya está todo
+  const PAUSA=350; let G0=null, fr=0, tp=0;
+  function tick(dt){ if(V.want&&(!V.root||performance.now()-(V.wantT||0)>PAUSA)){ G0=build(); V.listo=false; }
+    if(G0&&(++fr%3===0||performance.now()-tp>150)) try{ tp=performance.now(); if(G0.next().done){ G0=null; V.listo=true; } }catch(e){ console.warn('hangar-vida:',e); G0=null; V.listo=true; }
     if(!V.root) return; V.t+=dt;
     for(const B1 of V.bays){ if(B1.tur){ // montaje de la torre, ~56 s: colgada arriba → baja guiada con las manos → asienta en el aro → aprietan los bulones → la vuelven a subir
         B1.T=(B1.T+dt)%56; const T=B1.T, H=1.75, lift=T<7?H:T<21?ease(H,.32,(T-7)/14):T<27?ease(.32,0,(T-21)/6):T<46?0:ease(0,H,(T-46)/10), sw=Math.min(1,lift); B1.tur.position.y=B1.y0+lift; B1.tur.rotation.y=Math.sin(V.t*.35)*.05*sw; B1.tur.rotation.z=Math.sin(V.t*.8)*.008*sw;
@@ -301,7 +314,7 @@
   // ---------------- ganchos ----------------
   { const _bs=baseScene; baseScene=function(){ const sc=_bs.apply(this,arguments); V.sc=sc; V.root=null; if(V.nat) V.want={nat:V.nat,era:V.era}; return sc; }; }
   { const _hs=hgShow; hgShow=function(key,nat){ const r=_hs.apply(this,arguments); try{ const n=nat||(VEH[key]&&VEH[key].nation), e=(VEH[key]&&VEH[key].era)||3;
-        if(n&&(n!==V.nat||!V.root)&&!(VEH[key]&&VEH[key].support)){ V.want={nat:n,era:e>=5?5:e>=3?3:e}; V.nat=n; V.era=V.want.era; } }catch(err){ console.warn('hangar-vida:',err); } return r; }; }
+        if(n&&(n!==V.nat||!V.root)&&!(VEH[key]&&VEH[key].support)){ V.want={nat:n,era:e>=5?5:e>=3?3:e}; V.wantT=performance.now(); V.nat=n; V.era=V.want.era; } }catch(err){ console.warn('hangar-vida:',err); } return r; }; }
   { const _hr=hgRender; hgRender=function(dt){ try{ tick(Math.min(dt||.016,.1)); }catch(e){ console.warn('hangar-vida:',e); } return _hr.apply(this,arguments); }; }
   window.HANGAR_VIDA={V,person,hold,pose,llave,bend,build:()=>{ V.want={nat:V.nat||'us',era:V.era||3}; },conv:()=>{ if(V.conv){ V.conv.wait=0; } }};
 })();

@@ -43,22 +43,28 @@
     bunt18:{base:'#58633f',capas:()=>[],reg:{cols:['#58633f','#97793f','#64422d'],celdas:4,recto:1,w:.006},polvo:.3},
     pz37:{base:'#43484a',capas:()=>[{f:campo(3,3,2,121),t:.34,b:.03,c:'#473a30',w:.07}],polvo:.35},                                    // Panzer I a IV de preguerra: gris oscuro con un tercio de pardo oscuro (orden de julio de 1937), bordes rociados
     jp37:{base:'#7f7044',capas:()=>[],reg:{cols:['#7f7044','#48532f','#573c28'],celdas:4,w:-.01},banda:'#c29a2e',polvo:.35},          // japoneses hasta 1941: tres colores a pincel y la banda amarilla cortada
+    // alemanes desde febrero de 1943: amarillo oscuro de fábrica (RAL 7028) y encima verde oliva (6003) y pardo rojizo (8017) a soplete en el frente
+    de43:{base:'#9d8a5a',capas:()=>[{f:campo(3,2,2,131,[1,2,5]),t:.27,b:.07,c:'#525c3a',w:.06},{f:campo(2,3,2,132,[-1,2,6]),t:.2,b:.07,c:'#643f2c',w:.06}],polvo:.35},     // Tiger y Panther: nubes anchas
+    de43f:{base:'#9d8a5a',capas:()=>[{f:campo(5,4,2,141,[2,3,7]),t:.24,b:.09,c:'#525c3a',w:.04},{f:campo(4,5,2,142,[-2,3,8]),t:.17,b:.08,c:'#643f2c',w:.04}],polvo:.4},      // Panzer IV, StuG y semiorugas: trazos finos
+    de44:{base:'#9d8a5a',capas:()=>[{f:campo(3,3,2,151),t:.34,b:.014,c:'#4f5a38',w:.05},{f:campo(3,3,2,152),t:.26,b:.014,c:'#633e2c',w:.05}],puntos:['#a99665','#4a5236'],polvo:.3},   // Tiger II y Jagdpanther: "emboscada" de fábrica, agosto de 1944
     jp42:{base:'#94824f',capas:()=>[],reg:{cols:['#94824f','#525c36','#614530'],celdas:4,w:-.01},polvo:.35}};                          // desde 1942: caqui más claro ("pasto seco") y sin la banda                // LK II: orden de julio de 1918, ocre, verde y óxido en planos rectos con línea negra
   for(const k in ESQ) if(CAMOS[k]){ CAMOS[k].cols=CAMOS[k].cols||[ESQ[k].base,ESQ[k].base,ESQ[k].base]; delete CAMOS[k].mode; CAMOS[k].real=1; }
 
   // regiones de color entero con su borde: franjas (campo ondulado cortado en pasos) o manchas (celdas torcidas). Devuelve color y cuánto hay de línea en cada punto
-  function regiones(Q,s,R){ const N=s*s, I=new Uint8Array(N), L=new Float32Array(N), n=Q.cols.length, T1=campo(5,5,2,15), T2=campo(5,5,2,16);
-    if(Q.dir){ const F=campo(...Q.f), T=new Float32Array(N); for(let j=0;j<s;j++) for(let i=0;i<s;i++){ const u=i/s, v=j/s; T[j*s+i]=(Q.dir[0]*u+Q.dir[1]*v)*n+(lee(F,u,v)-.5)*Q.amp+(lee(T1,u,v)-.5)*.5; }
-      const P=n*(Q.dir[0]+Q.dir[1]), dif=d=>d>P/2?d-P:d<-P/2?d+P:d; for(let j=0;j<s;j++) for(let i=0;i<s;i++){ const k=j*s+i, t=T[k], f=Math.floor(t), gx=dif(T[j*s+(i+1)%s]-t), gy=dif(T[(j+1)%s*s+i]-t), g=Math.max(.0008,Math.hypot(gx,gy)), d=Math.min(t-f,f+1-t)/g; I[k]=((f%n)+n)%n; L[k]=1-ss(Q.w*s-.8,Q.w*s+.8,d); } }
+  function* regiones(Q,s,R){ const N=s*s, I=new Uint8Array(N), L=new Float32Array(N), n=Q.cols.length, T1=campo(5,5,2,15), T2=campo(5,5,2,16);
+    if(Q.dir){ const F=campo(...Q.f), T=new Float32Array(N); for(let j=0;j<s;j++,j%24||(yield)) for(let i=0;i<s;i++){ const u=i/s, v=j/s; T[j*s+i]=(Q.dir[0]*u+Q.dir[1]*v)*n+(lee(F,u,v)-.5)*Q.amp+(lee(T1,u,v)-.5)*.5; }
+      const P=n*(Q.dir[0]+Q.dir[1]), dif=d=>d>P/2?d-P:d<-P/2?d+P:d; for(let j=0;j<s;j++,j%24||(yield)) for(let i=0;i<s;i++){ const k=j*s+i, t=T[k], f=Math.floor(t), gx=dif(T[j*s+(i+1)%s]-t), gy=dif(T[(j+1)%s*s+i]-t), g=Math.max(.0008,Math.hypot(gx,gy)), d=Math.min(t-f,f+1-t)/g; I[k]=((f%n)+n)%n; L[k]=1-ss(Q.w*s-.8,Q.w*s+.8,d); } }
     else { const c=Q.celdas, C=[]; for(let k=0;k<c*c;k++) C.push([(k%c+.15+R()*.7)/c,((k/c|0)+.15+R()*.7)/c,0]); for(let k=0;k<c*c;k++){ const a=k?C[k-1][2]:9, b=k>=c?C[k-c][2]:9, L2=[...Array(n).keys()].filter(q=>q!==a&&q!==b); C[k][2]=L2[R()*L2.length|0]; }
-      const D=new Float32Array(n), CX=Float32Array.from(C,q=>q[0]), CY=Float32Array.from(C,q=>q[1]), CI=C.map(q=>q[2]), m=C.length; for(let j=0;j<s;j++) for(let i=0;i<s;i++){ const u=i/s, v=j/s, tw=Q.recto?.012:.16, x=u+(lee(T1,u,v)-.5)*tw, y=v+(lee(T2,u,v)-.5)*tw; D.fill(9); for(let q=0;q<m;q++){ let dx=x-CX[q], dy=y-CY[q]; dx=dx>.5?dx-1:dx<-.5?dx+1:dx; dy=(dy>.5?dy-1:dy<-.5?dy+1:dy)*1.25; const d=dx*dx+dy*dy; if(d<D[CI[q]]) D[CI[q]]=d; } for(let q=0;q<n;q++) D[q]=Math.sqrt(D[q]);
+      const D=new Float32Array(n), CX=Float32Array.from(C,q=>q[0]), CY=Float32Array.from(C,q=>q[1]), CI=C.map(q=>q[2]), m=C.length; for(let j=0;j<s;j++,j%12||(yield)) for(let i=0;i<s;i++){ const u=i/s, v=j/s, tw=Q.recto?.012:.16, x=u+(lee(T1,u,v)-.5)*tw, y=v+(lee(T2,u,v)-.5)*tw; D.fill(9); for(let q=0;q<m;q++){ let dx=x-CX[q], dy=y-CY[q]; dx=dx>.5?dx-1:dx<-.5?dx+1:dx; dy=(dy>.5?dy-1:dy<-.5?dy+1:dy)*1.25; const d=dx*dx+dy*dy; if(d<D[CI[q]]) D[CI[q]]=d; } for(let q=0;q<n;q++) D[q]=Math.sqrt(D[q]);
         let a=0; for(let q=1;q<n;q++) if(D[q]<D[a]) a=q; let b=9; for(let q=0;q<n;q++) if(q!==a&&D[q]<b) b=D[q]; I[j*s+i]=a; L[j*s+i]=1-ss(Q.w-.001,Q.w+.001,(b-D[a])/2); } }
     return {I,L,cols:Q.cols.map(hex)}; }
   const LZ={};
-  function lienzo(k,s){ if(LZ[k+s]) return LZ[k+s]; const E=ESQ[k], R=rng(k.length*131+k.charCodeAt(1)*7), c=document.createElement('canvas'); c.width=c.height=s; const x=c.getContext('2d'), z=s/1024, im=x.createImageData(s,s), D=im.data;
+  // lienzoG es un generador: corta cada tantas filas. lienzo() lo hace de una vez; aPoco() lo reparte entre cuadros
+  function lienzo(k,s){ const g=lienzoG(k,s); let r; while(!(r=g.next()).done); return r.value; }
+  function* lienzoG(k,s){ if(LZ[k+s]) return LZ[k+s]; const E=ESQ[k], R=rng(k.length*131+k.charCodeAt(1)*7), c=document.createElement('canvas'); c.width=c.height=s; const x=c.getContext('2d'), z=s/1024, im=x.createImageData(s,s), D=im.data;
     const C=E.capas(R).map(q=>({...q,c:hex(q.c)})), B=hex(E.base), T1=campo(8,8,3,5), T2=campo(8,8,3,6), tono=campo(5,5,3,7), fino=campo(64,64,2,8), M=new Uint8Array(s*s);
-    const cal=E.cal&&campo(6,7,4,91), chorro=E.cal&&campo(40,4,2,92), brocha=(E.cal||E.cepillo)&&campo(3,110,1,93), W=[206,205,195], RG=E.reg&&regiones(E.reg,s,R);
-    for(let j=0;j<s;j++) for(let i=0;i<s;i++){ const u=i/s, v=j/s, fn=lee(fino,u,v)-.5, w1=lee(T1,u,v)-.5, w2=lee(T2,u,v)-.5; let r=B[0], g=B[1], b=B[2], m=0; if(RG){ const k=j*s+i, c=RG.cols[RG.I[k]], a=RG.L[k]*.9; r=mix(c[0],30,a); g=mix(c[1],27,a); b=mix(c[2],22,a); }
+    const cal=E.cal&&campo(6,7,4,91), chorro=E.cal&&campo(40,4,2,92), brocha=(E.cal||E.cepillo)&&campo(3,110,1,93), W=[206,205,195], RG=E.reg&&(yield* regiones(E.reg,s,R));
+    for(let j=0;j<s;j++,j%16||(yield)) for(let i=0;i<s;i++){ const u=i/s, v=j/s, fn=lee(fino,u,v)-.5, w1=lee(T1,u,v)-.5, w2=lee(T2,u,v)-.5; let r=B[0], g=B[1], b=B[2], m=0; if(RG){ const k=j*s+i, c=RG.cols[RG.I[k]], a=RG.L[k]*.9; r=mix(c[0],30,a); g=mix(c[1],27,a); b=mix(c[2],22,a); }
       for(let q=0;q<C.length;q++){ const L=C[q]; let U=u, V=v, a1=w1, a2=w2; if(L.px){ U=(Math.floor(u*L.px)+.5)/L.px; V=(Math.floor(v*L.px)+.5)/L.px; a1=lee(T1,U,V)-.5; a2=lee(T2,U,V)-.5; }
         let val=lee(L.f,U+a1*L.w,V+a2*L.w); if(L.px) val+=(lee(fino,U,V)-.5)*.16; else val+=fn*Math.min(.05,L.b*.9+.004); const a=1-ss(L.t-L.b,L.t+L.b,val); if(a>0){ r=mix(r,L.c[0],a); g=mix(g,L.c[1],a); b=mix(b,L.c[2],a); if(a>.5) m=q+1; } }
       if(cal){ // cal aguada: más fina entre brochazos, saltada en manchas y lavada en chorros
@@ -79,11 +85,17 @@
     for(let q=0;q<120;q++){ const r=(1.3+R()*R()*6)*z, P=[]; for(let i=0;i<7;i++){ const a=i*.9+R()*.5, h=r*(.45+R()*.8); P.push([Math.cos(a)*h*1.3,Math.sin(a)*h]); } const tr=(k2,col,al)=>{ x.globalAlpha=al; x.fillStyle=col; x.beginPath(); P.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0]*k2,p[1]*k2)); x.closePath(); x.fill(); }; vuelta(x,s,R()*s,R()*s,r*3,()=>{ tr(1.35,'#6b4327',.45); tr(1,'#2d2925',.85); }); }
     x.globalAlpha=1; return LZ[k+s]=c; }
 
+  const COLA=[]; let anda=false;
+  function paso(){ const t0=performance.now(); while(COLA.length&&performance.now()-t0<6){ const q=COLA[0]; let r; try{ r=q.g.next(); }catch(e){ console.warn('camuflajes',e); COLA.shift(); continue; } if(r.done){ COLA.shift(); q.fin(r.value); break; } } if(COLA.length) requestAnimationFrame(paso); else anda=false; }
+  // 29/12/2026: la hoja completa tarda ~0,4 s; el tanque sale ya con una de 256 (mismo dibujo) y la buena entra sola sin trabar
+  function aPoco(k,s){ if(LZ[k+s]){ const c=LZ[k+s], f=(x,n)=>x.drawImage(c,0,0,n,n); return [canvasTex(s,f),canvasTex(s,mudPaint(f))]; }
+    const c0=lienzo(k,256), f0=(x,n)=>x.drawImage(c0,0,0,n,n), T=[canvasTex(256,f0),canvasTex(256,mudPaint(f0))];
+    COLA.push({g:lienzoG(k,s),fin:c=>{ const f=(x,n)=>x.drawImage(c,0,0,n,n); [f,mudPaint(f)].forEach((d,i)=>{ const cv=document.createElement('canvas'); cv.width=cv.height=s; d(cv.getContext('2d'),s); T[i].image=cv; T[i].needsUpdate=true; }); delete LZ[k+256]; }}); if(!anda){ anda=true; requestAnimationFrame(paso); } return T; }
   const RT={}, chico=()=>document.body.classList.contains('movil')||(typeof Q==='function'&&Q().sh===0);
   const _cf=camoFor; camoFor=function(nat,cid){ if(!ESQ[cid]||!CAMOS[cid]) return _cf.apply(this,arguments); if(RT[cid]) return RT[cid];
-    try{ const s=chico()?512:1024, c=lienzo(cid,s), f=(x,n)=>x.drawImage(c,0,0,n,n); return RT[cid]=[canvasTex(s,f),canvasTex(s,mudPaint(f))]; }catch(e){ console.warn('camuflajes',e); return _cf.apply(this,arguments); } };
+    try{ return RT[cid]=aPoco(cid,chico()?512:1024); }catch(e){ console.warn('camuflajes',e); return _cf.apply(this,arguments); } };
   // pintura de fábrica francesa: reemplaza los polígonos rectos de ww1Paint('fr')
-  const FR={s35:'fr40v',s35f:'fr40v'}, DE={a7v:'de18',beute4:'beute18',lk2:'bunt18',pz1a:'pz37',pz2a:'pz37',pz3a:'pz37',pz4a:'pz37',hago:'jp37',tase:'jp37',chiha:'jp42',chihe:'jp42',chinu:'jp42'}, hoja=k=>{ if(RT[k]) return RT[k]; const s=chico()?512:1024, c=lienzo(k,s), f=(x,n)=>x.drawImage(c,0,0,n,n); return RT[k]=[canvasTex(s,f),canvasTex(s,mudPaint(f))]; };
+  const FR={s35:'fr40v',s35f:'fr40v'}, DE={a7v:'de18',beute4:'beute18',lk2:'bunt18',pz1a:'pz37',pz2a:'pz37',pz3a:'pz37',pz4a:'pz37',hago:'jp37',tase:'jp37',chiha:'jp42',chihe:'jp42',chinu:'jp42',tiger1:'de43',panther:'de43',pz4h:'de43f',stug3g:'de43f',ht_de:'de43f',wirbelwind:'de43f',ostwind:'de43f',berge_de:'de43f',jagdpanther:'de44',tiger2:'de44'}, hoja=k=>{ if(RT[k]) return RT[k]; return RT[k]=aPoco(k,chico()?512:1024); };
   if(typeof vehCamo==='function'){ const _vc=vehCamo; vehCamo=function(key){ const T=VEH[key]; if(T&&(T.camoMode==='fr'||DE[key])) try{ return hoja(DE[key]||FR[key]||((T.era||1)<2?'fr17':'fr40h')); }catch(e){ console.warn('camuflajes',e); } return _vc.apply(this,arguments); }; }
   // ---- Automático (29/12/2026, pedido de Sebastián): el tanque sale con el camuflaje tuyo que mejor va con el mapa, la nieve o la noche ----
   // PROG.camo[tanque] = 'auto' o uno fijo; PROG.camoDef = 'auto' vale para los que no tienen nada elegido. Solo usa los desbloqueados.
