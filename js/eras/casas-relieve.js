@@ -49,7 +49,7 @@ void cLuz(vec3 n,float f,float ao){ vec3 N0=normalize(vCn), T=normalize(vCt), B=
  ${INI} if(cF>0.){ cCapa(cP,cX,cY,${capa}.,${e},cc,nn); float ma=texture2D(cD,vCw.xz*.023+vCw.y*.03).r, mb=texture2D(cD,vCm*.11).r; ${extra} diffuseColor.rgb*=mix(vec3(1.),cc*2.*(.78+.4*ma),cF); cLuz(nn,mix(.35,1.,cV)*cF*${f},cF*.8); }`;
   const FC={ techo:cuerpo(2,'2.0','.9',`if(abs(vCn.y)>.97||abs(vCn.y)<.12){ cCapa(cP,cX,cY,0.,2.4,cc,nn); nn.xy*=1.5; } cc*=mix(vec3(1.),vec3(.78,.86,.66),smoothstep(.62,.8,mb*.6+ma*.4));`),   // verdín en las tejas; losas y triángulos, revoque
     // techo a dos aguas: las dos aguas con teja y el triángulo del frente con el color y el material de su pared (cPar = color de la pared, el mismo dato)
-    hastial:cuerpo(2,'2.0','.9',`cc*=mix(vec3(1.),vec3(.78,.86,.66),smoothstep(.62,.8,mb*.6+ma*.4)); if(abs(vCn.y)<.12){ float s=vCr.x; bool la=cEst>1.5&&cEst<2.5, pi=cEst<.5&&s>.66; diffuseColor.rgb=la?vec3(.98,.84,.74)*vPar:vPar*1.36;
+    hastial:cuerpo(2,'2.0','.9',`cc*=mix(vec3(1.),vec3(.78,.86,.66),smoothstep(.62,.8,mb*.6+ma*.4)); if(abs(vCn.y)<.12){ float s=vCr.x; bool la=cEst>1.5&&cEst<2.5, pi=cEst<.5&&s>.66; diffuseColor.rgb=la?vec3(.98,.84,.74)*vPar:vPar*1.2;
       if(la) cCapa(cP,cX,cY,1.,1.35,cc,nn); else if(pi){ cCapa(cP,cX,cY,5.,1.9,cc,nn); cc=mix(cc,vec3(dot(cc,vec3(.333))),.3); } else { cCapa(cP,cX,cY,0.,2.4,cc,nn); nn.xy*=1.15; } }`).replace('map_fragment','color_fragment'),
     tronco:cuerpo(3,'1.0','1.25',`cc*=vec3(1.12,1.22,1.3);`), cerco:cuerpo(4,'1.6','1.'), cimiento:cuerpo(5,'1.9','1.'),
     // copa: más oscura adentro y abajo, manojos de hojas claros y oscuros

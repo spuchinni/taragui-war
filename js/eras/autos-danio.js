@@ -71,7 +71,7 @@
     let body=null, glass=null; g.children.forEach(o=>{ if(!o.isMesh||!o.geometry||!o.geometry.attributes.position) return;
       if(o.material===glassMat) glass=o; else if(o.material&&o.material.vertexColors&&!body) body=o; });
     const D=u._dmg={body,glass,holes:null,nh:0,tires:[],y0:null,c0:null,burnT:0,H:1.5,W:(u.V&&u.V.W)||1.8,L:u.len||4.6};
-    if(body){ body.geometry=subdiv(body.geometry,.22,14000); if(body.material) body.material=body.material.clone(); u.mats=[body.material]; u.m=body.material;
+    if(body){ body.geometry=subdiv(body.geometry,.22,14000); if(body.material){ const pt=body.material.userData.pint; body.material=body.material.clone(); if(pt&&window.CARRO){ body.material.userData.pint=0; CARRO.pintura(body.material); } } u.mats=[body.material]; u.m=body.material;
       const P=body.geometry.attributes.position, CA=body.geometry.attributes.color; D.y0=new Float32Array(P.count); D.c0=CA?new Float32Array(CA.array):null;
       let ymin=1e9, ymax=-1e9; for(let i=0;i<P.count;i++){ const y=P.getY(i); D.y0[i]=y; if(y<ymin) ymin=y; if(y>ymax) ymax=y; } D.ymin=ymin; D.H=ymax-ymin||1.5;
       const V=u.V||{}, wr=V.wr||.32, wz=V.wz||[1.35,-1.35];

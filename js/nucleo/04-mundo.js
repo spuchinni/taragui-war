@@ -318,10 +318,10 @@ function buildProps(){
   propIM.fence=mkIM(fg.attributes.position?fg:new THREE.BoxGeometry(.1,1,2.4),new THREE.MeshLambertMaterial({color:0x6b5a44}),fences.length,false);
   fences.forEach((o,i)=>addProp({kind:'fence',i,x:o.x,z:o.z,y:heightAt(o.x,o.z),a:o.a,r:1.2,t:0}));
   // autos: carrocería + cabina, color por auto
-  const SV=VTYPES[0], cb=vExt('sedanb',SV.p,SV.W), cc=vExt('sedang',SV.g,SV.W-.16);
+  const PA=window.CARRO&&CARRO.parado(), SV=VTYPES[0], cb=PA?PA.car:vExt('sedanb',SV.p,SV.W), cc=PA?PA.cab:vExt('sedang',SV.g,SV.W-.16);
   { const ws=[]; for(const [x,z] of [[-.85,1.35],[.85,1.35],[-.85,-1.35],[.85,-1.35]]){ const w=new THREE.CylinderGeometry(.34,.34,.24,10); w.rotateZ(Math.PI/2); w.translate(x,.34,z); ws.push(w); }
-    propIM.wheels=mkIM(THREE.BufferGeometryUtils.mergeBufferGeometries(ws),darkMat,cars.length,false); }
-  propIM.car=mkIM(cb,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.35,metalness:.55}),cars.length); propIM.cab=mkIM(cc,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.2,metalness:.6}),cars.length);
+    propIM.wheels=mkIM(PA?PA.rue:THREE.BufferGeometryUtils.mergeBufferGeometries(ws),PA?vcMat:darkMat,cars.length,false); }
+  propIM.car=mkIM(cb,PA?CARRO.pintura(new THREE.MeshLambertMaterial({vertexColors:true})):new THREE.MeshStandardMaterial({color:0xffffff,roughness:.35,metalness:.55}),cars.length); propIM.cab=mkIM(cc,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.2,metalness:.6}),cars.length);
   cars.forEach((o,i)=>{ const P={kind:'car',i,x:o.x,z:o.z,y:heightAt(o.x,o.z),a:o.a,r:2.2,t:0,col:CAR_COLS[(Math.random()*CAR_COLS.length)|0]}; addProp(P);
     propIM.car.setColorAt(i,col.set(P.col)); propIM.cab.setColorAt(i,col.set(0x26343e)); });
   [propIM.car,propIM.cab].forEach(im=>{ if(im.instanceColor) im.instanceColor.needsUpdate=true; });

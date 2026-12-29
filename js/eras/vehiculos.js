@@ -70,6 +70,7 @@
       // pértigo largo al yugo
       rod(g,[0,1.45,1.7],[0,1.15,5.6],woodD,3.5); box(g,2.0,.14,.16,0,1.5,5.55,woodD);
       // dos bueyes
+      if(window.PIELES){ ud.legs=[]; ud.bichos=[]; for(const sx of [-.55,.55]){ const H=PIELES.grupo('buey'); H.g.position.set(sx,0,4.85); g.add(H.g); ud.legs.push(...H.legs); ud.bichos.push(H.g); } } else {
       ud.legs=[]; const oc=[0x7a4a2a,0x3a2a1e,0xa88a6a,0x6a3a22][ci%4], om=new THREE.MeshLambertMaterial({color:oc}), oc2=new THREE.MeshLambertMaterial({color:ci%2?0xe8e0d0:oc}); ud.mats.push(om,oc2);
       for(const sx of [-.55,.55]){ const b=new THREE.Mesh(new THREE.CylinderGeometry(.42,.45,1.9,10),om); b.rotation.x=Math.PI/2; b.position.set(sx,1.25,4.85); b.scale.set(.9,1,1.08); g.add(b);
         const hump=new THREE.Mesh(new THREE.SphereGeometry(.3,8,6),om); hump.position.set(sx,1.6,5.4); g.add(hump);
@@ -78,14 +79,15 @@
         for(const hx of [-1,1]){ const hn=new THREE.Mesh(new THREE.ConeGeometry(.04,.45,6),pMat(0xd8d0b8)); hn.position.set(sx+hx*.2,1.4,6.22); hn.rotation.z=-hx*1.0; g.add(hn); }
         const tl=new THREE.Mesh(new THREE.CylinderGeometry(.03,.05,.8,5),om); tl.position.set(sx,1.05,3.85); tl.rotation.x=.25; g.add(tl);
         for(const [lx,lz] of [[-.2,4.2],[.2,4.2],[-.2,5.5],[.2,5.5]]){ const l=new THREE.Mesh(new THREE.CylinderGeometry(.08,.07,1.0,6),om); l.geometry.translate(0,-.5,0); l.position.set(sx+lx,1.05,lz); g.add(l); ud.legs.push(l); } }
+      }
       // el boyero sentado adelante con la picana
       const r=rider(g,1.5,1.6,.42); ud.riders.push(r); const pic=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,4.2,5),woodD); pic.position.set(.3,2.4,3.2); pic.rotation.x=1.05; g.add(pic); }
   }
   // armado: los de época usan su propio constructor; el resto, el de siempre
   const _cm=carMesh;
   carMesh=function(ci){ const ti=VTYPES[(ci>>4)]?(ci>>4):0, V=VTYPES[ti]; if(!V.per) return _cm(ci);
-    const g=new THREE.Group(), ud={riders:[],V}; buildPer(V,ci,g,ud); if(!ud.riders.length&&V.k!=='carreta'){ const r=rider(g,.55,V.k==='bus30'?3.2:V.k==='camion30'?1.4:.3,.5); r.g.position.x=-.35; ud.riders.push(r); }
-    g.userData=ud; { const skip=new Set([ud.door,...(ud.legs||[]),...ud.riders.map(r=>r.g)].filter(Boolean)); bakeVehicle(g,skip); if(ud.door) ud.mats.push(ud.door.material); }
+    const g=new THREE.Group(), ud={riders:[],V}; buildPer(V,ci,g,ud); if(!ud.riders.length&&V.k!=='carreta'){ const r=rider(g,V.k==='auto30'?.12:.55,V.k==='bus30'?3.0:V.k==='camion30'?1.35:-.3,.5); r.g.position.x=-.35; ud.riders.push(r); }
+    g.userData=ud; { const skip=new Set([ud.door,...(ud.legs||[]),...(ud.bichos||[]),...ud.riders.map(r=>r.g)].filter(Boolean)); bakeVehicle(g,skip); if(ud.door) ud.mats.push(ud.door.material); }
     g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); return g; };
   // la carreta no tiene motor: se rompe y se vuelca sin fuego, el boyero sale corriendo
   const _wc=wreckCar;

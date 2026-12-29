@@ -72,7 +72,7 @@ function bakePart(part){ const list=[]; part.traverse(o=>{ if(o.isMesh) list.pus
 function bakeVehicle(g,skip){ const op=[], gl=[]; g.updateMatrixWorld(true);
   g.traverse(o=>{ if(!o.isMesh||skip.has(o)) return; for(let p=o.parent;p&&p!==g;p=p.parent) if(skip.has(p)) return; (o.material===glassMat?gl:op).push({mesh:o,color:o.material.color?o.material.color.getHex():0xffffff}); });
   const kill=[...op,...gl].map(x=>x.mesh); const ud=g.userData, body=new THREE.MeshLambertMaterial({vertexColors:true});
-  if(op.length){ const m=new THREE.Mesh(mergeColored(op,g),body); m.castShadow=true; g.add(m); }
+  if(op.length){ const G=mergeColored(op,g); if(window.CARRO){ CARRO.brillo(op,G); CARRO.pintura(body); } const m=new THREE.Mesh(G,body); m.castShadow=true; g.add(m); }
   if(gl.length){ const m=new THREE.Mesh(mergeColored(gl,g),glassMat); g.add(m); }
   for(const k of kill) k.parent&&k.parent.remove(k); ud.mats=[body]; ud.m=body; }
 const _woodM=new THREE.MeshLambertMaterial({color:0x6a4e30}); const _rifG={}; function rifleMesh(len){ const k=len||1; if(!_rifG[k]){ const g=new THREE.Group(); PG.rifle.forEach((geo,i)=>{ const m=new THREE.Mesh(geo,i===3?pMat(0x3a2e22):darkMat); g.add(m); }); g.scale.z=k; const G2=new THREE.Group(); G2.add(g); _rifG[k]=mergeColored([...g.children].map(m=>({mesh:m,color:m.material.color.getHex()})),G2); } return new THREE.Mesh(_rifG[k],vcMat); }
@@ -455,12 +455,14 @@ function carMesh(ci){
     const wood=new THREE.MeshLambertMaterial({color:0x7a5a3a}); ud.mats=[wood]; ud.m=wood; ud.len=5;
     box(g,1.5,.5,2.2,0,.95,-1.1,wood); box(g,1.5,.08,2.2,0,.72,-1.1,wood); for(const sx of [-1,1]){ const w=new THREE.Mesh(VG.torus,wood); w.scale.setScalar(.62); w.position.set(sx*.85,.62,-1.1); g.add(w); rod(g,[sx*.85,.62,-1.1],[sx*.2,.62,-1.1],wood,3); }
     for(const sx of [-1,1]) rod(g,[sx*.45,.9,0],[sx*.42,1.1,1.9],wood,2.2);
+    if(window.PIELES){ const H=PIELES.grupo('caballo'); H.g.position.z=1.95; g.add(H.g); ud.legs=H.legs; ud.bichos=[H.g]; box(g,.7,.09,.12,0,1.5,2.45,wood); } else {
     const hc=new THREE.MeshLambertMaterial({color:apick([0x6b4a2a,0x3a2a1e,0xa88a6a,0xd8d0c0])}); ud.mats.push(hc);
     const body=new THREE.Mesh(new THREE.CylinderGeometry(.34,.36,1.5,10),hc); body.rotation.x=Math.PI/2; body.position.set(0,1.3,2.0); g.add(body);
     const nk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,.8,8),hc); nk.position.set(0,1.75,2.75); nk.rotation.x=-.7; g.add(nk);
     const hd=new THREE.Mesh(new THREE.BoxGeometry(.2,.24,.55),hc); hd.position.set(0,2.0,3.05); hd.rotation.x=.5; g.add(hd);
     ud.legs=[[-.2,1.5],[.2,1.5],[-.2,2.5],[.2,2.5]].map(([x,z])=>{ const l=new THREE.Mesh(new THREE.CylinderGeometry(.06,.05,1.1,6),hc); l.geometry.translate(0,-.55,0); l.position.set(x,1.15,z); g.add(l); return l; });
     const tl=new THREE.Mesh(new THREE.CylinderGeometry(.04,.08,.6,5),pMat(0x1e1612)); tl.position.set(0,1.2,1.2); tl.rotation.x=.4; g.add(tl);
+    }
     ud.riders.push(rider(g,.75,-.5,.42));
   } else { // bicicleta o moto con su conductor
     const fm=new THREE.MeshLambertMaterial({color:V.moto?apick([0x1e1e1e,0xb03a2e,0x2e5cb0,0xd8d8d8]):apick([0xb03a2e,0x2e5cb0,0x2a2a2a,0x5e8a4a,0xd8c060])}); ud.mats=[fm]; ud.m=fm;
@@ -470,7 +472,7 @@ function carMesh(ci){
     else { rod(g,[0,r,z2],[0,.72,-.12],fm); rod(g,[0,r,z2],[0,.4,.05],fm); rod(g,[0,.4,.05],[0,.72,-.12],fm); rod(g,[0,.4,.05],[0,.78,.42],fm); rod(g,[0,.72,-.12],[0,.8,.42],fm); rod(g,[0,r,z1],[0,.95,.45],fm); rod(g,[-.25,.97,.45],[.25,.97,.45],darkMat); box(g,.12,.05,.24,0,.86,-.15,pMat(0x1a1a1a)); }
     ud.riders.push(rider(g,0,V.moto?-.3:-.18,V.moto?.86:.95)); if(V.moto&&Math.random()<.35) ud.riders.push(rider(g,0,-.68,.9));
   }
-  g.userData=ud; { const skip=new Set([ud.door,...(ud.legs||[]),...ud.riders.map(r=>r.g)].filter(Boolean)); bakeVehicle(g,skip); if(ud.door) ud.mats.push(ud.door.material); }
+  g.userData=ud; { const skip=new Set([ud.door,...(ud.legs||[]),...(ud.bichos||[]),...ud.riders.map(r=>r.g)].filter(Boolean)); bakeVehicle(g,skip); if(ud.door) ud.mats.push(ud.door.material); }
   g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); return g; }
 function spawnTraffic(n){
   if(net.guest||streetSegs.length<4) return; const segs=streetSegs.filter(S=>Math.hypot(S.bx-S.ax,S.bz-S.az)>12&&inMapXZ(S.ax,S.az)&&inMapXZ(S.bx,S.bz)); if(!segs.length) return;

@@ -37,7 +37,7 @@
 
   const tipo=(sp,S)=>{ if(['junco','tussac'].includes(sp)) return 'mata'; if(['pindo','palmera'].includes(sp)) return 'palma'; if(sp==='muerto') return 'seco'; if(sp==='tocon') return 'tocon'; return S.layers?'pino':'ancha'; };
   function ancha(L,sp,S,R,poco){ const rn=(a,b)=>a+R()*(b-a), b=S.crown(); b.computeBoundingSphere(); const r=b.boundingSphere.radius, A=V3(r*S.cs[0],r*S.cs[1],r*S.cs[2]), m=Math.cbrt(A.x*A.y*A.z), q=clamp(m*.8,.55,2.7);
-    const area=4*Math.PI*(A.x*A.y+A.x*A.z+A.y*A.z)/3, n=Math.round(clamp(area/(q*q)*2.1,22,66)*(poco?.72:1));
+    const area=4*Math.PI*(A.x*A.y+A.x*A.z+A.y*A.z)/3, n=Math.round(clamp(area/(q*q)*2.1,22,66)*(poco?.58:1));
     // bultos: la copa no es un huevo; cada dirección sale más o menos
     const B=[]; for(let i=0;i<6;i++) B.push(V3(rn(-1,1),rn(-.5,.9),rn(-1,1)).normalize()); const bulto=d=>{ let k=.74; for(const e of B) k=Math.max(k,.74+.32*Math.pow(Math.max(0,d.dot(e)),5)); return k; };
     const c=new THREE.IcosahedronGeometry(1,1), p=c.attributes.position; for(let i=0;i<p.count;i++){ const d=V3(p.getX(i),p.getY(i),p.getZ(i)).normalize(), k=bulto(d)*(poco?.76:.68); p.setXYZ(i,d.x*A.x*k,d.y*A.y*k,d.z*A.z*k); } c.computeVertexNormals();

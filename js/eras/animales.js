@@ -81,9 +81,9 @@
       legs:[[-.09,.38,.24],[.09,.38,.24],[-.09,.38,-.25],[.09,.38,-.25]],leg:[.38,.04,c,0x2a2420],h:.75}; }
   // arma el animal sobre el "perro" de la infantería: cuerpo, cabeza con pivote (para comer) y patas
   function dress(P,t){ const g=P.g; for(const ch of g.children.slice()) g.remove(ch);
-    const A=build(t), body=new THREE.Mesh(bake(A.body),vmat); body.castShadow=!A.small||t==='gallina'; g.add(body);
-    const hp=new THREE.Group(); hp.position.fromArray(A.head.p); g.add(hp); const head=new THREE.Mesh(bake(A.head.parts),vmat); head.castShadow=body.castShadow; hp.add(head);
-    const LG=legGeo(...A.leg); P.parts={body,head:hp,legs:A.legs.map(([x,y,z])=>{ const l=new THREE.Mesh(LG,vmat); l.position.set(x,y,z); l.castShadow=!A.small; g.add(l); return l; })};
+    const A=(window.PIELES&&PIELES.build(t))||build(t), body=new THREE.Mesh(A.bodyG||bake(A.body),vmat); body.castShadow=!A.small||t==='gallina'; g.add(body);
+    const hp=new THREE.Group(); hp.position.fromArray(A.head.p); g.add(hp); const head=new THREE.Mesh(A.headG||bake(A.head.parts),vmat); head.castShadow=body.castShadow; hp.add(head);
+    const LG=A.LG||[legGeo(...A.leg)]; P.grK=A.grK||1; P.parts={body,head:hp,legs:A.legs.map(([x,y,z],i)=>{ const l=new THREE.Mesh(LG[i>1?1:0]||LG[0],vmat); l.position.set(x,y,z); l.castShadow=!A.small; g.add(l); return l; })};
     P.animal=t; P.graze=A.graze||0; P.name='Animal ('+NAME[t]+')'; P.topH=A.h; P.aimH=A.h*.6; P.R=A.small?.25:t==='perro'||t==='oveja'||t==='cabra'||t==='carpincho'?.5:.9; }
   const _mp=makePerson;
   makePerson=function(kind,team,x,z){ const P=_mp.apply(this,arguments); if(kind!=='dog') return P;
@@ -125,13 +125,13 @@
   const _ui0=updateInfantry;
   updateInfantry=function(dt){ _ui0.apply(this,arguments);
     for(const P of infantry){ if(!P.animal||P.dead||!P.parts.head) continue; const H=P.parts.head; let tg=0;
-      if(P.graze&&!P.flee&&(P.spd||0)<.4){ P.grT=(P.grT??Math.random()*6)-dt; if(P.grT<-(P.graze===2?.35:4)) P.grT=P.graze===2?rand(.3,1.5):rand(3,9); if(P.grT<0) tg=P.graze===2?.9+Math.sin(now*22)*.3:1.0; }
+      if(P.graze&&!P.flee&&(P.spd||0)<.4){ P.grT=(P.grT??Math.random()*6)-dt; if(P.grT<-(P.graze===2?.35:4)) P.grT=P.graze===2?rand(.3,1.5):rand(3,9); if(P.grT<0) tg=(P.grK||1)*(P.graze===2?.9+Math.sin(now*22)*.3:1); }
       else if(P.flee) tg=-.15;
       H.rotation.x+=(tg-H.rotation.x)*Math.min(1,dt*(P.graze===2?14:3)); } };
   // de lejos (más de 70 m) no se dibujan las patas: un animal pasa de 5 llamadas de dibujo a 1
   const _ui=updateInfantry;
   updateInfantry=function(dt){ _ui.apply(this,arguments); const cp=camera.position;
-    for(const P of infantry){ if(!P.animal||!P.parts.legs) continue; const near=P.pos.distanceToSquared(cp)<4900; if(P._ln!==near){ P._ln=near; P.parts.legs.forEach(l=>l.visible=near); } } };
+    for(const P of infantry){ if(!P.animal||!P.parts.legs) continue; const near=P.pos.distanceToSquared(cp)<6400*(camera.fov<50?(50/camera.fov)**2:1); if(P._ln!==near){ P._ln=near; P.parts.legs.forEach(l=>l.visible=near); } } };
   const _ir=initRefuerzos;
   initRefuerzos=function(){ const r=_ir.apply(this,arguments); try{ spawnAnimals(); }catch(e){ console.warn('animales',e); } return r; };
 })();
