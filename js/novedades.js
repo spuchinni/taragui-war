@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+{id:'2026-12-29b',fecha:'29/12/2026',es:['La ametralladora de los semiorugas ahora se ve rota: caño doblado y cortado, con el pedazo en el suelo. También la pueden romper las balas.','Panzer IV Ausf. A: frente rehecho con fotos de época (visor del conductor con bisagras, chapa en diagonal y montaje de la ametralladora).'],
+en:['Half-track machine guns now show when they are broken: bent and severed barrel, with the piece on the ground. Bullets can break them too.','Panzer IV Ausf. A: front rebuilt from period photos (hinged driver visor, angled plate and machine gun mount).']},
 {id:'2026-12-29a',fecha:'29/12/2026',es:['Camuflaje automático: en la ventana de camuflajes del garaje podés dejar que tu tanque salga con el que mejor va con el mapa, la nieve o la noche, entre los que tenés. También podés ponerlo en todos tus tanques, o elegir uno fijo como siempre.'],
 en:['Automatic camouflage: in the garage camouflage window you can let your tank deploy with the one that best fits the map, snow or night, among those you own. You can also use it on all your tanks, or pick a fixed one as before.']},
 {id:'2026-12-28u',fecha:'28/12/2026',es:['Los 11 camuflajes del garaje son nuevos y copian esquemas reales: franjas rociadas de 1944, cal de invierno saltada, pixelado moderno, bloques urbanos, rayado de selva y más. La ventana muestra la pintura de verdad.','La pintura de todos los tanques ya no sale estirada: las manchas siguen la forma del casco, la torre, el cañón y las ruedas.'],

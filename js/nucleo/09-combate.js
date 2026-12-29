@@ -183,19 +183,21 @@ function hitTank(by,hit,dir,pen,kind,A){
   if(!t.isPlayer&&t.team!==by.team){ if(by.inf) t.infT=by; else {t.target=by;t.errScale=Math.min(t.errScale,.8);} }
 }
 // Impacto en el tubo del cañón: con daño leve se puede disparar (peor puntería); destruido, no dispara hasta repararlo
+// vehículos cuya arma es una ametralladora a la vista (semiorugas): a esa sí la rompen las balas
+const armaMG=t=>t.T.m.ww1==='ht'&&!t.T.m.ht.aa;
 function barrelHit(t,by,kind,pen,A){
   const b0=t.mod.barrel??100;
   // Las balas no rompen un cañón (28/12/2026, Sebastián: destruyó el de un Tiger con la .50 del M10): la 12,7 perfora ~22 mm y el tubo de un 75 o un 88 es más
   // grueso. Solo pueden estropear, sin destruirlo, el tubo fino de un cañón de hasta 30 mm.
   if(kind==='mg'){ const cal=parseFloat(String(gunCal(t.T)||'').replace(',','.'))||t.T.m.gr*1000;
-    if(cal>30||pen<18||b0<=45){ if(by.isPlayer?mgMsgT<=0:isRemote(by)&&(by.mgMsgT||0)<now){ by.mgMsgT=now+.8; if(by.isPlayer) mgMsgT=.8; tell(by,'Impacto en el cañón · sin daño','var(--paper)'); }
+    if(!armaMG(t)&&(cal>30||pen<18||b0<=45)){ if(by.isPlayer?mgMsgT<=0:isRemote(by)&&(by.mgMsgT||0)<now){ by.mgMsgT=now+.8; if(by.isPlayer) mgMsgT=.8; tell(by,'Impacto en el cañón · sin daño','var(--paper)'); }
       if(!t.isPlayer&&t.team!==by.team){ if(by.inf) t.infT=by; else t.target=by; } return; } }
   const dmg=kind==='mg'?3*rand(.7,1.3):((A.kind==='he'||A.kind==='hesh')?75:50+Math.min(55,pen*.12))*rand(.8,1.2)*(A.sc||1);
   t.mod.barrel=Math.max(0,b0-dmg); t.lastBy=by; noteHit(t,by); setBarrelLook(t);
-  const st=t.mod.barrel<=0?'cañón destruido':t.mod.barrel<60?'cañón dañado':'cañón rozado';
-  if(kind!=='mg'&&(by.isPlayer||isRemote(by))) tell(by,'Impacto en el cañón · '+st,'var(--amber)');
+  const st=t.mod.barrel<=0?'cañón destruido':t.mod.barrel<60?'cañón dañado':'cañón rozado', mgA=armaMG(t), stA=mgA?st.replace('cañón','ametralladora').replace(/o$/,'a'):st;
+  if(kind!=='mg'&&(by.isPlayer||isRemote(by))) tell(by,(mgA?'Impacto en la ametralladora · ':'Impacto en el cañón · ')+stA,'var(--amber)');
   if(kind==='mg'&&(by.isPlayer||isRemote(by))){ const ch=(b0>0&&t.mod.barrel<=0)||(b0>=60&&t.mod.barrel<60);
-    if(ch||(by.isPlayer?mgMsgT<=0:(by.mgMsgT||0)<now)){ by.mgMsgT=now+.8; if(by.isPlayer) mgMsgT=.8; tell(by,ch?'Impacto · '+st:'Impacto',ch?'var(--amber)':'var(--paper)'); } }
+    if(ch||(by.isPlayer?mgMsgT<=0:(by.mgMsgT||0)<now)){ by.mgMsgT=now+.8; if(by.isPlayer) mgMsgT=.8; tell(by,ch?'Impacto · '+stA:'Impacto',ch?'var(--amber)':'var(--paper)'); } }
   if((t.isPlayer||isRemote(t))&&(kind!=='mg'||(b0>0&&t.mod.barrel<=0)||(b0>=60&&t.mod.barrel<60))) tell(t,'Te pegaron en el cañón · '+st+(t.mod.barrel<=0?': repará para volver a disparar':t.mod.barrel<60?': dispara con menos precisión':''),'var(--enemy)');
   if(kind!=='mg'&&!(A.sc<1)) addSP(by,8,15,'Cañón dañado');
   if(t.isPlayer&&by) hitFrom(by.pos.x,by.pos.z,kind==='mg'?.4:.8); else if(by&&isRemote(t)) netTo(t,{t:'hf',x:by.pos.x,z:by.pos.z,s:.8});
