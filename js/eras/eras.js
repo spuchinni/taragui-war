@@ -35,8 +35,9 @@ const eraReady=e=>!!(ERAS[e]&&ERAS[e].ready);
 // FOCO (documento de diseño del 8/11/2026, decisión de Sebastián): se muestra solo la 2ª Guerra como puerta de entrada y los
 // países del foco. Lo demás queda guardado en el código, sin borrar: épocas, países y mapas se vuelven a abrir sacándolos de acá.
 // Con la línea única por nación (26/11/2026) el FOCO ya no esconde épocas: todas las listas se ven en el árbol y se juegan siempre.
+// 30/12/2026 (Sebastián: "que entren todas las naciones en la pantalla"): hide vacío, vuelven Italia, Japón, China y Francia.
 // FOCO.eras queda como la puerta de entrada (dónde arranca el entrenamiento). Los eventos ya no cierran épocas: dan doble PI (eraBonus).
-const FOCO={eras:[3],hide:['it','jp','cn','fr'],hideMaps:['okinawa','saipan','shanghai']};
+const FOCO={eras:[3],hide:[],hideMaps:['okinawa','saipan','shanghai']};
 const eraPlayable=e=>eraReady(e);
 const eraList=()=>Object.keys(ERAS).map(Number).filter(eraReady);
 // Evento de una época en su fecha: los PI de las batallas en sus mapas valen doble
