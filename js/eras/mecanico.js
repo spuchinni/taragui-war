@@ -3,6 +3,7 @@
    el borde del casco, salta al costado, da la vuelta caminando por afuera hasta el daño, trabaja y, antes de que termine la reparación,
    vuelve por el mismo camino y se mete. Si el arreglo sigue en otro lado (cañón → oruga), va caminando y no se teletransporta.
    Va después de escotillas.js (usa openHatch) y de rodillas.js. Reemplaza mechSync de 09-combate.js; las poses de trabajo son las suyas.
+   Si se cancela la reparación vuelve corriendo y se mete (`huye`); el tanque no lo espera: si arranca rápido con él en el suelo, desaparece.
    Las posiciones van en coordenadas del tanque, así sirve en cuesta y para los tanques de otros jugadores. */
 (()=>{
   const T_SUBE=.9, T_PISA=.5, T_BAJA=.6, VEL=2.5, V=(x,y,z)=>new THREE.Vector3(x,y,z), cl=v=>v<0?0:v>1?1:v, su=u=>u*u*(3-2*u);
@@ -50,26 +51,31 @@
     P.h=salida(t,mechSpot(t)); P.f='sube'; P.T=0; P.ry=P.h.lado*Math.PI/2; t.mechA=0; return P; }
 
   mechSync=function(t){ const want=t.repairT>0&&!t.dead;
-    if(!want){ if(t.mech) saca(t); return; }
+    if(!want){ const m=t.mech; if(!m) return; const piso=m.f==='camina'||m.f==='trabaja';
+      // cancelada (o terminada sin que llegara): vuelve corriendo y se mete. Si el tanque arranca rápido con él en el suelo, no lo sigue por el aire: se quita
+      if(t.dead||(m.f==='entra'&&m.T>=T_SUBE)||m.f==='sube'&&m.T<.25||piso&&Math.abs(t.speed||0)>5){ saca(t); return; }
+      if(!m.huye){ m.huye=m.vuelve=1; if(m.f==='sube'){ m.f='entra'; m.T=Math.max(0,T_SUBE-m.T); } else if(m.f==='pisa'){ m.f='mete'; m.T=Math.max(0,T_PISA-m.T); } } }
+    else if(t.mech&&t.mech.huye){ const m=t.mech; m.huye=m.vuelve=0; }    // volvió a pedir la reparación mientras corría
     if(!t.mech) t.mech=crea(t);
-    const m=t.mech, g=m.g, p=m.parts, M=t.T.m, S=mechSpot(t), h=m.h, dt=m.t0===undefined?0:Math.min(.1,Math.max(0,now-m.t0)); m.t0=now; m.T+=dt; t.mechA+=dt*9;
+    const m=t.mech, g=m.g, p=m.parts, M=t.T.m, S=mechSpot(t), h=m.h, dt=m.t0===undefined?0:Math.min(.1,Math.max(0,now-m.t0)); m.t0=now; const V0=m.huye?5.2:VEL; m.T+=dt*(m.huye?1.5:1); t.mechA+=dt*9;
     const a=(M.W||3)/2+.7, b=(M.L||6)/2+.78, P=vuelta(a,b), pie=donde(h.lado*a,h.z,a,b), aqui=()=>{ const [x,z]=punto(m.s,a,b); return [x,z]; };
     const enSuelo=(x,z)=>{ const c=Math.cos(t.heading), s=Math.sin(t.heading), X=t.pos.x+x*c+z*s, Z=t.pos.z-x*s+z*c; return V(X,heightAt(X,Z),Z); };
     const esc=()=>h.ob.localToWorld(h.p.clone()), bor=()=>t.root.localToWorld(h.b.clone()), sue=()=>enSuelo(h.lado*a,h.z);
     // el salto nunca pasa por debajo del modelo: si la curva queda más abajo que el techo en ese punto, pisa arriba
-    const salto=(A,B,k,al,R,inv)=>{ const q=su(k); g.position.lerpVectors(A,B,q); g.position.y+=al*Math.sin(Math.PI*k); const l=t.root.worldToLocal(g.position.clone()), y=perfil(R,inv?1-q:q)+.02; if(l.y<y&&y>.5){ l.y=y; g.position.copy(t.root.localToWorld(l)); } poseAire(p,Math.sin(Math.PI*k)); };
+    const salto=(A,B,k,al,R,inv)=>{ const q=su(k); g.position.lerpVectors(A,B,q); { const e=inv?1-Math.pow(1-k,2.6):Math.pow(k,2.6); g.position.y=A.y+(B.y-A.y)*e+al*Math.sin(Math.PI*k); }   // sube primero y avanza después (al bajar, al revés)
+      const l=t.root.worldToLocal(g.position.clone()), y=perfil(R,inv?1-q:q)+.02; if(l.y<y&&y>.5){ l.y=y; g.position.copy(t.root.localToWorld(l)); } poseAire(p,Math.sin(Math.PI*k)); };
     // cuándo tiene que volver: lo que falta de arreglo alcanza justo para el camino (solo si se sabe el tiempo: los tanques ajenos online no lo mandan)
     if(!m.vuelve&&t.repairMax>1&&t.repairT<t.repairMax){ const d=m.s===undefined?0:Math.abs(corto(pie-m.s,P)), rit=1+.6*Math.min(3,t.engN||0); if(t.repairT/rit<d/VEL+T_SUBE+T_PISA+T_BAJA+.35&&(m.f==='camina'||m.f==='trabaja')) m.vuelve=1; }
     let rumbo=h.lado*Math.PI/2; p.hip.rotation.y=0; m.tool.position.set(.28,.62,.05); m.tool.visible=true; g.rotation.x=0;
     if(m.f==='sube'||m.f==='entra'){ const ida=m.f==='sube', k=cl(m.T/T_SUBE), q=ida?k:1-k; g.position.copy(esc()); g.position.y-=1.5*(1-su(q)); p.hip.position.y=.88; p.hip.rotation.x=0; p.legL.rotation.x=p.legR.rotation.x=0; if(window.PIERNAS) PIERNAS(p,'pie'); p.armL.rotation.x=p.armR.rotation.x=-2.3*(1-q)-.3; m.tool.visible=q>.6;
-      g.visible=ida||k<1; if(k>=1&&ida){ m.f='pisa'; m.T=0; } }
+      g.visible=ida||k<1; if(k>=1){ if(ida){ m.f='pisa'; m.T=0; } else if(want&&!m.vuelve){ m.f='sube'; m.T=0; } } }
     else if(m.f==='pisa'){ const k=cl(m.T/T_PISA); salto(esc(),bor(),k,.18,h.pA); if(k>=1){ m.f='baja'; m.T=0; } }
     else if(m.f==='baja'){ const k=cl(m.T/T_BAJA); salto(bor(),sue(),k,.3,h.pB); if(k>=1){ m.f='camina'; m.T=0; m.s=pie; } }
     else if(m.f==='trepa'){ const k=cl(m.T/T_BAJA); salto(sue(),bor(),k,.35,h.pB,1); rumbo+=Math.PI; if(k>=1){ m.f='mete'; m.T=0; } }
     else if(m.f==='mete'){ const k=cl(m.T/T_PISA); salto(bor(),esc(),k,.2,h.pA,1); rumbo+=Math.PI; if(k>=1){ m.f='entra'; m.T=0; } }
-    else { const meta=m.vuelve?pie:donde(S.lx,S.lz,a,b), d=corto(meta-m.s,P), paso=VEL*dt;
-      if(Math.abs(d)>.03){ m.f='camina'; const o=aqui(); m.s+=Math.abs(d)<=paso?d:Math.sign(d)*paso; const n=aqui(), dx=n[0]-o[0], dz=n[1]-o[1]; rumbo=Math.hypot(dx,dz)>1e-5?Math.atan2(dx,dz):m.ry; m.bob=(m.bob||0)+dt*7;
-        const w=Math.sin(m.bob); g.position.copy(enSuelo(n[0],n[1])); p.hip.position.y=.88; p.hip.rotation.x=.1; p.legL.rotation.x=w*.6; p.legR.rotation.x=-w*.6; if(window.PIERNAS) PIERNAS(p,'anda',VEL,m.bob,7); p.armL.rotation.x=-.2-w*.4; p.armR.rotation.x=-.25; }
+    else { const meta=m.vuelve?pie:donde(S.lx,S.lz,a,b), d=corto(meta-m.s,P), paso=V0*dt;
+      if(Math.abs(d)>.03){ m.f='camina'; const o=aqui(); m.s+=Math.abs(d)<=paso?d:Math.sign(d)*paso; const n=aqui(), dx=n[0]-o[0], dz=n[1]-o[1]; rumbo=Math.hypot(dx,dz)>1e-5?Math.atan2(dx,dz):m.ry; m.bob=(m.bob||0)+dt*(m.huye?12:7);
+        const w=Math.sin(m.bob); g.position.copy(enSuelo(n[0],n[1])); p.hip.position.y=.88; p.hip.rotation.x=m.huye?.28:.1; p.legL.rotation.x=w*.6; p.legR.rotation.x=-w*.6; if(window.PIERNAS) PIERNAS(p,'anda',V0,m.bob,m.huye?12:7); p.armL.rotation.x=-.2-w*.4; p.armR.rotation.x=-.25; }
       else if(m.vuelve){ m.f='trepa'; m.T=0; rumbo=m.ry; g.position.copy(sue()); }
       else { m.f='trabaja'; const n=aqui(); g.position.copy(enSuelo(n[0],n[1])); rumbo=S.face;
         if(S.kneel){ p.hip.position.y=.5; p.hip.rotation.x=.55; p.legL.rotation.x=-1.3; p.legR.rotation.x=-.4; if(window.PIERNAS) PIERNAS(p,'rod'); p.armR.rotation.x=-1.5+Math.sin(t.mechA)*.7; p.armL.rotation.x=-1.0+Math.sin(t.mechA*.5)*.15; m.tool.position.set(-.45,0,.25); }
