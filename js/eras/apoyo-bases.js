@@ -297,19 +297,19 @@
   const FERRY=[];
   function launchStrike(by,point){ ensure(); const A=AERO[by.team]; if(!A) return; const mk=planeMaker(by.team); if(!mk) return;
     const dir=V3(point.x-by.pos.x,0,point.z-by.pos.z); if(dir.lengthSq()<1) dir.set(0,0,1); dir.normalize();
-    const end=point.clone().addScaledVector(dir,-420); end.y=altAire(point,dir);
+    const M2=by._man===2, end=point.clone().addScaledVector(dir,M2?-PILOTO.LEJOS:-420); end.y=M2?PILOTO.altBom(point,dir):altAire(point,dir);   // el pilotado (piloto.js) entra de más lejos y más alto
     const g=window.fundirAvion?fundirAvion(mk()):mk(); scene.add(g); const y0=piso(g);
     const F={by,point:point.clone(),dir,g,t0:now,endDir:dir,yaw:null,done:false,P:null,path:flightPath(A,end,dir,{gy:.02-y0,hang:1,doorT:2.4,x0:-225,v0:9,acc:10,vLift:45,tClimb:4.2,vy:11,runIn:1,v:105,side:Math.random()<.5?1:-1})};
     F.T=F.path.T; F.A=A; FERRY.push(F);
     // el cartel y las bengalas, con lo que tarda de verdad (antes decía 13 s y desde el aeródromo son unos 30)
-    { const M=marks[marks.length-1], tt=F.T+420/105; if(M&&Math.hypot(M.p.x-point.x,M.p.z-point.z)<1) M.until=Math.max(M.until,now+tt+4); if(by.isPlayer) banner('Bombardeo pedido',`El avión está en camino: llega en unos ${Math.round(tt)} s`,2.5); }
+    { const M=marks[marks.length-1], tt=F.T+(M2?0:420/105); if(M&&Math.hypot(M.p.x-point.x,M.p.z-point.z)<1) M.until=Math.max(M.until,now+tt+(M2?30:4)); if(by.isPlayer&&M2) PILOTO.avisoB(tt); else if(by.isPlayer) banner('Bombardeo pedido',`El avión está en camino: llega en unos ${Math.round(tt)} s`,2.5); }
     const H=F.path.H; if(H){ H.want=1; F.H=H; g.position.copy(F.path.pts[0]); g.rotation.set(0,A.ra,0); F.yaw=A.ra; }
     // la animación entera para tu bando (antes empezaba cuando el avión ya estaba en el aire): portones, salida, carreteo, despegue y llegada
     // (apoyos.js envuelve callAirstrike por fuera de este archivo y marca by._airCine después: se mira en el primer cuadro, stepFerry)
   }
   // 28/12/2026: una toma por tramo (los cortes de la ruta): 1) desde la plataforma, sale del hangar; 2) al costado de la pista, despega y pasa por arriba; 3) lo acompaña en el viraje de entrada; 4) el blanco
   function hangarCine(F){ const A=F.A, H=F.path.H, PT=F.path, gh=heightAt(F.point.x,F.point.z), xL=PT.pts.findIndex((_,i)=>PT.ts[i]>=PT.tLift), pL=PT.pts[xL], ax=A.lw(1,0).sub(A.lw(0,0)), az=A.lw(0,1).sub(A.lw(0,0)); let last=null, fs=null;
-    APCINE.start({dur:PT.T+4.6,title:window.LANG==='en'?' Air support takes off':' Despega el apoyo aéreo',upd:(k,t,c)=>{ const pp=F.g.position;
+    APCINE.start({dur:F.by._man===2?PT.T-.2:PT.T+4.6,title:window.LANG==='en'?' Air support takes off':' Despega el apoyo aéreo',upd:(k,t,c)=>{ const pp=F.g.position;
       if(t<PT.tRoll){ const cp=A.lw(H.x-34+t*.5,H.mouth+44-t*.5); cp.y=A.y0+2.6+t*.12; c.position.copy(cp); c.lookAt(pp.clone().setY(pp.y+1.2)); }
       else if(t<PT.tIn){ const cp=pL.clone().addScaledVector(ax,75).addScaledVector(az,26); cp.y=A.y0+2.2; c.position.copy(cp); c.lookAt(pp); }
       else if(t<PT.T){ const fw=new THREE.Vector3(Math.sin(F.yaw||0),0,Math.cos(F.yaw||0)); if(!fs) fs=fw.clone(); fs.lerp(fw,.04).normalize(); const sd=new THREE.Vector3(-fs.z,0,fs.x), u=(t-PT.tIn)/(PT.T-PT.tIn);
@@ -331,6 +331,7 @@
       if(F.H&&t>F.path.tOut+8&&!F._shut){ F._shut=1; if(!FERRY.some(o=>o!==F&&o.H===F.H&&now-o.t0<o.path.tOut+8)) F.H.want=0; }
       if(F.salto){ F.salto=0; delete F.g.userData._or; F.yaw=null; }
       F.yaw=orient(F.g,a.p,a.q,F.yaw,dt,0,.87);   // cazas y bombarderos de apoyo: hasta 50°
+      if(t>=F.T&&F.by._ghost){ scene.remove(F.g); FERRY.splice(i,1); continue; }                                              // invitado: el avión de verdad lo manda el anfitrión (pilN)
       if(t>=F.T){ F.done=true; if(F.P){ const P=F.P; P._hold=false; P.g.visible=true; P.g.position.copy(P._start); scene.remove(F.g); FERRY.splice(i,1); }
         else if(t>F.T+30){ scene.remove(F.g); FERRY.splice(i,1); } } } }
   const _ua=updateArty;

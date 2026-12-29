@@ -13,7 +13,7 @@ const MOD_DEF=[
   {id:'am3',bit:8,xp:4000,n:'3ª munición',en:'3rd ammo',d:'Podés cargar la tercera munición',de:'You can carry the third ammo type'},
   {id:'pen',bit:16,xp:4500,n:'Munición mejorada',en:'Improved ammo',d:'+8 % de penetración',de:'+8 % penetration'},
   {id:'fcs',bit:32,xp:6000,n:'Control de tiro',en:'Fire control',d:'Telémetro (o recarga 10 % más rápida si ya lo tenía)',de:'Rangefinder (or 10 % faster reload if it had one)'},
-  {id:'bom',bit:256,xp:6000,n:'Pedir bombardeo',en:'Call a bombing run',d:'Un avión suelta cuatro bombas pesadas: 400 puntos cada vez',de:'A plane drops four heavy bombs: 400 points each time'}];
+  {id:'bom',bit:256,xp:6000,n:'Pedir bombardeo',en:'Call a bombing run',d:'Apuntás vos desde la mira del bombardero, con 6 bombas pesadas: 400 puntos cada vez',de:'You aim from the bombsight, with 6 heavy bombs: 400 points each time'}];
 // ---- Apoyos como mejoras (28/12/2026, pedido de Sebastián): cada clase pide lo suyo ----
 //   2ª Guerra: livianos → artillería · medios → artillería y cazas · cazatanques → cazas · pesados → bombardeo
 //   actualidad: livianos → artillería · medios → artillería y cazas · principales y de élite → artillería y bombardeo
