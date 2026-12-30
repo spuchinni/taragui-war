@@ -442,6 +442,9 @@ W2_KEYS.push(...W2_KEYS3);
 for(const k of W2_KEYS3){ FC[k]={crew:VEH[k].seats.length}; OPTIC[k]=VEH[k].static?[3]:['p40','chinu','m4a2fr','m4a4cn'].includes(k)?[2.5,5]:[2.5,4]; }
 FC.l640.autoL=1; Object.assign(FC.m4a2fr,{stab:1}); Object.assign(FC.m4a4cn,{stab:1});
 Object.assign(GUN_ERA[3],{it:'at4732',jp:'at47jp',fr:'at47fr',cn:'pak36cn'});
+// Guerra Fría y actualidad: antitanque y antiaéreo de los puntos por nación (los que no figuran: M40 y Bofors)
+GUN_ERA[5]={ar:'csr105',ctes:'csr105',chaco:'csr105',ru:'mt12'};
+const AA_ERA5={ar:'rh202',ctes:'rh202',chaco:'rh202',de:'rh202',cl:'rh202',la:'rh202',ru:'zu23',cn:'zu23'};
 
 /* ---- Apoyo (no se juegan ni aparecen en el árbol: support:1) ----
    Semiorugas que traen infantería a los puntos capturados y antiaéreos que defienden bases y puntos (ver refuerzos.js). */
@@ -464,6 +467,19 @@ Object.assign(VEH,{
     m:{ww1:'aa',L:3.2,W:2.2,H:1.8,tz:0,tw:1,th:.6,tl:.4,gl:2.2,gr:.035}}
 });
 Object.assign(AMMO_DEF,{ht_de:[['MG 34 perforante','ke',12,800]],ht_al:[['Browning 12,7 mm','ke',20,850]],aa_de:[['Explosivo 20 mm','he',6,900],['Perforante 20 mm','ke',22,830]],aa_al:[['Explosivo 40 mm','he',10,850],['Perforante 40 mm','ke',45,870]]});
+// ---- Piezas de los puntos en la Guerra Fría y la actualidad (30/12/2026; rama «Apoyos»). Solo las usa la IA; modelos en tanda24.js ----
+// Datos: Wikipedia, "Model 1968 recoilless gun" (4,2 m, 397 kg, 400 m/s, 200 mm), "M40 recoilless rifle" (3,4 m, 209,5 kg, 503 m/s), "MT-12"
+// (caño de 6,3 m, 2,32 m de ancho, 1,6 m de alto, hasta 1.575 m/s), "ZU-23-2" y "Rheinmetall Rh 202" (el montaje doble que usó la Fuerza Aérea Argentina en Malvinas).
+{ const chapaF={hull:{front:5,side:2,rear:2,top:2},turret:{front:5,side:2,rear:2,top:2}}, OL=['#5a5f45','#4a4f39','#33372a'], RU5=['#56603c','#47502f','#2f3520'], g=(o,m)=>Object.assign({era:5,static:1,uses:1,br:5,cls:'cañón',maxF:0,maxR:0,turn:.25,trav:.5,hp:50,crewReal:4,seats:['gunner','loader','commander','driver'],armor:JSON.parse(JSON.stringify(chapaF)),camo:OL,camoMode:'flat',mgc:7.62},o,{m:Object.assign({ww1:'gun',L:3.6,W:1.8,H:1.1,wr:.4,wheels:0,tz:0,tw:1,th:.6,tl:.4},m)});
+  Object.assign(VEH,{
+    csr105:g({nation:'ar',label:'Cañón sin retroceso Czekalski 105 mm',desc:'El antitanque argentino de Río Tercero, modelo 1968. Estuvo en Malvinas. Al tirar larga una nube de polvo para atrás.',reload:9,pen:200,rr:1.6},{gl:2.6,gr:.066}),
+    m40rr:g({nation:'us',label:'Cañón sin retroceso M40 de 106 mm',desc:'El antitanque liviano más usado de Occidente, sobre su trípode. Al tirar larga una nube de polvo para atrás.',reload:8,pen:400,rr:1.1},{gl:2.2,gr:.06}),
+    mt12:g({nation:'ru',label:'100 mm MT-12 Rapira',desc:'El antitanque soviético de ánima lisa: un caño de más de seis metros y flecha a 1.575 m/s.',reload:6,pen:215,arc:.47,trav:.35,hp:60,camo:RU5},{gl:4.9,gr:.07}),
+    zu23:g({nation:'ru',support:1,aa:1,elev:1.5,auto:{mag:50,rof:.1},label:'ZU-23-2 de 23 mm',desc:'El antiaéreo doble soviético de 23 mm: liviano, simple y todavía en servicio en medio mundo.',trav:1.4,reload:5,pen:30,hp:45,camo:RU5},{ww1:'aa',gl:1.9,gr:.022}),
+    rh202:g({nation:'de',support:1,aa:1,elev:1.45,auto:{mag:60,rof:.08},label:'Rheinmetall doble de 20 mm',desc:'El antiaéreo doble alemán que la Fuerza Aérea Argentina usó en Malvinas.',trav:1.4,reload:5,pen:32,hp:45},{ww1:'aa',gl:1.75,gr:.02})});
+  Object.assign(AMMO_DEF,{csr105:[['Carga hueca 105 mm','heat',200,400]],m40rr:[['Carga hueca M344 106 mm','heat',400,503]],mt12:[['Flecha 100 mm','ke',215,1575],['Carga hueca 100 mm','heat',350,975]],
+    zu23:[['Explosivo 23 mm','he',7,970],['Perforante 23 mm','ke',30,970]],rh202:[['Explosivo 20 mm','he',6,1044],['Perforante 20 mm','ke',32,1100]]});
+  for(const k of ['csr105','m40rr','mt12','zu23','rh202']){ FC[k]={crew:4,autoL:VEH[k].aa?1:0}; OPTIC[k]=[VEH[k].aa?2:4]; } }
 for(const k of ['ht_de','ht_al','aa_de','aa_al']){ FC[k]={crew:VEH[k].seats.length,autoL:1}; OPTIC[k]=[2]; }
 
 /* ---- Antiaéreos autopropulsados (clase 'antiaéreo'): se investigan y compran como los tanques, en las naciones que los tuvieron.

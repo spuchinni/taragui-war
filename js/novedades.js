@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+{id:'2026-12-30w',fecha:'30/12/2026',es:['Apoyos, segundo paso: el antiaéreo del punto. Ahora también se investiga y se compra, después del cañón de campo; si ya tenías los dos primeros, es tuyo.','Los mapas modernos también se fortifican: nido de ametralladora, antitanque y antiaéreo en los puntos que capturás, con piezas reales como el Czekalski de 105 mm argentino y el Rheinmetall doble que estuvo en Malvinas.'],
+ en:['Support, second step: the point anti-aircraft gun. It is now researched and bought too, after the field gun; if you already had the first two, it is yours.','Modern maps get fortified too: machine-gun nest, anti-tank gun and anti-aircraft gun at captured points, with real pieces such as the Argentine 105 mm Czekalski and the twin Rheinmetall used in the Falklands.']},
 {id:'2026-12-30v',fecha:'30/12/2026',es:['Apoyos: cada nación tiene su propia rama en el hangar. Jugando investigás el nido de ametralladora y el cañón de campo, los comprás con Yaguaretés y tu equipo los arma en los puntos que captura. Si ya jugabas con una nación, ahí los tenés todos.'],
  en:['Support: each nation has its own branch in the hangar. Play to research the machine-gun nest and the field gun, buy them with Yaguaretés and your team sets them up at captured points. If you already played a nation, you own them all there.']},
 {id:'2026-12-30u',fecha:'30/12/2026',es:['Intro nueva: recorre la historia de los tanques, de las trincheras de 1916 a la Guerra del Chaco, la Segunda Guerra y los de hoy en Corrientes.'],

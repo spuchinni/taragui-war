@@ -349,18 +349,34 @@ test('puerta de los primeros tanques: entrenamiento, reservas y naciones', async
 test('apoyos: se investigan, se compran y se arman en el punto', async ({ page }) => {
   const errores = await abrir(page);
   const r = await page.evaluate(() => { LISTO.on = false; PROG.train = 0; PROG.stats.battles = 9; giveReserves(); PROG.txp = { pz3j: 500 }; delete PROG.apV; PROG.yp = 20000; const o = {};
-    o.mig = [apBits('de'), apBits('uk')];
+    o.mig = [apBits('de'), apBits('uk')]; PROG.ap.fr = { x: 0, d: { mg: 1, cn: 1 }, o: { mg: 1, cn: 1 } }; PROG.apV = 1; o.mig2 = [apBits('fr'), apBits('uk'), PROG.apV];
     addRP('uk', 2600); o.inv = [apListo('uk').id, apDe('uk').x, apCompra('uk', 'cn'), apCompra('uk', 'mg'), apBits('uk'), PROG.yp]; const b = JSON.parse(JSON.stringify(PROG)); b.ap.uk = { x: 50, d: { mg: 1, cn: 1 }, o: { mg: 1 } };
-    const m = progMerge(PROG, b); o.junta = [m.ap.uk.x, !!m.ap.uk.d.cn, !!m.ap.de.o.cn, m.apV]; PROG.ap.uk = { x: 0, d: {}, o: {} };
+    const m = progMerge(PROG, b); o.junta = [m.ap.uk.x, !!m.ap.uk.d.cn, !!m.ap.de.o.aa, m.apV]; PROG.ap.uk = { x: 0, d: {}, o: {} };
     chosenNation = 'uk'; curEra = 3; net.quick = false; startBattle(false, 'normandia'); return o; });
-  expect(r).toEqual({ mig: [3, 0], inv: ['mg', 100, false, true, 1, 16000], junta: [50, true, true, 1] });
-  const f = await page.evaluate(() => { curSpecial = null; const q = (Z, t) => { fortifyZone(Z, t); const F = Z.fort; const o = [!!F.mount, !!F.mg, !!F.gun, !!F.rf]; Z.fort = null; return o; }, o = {}, A = apDe('uk');
+  expect(r).toEqual({ mig: [7, 0], mig2: [7, 0, 2], inv: ['mg', 100, false, true, 1, 16000], junta: [50, true, true, 2] });
+  const f = await page.evaluate(() => { curSpecial = null; const q = (Z, t) => { fortifyZone(Z, t); const F = Z.fort; const o = [!!F.mount, !!F.mg, !!F.gun, !!F.aa, !!F.rf]; Z.fort = null; return o; }, o = {}, A = apDe('uk');
     for (let i = 0; i < 30; i++) updRefuerzos(1 / 30);
     if (!crews.some(c => c.isPlayer)) { const c = newCrew('Vos', 0, 'uk', true); crews.push(c); }
-    o.nada = q(zones[0], 0); A.o.mg = 1; o.nido = q(zones[0], 0); o.bots = q(zones[1], 1); A.o.cn = 1; o.todo = q(zones[0], 0); o.bots2 = q(zones[1], 1); fortifyZone(zones[0], 0); A.o = {}; fortifyZone(zones[1], 0); for (let i = 0; i < 60; i++) updRefuerzos(1 / 30);
+    o.nada = q(zones[0], 0); A.o.mg = 1; o.nido = q(zones[0], 0); o.bots = q(zones[1], 1); A.o.cn = 1; o.todo = q(zones[0], 0); o.bots2 = q(zones[1], 1); A.o.aa = 1; o.aa = q(zones[0], 0); fortifyZone(zones[0], 0); A.o = {}; fortifyZone(zones[1], 0); for (let i = 0; i < 60; i++) updRefuerzos(1 / 30);
     return o; });
-  expect(f).toEqual({ nada: [false, false, false, true], nido: [true, true, false, true], bots: [true, true, false, true], todo: [true, true, true, true], bots2: [true, true, true, true] });
+  expect(f).toEqual({ nada: [false, false, false, false, true], nido: [true, true, false, false, true], bots: [true, true, false, false, true], todo: [true, true, true, false, true], bots2: [true, true, true, false, true], aa: [true, true, true, true, true] });
   const t = await page.evaluate(() => { state = 'play'; summary._done = false; PROG.ap.uk = { x: 0, d: {}, o: {} }; const c = crews.find(c => c.isPlayer); c.uses = { [garageOf('uk')[0]]: 1 }; finish(0); state = 'summary'; summary(0); return [document.querySelectorAll('.apR').length, apDe('uk').x + (apDe('uk').d.mg ? 2500 : 0) > 0]; });
   expect(t).toEqual([1, true]);
+  sinErrores(errores);
+});
+
+// Mapas modernos (30/12/2026): los puntos también se fortifican, con piezas de la época, fuera de la calle, y tiran
+test('apoyos en los mapas modernos: se arman fuera de la calle y tiran', async ({ page }) => {
+  const errores = await abrir(page);
+  await page.evaluate(() => { LISTO.on = false; PROG.train = 0; PROG.stats.battles = 9; giveReserves(); chosenNation = 'ar'; PROG.apV = 2; PROG.ap = { ar: { x: 0, d: { mg: 1, cn: 1, aa: 1 }, o: { mg: 1, cn: 1, aa: 1 } } };
+    net.quick = false; battleBR = null; startBattle(false, 'rotonda'); curSpecial = null; if (!crews.some(c => c.isPlayer)) crews.push(newCrew('Vos', 0, 'ar', true)); });
+  const r = await page.evaluate(() => { const Z = zones[0]; fortifyZone(Z, 0); const F = Z.fort, o = {}, P = [F.gun, F.aa];
+    o.que = [!!F.mount, F.gun.key, F.aa.key]; o.calle = P.some(t => W._roadAt(t.pos.x, t.pos.z) > 200); o.junto = F.gun.pos.distanceTo(F.aa.pos) > 4;
+    const n = shells.length; F.gun.reloadT = 0; o.tiro = fireGun(F.gun) && shells.length > n;
+    const d = new THREE.Vector3(1, 0, 0), g = new THREE.Group(), a = { g, dir: d, v: 60, hp: 1e9, by: { team: 1 } }; g.position.copy(F.aa.pos).add(new THREE.Vector3(-150, 110, 60)); planes.push(a);
+    const x0 = F.aa.muzzle.position.x; let cambio = false; for (let i = 0; i < 240; i++) { now += 1 / 30; g.position.x += 2; updateAA(F.aa, 1 / 30); if (F.aa.muzzle.position.x !== x0) cambio = true; } planes.splice(planes.indexOf(a), 1); o.anti = [F.aa.aaBusy, cambio];
+    fortifyZone(Z, 1); o.cambia = [Z.fort.team, !F.mount.g.parent]; return o; });
+  expect(r).toEqual({ que: [true, 'csr105', 'rh202'], calle: false, junto: true, tiro: true, anti: [true, true], cambia: [1, true] });
+  await page.waitForTimeout(3000);
   sinErrores(errores);
 });
