@@ -91,7 +91,7 @@ function hostData(conn,d){
     conn.name=n; conn.ready=true; conn.side=d.side?1:0;
     if(net.quick){ const hum=tm=>crews.filter(c=>c.team===tm&&!c.out&&(c.isPlayer||c.peer)).length+net.conns.filter(c=>c.ready&&c!==conn&&!c.crew&&c.side===tm).length; conn.side=hum(1)<=hum(0)?1:0; } conn.nation=normalNations()[d.nation]?d.nation:chosenNation;
     conn.garage=(Array.isArray(d.garage)?d.garage:[]).filter(k=>typeof k==='string'&&VEH[k]).slice(0,GAR_TOPE);
-    conn.ap=d.ap==null?7:(d.ap|0)&15;   // rama Apoyos (apoyos-rama.js); versiones viejas: todo
+    conn.ap=d.ap==null?7:(d.ap|0)&65535;   // rama Apoyos (apoyos-rama.js); versiones viejas: todo
     conn.lvs={}; if(d.lvs&&typeof d.lvs==='object') for(const k of conn.garage) { const v=(+d.lvs[k])|0; conn.lvs[k]=v>=100?Math.min(v,100+511):clamp(v,1,5); }
     conn.crw={}; if(d.crw&&typeof d.crw==='object') for(const k of conn.garage) if(Array.isArray(d.crw[k])) conn.crw[k]=d.crw[k].slice(0,5).map(v=>clamp(v|0,0,6));   // habilidades de la tripulación (tripulacion.js)
     conn.cams={}; if(d.cams&&typeof d.cams==='object') for(const k of conn.garage) if(CAMOS[d.cams[k]]||d.cams[k]==='auto') conn.cams[k]=d.cams[k];

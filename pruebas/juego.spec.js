@@ -345,30 +345,48 @@ test('puerta de los primeros tanques: entrenamiento, reservas y naciones', async
   sinErrores(errores);
 });
 
-// Rama «Apoyos» (30/12/2026): sin comprar nada el punto queda con un fusilero; con el nido y el cañón comprados, se arman. Al que ya jugaba no se le saca nada.
-test('apoyos: se investigan, se compran y se arman en el punto', async ({ page }) => {
+// Rama «Apoyos» por niveles (30/12/2026): se elige qué investigar, se compra en orden y cambia lo que se arma. Al que ya jugaba no se le saca nada.
+test('apoyos: niveles, se investigan, se compran y se arman en el punto', async ({ page }) => {
   const errores = await abrir(page);
-  const r = await page.evaluate(() => { LISTO.on = false; PROG.train = 0; PROG.stats.battles = 9; giveReserves(); PROG.txp = { pz3j: 500 }; delete PROG.apV; PROG.yp = 20000; const o = {};
-    o.mig = [apBits('de'), apBits('uk')]; PROG.ap.fr = { x: 0, d: { mg: 1, cn: 1 }, o: { mg: 1, cn: 1 } }; PROG.apV = 1; o.mig2 = [apBits('fr'), apBits('uk'), PROG.apV];
-    addRP('uk', 2600); o.inv = [apListo('uk').id, apDe('uk').x, apCompra('uk', 'cn'), apCompra('uk', 'mg'), apBits('uk'), PROG.yp]; const b = JSON.parse(JSON.stringify(PROG)); b.ap.uk = { x: 50, d: { mg: 1, cn: 1 }, o: { mg: 1 } };
-    const m = progMerge(PROG, b); o.junta = [m.ap.uk.x, !!m.ap.uk.d.cn, !!m.ap.de.o.aa, m.apV]; PROG.ap.uk = { x: 0, d: {}, o: {} };
-    chosenNation = 'uk'; curEra = 3; net.quick = false; startBattle(false, 'normandia'); return o; });
-  expect(r).toEqual({ mig: [7, 0], mig2: [7, 0, 2], inv: ['mg', 100, false, true, 1, 16000], junta: [50, true, true, 2] });
-  const f = await page.evaluate(() => { curSpecial = null; const q = (Z, t) => { fortifyZone(Z, t); const F = Z.fort; const o = [!!F.mount, !!F.mg, !!F.gun, !!F.aa, !!F.rf]; Z.fort = null; return o; }, o = {}, A = apDe('uk');
+  const r = await page.evaluate(() => { LISTO.on = false; PROG.train = 0; PROG.stats.battles = 9; giveReserves(); PROG.txp = { pz3j: 500 }; delete PROG.apV; delete PROG.ap; delete PROG.apn; PROG.yp = 20000; const o = {}, pt = n => apDe(n).r.pt || [1, 1, 0];
+    o.nuevo = [apNiv('de', 'pt'), apNiv('de', 'rs'), apNiv('uk', 'pt')];
+    const viejo = (v, d, c, x) => { delete PROG.apn; PROG.apV = v; PROG.ap = { fr: { x, d, o: c } }; return apDe('fr') && pt('fr').slice(); };
+    o.v2 = viejo(2, { mg: 1, cn: 1, aa: 1 }, { mg: 1, cn: 1 }, 40); o.v1 = viejo(1, { mg: 1, cn: 1 }, { mg: 1, cn: 1 }, 0); o.v2x = viejo(2, { mg: 1 }, {}, 6900);
+    delete PROG.ap; delete PROG.apn; addRP('uk', 2600); o.inv = [apListo('uk').id, apListo('uk').nv, apDe('uk').r.pt[2], apCompra('uk', 'rs'), apCompra('uk', 'pt'), apCompra('uk', 'pt'), apNiv('uk', 'pt'), PROG.yp];
+    o.elige = apElige('uk', 'ar'); addRP('uk', 7600); o.ar = [apInv('uk', 'ar'), apDe('uk').r.ar[2], apDe('uk').r.pt[2]];
+    const b = JSON.parse(JSON.stringify(PROG)); b.apn.uk.r.rs = [3, 2, 10]; b.apn.uk.r.ar = [2, 2, 5]; const m = progMerge(PROG, b); o.junta = [m.apn.uk.r.rs, m.apn.uk.r.ar, m.apV];
+    const B = apBits('uk'); o.red = [apLee(B, 'pt'), apLee(B, 'ar'), apLee(7, 'pt'), apLee(3, 'pt'), apLee(7, 'rs'), apLee(null, 'pt')];
+    delete PROG.apn; chosenNation = 'uk'; curEra = 3; net.quick = false; startBattle(false, 'normandia'); return o; });
+  expect(r).toEqual({ nuevo: [4, 1, 1], v2: [4, 3, 40], v1: [4, 4, 0], v2x: [2, 1, 4999], inv: ['pt', 2, 100, false, true, false, 2, 16000], elige: true, ar: [3, 100, 100], junta: [[3, 2, 10], [3, 2, 100], 3], red: [2, 1, 4, 3, 1, 4] });
+  const f = await page.evaluate(() => { curSpecial = null; const q = (Z, t) => { fortifyZone(Z, t); const F = Z.fort; const o = [F.mount, F.gun, F.aa, F.gun2, F.rf].map(v => v ? 1 : 0).join(''); Z.fort = null; return o; }, o = {}, pt = v => { apDe('uk').r.pt = [v, v, 0]; };
     for (let i = 0; i < 30; i++) updRefuerzos(1 / 30);
     if (!crews.some(c => c.isPlayer)) { const c = newCrew('Vos', 0, 'uk', true); crews.push(c); }
-    o.nada = q(zones[0], 0); A.o.mg = 1; o.nido = q(zones[0], 0); o.bots = q(zones[1], 1); A.o.cn = 1; o.todo = q(zones[0], 0); o.bots2 = q(zones[1], 1); A.o.aa = 1; o.aa = q(zones[0], 0); fortifyZone(zones[0], 0); A.o = {}; fortifyZone(zones[1], 0); for (let i = 0; i < 60; i++) updRefuerzos(1 / 30);
+    for (const v of [1, 2, 3, 4, 5]) { pt(v); o[v] = q(zones[0], 0); if (v % 2) o['b' + v] = q(zones[1], 1); } fortifyZone(zones[0], 0); pt(1); fortifyZone(zones[1], 0); for (let i = 0; i < 60; i++) updRefuerzos(1 / 30);
     return o; });
-  expect(f).toEqual({ nada: [false, false, false, false, true], nido: [true, true, false, false, true], bots: [true, true, false, false, true], todo: [true, true, true, false, true], bots2: [true, true, true, false, true], aa: [true, true, true, true, true] });
-  const t = await page.evaluate(() => { state = 'play'; summary._done = false; PROG.ap.uk = { x: 0, d: {}, o: {} }; const c = crews.find(c => c.isPlayer); c.uses = { [garageOf('uk')[0]]: 1 }; finish(0); state = 'summary'; summary(0); return [document.querySelectorAll('.apR').length, apDe('uk').x + (apDe('uk').d.mg ? 2500 : 0) > 0]; });
+  expect(f).toEqual({ 1: '00001', b1: '10001', 2: '10001', 3: '11001', b3: '11001', 4: '11101', 5: '11111', b5: '11111' });
+  const t = await page.evaluate(() => { state = 'play'; summary._done = false; delete PROG.apn; const c = crews.find(c => c.isPlayer); c.uses = { [garageOf('uk')[0]]: 1 }; finish(0); state = 'summary'; summary(0); const R = apDe('uk').r.pt; return [document.querySelectorAll('.apR').length, R[0] > 1 || R[2] > 0]; });
   expect(t).toEqual([1, true]);
+  sinErrores(errores);
+});
+
+// Artillería y aviones por nivel: cantidad, calibre, resistencia y espera
+test('apoyos: artillería y aviones según el nivel', async ({ page }) => {
+  const errores = await abrir(page);
+  await page.evaluate(() => { LISTO.on = false; PROG.train = 0; PROG.stats.battles = 9; giveReserves(); chosenNation = 'uk'; curEra = 3; net.quick = false; startBattle(false, 'normandia'); });
+  const r = await page.evaluate(() => { curSpecial = null; const c = newCrew('Vos', 0, 'uk', true), o = {}; crews.push(c); playerCrew = c; state = 'play'; for (const t of tanks.slice()) removeTank(t);
+    const s = W.sp[0][0], p = findSpawnPos({ x: s.x, z: s.z }), k = garageOf('uk')[0], t = makeTank(c, k, p.x, p.z, 0), Q = zones[1], pt = new THREE.Vector3(Q.x, heightAt(Q.x, Q.z), Q.z); c.tank = t; player = t; t.isPlayer = true; t.key = null; arty.length = 0;
+    for (const v of [1, 3, 4, 5]) { for (const a of ['ar', 'cz', 'bm']) { apDe('uk').r[a] = [v, v, 0]; } c.sp = 9999; c.artyCD = c.cazaCD = c.airCD = 0; arty.length = 0; supQ.length = 0; planes.length = 0;
+      const ar = callArtillery(t, pt); ARTILLERO.cierra(); const n = arty.length, g = arty.filter(a => a.g).length, cd = Math.round(c.artyCD); arty.length = 0;
+      const av = [0, 1].map(b => { const P = PILOTO.nuevo(t, pt, new THREE.Vector3(0, 0, 1), 0, null, !!b); const q = [P.pil.max, Math.round(P.hp)]; scene.remove(P.g); if (P.snd) P.snd.stop(); return q; }); planes.length = 0; t._ak = 'caza'; callAirstrike(t, pt); const cz = Math.round(c.cazaCD); supQ.length = 0; t._ak = null;
+      o[v] = [ar, n, g, cd, ...av, cz]; } return o; });
+  expect(r).toEqual({ 1: [true, 8, 0, 45, [8, 90], [6, 130], 60], 3: [true, 10, 0, 45, [10, 122], [7, 176], 60], 4: [true, 11, 0, 34, [10, 122], [7, 176], 45], 5: [true, 12, 12, 34, [12, 122], [8, 176], 45] });
   sinErrores(errores);
 });
 
 // Mapas modernos (30/12/2026): los puntos también se fortifican, con piezas de la época, fuera de la calle, y tiran
 test('apoyos en los mapas modernos: se arman fuera de la calle y tiran', async ({ page }) => {
   const errores = await abrir(page);
-  await page.evaluate(() => { LISTO.on = false; PROG.train = 0; PROG.stats.battles = 9; giveReserves(); chosenNation = 'ar'; PROG.apV = 2; PROG.ap = { ar: { x: 0, d: { mg: 1, cn: 1, aa: 1 }, o: { mg: 1, cn: 1, aa: 1 } } };
+  await page.evaluate(() => { LISTO.on = false; PROG.train = 0; PROG.stats.battles = 9; giveReserves(); chosenNation = 'ar'; PROG.apV = 3; PROG.apn = { ar: { s: 'pt', r: { pt: [4, 4, 0] } } };
     net.quick = false; battleBR = null; startBattle(false, 'rotonda'); curSpecial = null; if (!crews.some(c => c.isPlayer)) crews.push(newCrew('Vos', 0, 'ar', true)); });
   const r = await page.evaluate(() => { const Z = zones[0]; fortifyZone(Z, 0); const F = Z.fort, o = {}, P = [F.gun, F.aa];
     o.que = [!!F.mount, F.gun.key, F.aa.key]; o.calle = P.some(t => W._roadAt(t.pos.x, t.pos.z) > 200); o.junto = F.gun.pos.distanceTo(F.aa.pos) > 4;
@@ -381,19 +399,19 @@ test('apoyos en los mapas modernos: se arman fuera de la calle y tiran', async (
   sinErrores(errores);
 });
 
-// Rescate reforzado (30/12/2026): comprado, taller en 12 s, la grúa aguanta el doble y tira humo; sin comprarlo, el de siempre
-test('apoyos: rescate reforzado y el de siempre', async ({ page }) => {
+// Rescate por niveles (30/12/2026): taller más rápido, grúa más dura desde el 3 y humo desde el 4; el 1 es el de siempre
+test('apoyos: rescate por niveles', async ({ page }) => {
   test.setTimeout(300_000);
   const errores = await abrir(page);
   await page.evaluate(() => { LISTO.on = false; PROG.train = 0; PROG.stats.battles = 9; giveReserves(); PROG.txp = { pz3j: 500 }; delete PROG.apV; chosenNation = 'uk'; curEra = 3; net.quick = false; startBattle(false, 'normandia'); });
-  const r = await page.evaluate(() => { const o = { mig: [apBits('de'), apSigue('de').id] }; curSpecial = null; const c = newCrew('Vos', 0, 'uk', true); crews.push(c); state = 'play';
-    const una = bits => { PROG.ap.uk = { x: 0, d: {}, o: bits ? { rg: 1 } : {} }; for (const t of tanks.slice()) if (t.T.support || t.crew === c) { t.crew.out = t.crew !== c; removeTank(t); } smokes.length = 0;
+  const r = await page.evaluate(() => { const o = {}; curSpecial = null; const c = newCrew('Vos', 0, 'uk', true); crews.push(c); state = 'play';
+    const una = v => { apDe('uk').r.rs = [v, v, 0]; for (const t of tanks.slice()) if (t.T.support || t.crew === c) { t.crew.out = t.crew !== c; removeTank(t); } smokes.length = 0;
       const k = garageOf('uk')[0], s = W.sp[0][0], p = findSpawnPos({ x: s.x, z: s.z }), t = makeTank(c, k, p.x, p.z, 0); c.tank = t; t.immuneT = 0; t.grave = true; t.mod.engine = 0; const ok = rescate.rescue(t), rv = tanks.find(q => q.rescue && q.rescue.tgt === t);
       if (!ok || !rv) return ['sin rescate', ok]; const vit = rv.vitK || 1, mot = rv.mod.engine; rv.pos.set(t.pos.x + 6, t.pos.y, t.pos.z); let max = 0, humo = 0;
       for (let i = 0; i < 2400 && !max; i++) { now += 1 / 20; updateAI(rv, 1 / 20); humo = Math.max(humo, smokes.length); if (rv.rescue.phase === 'tow') { rv.pos.x = rv.rescue.shop.x; rv.pos.z = rv.rescue.shop.z; } if (t.shop) max = t.shop.max; }
-      return [vit, mot, humo, max]; };
-    o.comun = una(0); o.reforzado = una(1); return o; });
-  expect(r.mig).toEqual([7, 'rg']); expect(r.comun).toEqual([1, 100, 0, 25]); expect(r.reforzado).toEqual([.5, 200, 2, 12]);
+      rv.dead = true; return [vit, mot, humo, max]; };
+    for (const v of [1, 2, 4, 5]) o[v] = una(v); return o; });
+  expect(r).toEqual({ 1: [1, 100, 0, 25], 2: [1, 100, 0, 21], 4: [1 / 1.5, 150, 2, 15], 5: [.5, 200, 2, 12] });
   await page.waitForTimeout(2000);
   sinErrores(errores);
 });

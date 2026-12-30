@@ -55,7 +55,7 @@ function fortifyZone(Z,team){
   let mx=Z.x+dx*Z.r*.55+px*rand(-6,6), mz=Z.z+dz*Z.r*.55+pz*rand(-6,6); if(PO){ mx=PO.mg.x; mz=PO.mg.z; }
   const LS=[]; if(M5){ const q=sitioFort(mx,mz,1.9,LS,Z)||sitioFort(Z.x,Z.z,1.9,LS,Z); if(!q) return; mx=q.x; mz=q.z; }
   const ring=PO?null:sandRing(mx,mz,1.7,Math.atan2(-dz,-dx));                             // abierto hacia atrás (el de la trinchera ya tiene sus sacos)
-  const AP=typeof apFuerte==='function'?apFuerte(team):7, hayM=!!(AP&1), hayC=!!(AP&2), hayA=!!(AP&4);   // apoyos-rama.js: lo que esa nación ya compró
+  const AP=typeof apFuerte==='function'?apFuerte(team):7, hayM=!!(AP&1), hayC=!!(AP&2), hayA=!!(AP&4), hay2=!!(AP&8);   // apoyos-rama.js: lo que esa nación ya compró
   const mg=hayM?makePerson('hmg',team,mx-dx*.45,mz-dz*.45):null; if(mg){ mg.hold=true; mg.goal=null; mg.nest={x:mx-dx*.45,z:mz-dz*.45}; mg.noEmb=1e9; mg.heading=Math.atan2(dx,dz); if(mg.parts.wep) mg.parts.wep.visible=false; }
   const mount=hayM?nestMG(nat,mx+dx*.25,mz+dz*.25):null;
   const rf=makePerson('rifle',team,mx+px*1.2,mz+pz*1.2); rf.hold=true; rf.goal=null;
@@ -63,8 +63,9 @@ function fortifyZone(Z,team){
   const pone=(k,x,z,m,l)=>{ if(!M5) return rfGun(team,k,x,z,h,l); const q=sitioFort(x,z,m,LS,Z)||sitioFort(Z.x,Z.z,m,LS,Z); return q?rfGun(team,k,q.x,q.z,h,l,true):null; };
   const gun=!hayC?null:PO?rfGun(team,key,PO.pit.x,PO.pit.z,h,`Antitanque del punto ${Z.id}`):pone(key,Z.x+dx*Z.r*.35-px*9,Z.z+dz*Z.r*.35-pz*9,2.6,`Antitanque del punto ${Z.id}`);
   const aa=hayA&&aaEra()?pone(aaKey(team),Z.x-dx*6+px*5,Z.z-dz*6+pz*5,2.4,`Antiaéreo del punto ${Z.id}`):null;
-  Z.fort={team,mg,rf,gun,aa,ring,mount,nx:mx-dx*.45,nz:mz-dz*.45,post:PO,key:hayC?key:null,bayP:[]};
-  if(PO) for(let i=0;i<Math.min(2,PO.bays.length);i++){ const b=PO.bays[(i*3+1)%PO.bays.length], P=makePerson('rifle',team,b.x,b.z); toPost(P,Z.fort,b); } feed(`${NATIONS[nat].label} ${hayM||aa?'fortifica':'se atrinchera en'} el punto ${Z.id}${hayM||aa?': ':''}${[hayM?'ametralladora':'',gun?'antitanque':'',aa?'antiaéreo':''].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' y $1')}`,team===0?'var(--ally)':'var(--enemy)');
+  const gun2=hayC&&hay2?pone(key,Z.x+dx*Z.r*.35+px*11,Z.z+dz*Z.r*.35+pz*11,2.6,`Segundo antitanque del punto ${Z.id}`):null;
+  Z.fort={team,mg,rf,gun,gun2,aa,ring,mount,nx:mx-dx*.45,nz:mz-dz*.45,post:PO,key:hayC?key:null,bayP:[]};
+  if(PO) for(let i=0;i<Math.min(2,PO.bays.length);i++){ const b=PO.bays[(i*3+1)%PO.bays.length], P=makePerson('rifle',team,b.x,b.z); toPost(P,Z.fort,b); } feed(`${NATIONS[nat].label} ${hayM||aa?'fortifica':'se atrinchera en'} el punto ${Z.id}${hayM||aa?': ':''}${[hayM?'ametralladora':'',gun?(gun2?'dos antitanques':'antitanque'):'',aa?'antiaéreo':''].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' y $1')}`,team===0?'var(--ally)':'var(--enemy)');
 }
 // ---- Posiciones de la trinchera del punto (24/11/2026, pedido de Sebastián: "hacer funcionales las armas solicitando refuerzos") ----
 // La trinchera de cada lado del punto (W.posts) tiene un nido de ametralladora, el pozo del antitanque y bahías para los fusileros.

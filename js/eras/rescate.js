@@ -11,9 +11,9 @@
    Solo el anfitrión (o sin red) decide; los invitados siguen como antes. `rescateInfo()` en la consola. */
 (()=>{
   const ERA=()=>W.era||(W.osm?5:3), ERA_OK=()=>typeof W!=='undefined'&&W&&(ERA()===3||ERA()===5)&&!net.guest;   // 2ª Guerra y Guerra Fría (09/12/2026)
-  const SHOP_T=25, BOT_SHOP_T=20, BACK_T=90, MAX_RV=3, SHOP_R=12;
-  // «Rescate reforzado» (rama Apoyos, apoyos-rama.js, bit 8; 30/12/2026): taller en 12 s, el vehículo aguanta el doble y tira humo al llegar. Sin comprarlo, el rescate sigue como siempre y gratis.
-  const refz=tm=>typeof apFuerte==='function'&&!!(apFuerte(tm)&8), tallerT=t=>refz(t.team)?SHOP_R:t.isPlayer?SHOP_T:BOT_SHOP_T;
+  const SHOP_T=25, BOT_SHOP_T=20, BACK_T=90, MAX_RV=3;
+  // niveles del rescate (rama Apoyos, apoyos-rama.js; 30/12/2026): 1 = el de siempre, gratis. Segundos de taller por nivel (personas y bots), grúa más dura desde el 3 y humo al llegar desde el 4.
+  const SEG=[SHOP_T,21,18,15,12], SEGB=[BOT_SHOP_T,18,16,14,12], nivR=tm=>typeof apEq==='function'?apEq(tm,'rs'):1, tallerT=t=>(t.isPlayer?SEG:SEGB)[nivR(t.team)-1];
   function tapaHumo(rv,t){ let e=null, bd=600; for(const o of tanks){ if(o.dead||o.team===t.team) continue; const d=o.pos.distanceTo(t.pos); if(d<bd){ bd=d; e=o; } }   // una cortina del lado del enemigo más cercano y otra al costado
     const a=e?Math.atan2(e.pos.x-t.pos.x,e.pos.z-t.pos.z):t.heading; for(const [q,d] of [[-.45,10],[.45,10]]){ const x=t.pos.x+Math.sin(a+q)*d, z=t.pos.z+Math.cos(a+q)*d, y=heightAt(x,z); addSmoke(x,y,z); if(net.host) netAll({t:'smk',x,y,z}); } sfx('metal',rv.pos,.3,{rate:1.4}); }
 
@@ -258,7 +258,7 @@
     const key=RV_OF(t.team); if(!VEH[key]) return false;
     const c=newCrew(`${VEH[key].label} (${NATIONS[teamNation(t.team)].label})`,t.team,teamNation(t.team),false); c.lineup=[key]; c.gun=true;
     let s0={x:S.x,z:S.z}; for(const q of (W.sp[t.team]||[])) if(Math.hypot(q.x-S.x,q.z-S.z)<Math.hypot(s0.x-S.x,s0.z-S.z)+60) { s0=q; break; }   // sale por el frente abierto de la base (adentro se trababa con los muros)
-    const p=findSpawnPos({x:s0.x,z:s0.z}), rv=makeTank(c,key,p.x,p.z,Math.atan2(t.pos.x-p.x,t.pos.z-p.z)); rv.immuneT=0; if(refz(t.team)){ rv.refz=1; rv.vitK=(rv.vitK||1)*.5; rv.mod.engine=rv.mod.trans=200; } c.uses[key]=1; c.spawns=1; c.tank=rv; c.respawnT=1e9; crews.push(c);
+    const p=findSpawnPos({x:s0.x,z:s0.z}), rv=makeTank(c,key,p.x,p.z,Math.atan2(t.pos.x-p.x,t.pos.z-p.z)); rv.immuneT=0; { const L=nivR(t.team), d=L>=5?2:L>=3?1.5:1; rv.humo=L>=4; if(d>1){ rv.vitK=(rv.vitK||1)/d; rv.mod.engine=rv.mod.trans=100*d; } } c.uses[key]=1; c.spawns=1; c.tank=rv; c.respawnT=1e9; crews.push(c);
     rv.rescue={tgt:t,phase:'go',shop:S,t0:now,hookT:0}; rv.goal=null; rv.path=null; rvs.push(rv); t.rescT=now;
     feed(`${t.name}: sale un ${VEH[key].label} a rescatarlo`,t.team===0?'var(--ally)':'var(--enemy)');
     if(t.isPlayer){ banner('Rescate pedido',`Un ${VEH[key].label} sale de tu base · ${Math.round(t.pos.distanceTo(rv.pos))} m`,2.5); radio('¡Mándenme el rescate!',2); }
@@ -288,7 +288,7 @@
     if(!t||t.dead||!tanks.includes(t)){ if(R.phase!=='leave'){ R.phase='leave'; R.t0=now; const S=R.shop; routeTo(rv,S.x,S.z); if(t&&t.towed===rv) t.towed=null; R.tgt=null; } }
     if(R.phase==='go'){ const d=Math.hypot(t.pos.x-rv.pos.x,t.pos.z-rv.pos.z), need=(rv.T.m.L+t.T.m.L)/2+3;
       if(!rv.goal||now-(R.rt||0)>6){ R.rt=now; routeTo(rv,t.pos.x,t.pos.z); }
-      if(d<need+1.5){ R.phase='hook'; R.hookT=0; drive(rv,0,0,dt); if(rv.refz) tapaHumo(rv,t); if(t.isPlayer) banner('Enganchando…','El rescate llegó: en unos segundos te remolca al taller',2.5); return; }
+      if(d<need+1.5){ R.phase='hook'; R.hookT=0; drive(rv,0,0,dt); if(rv.humo) tapaHumo(rv,t); if(t.isPlayer) banner('Enganchando…','El rescate llegó: en unos segundos te remolca al taller',2.5); return; }
       const [th,st]=steer(rv,dt,1); drive(rv,th,st,dt);
       if(now-R.t0>150){ R.phase='leave'; R.tgt=null; if(t.isPlayer) tell(t,'El rescate no pudo llegar: pedí otro (H) o cambiá de tanque (J)','var(--enemy)'); }
       return; }
