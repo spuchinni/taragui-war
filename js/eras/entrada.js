@@ -1,5 +1,5 @@
 /* ---------- A dónde se entra después de la intro (30/12/2026, pedido de Sebastián: "Jugadores nuevos directo al entrenamiento y los viejos al hangar con el último tanque - nación usado") ----------
-   Nuevo (PROG.train): elige uno de los tres tanques y sale a la 1ª batalla; si ya había empezado, sigue solo con la que le toca. El menú viejo (Jugar ahora · Campaña · Vehículos) no se ve más:
+   Nuevo (PROG.train): elige la época (dos puertas) y un tanque y sale a la 1ª batalla; si ya había empezado, sigue solo con la que le toca. El menú viejo (Jugar ahora · Campaña · Vehículos) no se ve más:
    sigue armado por debajo (#playB decide qué batalla va) y encima va esta pantalla, con Iniciar sesión, idioma y Ajustes arriba.
    Viejo: PROG.ult={n,k} se guarda al desplegar y se elige al cargar el progreso; sin eso, el tanque con más experiencia.
    Si en este navegador había una cuenta (tw2_cta), se espera hasta 8 s a que llegue su progreso antes de tratarlo como nuevo. Va después de rapida.js, primeras.js y camion.js. */
@@ -30,7 +30,7 @@
   { const _m=mainMenu; mainMenu=function(){ const r=_m.apply(this,arguments); try{ ver(); }catch(e){ console.warn('entrada',e); } return r; }; }
   { const _s=startBattle; startBattle=function(){ quitar(); return _s.apply(this,arguments); }; }
   // Entrenamiento: tampoco suman los contadores que otros archivos llevan al final de la batalla (adornos de Navidad, tripulación, mejoras…). Va por fuera de todos: lo que no esté en QUEDA vuelve a como estaba.
-  { const QUEDA=['stats','train','loan','lockN','openN','winBase','unlocked','owned','garage','yp','v','t','lsSnap','era','eraOpen','skill','rec'];
+  { const QUEDA=['stats','train','loan','puerta','lockN','openN','winBase','unlocked','owned','garage','yp','v','t','lsSnap','era','eraOpen','skill','rec'];
     const _s=summary; summary=function(){ const nc=PROG&&PROG.train&&!summary._done&&!tut&&!curSpecial, A=nc?JSON.parse(JSON.stringify(PROG)):null, r=_s.apply(this,arguments);
       if(nc){ for(const k of new Set([...Object.keys(A),...Object.keys(PROG)])) if(!QUEDA.includes(k)){ if(A[k]===undefined) delete PROG[k]; else PROG[k]=A[k]; } saveProg(); } return r; }; }
   // el último tanque y nación con los que se salió a pelear

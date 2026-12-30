@@ -1,6 +1,6 @@
 // Arranque nuevo y partidas rápidas (pedido de Sebastián: "a los que probaron no les gustó arrancar lento, con tanques débiles
 // y con demasiadas cosas"). Va después de primeras.js y antes de inicio.js.
-//  · Primera vez: antes de la primera batalla se elige el tanque entre los tres famosos (Sherman, T-34, Panzer IV); el elegido
+//  · Primera vez: antes de la primera batalla se elige el tanque entre los famosos de la época que se elija (dos puertas: PICK1 y PICK); el elegido
 //    se usa durante el entrenamiento (3 primeras batallas, PROG.train) sin ser tuyo (PROG.loan; no se le dice nada al jugador).
 //  · Menú simple las primeras 3 batallas: "Jugar ahora" va derecho a la batalla (sin hangar) y solo están Jugar, el tanque
 //    (con "Cambiar") y Opciones. Desde la 3ª aparecen Campaña, Vehículos y Tutorial con un aviso (tw2_menuFull).
@@ -15,6 +15,12 @@
   const PICK=[{n:'us',k:'m4a1',es:'Confiable y fácil de manejar. Buen cañón para todo.',en:'Reliable and easy to drive. A good all-round gun.'},
               {n:'ru',k:'t34',es:'Rápido, con blindaje inclinado que hace rebotar los tiros.',en:'Fast, with sloped armor that makes shots bounce.'},
               {n:'de',k:'pz4h',es:'Cañón largo y preciso: perfora de lejos.',en:'Long, accurate gun: penetrates from far away.'}];
+  // puerta 1: los primeros tanques (30/12/2026)
+  const PICK1=[{n:'fr',k:'ft17',es:'El primero con torre giratoria: así son todos desde entonces.',en:'The first with a turning turret: every tank since is built this way.'},
+              {n:'uk',k:'mk4m',es:'El gigante de Cambrai: cañones a los costados y cruza trincheras.',en:'The giant of Cambrai: guns on the sides, and it crosses trenches.'},
+              {n:'de',k:'a7v',es:'Una fortaleza andante: cañón adelante y 18 hombres adentro.',en:'A rolling fortress: a gun in front and 18 men inside.'},
+              {n:'ru',k:'t26',es:'De entreguerras: liviano, con torre y un cañón de 45 mm muy bueno.',en:'From between the wars: light, with a turret and a very good 45 mm gun.'}];
+  const eraDe=k=>VEH[k]?(VEH[k].era||5):3;
   const QUICK_R=200, QUICK_LEN=900;   // 15 min en los dos modos (17/12/2026, pedido de Sebastián: "5 minutos es muy poco")
 
   // ---- estilos ----
@@ -34,6 +40,13 @@
     @media (max-height:560px){ #tkPick{gap:6px;padding:8px} #tkPick h2{font-size:26px} #tkPick .sub{font-size:14px;margin-top:-4px}
       #tkPick .row{flex-wrap:nowrap;gap:8px} #tkPick .c{width:31vw;padding:4px 6px 8px} #tkPick .c img{max-height:30vh}
       #tkPick .c b{font-size:19px;margin-top:0} #tkPick .c i{font-size:11px} #tkPick .c span{font-size:13px;margin-top:2px} }
+    #tkPick .pu{position:relative;width:min(500px,46vw);aspect-ratio:16/11;padding:0;overflow:hidden;border:2px solid rgba(232,200,120,.45);border-radius:14px;background:#14161a;color:#fff;font:inherit;cursor:pointer;transition:transform .12s,border-color .12s}
+    #tkPick .pu:hover,#tkPick .pu:focus{transform:translateY(-4px);border-color:#ffd24a;outline:none} #tkPick .pu img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    #tkPick .pu div{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.6) 30%,rgba(0,0,0,.9));text-align:left}
+    #tkPick .pu i{font-style:normal;font-size:16px;letter-spacing:.06em;color:#e8c878} #tkPick .pu b{display:block;font:800 clamp(20px,2.6vw,32px)/1.05 'Saira Condensed',TWIco,system-ui,sans-serif;color:#ffd24a} #tkPick .pu span{display:block;font-size:clamp(13px,1.4vw,17px);margin-top:4px} #tkPick .pu small{display:block;opacity:.75;margin-top:4px;font-size:14px}
+    #tkPick .r4{flex-wrap:nowrap} #tkPick .r4 .c{width:min(262px,23vw)} #tkPick .r4 .c b{font-size:clamp(16px,2vw,24px)} #tkPick .r4 .c span{font-size:clamp(12px,1.3vw,16px)}
+    @media (max-width:620px) and (orientation:portrait){ #tkPick .pu{width:92vw;aspect-ratio:16/8} #tkPick .r4{flex-wrap:wrap} #tkPick .r4 .c{width:44vw} }
+    @media (max-height:560px){ body.entra #tkPick h2{font-size:22px;max-width:calc(100vw - 400px)} #tkPick .pu{width:auto;height:58vh} #tkPick .pu div{padding:26px 12px 8px} #tkPick .go.alt{padding:4px 18px;font-size:16px} }
     #tkPick .x{position:absolute;top:14px;right:16px;font-size:26px;background:none;border:0;color:#fff;cursor:pointer;opacity:.7}
     .homeTank{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;gap:8px;align-items:center;
       background:rgba(16,20,26,.8);border:1px solid rgba(232,200,120,.45);border-radius:8px;padding:6px 8px 6px 14px;font:600 17px 'Saira Condensed',TWIco,system-ui,sans-serif;color:#f2e6c8}
@@ -51,22 +64,32 @@
     try{ if(!L.was){ delete PROG.owned[L.k]; delete PROG.unlocked[L.k]; const g=garRef(L.n,3), i=g.indexOf(L.k); if(i>=0) g.splice(i,1); } }catch(e){} }
   window.returnLoan=returnLoan;
   function giveTank(n,k){
-    try{ curEra=3; applyEraNations(3); chosenNation=n;
+    try{ curEra=eraDe(k); applyEraNations(curEra); chosenNation=n; if(PROG.train){ if(curEra<3) PROG.puerta=1; else delete PROG.puerta; }
       if(PROG.loan&&!PROG.loan.done&&PROG.loan.k!==k) returnLoan();
       if(!PROG.loan||PROG.loan.done||PROG.loan.k!==k) PROG.loan={k,n,was:owned(k)};
       PROG.unlocked[k]=1; PROG.owned[k]=1;
       const g=garRef(n,3), i=g.indexOf(k); if(i>=0) g.splice(i,1); g.unshift(k); if(g.length>3) g.length=3;
       if(typeof hgSel!=='undefined') hgSel=k; saveProg(); LS('tw2_elegido',k); }catch(e){ console.warn('rapida: tanque',e); } }
   const box=document.createElement('div'); box.id='tkPick'; box.setAttribute('data-notr',''); document.body.appendChild(box);
-  function picker(then,closable){
-    const L=EN();
-    box.innerHTML=`${closable?'<button class="x" id="tkPickX"></button>':''}<h2>${L?'Choose your tank':'Elegí tu tanque'}</h2>
-      <div class="sub">${L?'The most famous tanks of World War II':'Los tanques más famosos de la Segunda Guerra'}</div>
-      <div class="row">${PICK.filter(p=>VEH[p.k]).map(p=>`<button class="c" data-k="${p.k}"><img class="vmini" data-k="${p.k}" alt="">
-        <b>${VEH[p.k].label}</b><i>${NATIONS[p.n]?NATIONS[p.n].label:''}</i><span>${L?p.en:p.es}</span></button>`).join('')}</div>`;
-    box.style.display='flex';
-    if(typeof miniPedir==='function') miniPedir(PICK.map(p=>p.k));
-    box.querySelectorAll('.c').forEach(b=>b.onclick=()=>{ const p=PICK.find(q=>q.k===b.dataset.k); giveTank(p.n,p.k); box.style.display='none'; if(then) then(); });
+  // primero la época (dos puertas) y después el tanque. «Cambiar» vuelve a abrir las puertas.
+  function picker(then,closable){ const L=EN(), n1=Object.keys(VEH).filter(k=>!VEH[k].static&&!VEH[k].support&&!VEH[k].special&&eraDe(k)<3).length, n2=Object.keys(VEH).filter(k=>!VEH[k].static&&!VEH[k].support&&!VEH[k].special&&eraDe(k)>=3).length;
+    const P=[{p:1,img:'puerta-1',t:L?'The first tanks':'Los primeros tanques',y:'1916 – 1939',d:L?'World War I and the years between the wars: slow giants, trenches and the first turrets.':'Primera Guerra y entreguerras: gigantes lentos, trincheras y las primeras torres.',c:n1},
+             {p:3,img:'puerta-2',t:L?'World War II to today':'De la Segunda Guerra a hoy',y:L?'1939 onwards':'1939 en adelante',d:L?'From the Panzers and the Sherman to the Cold War and modern tanks.':'De los Panzer y el Sherman a los de la Guerra Fría y los modernos.',c:n2}];
+    box.innerHTML=`${closable?'<button class="x" id="tkPickX"></button>':''}<h2>${L?'Where do you want to start?':'¿Por dónde querés empezar?'}</h2>
+      <div class="row">${P.map(q=>`<button class="pu" data-p="${q.p}"><img src="img/${q.img}.webp" alt=""><div><i>${q.y}</i><b>${q.t}</b><span>${q.d}</span><small>${q.c} ${L?'tanks':'tanques'}</small></div></button>`).join('')}</div>
+      <div class="sub" style="margin:0">${L?'It only decides where you begin: later you can play with all of them.':'Solo decide por dónde arrancás: después podés jugar con todos.'}</div>`;
+    box.style.display='flex'; if(typeof miniPedir==='function') miniPedir(PICK.concat(PICK1).map(p=>p.k));
+    box.querySelectorAll('.pu').forEach(b=>b.onclick=()=>elegir(+b.dataset.p===1?PICK1:PICK,then,closable));
+    const x=document.getElementById('tkPickX'); if(x) x.onclick=()=>{ box.style.display='none'; }; }
+  function elegir(LISTA,then,closable){
+    const L=EN(), v=LISTA===PICK1; LISTA=LISTA.filter(p=>VEH[p.k]);
+    box.innerHTML=`${closable?'<button class="x" id="tkPickX"></button>':''}<h2>${L?'Choose your tank':'Elegí tu tanque'}</h2>
+      <div class="sub">${v?(L?'The ones that started it all':'Los que empezaron todo'):L?'The most famous tanks of World War II':'Los tanques más famosos de la Segunda Guerra'}</div>
+      <div class="row${LISTA.length>3?' r4':''}">${LISTA.map(p=>`<button class="c" data-k="${p.k}"><img class="vmini" data-k="${p.k}" alt="">
+        <b>${VEH[p.k].label}</b><i>${NATIONS[p.n]?NATIONS[p.n].label:''}</i><span>${L?p.en:p.es}</span></button>`).join('')}</div><button class="go alt" id="tkVolver">${L?'Back':'Volver'}</button>`;
+    if(typeof miniPedir==='function') miniPedir(LISTA.map(p=>p.k));
+    box.querySelectorAll('.c').forEach(b=>b.onclick=()=>{ const p=LISTA.find(q=>q.k===b.dataset.k); giveTank(p.n,p.k); box.style.display='none'; if(then) then(); });
+    document.getElementById('tkVolver').onclick=()=>picker(then,closable);
     const x=document.getElementById('tkPickX'); if(x) x.onclick=()=>{ box.style.display='none'; }; }
   window.tkPicker=picker;
 
@@ -76,7 +99,7 @@
     if(PROG&&PROG.train&&battles()<1&&window.coachQuickStart){ try{ localStorage.removeItem('tw2_coach'); }catch(e){} return coachQuickStart(); }   // la 1ª otra vez desde el principio, con el entrenador
     try{ initAudio(); if(AC&&AC.state==='suspended') AC.resume(); }catch(e){}
     if(typeof netName!=='undefined'&&!netName){ netName=(EN()?'Player':'Jugador')+(1000+((Math.random()*9000)|0)); LS('tw-name',netName); }
-    curEra=3; applyEraNations(3); startBattle(false);
+    { const L=PROG&&PROG.loan; curEra=L&&!L.done?eraDe(L.k):3; } applyEraNations(curEra); startBattle(false);
     const tick=setInterval(()=>{ if(state==='brief'&&$('briefGo')) $('briefGo').click();
       else if(state==='deploy'&&typeof doDeploy==='function'){ try{ doDeploy(); }catch(e){} }
       else if(state==='play'){ clearInterval(tick); } },250);
@@ -86,7 +109,7 @@
   const _mm=mainMenu;
   // al recargar el juego chosenNation no se guarda: en el entrenamiento vuelve a la del tanque prestado; si el garaje
   // de la nación elegida quedó vacío, se pasa a una que tenga tanques (si no, la batalla decía "Sin vehículos")
-  function fixNation(){ try{ const L=PROG&&PROG.loan; if(L&&!L.done&&owned(L.k)){ chosenNation=L.n; curEra=3; applyEraNations(3); return; }
+  function fixNation(){ try{ const L=PROG&&PROG.loan; if(L&&!L.done&&owned(L.k)){ chosenNation=L.n; curEra=eraDe(L.k); applyEraNations(curEra); return; }
     if(curEra===3&&!(garRef(chosenNation,3)||[]).some(k=>VEH[k]&&owned(k))){ const n=eraNations(3).find(n=>(garRef(n,3)||[]).some(k=>VEH[k]&&owned(k))); if(n) chosenNation=n; } }catch(e){} }
   window.fixNation=fixNation;
   mainMenu=function(){ fixNation(); const r=_mm.apply(this,arguments);
@@ -159,13 +182,13 @@
   function winsLeft(){ if(!PROG||!PROG.lockN) return 0; const w=winsT(), next=w<AR_WINS?AR_WINS:AR_WINS+EVERY*(Math.floor((w-AR_WINS)/EVERY)+1); return next-w; }
   window.winsLeft=winsLeft;
   const lockedN=()=>eraNations(3).filter(n=>!(PROG.openN||[]).includes(n)&&vehTreeE(n,3).length&&!NATIONS[n].abre);   // las de requisito (brasil.js) no se abren por victorias
-  function openNation(n){ const f=vehTreeE(n,3)[0]; PROG.openN=PROG.openN||[]; if(!PROG.openN.includes(n)) PROG.openN.push(n);
+  function openNation(n){ const f=reservas(n)[0]; PROG.openN=PROG.openN||[]; if(!PROG.openN.includes(n)) PROG.openN.push(n);
     giveReserves(); saveProg(); return f; }   // los dos de reserva
   // cerrada por victorias: se suma a las que tienen requisito (natReqLocked/natReqTxt de brasil.js), así la campaña, los desafíos y el hangar la tratan igual
   const nCerrada=n=>!!(PROG&&PROG.lockN&&NATIONS[n]&&!NATIONS[n].abre&&!NATIONS[n].special&&!(PROG.openN||[]).includes(n)&&!Object.keys(VEH).some(k=>VEH[k].nation===n&&owned(k)));
   const nTxt=()=>{ const f=winsLeft(), L=EN(); return L?`Win ${f} more battle${f===1?'':'s'}`:`Ganá ${f} batalla${f===1?'':'s'} más`; };
   window.natCerrada=nCerrada; window.natCerradaTxt=nTxt;   // las usa brasil.js (carga después)
-  const dos=n=>[vehTreeE(n,3)[0],reserve2(n)].filter(k=>k&&VEH[k]);
+  const dos=reservas;
   const nbox=document.createElement('div'); nbox.id='natPick'; nbox.setAttribute('data-notr',''); document.body.appendChild(nbox);
   const st2=document.createElement('style'); st2.textContent=`#natPick{position:fixed;inset:0;z-index:62;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.75);padding:12px}
     #natPick .card{width:min(640px,96vw);background:rgba(18,20,24,.97);border:2px solid #ffd24a;border-radius:14px;padding:16px 20px;color:#fff;text-align:center;font:600 17px 'Saira Condensed',TWIco,system-ui,sans-serif}

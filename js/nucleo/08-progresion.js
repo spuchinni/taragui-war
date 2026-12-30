@@ -81,9 +81,14 @@ function loadProg(){ try{ PROG=JSON.parse(localStorage.getItem(PROG_KEY)||'null'
 // 2º tanque de reserva: BR bajo como el primero (ver giveReserves)
 function reserve2(n){ const T=vehTreeE(n,RANK_ENTRY); if(!T.length) return null; const b0=VEH[T[0]].br, ok2=k=>k!==T[0]&&!VEH[k].aa&&!VEH[k].req;
   return T.find(k=>ok2(k)&&VEH[k].br<=b0+.3)||vehTreeE(n,RANK_ENTRY-1).filter(k=>ok2(k)&&VEH[k].br<=b0).pop()||null; }
-const isReserve=k=>{ const n=VEH[k]&&VEH[k].nation; return !!n&&!NATIONS[n].abre&&(vehTreeE(n,RANK_ENTRY)[0]===k||reserve2(n)===k); };
+// Dos puertas (30/12/2026, idea de Sebastián): el nuevo elige por qué época empieza. PROG.puerta=1: los primeros tanques (1ª Guerra y entreguerras); sin eso, de la
+// 2ª Guerra en adelante. Solo decide el entrenamiento, los dos de reserva y el orden de lo que se investiga: después se juega con todo.
+const RES_1={uk:['mk4m','mk1'],fr:['ft17','schneider'],de:['a7v','beute4'],us:['ftus','mk5us'],ru:['t26','bt5']};
+const reservas=n=>{ const L=PROG&&PROG.puerta===1&&RES_1[n]; return (L||[vehTreeE(n,RANK_ENTRY)[0],reserve2(n)]).filter(k=>k&&VEH[k]); };   // los dos de reserva de una nación, según la puerta
+const isReserve=k=>{ const n=VEH[k]&&VEH[k].nation; return !!n&&!NATIONS[n].abre&&reservas(n).includes(k); };
 function giveReserves(){ if(!PROG||PROG.train) return;
   for(const n in NATIONS){ if(NATIONS[n].special||(NATIONS[n].abre&&!(PROG.reqN||[]).includes(n))||PROG.lockN&&!NATIONS[n].abre&&!(PROG.openN||[]).includes(n)) continue; const T=vehTreeE(n,RANK_ENTRY); if(!T.length) continue;
+    if(PROG.puerta===1&&RES_1[n]){ const G=garRef(n); for(const k of reservas(n)){ PROG.unlocked[k]=1; if(!PROG.owned[k]){ PROG.owned[k]=1; if(!G.includes(k)&&G.length<GAR_BASE) G.push(k); } } if(!G.length) G.push(...reservas(n)); continue; }
     PROG.unlocked[T[0]]=1; if(NATIONS[n].abre) continue; PROG.owned[T[0]]=1; const G=garRef(n); if(!G.length) G.push(T[0]);
     // 2º tanque de reserva (29/11/2026, pedido de Sebastián; primero para los nuevos y después para todos), así al perder el primero en la
     // batalla se puede reaparecer. Tiene que ser de BR bajo como el primero (hasta +0,3; "no regalamos los de línea", p. ej. el M4A1), sin antiaéreos ni
@@ -123,7 +128,7 @@ function checkEraUnlock(){ const out=syncEraOpen(); if(out.length) saveProg(); r
 // Lo que se está investigando en una nación: el elegido (si todavía se puede) o el primero investigable en orden de rango
 // (primero de la puerta de entrada para arriba; los rangos de antes, al final)
 function nextResearch(n){ const t=PROG.target[n]; if(t&&VEH[t]&&canResearch(t)) return t;
-  const L=eraList(), ord=L.filter(e=>e>=RANK_ENTRY).concat(L.filter(e=>e<RANK_ENTRY).reverse());
+  const L=eraList(), ord=PROG.puerta===1?L:L.filter(e=>e>=RANK_ENTRY).concat(L.filter(e=>e<RANK_ENTRY).reverse());
   for(const e of ord){ const k=vehTreeE(n,e).find(canResearch); if(k) return k; } return null; }
 function setResearch(k){ if(canResearch(k)){ PROG.target[VEH[k].nation]=k; saveProg(); } }
 // Comprar un tanque investigado con Yaguaretés; entra al garaje si hay lugar
@@ -148,7 +153,8 @@ function listaSalaFuera(){ if(!listaSala) return; const n=listaSala.antes; lista
 const listosDe=n=>{ if(listaSala&&listaSala.n===n) return listaSala.L.slice(); const L=garageOf(n).filter(trained); return L.length?L:Object.keys(PROG.owned).filter(k=>VEH[k]&&VEH[k].nation===n&&trained(k)).slice(0,1); };   // los que pueden salir
 const garageBR=n=>Math.max(...listosDe(n).map(k=>VEH[k].br),1);
 // Emparejamiento: vehículos de la nación con BR dentro de ±1.0 del de la batalla (si no hay, los más cercanos)
-function mmLineup(n,br){ const T=vehLine(n); let c=T.filter(k=>Math.abs(VEH[k].br-br)<=1.0);
+function mmLineup(n,br){ let T=vehLine(n); if(PROG&&PROG.train&&PROG.puerta===1){ const V=T.filter(k=>eraOf(k)<RANK_ENTRY); if(V.length) T=V; }   // entrenamiento por la puerta 1: todos de esa época 
+  let c=T.filter(k=>Math.abs(VEH[k].br-br)<=1.0);
   if(c.length<2) c=T.slice().sort((a,b)=>Math.abs(VEH[a].br-br)-Math.abs(VEH[b].br-br)).slice(0,2); return shuffle(c).slice(0,3); }
 // Suma PI al tanque que se investiga en esa nación; lo que sobra pasa al siguiente. Devuelve los tanques investigados (falta comprarlos).
 function addRP(n,rp){ const out=[]; let left=rp;

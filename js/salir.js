@@ -6,7 +6,7 @@
 (function(){
   const EN=()=>window.LANG==='en', T=(a,b)=>EN()?b:a;
   // botones que cierran o cancelan una ventana (los de la pantalla de fondo van en ATRAS)
-  const CIERRA='#mClose,#onClose,#desX,#desQuit,#desBack,#dayX,#novX,#opX,#opX2,#credX,#nahX,#navX,#pX,#prX,#prCl,#paM,#tkPickX,#amX,#amOk,#mdOk,#crOk,#trNo,#slNo,#instOk,#iosInstOk,#pLesOk,#gSkip,[data-a="volver"],[data-a="cerrar"]';
+  const CIERRA='#mClose,#onClose,#desX,#desQuit,#desBack,#dayX,#novX,#opX,#opX2,#credX,#nahX,#navX,#pX,#prX,#prCl,#paM,#tkPickX,#tkVolver,#amX,#amOk,#mdOk,#crOk,#trNo,#slNo,#instOk,#iosInstOk,#pLesOk,#gSkip,[data-a="volver"],[data-a="cerrar"]';
   const ATRAS=['back','gback','tmenu','briefBack','lbQuit','menuB'];
   const visible=b=>b&&!b.disabled&&b.getClientRects().length>0&&getComputedStyle(b).visibility!=='hidden';
   const capa=b=>{ let z=0; for(let e=b;e&&e!==document.body;e=e.parentElement){ const v=parseInt(getComputedStyle(e).zIndex); if(v>z) z=v; } return z; };

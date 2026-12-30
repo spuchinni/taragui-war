@@ -370,8 +370,8 @@
     if(TUT1.stg===-1&&!TUT1.hid.length&&tn>.3){ if(!tanks.some(o=>mobileT(o)&&o.team!==player.team)){ TUT1.stg=2; return; } for(const o of tanks) if(mobileT(o)) hideT(o); }   // al desplegar: solo vos en el mapa
     if(TUT1.stg===-1&&!B.said.welcome&&tn>1.2&&!(typeof bannerT!=='undefined'&&bannerT>0)){
       if(lesson(EN()?'Welcome to TaraWar!':'¡Bienvenido a TaraWar!',EN()
-          ?`<p>I am your <b>instructor</b>. In a few minutes you will know how to drive and fight with your ${player.T.label}.</p><p>${mob()?'<b>Left stick</b>: drive · <b>drag on the right</b>: turn the turret and aim.':`${K('fwd')} forward · ${K('back')} reverse · ${K('left')} ${K('right')} turn the hull.<br>Move the <b>mouse</b> to turn the turret and aim.`}</p><p>First, get the feel of it: <b>drive about 40 m</b> and <b>turn the turret</b>.</p>`
-          :`<p>Soy tu <b>instructor</b>. En unos minutos vas a saber manejar y pelear con tu ${player.T.label}.</p><p>${mob()?'<b>Palanca de la izquierda</b>: moverse · <b>arrastrá a la derecha</b>: girar la torreta y apuntar.':`${K('fwd')} avanzar · ${K('back')} retroceder · ${K('left')} ${K('right')} girar el casco.<br>Mové el <b>mouse</b> para girar la torreta y apuntar.`}</p><p>Primero agarrale la mano: <b>avanzá unos 40 m</b> y <b>girá la torreta</b>.</p>`,{low:1})) B.said.welcome=1; }
+          ?`<p>I am your <b>instructor</b>. In a few minutes you will know how to drive and fight with your ${player.T.label}.</p><p>${mob()?'<b>Left stick</b>: drive · <b>drag on the right</b>: ${coachTor(1)} and aim.':`${K('fwd')} forward · ${K('back')} reverse · ${K('left')} ${K('right')} turn the hull.<br>Move the <b>mouse</b> to ${coachTor(1)} and aim.`}</p><p>First, get the feel of it: <b>drive about ${coachM()} m</b> and <b>${coachTor(1)}</b>.</p>`
+          :`<p>Soy tu <b>instructor</b>. En unos minutos vas a saber manejar y pelear con tu ${player.T.label}.</p><p>${mob()?'<b>Palanca de la izquierda</b>: moverse · <b>arrastrá a la derecha</b>: ${coachTor()} y apuntar.':`${K('fwd')} avanzar · ${K('back')} retroceder · ${K('left')} ${K('right')} girar el casco.<br>Mové el <b>mouse</b> para ${coachTor()} y apuntar.`}</p><p>Primero agarrale la mano: <b>avanzá unos ${coachM()} m</b> y <b>${coachTor(2)}</b>.</p>`,{low:1})) B.said.welcome=1; }
     const moveDone=window.coach&&coach.on?coach.step>=1:(B.said.welcome&&tn>10);
     if(TUT1.stg===-1&&B.said.welcome&&moveDone&&state==='play'){
       const E=TUT1.hid.filter(o=>o._tutP&&!o.dead&&o.team!==player.team); if(!E.length){ for(const o of TUT1.hid) showT(o); TUT1.hid=[]; TUT1.stg=2; return; }
@@ -419,7 +419,7 @@
       return r; }; }
   const gift=document.createElement('div'); gift.id='pGift'; gift.setAttribute('data-notr',''); document.body.appendChild(gift);
   window.giftBoxVer=k=>giftBox(k||'m4a1');                                                                         // para mirar la caja desde la consola (regala el tanque)
-  function giftBox(k){ const V=VEH[k]; if(!V) return; const E=EN(), R2=reserve2(V.nation);
+  function giftBox(k){ const V=VEH[k]; if(!V) return; const E=EN(), R2=reservas(V.nation).find(x=>x!==k);
     try{ PROG.unlocked[k]=1; PROG.owned[k]=1; const g=garRef(V.nation,eraOf(k)); if(!g.includes(k)){ if(g.length>=3) g.pop(); g.unshift(k); } saveProg(); }catch(e){}
     gift.className=''; gift.innerHTML=`<h2>${E?'Training complete!':'¡Terminaste el entrenamiento!'}</h2><div class="sub">${E?'Here is your prize:':'Acá está tu premio:'}</div>
       ${window.cajaRegaloImg?`<div class="crate cnt">${cajaRegaloImg(210)}</div>`:'<div class="crate"><div class="star"></div><div class="body"><div class="q">?</div></div><div class="lid"></div></div>'}<div class="burst"></div>
@@ -439,7 +439,7 @@
   { const _sum=summary; summary=function(winner){ const r=_sum.apply(this,arguments);
       try{ if(PROG&&PROG.train&&!tut&&!curSpecial){ PROG.lsSnap=lsSnap(); saveProg(); } }catch(e){}
       try{ const L=PROG&&PROG.loan; if(PROG&&(PROG.train||(L&&!L.done))&&!tut&&!curSpecial&&battles()>=3&&state==='summary'){
-        if(L&&window.returnLoan) returnLoan(); if(L) L.done=1; const n=(L&&L.n)||chosenNation, f=vehTreeE(n,3)[0];
+        if(L&&window.returnLoan) returnLoan(); if(L) L.done=1; const n=(L&&L.n)||chosenNation, f=reservas(n)[0];
         if(PROG.train){ PROG.train=0; PROG.lockN=2; PROG.openN=[n]; PROG.winBase=PROG.stats.wins||0; giveReserves(); PROG.yp=Math.max(YP_START,PROG.yp||0); }   // una sola nación, con sus dos de reserva; las demás se abren jugando (rapida.js, 4)
         if(f){ const G=garRef(n,3), i=G.indexOf(f); if(i>=0) G.splice(i,1); G.unshift(f); if(typeof hgSel!=='undefined') hgSel=f; chosenNation=n; }
         saveProg(); if(f) setTimeout(()=>giftBox(f),900); } }catch(e){ console.warn('entrenamiento',e); }

@@ -4,19 +4,19 @@ const { abrir, jugar, sinErrores } = require('./ayuda');
 
 test('abre y llega al menú (español)', async ({ page }) => {
   const errores = await abrir(page);
-  await expect(page.locator('#tkPick .c').first()).toBeVisible();   // el nuevo entra derecho a elegir tanque
+  await expect(page.locator('#tkPick .pu').first()).toBeVisible();   // el nuevo entra derecho a elegir tanque
   sinErrores(errores);
 });
 
 test('abre y llega al menú (inglés)', async ({ page }) => {
   const errores = await abrir(page, '&lang=en');
-  await expect(page.locator('#tkPick .c').first()).toBeVisible();   // el nuevo entra derecho a elegir tanque
+  await expect(page.locator('#tkPick .pu').first()).toBeVisible();   // el nuevo entra derecho a elegir tanque
   sinErrores(errores);
 });
 
 test('jugador nuevo: elige tanque → batalla', async ({ page }) => {
   const errores = await abrir(page);
-  await page.locator('#tkPick .c').first().click();       // "Elegí tu tanque": el primero
+  await page.locator('#tkPick .pu').nth(1).click(); await page.locator('#tkPick .c').first().click();       // "Elegí tu tanque": el primero
   await page.waitForFunction(() => state === 'play' && player && !player.dead, null, { timeout: 90_000 });
   await jugar(page, 20);   // el entrenamiento puede frenar en una lección (state 'lesson'): igual cuenta
   sinErrores(errores);
@@ -96,7 +96,7 @@ for (const id of ['plaza', 'timbu', 'magda']) {
 // Cámara de muerte en el mundo (killcam.js): te destruye un tanque enemigo, la cámara vuela hasta él con el cartel y Espacio la saltea.
 test('cámara de muerte: va hasta el que te destruyó', async ({ page }) => {
   const errores = await abrir(page);
-  await page.locator('#tkPick .c').first().click();
+  await page.locator('#tkPick .pu').nth(1).click(); await page.locator('#tkPick .c').first().click();
   await page.waitForFunction(() => state === 'play' && player && !player.dead, null, { timeout: 90_000 });
   await page.waitForTimeout(2000);
   await page.evaluate(() => {   // el entrenamiento esconde tanques fuera del mapa: se trae uno a 170 m
@@ -252,7 +252,7 @@ test('estadísticas: ficha y visita sin datos privados, y el panel abre', async 
 // Entrenamiento y naciones (30/12/2026): no suma nada salvo el premio final, y se arranca con una sola nación y sus dos tanques de reserva.
 test('entrenamiento: sin experiencia, premio de 2.000 y una sola nación', async ({ page }) => {
   const errores = await abrir(page);
-  await page.locator('#tkPick .c').nth(2).click();   // Panzer IV: Alemania
+  await page.locator('#tkPick .pu').nth(1).click(); await page.locator('#tkPick .c').nth(2).click();   // Panzer IV: Alemania
   await page.waitForFunction(() => state === 'play' && player && !player.dead, null, { timeout: 90_000 });
   const r = await page.evaluate(async () => {
     const o = [], nac = () => [...new Set(Object.keys(PROG.owned).filter(k => VEH[k]).map(k => VEH[k].nation))].sort();
@@ -324,5 +324,22 @@ test('tanque nuevo sin tripulación: también al juntar dos aparatos y en los re
   await expect(page.locator('#hgPlay')).toHaveText('Entrenar tripulación');
   await page.evaluate(() => { document.getElementById('hgPlay').click(); document.getElementById('trOk').click(); });
   expect(await page.evaluate(() => [trained('tiger1'), state, document.querySelectorAll('.crwB.falta').length])).toEqual([true, 'menu', 0]);
+  sinErrores(errores);
+});
+
+// Dos puertas (30/12/2026): el que empieza por los primeros tanques entrena en su época y recibe los dos de reserva de esa época; las demás naciones se abren igual.
+test('puerta de los primeros tanques: entrenamiento, reservas y naciones', async ({ page }) => {
+  const errores = await abrir(page);
+  await page.locator('#tkPick .pu').first().click(); await page.keyboard.press('Escape'); await expect(page.locator('#tkPick .pu')).toHaveCount(2); await page.locator('#tkPick .pu').first().click();
+  await page.locator('#tkPick .c').nth(1).click();   // Mark IV: Reino Unido
+  await page.waitForFunction(() => state === 'play' && player && !player.dead, null, { timeout: 90_000 });
+  const r = await page.evaluate(() => { const o = { k: player.key, era: curEra, mapa: WORLDS[builtKey].era };
+    for (let i = 0; i < 3; i++) { state = 'play'; summary._done = false; playerCrew.uses = { mk4m: 1 }; finish(0); state = 'summary'; summary(0); }
+    const mios = () => Object.keys(PROG.owned).sort(); loadProg();
+    o.fin = mios(); o.gar = garageOf('uk'); o.res = [isReserve('mk4m'), trained('mk4m'), repairCost('mk4m')]; o.sigue = VEH[nextResearch('uk')].era; o.ww2 = canResearch(vehTreeE('uk', 3)[0]);
+    PROG.stats.wins = PROG.winBase + 7; checkNations(); document.getElementById('natOk').click(); document.querySelector('#natPick [data-n="fr"]').click(); o.nac = mios().filter(k => k !== 'abr_ale'); return o; });
+  expect(r).toMatchObject({ k: 'mk4m', era: 1, mapa: 1, fin: ['mk1', 'mk4m'], res: [true, true, 0], sigue: 1, ww2: true });
+  expect(r.gar.slice().sort()).toEqual(['mk1', 'mk4m']);
+  expect(r.nac).toEqual(expect.arrayContaining(['mk1', 'mk4m', 'ft17', 'schneider'])); expect(r.nac.length).toBe(6);
   sinErrores(errores);
 });

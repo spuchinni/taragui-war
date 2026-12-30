@@ -17,7 +17,7 @@
     try{ initAudio(); if(AC&&AC.state==='suspended') AC.resume(); }catch(e){}
     if(typeof netName!=='undefined'&&!netName){ netName=(window.LANG==='en'?'Player':'Jugador')+(1000+((Math.random()*9000)|0)); LS('tw-name',netName); }
     LS('tw2_arranque','1'); C.auto=true; C.on=!LS('tw2_coach')||FORCE; C.step=0; C.closeNext=true;
-    const era=typeof curEra!=='undefined'?curEra:3, map=era===3&&WORLDS.alamein?'alamein':null;   // desierto abierto: se ve todo
+    const era=typeof curEra!=='undefined'?curEra:3, map={1:'villers',2:'sesena',3:'alamein'}[era]; if(map&&!WORLDS[map]) map=null;   // desierto abierto: se ve todo
     startBattle(false,map); try{ applyWeather('dia'); }catch(e){}           // la primera, de día y despejado
     const tick=setInterval(()=>{ if(state==='brief'&&$('briefGo')){ $('briefGo').click(); }
       else if(state==='deploy'&&typeof doDeploy==='function'){ try{ doDeploy(); }catch(e){} }
@@ -47,10 +47,10 @@
   document.body.appendChild(card);
   const key=(k,hl)=>`<span style="display:inline-block;min-width:46px;height:46px;line-height:44px;margin:3px;padding:0 8px;border-radius:7px;border:2px solid ${hl?'#ffd24a':'#f2e6c8'};background:rgba(16,20,26,.78);font:800 22px TWIco,system-ui;color:${hl?'#ffd24a':'#fff'};box-shadow:0 3px 0 rgba(0,0,0,.6)">${k}</span>`;
   const mouse=`<svg width="40" height="56" viewBox="0 0 40 56" style="vertical-align:middle;margin:0 6px"><rect x="3" y="3" width="34" height="50" rx="17" fill="rgba(16,20,26,.8)" stroke="#f2e6c8" stroke-width="3"/><path d="M20 3v20M3 23h34" stroke="#f2e6c8" stroke-width="3"/><path d="M5 21V20a15 15 0 0 1 15-15v16z" fill="#ffd24a"/></svg>`;
-  const MOVE_M=40, TURN_R=1.2;   // 1) moverse 40 m y girar la torreta (~70°) antes de que aparezca el primer enemigo (pedido de Sebastián)
+  const TURN_R=1.2, coachM=window.coachM=()=>player&&player.T&&player.T.maxF?Math.round(clamp(player.T.maxF*8,15,40)/5)*5:40;   /* los lentos, menos: unos 8 s */ const coachTor=window.coachTor=m=>{ const A=player&&player.T&&player.T.arc!=null; return m===1?(A?'move the gun':'turn the turret'):m===2?(A?'mové el cañón':'girá la torreta'):A?'mover el cañón':'girar la torreta'; };   /* sin torreta: el cañón */     // 1) moverse 40 m y girar la torreta (~70°) antes de que aparezca el primer enemigo (pedido de Sebastián)
   function cardHTML(){ const P=C.step;
-    if(P===0){ const m=Math.min(MOVE_M,Math.round(C.moved||0)), tok=(C.turn||0)>=TURN_R, prog=`<div style="font-size:18px;margin-top:4px">${m>=MOVE_M?'':'·'} ${EN()?'Drive':'Avanzá'} ${m} / ${MOVE_M} m &nbsp; ${tok?'':'·'} ${EN()?'Turn the turret':'Girá la torreta'}</div>`;
-      return (isMob()?`<div> ${EN()?'Left stick: drive · drag on the right: turret':'Palanca de la izquierda: moverse · arrastrá a la derecha: torreta'}</div>`:`<div>${key('W')}</div><div>${key('A')}${key('S')}${key('D')}</div><div style="margin-top:6px">${EN()?'Drive · move the mouse to turn the turret':'Moverse · mové el mouse para girar la torreta'}</div>`)+prog; }
+    if(P===0){ const m=Math.min(coachM(),Math.round(C.moved||0)), tok=(C.turn||0)>=TURN_R, prog=`<div style="font-size:18px;margin-top:4px">${m>=coachM()?'':'·'} ${EN()?'Drive':'Avanzá'} ${m} / ${coachM()} m &nbsp; ${tok?'':'·'} ${EN()?coachTor(1).replace(/^./,x=>x.toUpperCase()):coachTor(2).replace(/^./,x=>x.toUpperCase())}</div>`;
+      return (isMob()?`<div> ${EN()?'Left stick: drive · drag on the right: aim':'Palanca de la izquierda: moverse · arrastrá a la derecha: apuntar'}</div>`:`<div>${key('W')}</div><div>${key('A')}${key('S')}${key('D')}</div><div style="margin-top:6px">${EN()?'Drive · move the mouse to '+coachTor(1):'Moverse · mové el mouse para '+coachTor()}</div>`)+prog; }
     if(P===1) return isMob()?`<div>Arrastrá a la derecha para apuntar · tocá  para disparar</div>`:`<div>${mouse} Apuntá con el mouse · <span style="color:#ffd24a">clic</span> para disparar</div>`;
     if(P===2) return `<div style="color:#ff6a50">Destruí un tanque enemigo</div><div style="font-size:18px;opacity:.9">Seguí la flecha roja · pegale de costado</div>`;
     if(P===3){ const Z=target(); return `<div style="color:#ffd24a">Capturá el punto ${Z?Z.id:''}</div><div style="font-size:18px;opacity:.9">Entrá al círculo y quedate adentro</div>`; }
@@ -87,7 +87,7 @@
     // avanzar
     const moved=Math.hypot(player.pos.x-C.start.x,player.pos.z-C.start.z);
     if(C.lastYaw!=null&&state==='play'){ let d=Math.abs(camYaw-C.lastYaw); if(d<1) C.turn=(C.turn||0)+d; } C.lastYaw=camYaw; C.moved=moved;   // cuánto giró la torreta (cámara)
-    if(C.step===0&&moved>MOVE_M&&(C.turn||0)>=TURN_R){ C.step=1; C.t0=now; C.fired=false; }
+    if(C.step===0&&moved>coachM()&&(C.turn||0)>=TURN_R){ C.step=1; C.t0=now; C.fired=false; }
     else if(C.step===1&&C.fired&&now-C.t0>1){ C.step=2; C.t0=now; C.kills0=(playerCrew&&playerCrew.kills)||0; }
     else if(C.step===2&&(window.TUT1&&TUT1.stg>=0?TUT1.stg>=2:((playerCrew&&playerCrew.kills>C.kills0)||now-C.t0>100||!nearestEnemy()))){ C.step=3; C.t0=now; }   // con las etapas de primeras.js, recién después de los dos tanques
     else if(C.step===3&&(zones.some(Z=>Z.owner===1&&Math.hypot(Z.x-player.pos.x,Z.z-player.pos.z)<Z.r+5)||now-C.t0>120)){ C.step=4; C.t0=now; }
