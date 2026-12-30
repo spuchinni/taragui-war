@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+{id:'2026-12-30u',fecha:'30/12/2026',es:['Intro nueva: recorre la historia de los tanques, de las trincheras de 1916 a la Guerra del Chaco, la Segunda Guerra y los de hoy en Corrientes.'],
+ en:['New intro: the history of tanks, from the trenches of 1916 to the Chaco War, World War II and today in Corrientes.']},
 {id:'2026-12-30t',fecha:'30/12/2026',es:['Los que empiezan eligen por qué época arrancar: los primeros tanques (Primera Guerra y entreguerras) o de la Segunda Guerra a hoy. Entrenan con un tanque y un mapa de esa época y reciben sus dos tanques de reserva. Después se puede jugar con todos.'],
  en:['New players choose where to start: the first tanks (World War I and interwar) or World War II to today. They train with a tank and a map of that period and get two reserve tanks from it. Later you can play with all of them.']},
 {id:'2026-12-30s',fecha:'30/12/2026',es:['Entrenamiento: no suma experiencia. Al terminarlo te llevás 2.000 Yaguaretés y los dos tanques de reserva de la nación que elegiste.','Los que empiezan ahora abren las demás naciones jugando: la Argentina con 2 victorias y después otra a elección cada 5. Cada una trae dos tanques de reserva. Si ya jugabas, conservás todo.','Salas online: entran hasta 10 personas y cada una toma el lugar de un bot. Antes la sala cortaba en 6 aunque siguieran jugando bots.','Tripulación: solo los tanques de reserva la traen. Arreglado: si jugabas en dos aparatos, un tanque recién comprado podía aparecer con la tripulación ya entrenada. El hangar ahora avisa bien a la vista cuando a un tanque le falta la tripulación.'],

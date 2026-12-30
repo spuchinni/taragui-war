@@ -1,7 +1,7 @@
 // Filma la intro (4.ª versión desde el 30/12/2026): filma las tomas de intro3-tomas.js (con las del galpón, gar:1) con el motor del juego (Chromium sin pantalla).
 // Servir el repo en :8772 (PORT) y correr: node herramientas/cine/filmar3.js <preview|full> [toma ...]
 // Salida: herramientas/cine/frames${V}/<toma>/NNNN.jpg (1920×1080: se achica al armar, así no hay serrucho) y sonido3.json.
-const {chromium}=require('playwright'); const fs=require('fs'); const D=__dirname, V=process.env.V||'4';   // V=3: tomas de la 3.ª versión
+const {chromium}=require('playwright'); const fs=require('fs'); const D=__dirname, V=process.env.V||'5';   // V=3 o 4: tomas de las versiones anteriores
 const MODE=process.argv[2]||'preview', ONLY=process.argv.slice(3), FPS=30, SS=+(process.env.SS||1.5), W=1280*SS, H=720*SS;
 const TOMAS=require(D+'/intro'+V+'-tomas.js').filter(T=>!ONLY.length||ONLY.includes(T.id));
 const HELP=`

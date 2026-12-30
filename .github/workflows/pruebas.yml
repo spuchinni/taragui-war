@@ -11,7 +11,11 @@ on:
 jobs:
   juego:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 30
+    strategy:                    # las pruebas ya no entran en una sola máquina (se cortaban a los 35 min): van en 3 tandas a la vez
+      fail-fast: false
+      matrix:
+        tanda: [1, 2, 3]
     defaults:
       run:
         working-directory: pruebas
@@ -24,11 +28,11 @@ jobs:
           cache-dependency-path: pruebas/package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test
+      - run: npx playwright test --fully-parallel --shard=${{ matrix.tanda }}/3
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: informe-pruebas
+          name: informe-pruebas-${{ matrix.tanda }}
           path: |
             pruebas/playwright-report/
             pruebas/test-results/

@@ -9,7 +9,7 @@ const INTRO_SHOTS=[
   {k:'leo2a4',t:'Hoy',s:'Visión térmica, telémetro y estabilizador',sky:0x8d97a1,gr:0x6a6650,v:2.2,cam:'front',fire:2.6,dur:5.5}
 ].filter(S=>VEH[S.k]);
 let intro=null;
-const INTRO_ID='14'; // video filmado con el motor (herramientas/cine/filmar3.js + armar4.py): 4.ª versión, cierra con la nuke y la chapa TARAWAR
+const INTRO_ID='15'; // video filmado con el motor (herramientas/cine/filmar3.js + armar5.py): 5.ª versión, la historia de 1916 a hoy, cierra con la nuke y la chapa TARAWAR
 const introSeen=()=>{ try{ return localStorage.getItem('tw_intro_vista')===INTRO_ID; }catch(e){ return true; } };
 function introScene(){
   const sc=new THREE.Scene(); sc.fog=new THREE.Fog(0xaaaaaa,40,190); sc.background=new THREE.Color(0xaaaaaa);
