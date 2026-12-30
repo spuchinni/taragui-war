@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+{id:'2026-12-30k',fecha:'30/12/2026',es:['Con Esc salís de cualquier pantalla. En el hangar te pregunta si querés salir del juego.','Si hay alguien jugando online, arriba de «¡A la batalla!» queda el botón «Unirme» con quién juega y su BR, aunque el aviso ya se haya ido.','La barra de munición quedó pareja: cintas y casilleros del mismo ancho.'],
+ en:['Esc now closes any screen. In the hangar it asks whether you want to quit the game.','If someone is playing online, a "Join" button with their name and BR stays above "To battle!", even after the notice is gone.','The ammo bar is now even: belts and slots share the same width.']},
 {id:'2026-12-30j',fecha:'30/12/2026',es:['Intro nueva: amanece en el hangar, la tripulación carga el TAM, sale por el portón y empieza la batalla. Cierra con la bomba y la chapa TARAWAR.','Al terminar la intro se entra derecho al hangar, sin la pantalla de «Hacé clic para empezar».'],
  en:['New intro: dawn in the hangar, the crew loads the TAM, it rolls out through the gate and the battle begins. It closes with the bomb and the TARAWAR plate.','When the intro ends you go straight to the hangar, without the "Click to start" screen.']},
 {id:'2026-12-30i',fecha:'30/12/2026',es:['Sombras de lejos: las sombras de casas y árboles ya no se cortan a 90 metros, siguen hasta el fondo del campo.','En calidad Baja, por primera vez, casas y árboles hacen sombra, y tanques y autos tienen la suya debajo. Si tu equipo anda justo, se apagan en Ajustes.'],

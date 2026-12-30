@@ -26,10 +26,10 @@ async function salasAbiertas(){
 }
 // Quiénes están jugando (30/12/2026, pedido de Sebastián): se le pregunta a la compu del anfitrión ({t:'who'} → [[nombre, nación, BR]…]); los nombres no pasan por Firestore.
 // null = no contestó (versión vieja o se cerró)
-const quien={};
-function salaQuien(s){ const id=s.c+'/'+s.n; if(quien[id]) return quien[id]; return quien[id]=loadPeer().then(()=>new Promise(ok=>{ let P=null, fin=false; const ya=v=>{ if(fin) return; fin=true; if(!v) delete quien[id]; ok(v); setTimeout(()=>{ try{ P.destroy(); }catch(e){} },300); };
+const quien={}, contesta={}; // contesta[sala]: true = la compu del anfitrión atendió, número = veces seguidas que no
+function salaQuien(s){ const id=s.c+'/'+s.n; if(quien[id]) return quien[id]; return quien[id]=loadPeer().then(()=>new Promise(ok=>{ let P=null, fin=false, abrio=false; const ya=v=>{ if(fin) return; fin=true; if(!v){ delete quien[id]; if(!abrio) contesta[s.c]=contesta[s.c]===true?1:(contesta[s.c]||0)+1; } ok(v); setTimeout(()=>{ try{ P.destroy(); }catch(e){} },300); };
     P=new Peer(undefined,peerOpts()); P.on('error',()=>ya(null)); setTimeout(()=>ya(null),9000);
-    P.on('open',()=>{ const c=P.connect(s.p,{reliable:true,serialization:'json'}); c.on('open',()=>c.send({t:'who'})); c.on('close',()=>ya(null));
+    P.on('open',()=>{ const c=P.connect(s.p,{reliable:true,serialization:'json'}); c.on('open',()=>{ abrio=true; contesta[s.c]=true; c.send({t:'who'}); }); c.on('close',()=>ya(null));
       c.on('data',d=>{ if(d&&d.t==='whoR'&&Array.isArray(d.p)) ya(d.p.slice(0,MAX_GUESTS+1).filter(Array.isArray).map(([n,k,b])=>({n:cleanName(String(n||''))||'?',nac:NATIONS[k]?NATIONS[k].label:'',br:+b>0?+b:0}))); else if(d&&d.t==='full') ya(null); }); }); })).catch(()=>{ delete quien[id]; return null; }); }
 const quienTxt=L=>L.map(j=>`<b>${esc(j.n)}</b>${j.br?` · BR ${brTxt(j.br)}`:''}${j.nac?` · ${esc(j.nac)}`:''}`).join('<br>');
 function salaPanel(h){ lobbyShell(); $('panel').innerHTML=`<div class="side" style="width:min(560px,96vw)"><h1 class="logo" style="font-size:46px!important">Batalla online</h1>${h}</div>`; }

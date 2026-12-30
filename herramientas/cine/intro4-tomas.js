@@ -20,7 +20,7 @@ module.exports=[
    ON_T=s=>{ if(s>=.12&&!t._f){ t._f=1; shoot(t); } };
    CAM=()=>{ const u=ease(CAM_U), p=rel(t,lerp(4.6,5.4,u),0,lerp(7.5,8.6,u)); p.y=ground(p.x,p.z)+1.25; fov(40); camera.position.copy(p); camera.lookAt(rel(t,0,1.9,2)); }; return true; })()`},
  DE('ww1',{ed:[7.45,8.8],hits:[.42],setup:DE('ww1').setup}),
- DE('panther',{wx:'dia'}),DE('arty'),DE('oruga'),DE('is2'),DE('tiger2'),DE('nieve'),DE('bombardeo',{setup:DE('bombardeo').setup.replace("airPass(by","by._ak='air'; airPass(by")}),DE('para',{wx:'dia'}),DE('tam'),DE('leo',{setup:DE('leo').setup.replace('Z.z,Math.PI)','Z.z,1.1)')}),DE('abrams',{wx:'dia',setup:DE('abrams').setup.replace('Z.z,0)','Z.z,.9)')}),DE('puente'),DE('artilleria'),
+ DE('panther',{wx:'dia'}),DE('arty'),DE('oruga'),DE('is2'),DE('tiger2'),DE('nieve'),DE('bombardeo',{setup:DE('bombardeo').setup.replace("airPass(by","by._ak='air'; airPass(by")}),DE('para',{wx:'dia'}),DE('tam',{setup:DE('tam').setup.replace('(()=>{','(()=>{ window.PASTO_R=15;')}),DE('leo',{setup:DE('leo').setup.replace('Z.z,Math.PI)','Z.z,1.1)')}),DE('abrams',{wx:'dia',setup:DE('abrams').setup.replace('Z.z,0)','Z.z,.9)')}),DE('puente'),DE('artilleria'),
  {id:'cazas',map:'campomayo',wx:'dia',ed:[27.95,29.33],setup:`(()=>{ const Z=spot(1); const L=[act('m4a3e8',1,Z.x,Z.z,1.1),act('m10',1,Z.x-11,Z.z-7,1.1),act('m4a3e8',1,Z.x-20,Z.z-1,1.1)]; L.forEach(t=>t.cine.th=.5);
    const by=act('t3485',0,Z.x+300,Z.z+200,0); by.root.visible=false; by._ak='caza'; const D=V3(-.89,0,-.45).normalize(), P=V3(Z.x,0,Z.z); P.y=ground(P.x,P.z); airPass(by,P,D); const PL=planes[planes.length-1];
    window.WARM=0; for(let i=0;i<900&&PL.g.position.clone().sub(P).dot(D)<-250;i++){ REC=null; frame(1/30); }

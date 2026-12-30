@@ -86,7 +86,7 @@ function videoFirst(){
   v.style.pointerEvents='auto'; v.onclick=()=>vidSound();
   let snd=$('iSnd'); if(!snd){ snd=document.createElement('button'); snd.id='iSnd'; snd.className='iSkip iSnd'; snd.textContent=' Tocá para el sonido'; snd.onclick=e=>{ e.stopPropagation(); vidSound(); }; ui.appendChild(snd); }
   snd.hidden=true; $('iSkip').hidden=false;
-  { const b=$('iSkip'); let fin=false; b.removeAttribute('data-notr'); v.ontimeupdate=()=>{ const f=v.duration-v.currentTime<2.4; if(f===fin) return; fin=f; b.setAttribute('data-notr',''); b.textContent=window.LANG==='en'?(f?'Enter the hangar':'Skip intro'):(f?'Entrar al hangar':'Saltar intro'); }; }   // se puede saltear siempre, también la primera vez (22/11/2026: un jugador de itch.io dijo que el prólogo largo lo demoraba)
+  { const b=$('iSkip'); let fin=false; b.removeAttribute('data-notr'); v.ontimeupdate=()=>{ const f=v.duration-v.currentTime<2.4; if(f===fin) return; fin=f; if(f&&!PROG) loadProg(); const h=pantInicio()==='hangar'; b.setAttribute('data-notr',''); b.textContent=window.LANG==='en'?(f?(h?'Enter the hangar':'Play'):'Skip intro'):(f?(h?'Entrar al hangar':'Jugar'):'Saltar intro'); }; }   // se puede saltear siempre, también la primera vez (22/11/2026: un jugador de itch.io dijo que el prólogo largo lo demoraba)
   // el negro de la carga se saca recién cuando el video dibuja (sin mostrar antes la portada)
   const bt=$('boot'); if(bt){ const sale=()=>bt.remove(); v.addEventListener('playing',sale,{once:true}); setTimeout(sale,6000); }
   if(typeof musStop==='function'&&AC) musStop(); musMode=null; v.currentTime=0; v.muted=false; v.volume=Math.min(1,volMaster);

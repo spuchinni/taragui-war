@@ -17,7 +17,7 @@ window.act=(k,team,x,z,h)=>{ const c=newCrew('',team,VEH[k].nation,false); c.out
   t.pos.set(x,ground(x,z),z); t.heading=h; t.root.position.copy(t.pos); t.dummy=true; t.immuneT=0; t.cine={th:0,st:0}; t.gunPitch=0; t.turretYaw=0; t.turret.rotation.y=0; t.gunPivot.rotation.x=0; return t; };
 window.shoot=t=>{ t.reloadT=0; t.ammo&&t.ammo.forEach&&0; try{ fireGun(t); }catch(e){ console.warn('shoot',e.message); } };
 // saca las matas de pasto pegadas a la cámara (tapaban el tanque) en todo su recorrido
-window.limpiaPasto=()=>{ const F=window.grassField; if(!F) return; for(const u of [0,.25,.5,.75,1]){ CAM_U=u; CAM(); const c=camera.position, r=6.5; for(let x=c.x-r;x<=c.x+r;x+=F.CS) for(let z=c.z-r;z<=c.z+r;z+=F.CS) F.mask.set(Math.floor(x/F.CS)*100003+Math.floor(z/F.CS),0); } CAM_U=0; F.last.set(1e9,1e9); };
+window.limpiaPasto=()=>{ const F=window.grassField; if(!F) return; for(const u of [0,.25,.5,.75,1]){ CAM_U=u; CAM(); const c=camera.position, r=window.PASTO_R||6.5; for(let x=c.x-r;x<=c.x+r;x+=F.CS) for(let z=c.z-r;z<=c.z+r;z+=F.CS) F.mask.set(Math.floor(x/F.CS)*100003+Math.floor(z/F.CS),0); } CAM_U=0; F.last.set(1e9,1e9); };
 window.squad=(team,nat,x,z,gx,gz,n=6)=>{ const L=[]; for(let i=0;i<n;i++){ const P=makePerson(i===1?'at':'rifle',team,x+rand(-5,5),z+rand(-5,5)); P.goal={x:gx+rand(-4,4),z:gz+rand(-4,4)}; P.noEmb=now+99; L.push(P); } return L; };
 // nuke: el B-29 entra por 'dir' y la bomba cae en p (como callNuke, sin costo ni regla de época)
 window.nukeAt=(by,p,dir)=>{ const S=RULE().sup, o=S.nuke, foe=1-by.team, a=W.sp[foe], h=W.sp[by.team]; S.nuke=1; by.crew.sp=1e6;

@@ -491,3 +491,13 @@ body.movil #hcBox.kill{width:min(300px,40vw);height:min(188px,34vh);bottom:calc(
 #amTip{display:none;position:fixed;z-index:58;width:360px;max-width:92vw;box-sizing:border-box;background:rgba(18,20,23,.95);border:1px solid var(--khaki);padding:8px 10px 9px;color:#eee8d8;pointer-events:none;text-align:left}
 #amTip canvas{display:block;width:100%;aspect-ratio:480/250;background:#1d2226} #amTip h4{margin:7px 0 0;font-size:16px} #amTip em{font-style:normal;color:#ffd47a;float:right} #amTip small{color:#d8caa0;font-size:12px} #amTip small.c{opacity:.65} #amTip p{margin:4px 0;font-size:12.5px;line-height:1.35} #amTip .r{font-size:12.5px;margin-bottom:3px} #amTip .si{color:#9fd58a;margin-left:5px} #amTip .no{color:#f09a86;margin-left:5px}
 .amEs{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px} .amEs button{background:#262b32;border:1px solid #444b55;color:#e8e4da;font:600 12px TWIco,system-ui,sans-serif;padding:5px 9px;cursor:pointer} .amEs button.on{border-color:var(--khaki);background:#3b3a2c;color:var(--khaki)}
+
+/* barra de abajo pareja (30/12/2026, pedido de Sebastián): cintas y casilleros con el mismo ancho, sin huecos */
+#ammobar{align-items:stretch;min-width:300px}
+#ammobar .wt-wpn{width:0;min-width:100%;gap:3px} #ammobar .wt-wpn .w{flex:1 1 0;min-width:0;box-sizing:border-box;justify-content:center;overflow:hidden} #ammobar .wt-wpn .w svg{flex:none} #ammobar .wt-wpn .bar{flex:1 1 0;width:auto;min-width:0}
+#ammoSlots .as{flex:1 1 58px} #ammoSlots .gap{width:0;margin-left:-3px}
+#ammobar .ab-info{width:0;min-width:100%;justify-content:center;white-space:nowrap}
+body.movil #ammobar,body.novato #ammobar,body.hud2 #ammobar,body.hud3 #ammobar{min-width:0}
+/* partida de otro jugador: al lado de «¡A la batalla!» */
+#hgUnir{display:block;width:100%;box-sizing:border-box;padding:8px 10px;text-align:center;cursor:pointer;color:#fff;background:linear-gradient(180deg,#3f7a3a,#24491f);border:1px solid #8fe07a;border-radius:4px;font:700 19px 'Saira Condensed',TWIco,sans-serif;letter-spacing:.03em}
+#hgUnir small{display:block;font:500 13px 'Saira Condensed',TWIco,sans-serif;letter-spacing:0;opacity:.95;overflow:hidden;text-overflow:ellipsis} #hgUnir:hover{filter:brightness(1.12)} #hgUnir[disabled]{filter:grayscale(.7);cursor:not-allowed}
