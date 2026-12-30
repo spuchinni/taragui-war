@@ -86,35 +86,47 @@ const sunN=new THREE.DirectionalLight(0x000000,0);
   const C=THREE.ShaderChunk, rep=(k,a,b)=>{ if(!C[k].includes(a)){ console.warn('orugas-luz: cambió el shader',k); return false; } C[k]=C[k].replace(a,b); return true; };
   // Filtro propio: 9 lecturas de cerca y 4 de lejos. Costo medido sin placa de video, 14 tanques encima de la cámara: +30 % del cuadro (mitad dibujar el mapa, mitad sombrear); por eso solo en calidad Alta.
   C.shadowmap_pars_fragment+=`
-#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS == 2
+#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS == 3
 float twNear(sampler2D m,vec2 sz,float bias,vec3 c){ float z=c.z+bias; if(z>1.) return 1.; vec2 p=c.xy*sz, i=floor(p), f=p-i, d=1./sz, u=(i+.5)*d; vec2 w0=1.-f;
  float a=w0.x*texture2DCompare(m,u+vec2(-d.x,-d.y),z)+texture2DCompare(m,u+vec2(0.,-d.y),z)+f.x*texture2DCompare(m,u+vec2(d.x,-d.y),z);
  float b=w0.x*texture2DCompare(m,u+vec2(-d.x,0.),z)+texture2DCompare(m,u,z)+f.x*texture2DCompare(m,u+vec2(d.x,0.),z);
  float e=w0.x*texture2DCompare(m,u+vec2(-d.x,d.y),z)+texture2DCompare(m,u+vec2(0.,d.y),z)+f.x*texture2DCompare(m,u+d,z);
  return (w0.y*a+b+f.y*e)*.25; }
-float twFar(sampler2D m,vec2 sz,float bias,vec3 c){ float z=c.z+bias; if(z>1.||c.x<0.||c.x>1.||c.y<0.||c.y>1.) return 1.; vec2 p=c.xy*sz-.5, i=floor(p), f=p-i, d=1./sz, u=(i+.5)*d;
- return mix(mix(texture2DCompare(m,u,z),texture2DCompare(m,u+vec2(d.x,0.),z),f.x),mix(texture2DCompare(m,u+vec2(0.,d.y),z),texture2DCompare(m,u+d,z),f.x),f.y); }
+#endif
+#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 1
+float twLejos(vec3 r,float ya){ const int L=NUM_DIR_LIGHT_SHADOWS-1; vec3 l=vDirectionalShadowCoord[L].xyz; float k=smoothstep(.41,.485,max(abs(r.x-.5),abs(r.y-.5)));   // borde del mapa de 90 m: sigue el fijo (sombras-lejos.js)
+ if(k<=0.) return ya; float e=smoothstep(.45,.5,max(abs(l.x-.5),abs(l.y-.5))); return mix(ya,mix(twFar(directionalShadowMap[L],directionalLightShadows[L].shadowMapSize,directionalLightShadows[L].shadowBias,l),1.,e),k); }
+#endif
+#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS == 3
 float twSunShadow(){ vec3 q=vDirectionalShadowCoord[1].xyz, r=vDirectionalShadowCoord[0].xyz; float k=smoothstep(.43,.49,max(abs(q.x-.5),abs(q.y-.5))), s=0.;   // ortográficas: w = 1
  if(k<1.) s+=(1.-k)*twNear(directionalShadowMap[1],directionalLightShadows[1].shadowMapSize,directionalLightShadows[1].shadowBias,q);
- if(k>0.) s+=k*twFar(directionalShadowMap[0],directionalLightShadows[0].shadowMapSize,directionalLightShadows[0].shadowBias,r);
+ if(k>0.) s+=k*twLejos(r,twFar(directionalShadowMap[0],directionalLightShadows[0].shadowMapSize,directionalLightShadows[0].shadowBias,r));
  return s; }
+#elif defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS == 2
+float twSunShadow(){ vec4 r=vDirectionalShadowCoord[0]; return twLejos(r.xyz,getShadow(directionalShadowMap[0],directionalLightShadows[0].shadowMapSize,directionalLightShadows[0].shadowBias,directionalLightShadows[0].shadowRadius,r)); }
 #endif
 `;
+  // twFar antes de getShadow: con radio 0 (Baja: solo el mapa fijo) lee 4 puntos en vez de 17
+  rep('shadowmap_pars_fragment','float getShadow( sampler2D shadowMap',`float twFar(sampler2D m,vec2 sz,float bias,vec3 c){ float z=c.z+bias; if(z>1.||c.x<0.||c.x>1.||c.y<0.||c.y>1.) return 1.; vec2 p=c.xy*sz-.5, i=floor(p), f=p-i, d=1./sz, u=(i+.5)*d;
+ return mix(mix(texture2DCompare(m,u,z),texture2DCompare(m,u+vec2(d.x,0.),z),f.x),mix(texture2DCompare(m,u+vec2(0.,d.y),z),texture2DCompare(m,u+d,z),f.x),f.y); }
+float getShadow( sampler2D shadowMap`);
+  rep('shadowmap_pars_fragment','float shadow = 1.0;',`float shadow = 1.0;
+  if(shadowRadius<.5) return mix(twFar(shadowMap,shadowMapSize,shadowBias,shadowCoord.xyz),1.,smoothstep(.45,.5,max(abs(shadowCoord.x-.5),abs(shadowCoord.y-.5))));`);
   // materiales Standard: la luz 0 usa los dos mapas; la 1 es negra
   const a='directLight.color *= all( bvec2( directLight.visible, receiveShadow ) ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;';
-  rep('lights_fragment_begin',a,`#if NUM_DIR_LIGHT_SHADOWS == 2\n#if UNROLLED_LOOP_INDEX == 0\ndirectLight.color *= all( bvec2( directLight.visible, receiveShadow ) ) ? twSunShadow() : 1.0;\n#endif\n#else\n${a}\n#endif`);
+  rep('lights_fragment_begin',a,`#if NUM_DIR_LIGHT_SHADOWS > 1\n#if UNROLLED_LOOP_INDEX == 0\ndirectLight.color *= all( bvec2( directLight.visible, receiveShadow ) ) ? twSunShadow() : 1.0;\n#endif\n#else\n${a}\n#endif`);
   // la luz negra no se calcula (solo presta su mapa)
   { const D='NUM_DIR_LIGHTS; i ++ ) {', k=C.lights_fragment_begin.indexOf(D), R0='RE_Direct( directLight, geometry, material, reflectedLight );', j=k<0?-1:C.lights_fragment_begin.indexOf(R0,k);
-    if(j>0) C.lights_fragment_begin=C.lights_fragment_begin.slice(0,j)+'\n#if NUM_DIR_LIGHT_SHADOWS != 2 || UNROLLED_LOOP_INDEX != 1\n'+R0+'\n#endif\n'+C.lights_fragment_begin.slice(j+R0.length); }
+    if(j>0) C.lights_fragment_begin=C.lights_fragment_begin.slice(0,j)+'\n#if NUM_DIR_LIGHT_SHADOWS < 2 || UNROLLED_LOOP_INDEX == 0 || UNROLLED_LOOP_INDEX >= NUM_DIR_LIGHT_SHADOWS\n'+R0+'\n#endif\n'+C.lights_fragment_begin.slice(j+R0.length); }
   // materiales Lambert
   const b='shadow *= receiveShadow ? getShadow( directionalShadowMap[ i ], directionalLight.shadowMapSize, directionalLight.shadowBias, directionalLight.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;';
-  rep('shadowmask_pars_fragment',b,`#if NUM_DIR_LIGHT_SHADOWS == 2\n#if UNROLLED_LOOP_INDEX == 0\nshadow *= receiveShadow ? twSunShadow() : 1.0;\n#endif\n#else\n${b}\n#endif`);
+  rep('shadowmask_pars_fragment',b,`#if NUM_DIR_LIGHT_SHADOWS > 1\n#if UNROLLED_LOOP_INDEX == 0\nshadow *= receiveShadow ? twSunShadow() : 1.0;\n#endif\n#else\n${b}\n#endif`);
   // reflejo: solo el brillo, sin sumar luz ambiente (la da hemi)
   rep('lights_fragment_maps','iblIrradiance += getLightProbeIndirectIrradiance( geometry, maxMipLevel );','');
   Object.assign(sunN.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:300}); sunN.shadow.camera.updateProjectionMatrix();
   sunN.shadow.bias=-.00015; sunN.shadow.normalBias=.025; sunN.shadow.mapSize.set(Q().sh||1024,Q().sh||1024); sunN.castShadow=Q().sh>=2048; scene.add(sunN); scene.add(sunN.target); })();
 const _shO=new THREE.Vector3(), _shX=new THREE.Vector3(), _shY=new THREE.Vector3(), _shC=new THREE.Vector3(), _shF=new THREE.Vector3(); let _shN=0;
-function nearShadowTick(){ const q=Q().sh, on=q>=2048&&ORUGAS_LUZ.near; if(sunN.castShadow!==on) sunN.castShadow=on;
+function nearShadowTick(){ if(!Q().sh){ sunN.castShadow=false; return; } const q=Q().sh, on=q>=2048&&ORUGAS_LUZ.near; if(sunN.castShadow!==on) sunN.castShadow=on;
   if(q&&sunN.shadow.mapSize.x!==q){ if(sunN.shadow.map){ sunN.shadow.map.dispose(); sunN.shadow.map=null; } sunN.shadow.mapSize.set(q,q); }
   if(!on){ sun.shadow.autoUpdate=false; if(!sun.shadow.map||_shN++%ORUGAS_LUZ.cada===0) sun.shadow.needsUpdate=true; return; }   // también en media: cuadro por medio
   sun.shadow.autoUpdate=false; if(!sun.shadow.map||_shN++%ORUGAS_LUZ.cada===0) sun.shadow.needsUpdate=true;             // la grande, cuadro por medio

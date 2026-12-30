@@ -28,7 +28,7 @@
  gl_FragColor.rgb=mix(gl_FragColor.rgb,aireC,fogFactor);
 #endif`;
   // cielo = luz de relleno desde arriba, suelo = la que rebota
-  const LUZ={dia:{hemi:.68,sun:1.02,cielo:0xcfdff5,suelo:0x6b5a3e},tarde:{hemi:.6,sun:1.1,cielo:0xb9bfe2,suelo:0x6a4a34},noche:{cielo:0xc4d4f4,suelo:0x3e4048},
+  const LUZ={dia:{hemi:.68,sun:1.02,cielo:0xcfdff5,suelo:0x6b5a3e},tarde:{hemi:.7,sun:1.1,cielo:0xb9bfe2,suelo:0x6a4a34},noche:{cielo:0xc4d4f4,suelo:0x3e4048},
     niebla:{cielo:0xe6ecf0,suelo:0x6a6658},lluvia:{cielo:0xd6e0e8,suelo:0x55503f},nieve:{cielo:0xdce8f8,suelo:0x8a929c},tormenta:{cielo:0xc4d4f4,suelo:0x3e4048}};
   for(const k in LUZ) if(WXS[k]){ if(LUZ[k].hemi) WXS[k].hemi=LUZ[k].hemi; if(LUZ[k].sun) WXS[k].sun=LUZ[k].sun; }
   let ult=null; const _su=skyUpdate; skyUpdate=function(){ const k=state==='menu'||state==='lobby'?'dia':wxKey; if(k!==ult){ ult=k; const L=LUZ[k]||LUZ.dia; hemi.color.set(L.cielo); hemi.groundColor.set(L.suelo); } return _su.apply(this,arguments); };
