@@ -206,12 +206,16 @@
     pile.forEach((L2,i)=>{ if(!L2.length) return; if(real){ HANGAR_REAL.cajones(H,L2,i); return; } const im=new THREE.InstancedMesh(BOX,crM[i],L2.length), o=new THREE.Object3D();
       L2.forEach((p,j)=>{ o.position.set(p[0],p[1],p[2]); o.rotation.set(0,p[3],0); o.scale.set(...p[4]); o.updateMatrix(); im.setMatrixAt(j,o.matrix); }); im.castShadow=im.receiveShadow=true; H.add(im); });
     // estanterías con cajas
-    { const RG=[], KG=[], rk=(x,z,ry)=>{ const G=[], K=[]; for(const sx of [-1,1]) for(const sz of [-1,1]) G.push(B(.08,4.2,.08,sx*1.9,2.1,sz*.55));
-        for(let i=0;i<4;i++){ const y=.25+i*1.25; G.push(B(3.9,.05,1.2,0,y,0),B(3.9,.12,.05,0,y+.06,.58),B(3.9,.12,.05,0,y+.06,-.58));
-          for(let k=0;k<4;k++) if(rnd()<.78){ const w=.5+rnd()*.35, h=.35+rnd()*.5; K.push(B(w,h,.7+rnd()*.3,-1.4+k*.95,y+.03+h/2,0,0,(rnd()-.5)*.2,0)); } }
+    { const ES=[[],[],[],[]], LT=[], BI=[]; const RG=[], KG=[], rk=(x,z,ry)=>{ const G=[], K=[]; for(const sx of [-1,1]) for(const sz of [-1,1]) G.push(B(.08,4.2,.08,sx*1.9,2.1,sz*.55));
+        for(let i=0;i<4;i++){ const y=.25+i*1.25; if(real){ for(let k=0;k<4;k++){ const q=rnd(); if(q<.5){ const h=.4+rnd()*.35, a=ry+(rnd()-.5)*.16, lx=-1.38+k*.93, c=Math.cos(ry), s=Math.sin(ry); (ES[q<.17?0:q<.3?1:q<.42?2:3]).push([x+c*lx,y+.03+h/2,z-s*lx,a,[.6+rnd()*.22,h,.62+rnd()*.2]]); } else if(q<.68) for(let n=0;n<5;n++) LT.push([x+Math.cos(ry)*(-1.6+k*.93+(n%3)*.21),y+.17,z-Math.sin(ry)*(-1.6+k*.93)+(n>2?.24:0)]); else if(q<.86) for(let n=0;n<3;n++) BI.push([x+Math.cos(ry)*(-1.62+k*.93+n*.2),y+.27,z-Math.sin(ry)*(-1.62+k*.93),ry]); } }
+          G.push(B(3.9,.05,1.2,0,y,0),B(3.9,.12,.05,0,y+.06,.58),B(3.9,.12,.05,0,y+.06,-.58));
+          if(!real) for(let k=0;k<4;k++) if(rnd()<.78){ const w=.5+rnd()*.35, h=.35+rnd()*.5; K.push(B(w,h,.7+rnd()*.3,-1.4+k*.95,y+.03+h/2,0,0,(rnd()-.5)*.2,0)); } }
         const m=new THREE.Matrix4().makeRotationY(ry).setPosition(x,0,z); for(const g of G){ g.applyMatrix4(m); RG.push(g); } for(const g of K){ g.applyMatrix4(m); KG.push(g); } };
       for(const x of [-8,-2,40,46]) rk(x,-34.4,0); for(const x of [-6,0,6]) rk(x,26.6,Math.PI);
-      const a=new THREE.Mesh(merge(RG),L(0x2f5a7a)), b=new THREE.Mesh(merge(KG),L(0xa98a5c)); for(const m of [a,b]){ m.castShadow=m.receiveShadow=true; H.add(m); } }
+      for(const [G,c] of [[RG,0x2f5a7a],[KG,0xa98a5c]]) if(G.length){ const m=new THREE.Mesh(merge(G),L(c)); m.castShadow=m.receiveShadow=true; H.add(m); }
+      ES.forEach((q,i)=>{ if(q.length) HANGAR_REAL.cajones(H,q,i); }); const O=new THREE.Object3D();
+      if(LT.length){ const im=new THREE.InstancedMesh(merge([C(.09,.09,.26,0,0,0,0,0,14),C(.095,.095,.02,0,.12,0,0,0,14),C(.095,.095,.02,0,-.12,0,0,0,14)]),L(0xffffff),LT.length), co=[0x6d7480,0x8a3a2a,0x4f5b3e,0xb8923c]; LT.forEach((p,i)=>{ O.position.set(...p); O.rotation.set(0,i,0); O.updateMatrix(); im.setMatrixAt(i,O.matrix); im.setColorAt(i,new THREE.Color(co[(i/5|0)%4])); }); im.castShadow=im.receiveShadow=true; H.add(im); }
+      if(BI.length){ const im=new THREE.InstancedMesh(merge([B(.16,.44,.34),B(.03,.05,.24,0,.25,0),C(.03,.03,.07,0,.24,.13,.5,0,8),B(.17,.03,.28,0,.08,0,.78,0,0),B(.17,.03,.28,0,.08,0,-.78,0,0)]),L(0x4d5735),BI.length); BI.forEach((p,i)=>{ O.position.set(p[0],p[1],p[2]); O.rotation.set(0,p[3],0); O.updateMatrix(); im.setMatrixAt(i,O.matrix); }); im.castShadow=im.receiveShadow=true; H.add(im); } }
     // tambores
     { const pos=[]; for(const [x,z,n] of [[-57,-8,6],[57,15,5],[-14,22,4],[52,-26,6],[-50,-26,4]]) for(let i=0;i<n;i++) pos.push([x+(i%3)*.68,.45+(i>=3?.9:0),z+((i/3|0)%2)*.1+(i%2)*.0]);
       const geo=new THREE.CylinderGeometry(.3,.3,.9,14), cols=[0x4f5b3e,0x2d5070,0x8a3a2a];
@@ -222,7 +226,8 @@
       bags(-44,-22,6,0,3); bags(38,18,5,.4,2); bags(-30,18,4,-.2,2);
       const im=new THREE.InstancedMesh(g,L(0xb7a57c),P.length), o=new THREE.Object3D(); P.forEach((p,i)=>{ o.position.set(p[0],p[1],p[2]); o.rotation.set(0,p[3],0); o.updateMatrix(); im.setMatrixAt(i,o.matrix); }); im.castShadow=im.receiveShadow=true; H.add(im); }
     // jeep
-    { const j=new THREE.Group(); j.position.set(-24,0,-24); j.rotation.y=.55; H.add(j); const ol=L(0x4f5634), tire=L(0x1d1d1d), J=[], T2=[];
+    if(real&&window.VEH30&&VEH30.I_CAM!=null&&typeof carMesh==='function'){ const o=carMesh((VEH30.I_CAM<<4)|2), g=new THREE.Group(); g.position.set(-25,0,-24.5); g.rotation.y=.55; g.userData.sk=1; g.add(o); o.traverse(q=>{ if(q.isMesh) q.castShadow=q.receiveShadow=true; }); H.add(g); try{ g.updateMatrixWorld(true); if(window.fundir) fundir(g); }catch(e){} }   // camión de verdad en vez del jeep de cajas
+    else { const j=new THREE.Group(); j.position.set(-24,0,-24); j.rotation.y=.55; H.add(j); const ol=L(0x4f5634), tire=L(0x1d1d1d), J=[], T2=[];
       J.push(B(1.6,.55,3.3,0,.85,0),B(1.5,.36,1.1,0,1.28,1.05),B(1.66,.06,.06,0,1.25,1.65),B(1.7,.08,3.4,0,.6,0));
       for(const s of [-1,1]) J.push(B(.32,.08,.9,s*.78,1.04,1.1),B(.32,.08,.9,s*.78,1.04,-1.2),B(.05,.65,.05,s*.7,1.5,.5));
       J.push(B(1.4,.05,.05,0,1.83,.5),B(1.4,.6,.05,0,1.55,.5,-.1),B(1.4,.08,1.3,0,1.07,-.6),B(.5,.45,.12,0,1.0,-1.72));

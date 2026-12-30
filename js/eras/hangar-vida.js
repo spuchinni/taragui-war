@@ -27,7 +27,7 @@
   function rescueKey(nat,era){ const H=k=>VEH[k]?k:null; if(era>=5) return nat==='ru'?H('vt55_ru'):['de','la','br'].includes(nat)?H('bpz2_de'):H('m88_us');
     return nat==='de'||nat==='it'||nat==='jp'?H('berge_de'):nat==='ru'?H('su100g_ru'):H('m31_us'); }
   // hollín: copia los materiales del tanque y los oscurece (k = 0 limpio, 1 quemado)
-  function sootable(t){ const L2=[], seen=new Map(); t.root.traverse(o=>{ if(!o.isMesh||!o.material) return; const one=m=>{ if(!m||!m.color) return m; let c=seen.get(m); if(!c){ c=m.clone(); c.userData.c0=m.color.clone(); seen.set(m,c); L2.push(c); } return c; };
+  function sootable(t){ const L2=[], seen=new Map(); t.root.traverse(o=>{ if(!o.isMesh||!o.material||o.userData.som) return; const one=m=>{ if(!m||!m.color) return m; let c=seen.get(m); if(!c){ c=m.clone(); c.userData.c0=m.color.clone(); seen.set(m,c); L2.push(c); } return c; };
       o.material=Array.isArray(o.material)?o.material.map(one):one(o.material); });
     const tint=new THREE.Color(0x24201c); return k=>{ for(const m of L2){ m.color.copy(m.userData.c0).lerp(tint,k*.78); } }; }
 
@@ -162,7 +162,7 @@
         B(.8,.04,.8,ax-.5,.02,7.4,L(0x1a1612)); } }
     yield;
     // --- 3) gente ---
-    { const a=person('crew',nat), b=person('crew',nat); if(a&&b){ a.pair=b; b.pairOf=a; walker(a,[[-48,4,3,'look'],[-30,3,0],[-29,13,4,'look'],[-47,14,0]],1.15); } }
+    { const a=person('crew',nat), b=person('crew',nat); if(a&&b){ a.pair=b; b.pairOf=a; walker(a,[[-48,4,3,'look'],[-30,3,0],[-29.5,16.3,4,'look'],[-47,16.6,0]],1.15); } }
     { const e=person('eng',nat); if(e){ hold(e,'tool'); walker(e,[[-8,-22,5,'idle'],[-14,-17,0],[-19,-13.5,9,'wrench',Math.PI*.8],[-13,-18,0]],1.3); } }
     yield;
     { const s=person('rifle',nat); if(s){ hold(s,'crate'); walker(s,[[14,21,2,'idle'],[24,16,0],[31,11.5,3,'idle',Math.PI/2],[22,18,0]],1.1); } }
@@ -172,6 +172,12 @@
     { for(const [x,z,ry,mate] of [[-46.5,-19.2,.6,1],[-45.2,-20.8,-2.4,0]]){ const P=person('crew',nat); if(!P) continue; P.g.position.set(x,0,z); P.g.rotation.y=ry; P.mode='sit'; P.look=mate?-.4:.5; if(mate) hold(P,'mate');
         B(.55,.42,.4,x-Math.sin(ry)*.1,.21,z-Math.cos(ry)*.1,MAT.crate); }
       const termo=C(.06,.06,.32,-45.9,.16,-19.9,L(0x8a1c1c)); }
+    // --- 4b) tanques de la nación esperando turno en las fosas de la izquierda, y una torre de repuesto en su caballete (31/12/2026) ---
+    if(!(gfx==='baja'||gfx==='retro'||(typeof MOVIL!=='undefined'&&MOVIL))){ yield; const otros=keys.slice().sort(()=>rnd()-.5);
+      for(const [i,[x,z,r]] of [[-38,9.5,2.5],[-35,-20,1.57]].entries()){ const t=tank(otros[i%otros.length]); if(!t) continue; t.root.position.set(x,0,z); t.root.rotation.y=r; V.root.add(t.root); if(t.turret&&i) t.turret.rotation.y=-.35; yield; }
+      const ct=turreted.length&&tank(pick(turreted)); if(ct&&ct.turret&&ct.turret!==ct.root){ const G=new THREE.Group(), T=ct.turret, m=((VEH[ct.key]||{}).m)||{}, r=Math.max(.7,(m.tw||1.8)*.36); G.position.set(-7.5,0,22); G.rotation.y=1.45; V.root.add(G); T.parent.remove(T); T.position.set(0,1.02,0); T.rotation.set(0,0,0); G.add(T); T.updateMatrixWorld(true);
+        const bb=new THREE.Box3(); T.traverse(o=>{ if(o.isMesh&&o.visible&&o.geometry&&!(o.material&&o.material.visible===false)){ o.geometry.computeBoundingBox(); bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } }); if(isFinite(bb.min.y)) T.position.y+=.95-bb.min.y;
+        for(const s of [-1,1]){ B(.22,.24,r*2.6,s*r*.75,.83,0,MAT.wood,G); for(const q of [-1,1]){ B(.2,.72,.2,s*r*.75,.36,q*r,MAT.wood,G); } B(.12,.12,r*2,s*r*.75,.25,0,MAT.wood,G); } for(const q of [-1,1]) B(r*1.7,.2,.2,0,.12,q*r,MAT.wood,G); } }
     // --- 5) afuera: polígono de tiro (derecha) y camino con columnas (izquierda) ---
     yield;
     try{ yield* buildRange(turreted.length?turreted:keys); }catch(e){ console.warn('hangar-vida polígono',e); }
@@ -193,9 +199,10 @@
     x.fillStyle='rgba(40,30,20,.6)'; for(let i=0;i<14;i++){ x.beginPath(); x.arc(30+Math.random()*68,30+Math.random()*68,2+Math.random()*2,0,7); x.fill(); } return new THREE.CanvasTexture(c); }
   function* buildRange(keys){ const R=new THREE.Group(); V.root.add(R); const RG={R,sh:[],fx:[],tg:[],t:0,next:4,turn:0}; V.range=RG;
     const dirt=L(0x8f8466), berm=L(0x7c6848), wood=MAT.wood;
-    { const g=new THREE.Mesh(new THREE.PlaneGeometry(360,110),dirt); g.rotation.x=-Math.PI/2; g.position.set(310,.02,0); g.receiveShadow=true; R.add(g); }
-    for(const [z,w] of [[-38,6],[38,6]]){ const g=new THREE.Mesh(new THREE.PlaneGeometry(340,w),L(0x8a8f6a)); g.rotation.x=-Math.PI/2; g.position.set(310,.03,z); R.add(g); }   // pasto a los costados
-    { const b=new THREE.Mesh(new THREE.SphereGeometry(1,28,8,0,Math.PI*2,0,Math.PI/2),berm); b.scale.set(14,11,60); b.position.set(465,0,0); R.add(b); }   // terraplén de atrás
+    const AF=window.HANGAR_AFUERA&&HANGAR_AFUERA.R?HANGAR_AFUERA:null;   // hangar-afuera.js ya trae el suelo, el terraplén y el camino
+    if(!AF){ const g=new THREE.Mesh(new THREE.PlaneGeometry(360,110),dirt); g.rotation.x=-Math.PI/2; g.position.set(310,.02,0); g.receiveShadow=true; R.add(g); }
+    if(!AF) for(const [z,w] of [[-38,6],[38,6]]){ const g=new THREE.Mesh(new THREE.PlaneGeometry(340,w),L(0x8a8f6a)); g.rotation.x=-Math.PI/2; g.position.set(310,.03,z); R.add(g); }   // pasto a los costados
+    if(!AF){ const b=new THREE.Mesh(new THREE.SphereGeometry(1,28,8,0,Math.PI*2,0,Math.PI/2),berm); b.scale.set(14,11,60); b.position.set(465,0,0); R.add(b); }   // terraplén de atrás
     // blancos: paneles con círculos sobre postes y un tanque viejo
     const tm=new THREE.MeshLambertMaterial({map:targetTex()});
     for(const [x,z] of [[180,-18],[210,14],[260,-6],[300,22],[330,-24]]){ const g=new THREE.Group(); g.position.set(x,0,z); R.add(g);
@@ -203,8 +210,8 @@
       const bk=new THREE.Mesh(new THREE.PlaneGeometry(3.2,2.6),wood); bk.position.set(0,1.9,0); bk.rotation.y=Math.PI/2; g.add(bk);
       for(let i=0;i<4;i++) B(1.1,.35,.6,1.0,.18+(i>2?.35:0),-1.2+(i%3)*1.2,L(0xb7a57c),g);   // sacos al pie
       RG.tg.push({g,x,z,y:1.9,sh:0}); }
-    { const g=new THREE.Group(); g.position.set(245,0,30); g.rotation.y=.6; R.add(g); const hm=L(0x3a3630);    // tanque viejo de blanco, quemado
-      B(6,1.1,3,0,.9,0,hm,g); B(5.6,.7,3.4,0,.45,0,L(0x262420),g); const t=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.3,.8,10),hm); t.position.set(0,1.85,.4); g.add(t); C(.08,.08,3,0,1.9,2.2,hm,g,Math.PI/2.3);
+    { const g=new THREE.Group(); g.position.set(245,0,30); g.rotation.y=.6; R.add(g); const hm=L(0x3a3630), W0=AF&&tank(pick(keys)); if(W0){ sootable(W0)(1.15); g.add(W0.root); if(W0.turret) W0.turret.rotation.y=.5; if(W0.gunPivot) W0.gunPivot.rotation.x=.12; AF.mancha(g,2.6,4.2); } else {    // tanque viejo de blanco, quemado
+      B(6,1.1,3,0,.9,0,hm,g); B(5.6,.7,3.4,0,.45,0,L(0x262420),g); const t=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.3,.8,10),hm); t.position.set(0,1.85,.4); g.add(t); C(.08,.08,3,0,1.9,2.2,hm,g,Math.PI/2.3); }
       RG.tg.push({g,x:245,z:30,y:1.6,sh:0}); }
     // torre del polígono, bandera roja, cartel, cajones
     { const g=new THREE.Group(); g.position.set(112,0,38); R.add(g); for(const sx of [-1,1]) for(const sz of [-1,1]) C(.12,.12,6,sx*1.4,3,sz*1.4,wood,g);
@@ -212,7 +219,7 @@
       for(let i=0;i<7;i++){ B(1.0,.06,.3,.0,.4+i*.8,2.2+i*.0,wood,g); } C(.04,.04,4,1.8,10,1.8,MAT.dk,g); const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.0),F(0xc81c1c,{transparent:false,side:THREE.DoubleSide})); fl.position.set(2.6,11.4,1.8); g.add(fl); RG.flag=fl; }
     for(const [x,z] of [[100,-34],[98,30],[120,-30]]) for(let i=0;i<3;i++) B(1.1,.5,.6,x+(i%2)*.4,.25+(i>1?.5:0),z+i*.7,MAT.crate);
     // tiradores: dos tanques de la nación en sus posiciones de sacos, mirando el polígono
-    for(const z of [18,-22]){ yield; const t=tank(pick(keys)); if(!t) continue; t.root.position.set(100,0,z); t.root.rotation.y=Math.PI/2; R.add(t.root);
+    for(const z of [18,-22]){ yield; const t=tank(pick(keys)); if(!t) continue; t.root.position.set(100,0,z); t.root.rotation.y=Math.PI/2; R.add(t.root); if(AF) AF.mancha(t.root,2.1,4);
       for(let i=0;i<9;i++){ const a=(i/8-.5)*2.4; B(1.1,.4,.55,100+Math.cos(a)*4.6+1.5,.2+(i%2)*.38,z+Math.sin(a)*4.6,L(0xb7a57c)); }
       const b0=t.barrel?t.barrel.position.z:0; RG.sh.push({t,b0,rec:0,aim:RG.tg[(RG.sh.length*2)%RG.tg.length]}); } }
   function fx(pos,col,size,life,grow,rise,op){ const m=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),F(col,{opacity:op||.8})); m.position.copy(pos); m.scale.setScalar(size); V.range.R.add(m); V.range.fx.push({m,t:0,life,size,grow,rise,op:op||.8}); }
@@ -233,14 +240,15 @@
       E.m.scale.setScalar(E.size*(1+E.grow*k)); E.m.position.y+=E.rise*dt; E.m.material.opacity=E.op*(1-k); return true; }); }
   // ---- el camino de la izquierda ----
   function* buildRoad(keys,era){ const R=new THREE.Group(); V.root.add(R); const RD={R,units:[],inf:[],s:-330,dir:1,wait:3,si:0,sdir:1,swait:12};  V.road=RD;
-    { const g=new THREE.Mesh(new THREE.PlaneGeometry(11,900),L(era>=5?0x4a4a48:0x7a6a50)); g.rotation.x=-Math.PI/2; g.position.set(-104,.02,0); g.receiveShadow=true; R.add(g);
+    const AF=window.HANGAR_AFUERA&&HANGAR_AFUERA.R?HANGAR_AFUERA:null;
+    if(!AF){ const g=new THREE.Mesh(new THREE.PlaneGeometry(11,900),L(era>=5?0x4a4a48:0x7a6a50)); g.rotation.x=-Math.PI/2; g.position.set(-104,.02,0); g.receiveShadow=true; R.add(g);
       for(const sx of [-1,1]){ const b=new THREE.Mesh(new THREE.PlaneGeometry(2,900),L(0x8a8460)); b.rotation.x=-Math.PI/2; b.position.set(-104+sx*6.5,.025,0); R.add(b); } }
     for(let z=-420;z<=420;z+=32){ C(.12,.16,7.5,-113,3.75,z,L(0x5a4630),R); B(1.6,.1,.1,-113,7.1,z,L(0x5a4630),R); }      // postes del telégrafo
     { const s=new THREE.Group(); s.position.set(-96,0,-14); R.add(s); C(.06,.06,2.2,0,1.1,0,MAT.dk,s); const c=document.createElement('canvas'); c.width=256; c.height=128; const x=c.getContext('2d');
       x.fillStyle='#2d3a2a'; x.fillRect(0,0,256,128); x.fillStyle='#e8e2c8'; x.font='bold 30px Arial'; x.textAlign='center'; x.fillText('← POLÍGONO',128,50); x.fillText('FRENTE →',128,98);
       const p=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.9),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)})); p.position.set(0,2.3,0); p.rotation.y=Math.PI/2; s.add(p); }
     // la columna: tanques, el camión con el antitanque enganchado y otro tanque atrás
-    const add=(o,len)=>{ R.add(o); RD.units.push({o,len}); };
+    const add=(o,len)=>{ R.add(o); if(AF) AF.mancha(o,1.9,len*.6); RD.units.push({o,len}); };
     for(let i=0;i<2;i++){ yield; const t=tank(pick(keys)); if(t) add(t.root,((VEH[t.key]||{}).m||{}).L||6.5); }
     yield;
     try{ const ti=era>=5?(window.VEH4&&VEH4.camion):(window.VEH30&&VEH30.I_CAM); if(ti!=null&&typeof carMesh==='function'){ const tr=carMesh((ti<<4)|2); add(tr,8);
@@ -249,7 +257,7 @@
     { const t=tank(pick(keys)); if(t) add(t.root,((VEH[t.key]||{}).m||{}).L||6.5); }
     yield;
     // infantería que marcha por la banquina
-    for(let i=0;i<8;i++){ if(i===4) yield; const P=person('rifle',V.nat); if(!P) continue; if(P.p.wep) P.p.wep.visible=true; R.add(P.g); P.road=1; RD.inf.push(P); } }
+    for(let i=0;i<8;i++){ if(i===4) yield; const P=person('rifle',V.nat); if(!P) continue; if(P.p.wep) P.p.wep.visible=true; R.add(P.g); if(AF) AF.mancha(P.g,.42,.75); P.road=1; RD.inf.push(P); } }
   function stepRoad(dt){ const RD=V.road; if(!RD) return; const hide=document.body.classList.contains('llega'); RD.R.visible=!hide; if(hide) return;
     if(RD.wait>0){ RD.wait-=dt; } else { RD.s+=RD.dir*5.5*dt; if(Math.abs(RD.s)>420){ RD.wait=14+Math.random()*20; RD.dir=-RD.dir; RD.s=-RD.dir*420; } }
     let off=0; for(const U of RD.units){ off+=U.len/2+(U.gun?1.2:5); const z=RD.s-RD.dir*off; U.o.position.set(-104+RD.dir*2.4,0,z); U.o.rotation.y=RD.dir>0?0:Math.PI; U.o.visible=RD.wait<=0||Math.abs(z)<400; off+=U.len/2; }

@@ -114,7 +114,7 @@
     return {bones,W,meshes,sk,L:LS}; }
   // 31/12/2026, rendimiento: la sombra de cada tanque eran ~30 dibujos por mapa. Lo unido del casco, lo de la torre y las ruedas van cada uno en una sola malla que solo existe
   // para la sombra (userData.som): su material se prende únicamente mientras se dibujan las sombras (sombras-lejos.js). Se comparte entre tanques iguales.
-  const SOM=window.SOMBRA={on:true,m:new THREE.MeshLambertMaterial(),s:new THREE.MeshLambertMaterial({skinning:true}),cache:new Map()}; SOM.m.visible=SOM.s.visible=false;
+  const SOM=window.SOMBRA={on:true,m:new THREE.MeshLambertMaterial(),s:new THREE.MeshLambertMaterial({skinning:true}),cache:new Map()}; SOM.m.visible=SOM.s.visible=false; SOM.m.userData.c0=SOM.s.userData.c0=1;   // c0: hangar-real.js no los cambia por los suyos
   const conSom=()=>SOM.on&&typeof LEJOS!=='undefined', frente=o=>o.castShadow&&o.material.side===THREE.FrontSide;
   function malla(t,R,k,sk,arma){ let G=SOM.cache.get(k); if(!G){ G=arma(); G.computeBoundingSphere(); SOM.cache.set(k,G); if(SOM.cache.size>90) SOM.cache.delete(SOM.cache.keys().next().value); }
     const M=sk?new THREE.SkinnedMesh(G,SOM.s):new THREE.Mesh(G,SOM.m); M.castShadow=true; M.receiveShadow=false; M.userData.som=1; M.raycast=()=>{}; R.add(M); if(sk){ M.frustumCulled=false; M.bind(sk); } }

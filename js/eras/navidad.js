@@ -67,7 +67,14 @@
     { const geo=new THREE.SphereGeometry(1.9,24,8,0,Math.PI*2,0,Math.PI/2); const P0=geo.attributes.position; for(let i=0;i<P0.count;i++){ const x=P0.getX(i), z=P0.getZ(i); P0.setY(i,P0.getY(i)*(.85+.3*Math.sin(x*5)*Math.cos(z*4))); } geo.computeVertexNormals();
       const s=k.add(geo,P(0xf3f6f8,10),0,0,0); s.scale.y=.13; }
     k.cyl(.2,.26,.8,P(0x6d4325,5),0,.4,0);
-    for(let i=0;i<8;i++){ const yb=y0+i*.46, r=rAt(yb)+.06, h=.95, geo=new THREE.ConeGeometry(r,h,22,2); const Q=geo.attributes.position;   // ramas en capas con puntas que caen
+    // 31/12/2026: ramas con agujas (las hojas de follaje.js) en vez de conos lisos
+    const F=window.FOLLAJE; if(F){ const R0=mulberry(77), rn=(a,b)=>a+R0()*(b-a), P1=[],N1=[],U1=[],C1=[], V3=(x,y,z)=>new THREE.Vector3(x,y,z), uv=(u,v)=>[(2.012+u*.976)/4,1-(.012+(1-v)*.976)/2];
+      const rama=(o,e,w,nn,k)=>{ const Q=[[o.clone().sub(w),0,0,.42],[e.clone().sub(w),1,0,1],[e.clone().add(w),1,1,1],[o.clone().add(w),0,1,.42]]; for(const I of [[0,1,2,0,2,3],[2,1,0,3,2,0]]) for(const i of I){ const q=Q[i]; P1.push(q[0].x,q[0].y,q[0].z); N1.push(nn.x,nn.y,nn.z); U1.push(...uv(q[1],q[2])); const c=q[3]*k; C1.push(.2*c,.46*c,.19*c); } };
+      for(let t=0;t<17;t++){ const f=t/16, y=y0+.05+f*(H-y0-.25), r=rAt(y)*rn(.98,1.1)+.1, n=Math.round(15-f*8); for(let i=0;i<n;i++){ const a=i/n*6.283+t*1.3+rn(-.14,.14), q=r*rn(.85,1.08), c=Math.cos(a), s=Math.sin(a), up=rn(.1,.2), o=V3(c*.04,y+q*up+.1,s*.04), e=V3(c*q,y-q*rn(.08,.24),s*q), w=V3(-s,rn(-.25,.25),c).multiplyScalar(q*.3+.09); rama(o,e,w,V3(c*.7,.72,s*.7).normalize(),rn(.8,1.25)*(.85+f*.3)); } }
+      for(const a of [0,1.05,2.1]) rama(V3(0,H-.55,0),V3(0,H+.12,0),V3(Math.cos(a),0,Math.sin(a)).multiplyScalar(.16),V3(0,1,0),1.1);
+      const G1=new THREE.BufferGeometry(); for(const [k0,A,n] of [['position',P1,3],['normal',N1,3],['uv',U1,2],['color',C1,3]]) G1.setAttribute(k0,new THREE.Float32BufferAttribute(A,n)); const mt=new THREE.MeshLambertMaterial({map:F.tex,alphaTest:.4,vertexColors:true,userData:{c0:1}}), me=new THREE.Mesh(G1,mt); me.castShadow=true; me.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:F.tex,alphaTest:.4}); g.add(me);
+      k.cone(.62,H-y0-.5,P(0x16301a,2),0,y0+(H-y0-.5)/2,0); }
+    else for(let i=0;i<8;i++){ const yb=y0+i*.46, r=rAt(yb)+.06, h=.95, geo=new THREE.ConeGeometry(r,h,22,2); const Q=geo.attributes.position;   // ramas en capas con puntas que caen
       for(let j=0;j<Q.count;j++){ const y=Q.getY(j), x=Q.getX(j), z=Q.getZ(j), a=Math.atan2(z,x), tip=.5+.5*Math.cos(a*11);
         if(y<-h/2+.01){ Q.setXYZ(j,x*(1+.1*tip),y-.04-.12*tip,z*(1+.1*tip)); } else if(y<.01) { Q.setXYZ(j,x*(1+.05*tip),y,z*(1+.05*tip)); } } geo.computeVertexNormals();
       k.add(geo,P(i%2?0x24702c:0x1d6226,8),0,yb+h/2,0,0,i*.37,0); }
