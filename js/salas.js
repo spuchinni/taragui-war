@@ -5,12 +5,13 @@
    y se refresca cada 20 s. Si el anfitrión se va, otro jugador sigue la partida (relevo.js) y actualiza el anuncio.
    Sin conexión con Firestore se juega igual, con bots. El juego en sí es P2P (16-online.js). Reglas de Firestore: ver LEEME.md. */
 const SALA_VIVA=75e3, SALA_CADA=20e3, SALA_BR=1, SALA_SIGUE=20;
-const sala={timer:0,busca:false};
+const sala={timer:0,busca:false,llena:{}};   // llena: salas que contestaron «llena» hace menos de 1 minuto (no se vuelven a ofrecer)
 const salasCol=()=>firebase.firestore().collection('salas');
 const salaN=()=>1+net.conns.filter(c=>c.ready).length;
 function salaPublicar(){
   if(!nube.on||!net.on||!net.host||!net.quick||!net.peer) return;
-  salasCol().doc(net.code).set({c:net.code,p:net.peer.id,e:curEra,br:battleBR||garageBR(chosenNation),m:builtKey||'',n:salaN(),t:firebase.firestore.FieldValue.serverTimestamp()}).catch(e=>console.warn('sala',e));
+  const D=n=>({c:net.code,p:net.peer.id,e:curEra,br:battleBR||garageBR(chosenNation),m:builtKey||'',n,t:firebase.firestore.FieldValue.serverTimestamp()}), n=salaN(), R=salasCol().doc(net.code);
+  R.set(D(n)).catch(e=>{ if(n>6) return R.set(D(6)); throw e; }).catch(e=>console.warn('sala',e));   // las reglas viejas de Firestore aceptan hasta 6: así la sala no desaparece de la lista
 }
 function salaAbrir(){ clearInterval(sala.timer); salaPublicar(); sala.timer=setInterval(salaPublicar,SALA_CADA); }
 function salaCerrar(){
@@ -21,7 +22,7 @@ function salaCerrar(){
 async function salasAbiertas(){
   // línea única: se empareja solo por BR (no por época); en las épocas con bandos históricos (1ª Guerra) tu nación tiene que tener bando
   const br=garageBR(chosenNation), q=await salasCol().where('t','>',firebase.firestore.Timestamp.fromMillis(Date.now()-SALA_VIVA)).get(), ahora=Date.now(), bando=s=>!(ERAS[s.e]&&ERAS[s.e].sides)||eraSide(s.e,chosenNation)>=0;
-  return q.docs.map(d=>d.data()).filter(s=>s.t&&s.p&&ahora-s.t.toMillis()<SALA_VIVA&&s.n>0&&s.n<MAX_GUESTS+1&&Math.abs(s.br-br)<=SALA_BR&&s.c!==net.code&&bando(s))
+  return q.docs.map(d=>d.data()).filter(s=>s.t&&s.p&&ahora-s.t.toMillis()<SALA_VIVA&&s.n>0&&s.n<MAX_GUESTS+1&&Math.abs(s.br-br)<=SALA_BR&&s.c!==net.code&&!(ahora-(sala.llena[s.c]||0)<6e4)&&bando(s))
     .sort((a,b)=>Math.abs(a.br-br)-Math.abs(b.br-br)||b.n-a.n);
 }
 // Quiénes están jugando (30/12/2026, pedido de Sebastián): se le pregunta a la compu del anfitrión ({t:'who'} → [[nombre, nación, BR]…]); los nombres no pasan por Firestore.

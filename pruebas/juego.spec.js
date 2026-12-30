@@ -267,3 +267,45 @@ test('entrenamiento: sin experiencia, premio de 2.000 y una sola nación', async
   expect(r.fin).toMatchObject({ nac: ['de'], tq: 2, dos: true, uk: true, dos2: ['ar', 'de'], siete: ['ar', 'de', 'uk'], tq3: 7 });
   sinErrores(errores);
 });
+
+// Cartel «¿Te está gustando?» (opinion.js): sale en el hangar después de una batalla y la opinión se manda a Firestore (acá, uno de mentira).
+test('cartel de opinión: sale en el hangar y manda la sugerencia', async ({ page }) => {
+  const errores = await abrir(page);
+  await page.evaluate(() => {
+    window._op = []; nube.on = true;
+    const fs = () => ({ collection: c => ({ add: d => { window._op.push([c, d]); return Promise.resolve(); }, doc: () => ({ get: () => Promise.reject(new Error('prueba')), set: () => Promise.resolve() }) }) });
+    fs.FieldValue = { serverTimestamp: () => 0 }; window.firebase = { firestore: fs };
+    PROG.train = 0; PROG.guia = 1; giveReserves(); PROG.stats = { battles: 9 };
+    menuScreen = 'hangar'; mainMenu(); gustaVer();
+  });
+  await expect(page.locator('#gusta')).toBeVisible();
+  await page.locator('#gusta .s button').nth(3).click();
+  await expect(page.locator('#gusta')).toHaveCount(0);
+  await expect(page.locator('#opBox .stars b.on')).toHaveCount(4);
+  await page.fill('#opT', 'más mapas');
+  await page.click('#opS');
+  await expect(page.locator('#opX2')).toBeVisible();
+  const r = await page.evaluate(() => ({ op: window._op.filter(x => x[0] === 'opiniones').map(x => x[1]), g: JSON.parse(localStorage.tw2_gusta), q: localStorage.tw2_opin || '[]' }));
+  expect(r.op.length).toBe(1);
+  expect(r.op[0]).toMatchObject({ r: 4, x: 'más mapas', de: 'cartel', c: 'otro' });
+  expect(r.g.ok).toBe(1);
+  expect(r.q).toBe('[]');
+  sinErrores(errores);
+});
+
+// Salas online: mientras quede un bot (o el lugar de alguien que se fue) nadie rebota; llena = 10 personas.
+test('sala con bots: el que entra saca a un bot y nadie rebota', async ({ page }) => {
+  const errores = await abrir(page);
+  await page.evaluate(() => { PROG.train = 0; giveReserves(); chosenMap = 'rand';
+    Object.assign(net, { on: true, host: true, guest: false, conns: [], code: 'ABCDE', name: 'Ana', quick: true, mode: 'vs', o: 0, peer: { id: 'yo', destroy() {}, off() {}, on() {} } }); startBattle(false); });
+  await page.waitForFunction(() => battleOn(), null, { timeout: 90_000 });
+  const r = await page.evaluate(() => {
+    const entra = (i, hola = true) => { const h = {}, c = { peer: 'p' + i, open: true, env: [], on: (e, f) => { h[e] = f; }, send(d) { this.env.push(d.t); }, close() {} }; hostAccept(c); if (hola) h.data({ t: 'hi', name: 'J' + i, nation: 'us', garage: [] }); return c; };
+    const cuenta = () => { const V = crews.filter(c => !c.out && !c.lineup.every(k => VEH[k].static)), g = f => V.filter(f).length; return { tot: V.length, hum: g(c => c.isPlayer || c.peer), a: g(c => c.team === 0), b: g(c => c.team === 1) }; };
+    for (let i = 0; i < 12; i++) entra('z' + i, false);   // conexiones a medias: no ocupan lugar
+    const o = { ini: cuenta() }, C = []; for (let i = 0; i < 9; i++) C.push(entra(i));
+    o.lleno = cuenta(); o.start = C.every(c => c.env.includes('start') && !c.env.includes('full')); o.once = entra('x').env;
+    hostDrop(C[3]); const n = entra('nuevo'); o.nuevo = n.env.includes('start'); o.fin = cuenta(); return o; });
+  expect(r).toEqual({ ini: { tot: 10, hum: 1, a: 5, b: 5 }, lleno: { tot: 10, hum: 10, a: 5, b: 5 }, start: true, once: ['full'], nuevo: true, fin: { tot: 10, hum: 10, a: 5, b: 5 } });
+  sinErrores(errores);
+});

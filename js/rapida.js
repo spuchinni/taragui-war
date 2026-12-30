@@ -164,7 +164,7 @@
   // cerrada por victorias: se suma a las que tienen requisito (natReqLocked/natReqTxt de brasil.js), así la campaña, los desafíos y el hangar la tratan igual
   const nCerrada=n=>!!(PROG&&PROG.lockN&&NATIONS[n]&&!NATIONS[n].abre&&!NATIONS[n].special&&!(PROG.openN||[]).includes(n)&&!Object.keys(VEH).some(k=>VEH[k].nation===n&&owned(k)));
   const nTxt=()=>{ const f=winsLeft(), L=EN(); return L?`Win ${f} more battle${f===1?'':'s'}`:`Ganá ${f} batalla${f===1?'':'s'} más`; };
-  setTimeout(()=>{ const a=window.natReqLocked, b=window.natReqTxt; window.natReqLocked=n=>nCerrada(n)||!!(a&&a(n)); window.natReqTxt=n=>nCerrada(n)?nTxt():b(n); },0);
+  window.natCerrada=nCerrada; window.natCerradaTxt=nTxt;   // las usa brasil.js (carga después)
   const dos=n=>[vehTreeE(n,3)[0],reserve2(n)].filter(k=>k&&VEH[k]);
   const nbox=document.createElement('div'); nbox.id='natPick'; nbox.setAttribute('data-notr',''); document.body.appendChild(nbox);
   const st2=document.createElement('style'); st2.textContent=`#natPick{position:fixed;inset:0;z-index:62;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.75);padding:12px}

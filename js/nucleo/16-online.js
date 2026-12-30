@@ -1,5 +1,5 @@
 /* ---------- Online (P2P con PeerJS): el anfitrión maneja bots, puntos y tickets ---------- */
-const PEER_SRC='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', ROOM_PFX='taraguiwar-', MAX_GUESTS=5;
+const PEER_SRC='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', ROOM_PFX='taraguiwar-', MAX_GUESTS=9;   // 10 personas: los 10 lugares de una batalla de 5 contra 5 (hasta el 30/12/2026 eran 6 y rebotaba gente con bots jugando)
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cleanName=s=>String(s||'').replace(/[^\p{L}\p{N} ._-]/gu,'').trim().slice(0,16);
 const isRemote=t=>!!(t&&t.crew&&t.crew.peer);
@@ -49,7 +49,8 @@ async function netHost(quick){
   peer.on('connection',hostAccept);
 }
 function hostAccept(conn){
-  if(net.conns.length>=MAX_GUESTS){ conn.on('open',()=>{conn.send({t:'full'}); setTimeout(()=>conn.close(),500);}); return; }
+  // El lugar se mira recién cuando dice quién es (hostData, 'hi'): así no ocupan los que solo preguntan quién juega ni las conexiones a medias. Acá solo un tope de conexiones.
+  if(net.conns.length>=MAX_GUESTS+20){ conn.on('open',()=>{conn.send({t:'full'}); setTimeout(()=>conn.close(),500);}); return; }
   net.conns.push(conn); conn.lastT=performance.now();
   conn.on('data',d=>{ try{ hostData(conn,d); }catch(e){ console.error(e); } });
   conn.on('close',()=>hostDrop(conn)); conn.on('error',()=>hostDrop(conn));
@@ -85,6 +86,8 @@ function hostData(conn,d){
   if(d.t==='who'){ conn.send({t:'whoR',p:[[net.name,chosenNation,garageBR(chosenNation)],...net.conns.filter(c=>c.ready).map(c=>[c.name,c.nation,Math.max(1,...(c.garage||[]).map(k=>VEH[k].br))])]}); net.conns=net.conns.filter(c=>c!==conn); setTimeout(()=>{ try{ conn.close(); }catch(e){} },1500); return; }   // alguien pregunta quién juega (salas.js, salaQuien): contesta y no ocupa lugar
   if(d.t==='hi'){
     let n=cleanName(d.name)||'Invitado'; const used=new Set([net.name,...net.conns.filter(c=>c.ready).map(c=>c.name)]); let k=2,b=n; while(used.has(n)) n=b+' '+(k++);
+    // llena = 10 personas de verdad; con un solo bot (o un lugar que dejó alguien y maneja la IA) se entra. El que vuelve a su lugar entra siempre.
+    if(net.conns.filter(c=>c.ready&&c!==conn).length>=MAX_GUESTS){ conn.send({t:'full'}); net.conns=net.conns.filter(c=>c!==conn); setTimeout(()=>{ try{ conn.close(); }catch(e){} },500); return; }
     conn.name=n; conn.ready=true; conn.side=d.side?1:0;
     if(net.quick){ const hum=tm=>crews.filter(c=>c.team===tm&&!c.out&&(c.isPlayer||c.peer)).length+net.conns.filter(c=>c.ready&&c!==conn&&!c.crew&&c.side===tm).length; conn.side=hum(1)<=hum(0)?1:0; } conn.nation=normalNations()[d.nation]?d.nation:chosenNation;
     conn.garage=(Array.isArray(d.garage)?d.garage:[]).filter(k=>typeof k==='string'&&VEH[k]).slice(0,GAR_TOPE);
@@ -144,11 +147,12 @@ function joinBattle(conn,n){
   if(back){ back.peer=conn.peer; back.name=n; back.rejoin=null; back.out=false; conn.crew=back; conn.side=back.team;
     if(back.tank&&!back.tank.dead) back.tank.name=n;
     feed(`${n} volvió a la batalla`,'var(--ally)'); return back; }
-  const bots=tm=>crews.filter(x=>x.team===tm&&!x.out&&!x.isPlayer&&!x.peer&&!x.wasHuman&&!x.rejoin&&!x.lineup.every(k=>VEH[k]&&VEH[k].static));
+  // primero los bots; si no queda ninguno, el lugar de alguien que se fue y maneja la IA
+  const ia=tm=>crews.filter(x=>x.team===tm&&!x.out&&!x.isPlayer&&!x.peer&&!x.lineup.every(k=>VEH[k]&&VEH[k].static)), bots=tm=>{ const L=ia(tm), P=L.filter(x=>!x.wasHuman&&!x.rejoin); return P.length?P:L; };
   const c=remoteCrew(conn), alive=tm=>crews.filter(x=>x.team===tm&&!x.out&&!x.lineup.every(k=>VEH[k]&&VEH[k].static)).length;
   if(net.mode==='vs'){ const o=1-c.team; if(!bots(c.team).length&&bots(o).length||!net.quick&&alive(c.team)>alive(o)&&bots(o).length){ c.team=o; conn.side=o; } }
   const B=bots(c.team).sort((a,b)=>((a.tank&&!a.tank.dead)?1:0)-((b.tank&&!b.tank.dead)?1:0)||a.score-b.score)[0];
-  if(B){ B.out=true; feed(`${n} entra a la batalla y reemplaza a ${B.name}`,'var(--ally)'); } else feed(`${n} se unió a la batalla`,'var(--ally)');
+  if(B){ B.out=true; B.rejoin=null; feed(`${n} entra a la batalla y reemplaza a ${B.name}`,'var(--ally)'); } else feed(`${n} se unió a la batalla`,'var(--ally)');
   crews.splice(1,0,c); return c;
 }
 function hostDrop(conn){
@@ -301,7 +305,7 @@ function guestData(d){
   net.lastT=performance.now(); if(d.t==='p') return;
   switch(d.t){
     case 'lobby': if(state==='lobby') guestWait(d); break;
-    case 'full': { const q=net.quick; netLeave(); if(q){ mainMenu(); jugarOnline(); } else netErr('La sala está llena.'); } break;
+    case 'full': { const q=net.quick; if(q) sala.llena[net.code]=Date.now(); netLeave(); if(q){ mainMenu(); jugarOnline(); } else netErr('La sala está llena.'); } break;
     case 'start': guestStart(d); break;
     case 'mig': net.mig=d; break;
     case 's': guestSnap(d); break;

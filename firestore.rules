@@ -70,7 +70,7 @@ service cloud.firestore {
         && request.resource.data.e is int && request.resource.data.e >= 1 && request.resource.data.e <= 9
         && request.resource.data.br is number && request.resource.data.br >= 0 && request.resource.data.br <= 20
         && request.resource.data.m is string && request.resource.data.m.size() <= 32
-        && request.resource.data.n is int && request.resource.data.n >= 0 && request.resource.data.n <= 6
+        && request.resource.data.n is int && request.resource.data.n >= 0 && request.resource.data.n <= 10
         && request.resource.data.t == request.time;
       allow delete: if resource.data.t < request.time - duration.value(1, 'd');
     }
