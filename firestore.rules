@@ -80,14 +80,22 @@ service cloud.firestore {
     match /opiniones/{id} {
       allow read: if esAdmin();
       allow update, delete: if false;
-      allow create: if request.resource.data.keys().hasOnly(['r','c','x','k','de','v','b','e','m','tk','mov','lang','ua','w','h','t'])
+      allow create: if request.resource.data.keys().hasOnly(['r','c','x','k','de','v','b','e','m','tk','mov','lang','ua','w','h','t','d','u'])
         && request.resource.data.r is int && request.resource.data.r >= 0 && request.resource.data.r <= 5
         && request.resource.data.c in ['error','idea','bien','otro']
         && request.resource.data.x is string && request.resource.data.x.size() <= 1500
         && request.resource.data.k is string && request.resource.data.k.size() <= 120
         && request.resource.data.de is string && request.resource.data.de.size() <= 12
         && request.resource.data.ua is string && request.resource.data.ua.size() <= 160
+        && request.resource.data.get('d', '') is string && request.resource.data.get('d', '').matches('^([0-9a-f]{24})?$')   // quién la mandó: aparato y nombre de jugador
+        && request.resource.data.get('u', '') is string && request.resource.data.get('u', '').size() <= 24
         && request.resource.data.t == request.time;
+    }
+
+    // Respuestas a esas opiniones: las escribe el panel y cada aparato lee solo la suya (hay que saber su id al azar; no se pueden listar).
+    match /respuestas/{id} {
+      allow get: if id.matches('^[0-9a-f]{24}$');
+      allow list, write: if esAdmin();
     }
   }
 }

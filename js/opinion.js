@@ -34,9 +34,13 @@
       ua:String(navigator.userAgent||'').slice(0,160), w:innerWidth|0, h:innerHeight|0}; }
   // cola local: lo que no se pudo mandar
   const qGet=()=>{ try{ return JSON.parse(LSg('tw2_opin')||'[]'); }catch(e){ return []; } }, qSet=a=>LSs('tw2_opin',JSON.stringify(a.slice(-10)));
+  // quién la manda, para poder contestarle: el aparato (el mismo id al azar de conexiones.js) y el nombre de jugador. No va si apagó las estadísticas.
+  const quien=()=>{ try{ if(LSg('tw2_sinStats')==='1'||navigator.doNotTrack==='1'||navigator.globalPrivacyControl) return {}; const d=LSg('tw2_cxD')||''; if(!/^[0-9a-f]{24}$/.test(d)) return {};
+    return {d,u:String((typeof netName!=='undefined'&&netName)||(nube.user&&!nube.user.isAnonymous&&nube.user.displayName)||'').slice(0,24)}; }catch(e){ return {}; } };
   function send(d){ if(!(typeof nube!=='undefined'&&nube.on&&window.firebase&&firebase.firestore)||!navigator.onLine) return Promise.reject(new Error('sin red'));
     const doc=Object.assign({},d,{t:firebase.firestore.FieldValue.serverTimestamp()});
-    return Promise.race([firebase.firestore().collection('opiniones').add(doc),new Promise((_,r)=>setTimeout(()=>r(new Error('tiempo')),9000))]); }
+    const C=firebase.firestore().collection('opiniones'), va=C.add(doc).catch(e=>{ if(!(e&&e.code==='permission-denied'&&'d' in doc)) throw e; delete doc.d; delete doc.u; return C.add(doc); });   // con las reglas viejas publicadas: va sin el nombre
+    return Promise.race([va,new Promise((_,r)=>setTimeout(()=>r(new Error('tiempo')),9000))]); }
   function flush(){ const q=qGet(); if(!q.length) return; const d=q[0]; send(d).then(()=>{ qSet(qGet().slice(1)); setTimeout(flush,1500); }).catch(()=>{}); }
   setTimeout(flush,8000);
 
@@ -47,6 +51,7 @@
       <div class="lbl">${en?'What is it about?':'¿De qué se trata?'}</div><div class="cats">${CATS.map(c=>`<button data-c="${c[0]}">${c[1]} ${en?c[3]:c[2]}</button>`).join('')}</div>
       <div class="lbl">${en?'Tell us (what happened, where, what you would change)':'Contanos (qué pasó, dónde, qué cambiarías)'}</div><textarea id="opT" maxlength="1500"></textarea><div class="cnt" id="opN">0 / 1500</div>
       <div class="lbl">${en?'Contact, if you want a reply (optional): email, Instagram…':'Contacto si querés respuesta (opcional): mail, Instagram…'}</div><input id="opC" maxlength="120">
+      ${quien().d?`<p class="sub" style="margin:10px 0 0;font-size:15px">${en?'Your player name is sent along, so we can reply to you here in the game.':'Va con tu nombre de jugador, así te podemos contestar acá mismo en el juego.'}</p>`:''}
       <div class="msg" id="opM"></div>
       <div class="row"><button class="go" id="opS">${en?'Send':'Enviar'}</button><button class="go alt" id="opX">${en?'Cancel':'Cancelar'}</button></div></div>`;
     box.style.display='flex';
@@ -63,7 +68,7 @@
       if(!rate&&!txt){ M.textContent=en?'Pick the stars or write something.':'Elegí las estrellas o escribí algo.'; return; }
       if(Date.now()-lastSent<30000){ M.textContent=en?'Wait a few seconds before sending another one.':'Esperá unos segundos para mandar otra.'; return; }
       lastSent=Date.now();
-      const d=Object.assign({r:rate,c:cat||'otro',x:txt.slice(0,1500),k:box.querySelector('#opC').value.trim().slice(0,120),de:from||'menu'},ctx());
+      const d=Object.assign({r:rate,c:cat||'otro',x:txt.slice(0,1500),k:box.querySelector('#opC').value.trim().slice(0,120),de:from||'menu'},ctx(),quien());
       const done=sent=>{ gSet({ok:1,b:nb(),t:Date.now()}); box.querySelector('.card').innerHTML=`<div class="ok"><b></b>${sent?(en?'Sent. Thank you!':'¡Enviado, gracias!'):(en?'Saved: it will be sent when you are online.':'Guardado: se manda solo cuando haya conexión.')}</div><div class="row"><button class="go" id="opX2">${en?'Close':'Cerrar'}</button></div>`;
         box.querySelector('#opX2').onclick=close; };
       M.textContent=en?'Sending…':'Enviando…';
@@ -91,8 +96,22 @@
     const S=[...D.querySelectorAll('.s button')], pinta=n=>S.forEach(b=>b.classList.toggle('on',+b.dataset.r<=n)); S.forEach(b=>{ b.onmouseenter=b.onfocus=()=>pinta(+b.dataset.r); b.onmouseleave=b.onblur=()=>pinta(0); b.onclick=()=>{ sale(); open('cartel',+b.dataset.r); }; });
     D.querySelector('[data-e]').onclick=()=>{ sale(); open('cartel'); }; D.querySelector('[data-x]').onclick=sale; D.querySelector('[data-n]').onclick=()=>{ gSet({no:1}); sale(); }; D.querySelector('[data-x]').focus(); }
   window.gustaVer=gusta;
+  // Respuestas (30/12/2026, pedido de Sebastián: "poder contestarles"): las escribe desde /panel/ en respuestas/<aparato> = {m:[{x,q,t}]}. Solo las busca el que alguna vez mandó una opinión; tw2_opR = la última vista.
+  function respuesta(L){ const en=EN(), D=document.createElement('div'); D.id='opRes'; D.setAttribute('data-notr','');
+    D.innerHTML=`<style>#opRes{position:fixed;inset:0;z-index:66;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:12px} #opRes .c{width:min(520px,94vw);max-height:92vh;overflow:auto;box-sizing:border-box;background:rgba(18,20,24,.97);border:2px solid #ffd24a;border-radius:14px;padding:18px 22px;color:#efe7d2;font:500 18px/1.35 'Saira Condensed',TWIco,system-ui,sans-serif}
+      #opRes h2{margin:0 0 10px;color:#ffd24a;text-align:center;font:800 28px 'Saira Condensed',TWIco,system-ui,sans-serif} #opRes .q{margin:0 0 6px;padding-left:10px;border-left:3px solid #6b6552;color:#b9b19b;font-size:16px;overflow-wrap:anywhere} #opRes .x{margin:0 0 16px;white-space:pre-wrap;overflow-wrap:anywhere} #opRes .r{display:flex;gap:12px;justify-content:center;flex-wrap:wrap} body.movil #opRes .c{zoom:.8}</style>
+      <div class="c" role="dialog" aria-modal="true" aria-labelledby="opResT"><h2 id="opResT">${en?'We replied to your feedback':'Te contestamos'}</h2><div id="opResL"></div><div class="r"><button class="go" data-x>${en?'Close':'Cerrar'}</button><button class="go alt" data-c>${en?'Reply':'Contestar'}</button></div></div>`;
+    const P=D.querySelector('#opResL'); for(const m of L) for(const [c,t] of [['q',m.q],['x',m.x]]) if(t){ const p=document.createElement('p'); p.className=c; p.textContent=String(t).slice(0,1500); P.appendChild(p); }
+    document.body.appendChild(D); LSs('tw2_opR',String(Math.max(...L.map(m=>+m.t||0))));
+    const sale=()=>{ removeEventListener('keydown',k,true); D.remove(); }, k=e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); sale(); } }; addEventListener('keydown',k,true);
+    D.querySelector('[data-x]').onclick=sale; D.querySelector('[data-c]').onclick=()=>{ sale(); open('respuesta'); }; D.querySelector('[data-x]').focus(); }
+  const buscaRes=()=>{ const d=LSg('tw2_cxD')||''; if(!gGet().ok||!/^[0-9a-f]{24}$/.test(d)||!(typeof nube!=='undefined'&&nube.on&&window.firebase&&firebase.firestore)) return Promise.resolve([]);
+    return firebase.firestore().collection('respuestas').doc(d).get().then(s=>{ const v=+LSg('tw2_opR')||0, m=s.exists&&s.data().m; return (Array.isArray(m)?m:[]).filter(x=>x&&x.x&&+x.t>v); }).catch(()=>[]); };
+  // espera a que el hangar esté quieto y sin nada encima; con true, la muestra ya
+  window.opinionRespuestas=ya=>buscaRes().then(L=>{ if(!L.length) return 0; if(ya===true){ respuesta(L); return L.length; } let n=0; const iv=setInterval(()=>{ try{ n=libre()?n+1:0; if(n>=2){ clearInterval(iv); respuesta(L); } }catch(e){} },1000); return L.length; });
+  setTimeout(()=>window.opinionRespuestas(),12000);
   // informe de la prueba de rendimiento (prueba-rendimiento.js): por el mismo camino; de = 'rendimiento'
-  window.mandarInforme=x=>{ const d=Object.assign({r:0,c:'otro',x:String(x).slice(0,1500),k:'',de:'rendimiento'},ctx()); return send(d).then(()=>true).catch(()=>{ const q=qGet(); q.push(d); qSet(q); return false; }); };
+  window.mandarInforme=x=>{ const d=Object.assign({r:0,c:'otro',x:String(x).slice(0,1500),k:'',de:'rendimiento'},ctx(),quien()); return send(d).then(()=>true).catch(()=>{ const q=qGet(); q.push(d); qSet(q); return false; }); };
   // menú principal: al lado de Novedades
   const _mm=mainMenu; mainMenu=function(){ const r=_mm.apply(this,arguments);
     try{ const cp=document.querySelector('.homeCopy'); if(cp&&!document.getElementById('opB')){ const b=document.createElement('button'); b.className='introL opB'; b.id='opB'; b.setAttribute('data-notr','');

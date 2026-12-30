@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+{id:'2026-12-30z',fecha:'30/12/2026',es:['Ahora te contestamos dentro del juego: si mandás una opinión, la respuesta te aparece en el hangar la próxima vez que entres.'],
+ en:['We can now reply inside the game: if you send feedback, the answer shows up in the hangar the next time you play.']},
 {id:'2026-12-30y',fecha:'30/12/2026',es:['La artillería y los aviones se piden a cubierto: si un tanque enemigo te está viendo, el botón muestra un ojo rojo y no se puede pedir. Tapan las casas, las lomas, las ruinas, los árboles y el humo.'],
  en:['Artillery and aircraft are called from cover: if an enemy tank can see you, the button shows a red eye and you cannot call them. Houses, hills, ruins, trees and smoke all hide you.']},
 {id:'2026-12-30x',fecha:'30/12/2026',es:['Apoyos por niveles: los puntos capturados, el rescate, la artillería, los cazas y el bombardeo suben del nivel 1 al 5. Elegís cuál investigar en el hangar, en Apoyos, y cada nivel se compra. Nadie pierde lo que ya tenía.'],

@@ -247,6 +247,13 @@ test('estadísticas: ficha y visita sin datos privados, y el panel abre', async 
     expect(Object.keys(d).sort()).toEqual(ok.sort());
   }
   await page.goto('./panel/?demo=1'); await expect(page.locator('#tb table')).toBeVisible();
+  // opiniones: quién la mandó, el detalle con la respuesta y el archivo para exportar (sin nombres ni contactos)
+  await page.locator('nav button[data-k=opi]').click(); await expect(page.locator('#tb tr[data-f]')).toHaveCount(3);
+  await page.locator('#tb button.l').first().click(); await expect(page.locator('#fi .op')).not.toHaveCount(0);
+  await page.fill('#fiX', '¡Gracias! Lo miro.'); await page.click('#fiS'); await expect(page.locator('#fiR .op')).toHaveCount(1);
+  await page.keyboard.press('Escape'); await expect(page.locator('#fi')).toBeHidden();
+  const [baja] = await Promise.all([page.waitForEvent('download'), page.click('#ex')]); const md = require('fs').readFileSync(await baja.path(), 'utf8');
+  expect(baja.suggestedFilename()).toMatch(/^opiniones-tarawar-.*\.md$/); expect(md).toContain('> Se me cerró a los 10 minutos'); expect(md).toContain('Jugador 1'); expect(md).not.toContain('@');
   sinErrores(errores);
 });
 
@@ -291,6 +298,18 @@ test('cartel de opinión: sale en el hangar y manda la sugerencia', async ({ pag
   expect(r.op[0]).toMatchObject({ r: 4, x: 'más mapas', de: 'cartel', c: 'otro' });
   expect(r.g.ok).toBe(1);
   expect(r.q).toBe('[]');
+  // va con el aparato y el nombre; si las reglas publicadas son las viejas, se manda igual sin eso
+  await page.click('#opX2');
+  const v = await page.evaluate(async () => { localStorage.tw2_cxD = 'a'.repeat(24); netName = 'Tincho'; const o = [], ref = { get: () => Promise.resolve({ exists: true, data: () => ({ m: [{ x: '<b>¡Ya está!</b>', q: 'más mapas', t: 5 }] }) }), set: () => Promise.resolve() };
+    const fs = () => ({ collection: c => ({ doc: () => c === 'respuestas' ? ref : { get: () => Promise.reject(new Error('prueba')), set: () => Promise.resolve() }, add: d => { o.push({ ...d }); return 'd' in d && o.length < 2 ? Promise.reject({ code: 'permission-denied' }) : Promise.resolve(); } }) }); fs.FieldValue = { serverTimestamp: () => 0 }; window.firebase = { firestore: fs };
+    await mandarInforme('x'); const viejo = o.length; darOpinion('menu'); document.getElementById('opT').value = 'otra'; const n0 = Date.now; Date.now = () => n0() + 60000; document.getElementById('opS').click(); await new Promise(r => setTimeout(r, 200)); Date.now = n0; document.getElementById('opX2').click();
+    return { viejo, o, n: await opinionRespuestas(true) }; });
+  expect(v.viejo).toBe(2); expect(v.o[1].d).toBeUndefined(); expect(v.o.at(-1)).toMatchObject({ x: 'otra', d: 'a'.repeat(24), u: 'Tincho' }); expect(v.n).toBe(1);
+  // la respuesta de Sebastián se muestra en el hangar una sola vez, como texto
+  await expect(page.locator('#opRes .x')).toHaveText('<b>¡Ya está!</b>', { timeout: 20_000 });
+  if (process.env.FOTO) await page.screenshot({ path: process.env.FOTO });
+  await page.keyboard.press('Escape'); await expect(page.locator('#opRes')).toHaveCount(0);
+  expect(await page.evaluate(() => opinionRespuestas(true))).toBe(0);
   sinErrores(errores);
 });
 
