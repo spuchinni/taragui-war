@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+{id:'2026-12-30j',fecha:'30/12/2026',es:['Intro nueva: amanece en el hangar, la tripulación carga el TAM, sale por el portón y empieza la batalla. Cierra con la bomba y la chapa TARAWAR.','Al terminar la intro se entra derecho al hangar, sin la pantalla de «Hacé clic para empezar».'],
+ en:['New intro: dawn in the hangar, the crew loads the TAM, it rolls out through the gate and the battle begins. It closes with the bomb and the TARAWAR plate.','When the intro ends you go straight to the hangar, without the "Click to start" screen.']},
 {id:'2026-12-30i',fecha:'30/12/2026',es:['Sombras de lejos: las sombras de casas y árboles ya no se cortan a 90 metros, siguen hasta el fondo del campo.','En calidad Baja, por primera vez, casas y árboles hacen sombra, y tanques y autos tienen la suya debajo. Si tu equipo anda justo, se apagan en Ajustes.'],
  en:['Distant shadows: building and tree shadows no longer stop at 90 metres, they reach the far end of the field.','On Low quality, for the first time, buildings and trees cast shadows, and tanks and cars have one underneath. If your device struggles, you can turn them off in Settings.']},
 {id:'2026-12-30h',fecha:'30/12/2026',es:['Aire y luz: lo lejano se aclara con la bruma, el sol ilumina más y las hojas se encienden a contraluz, en todas las calidades. De noche y con la térmica se ve igual que antes.','En Alta y Ultra, nubes con volumen y rayos de sol entre los árboles y las casas.','Escaleras de piedra en las puertas que quedan altas sobre las subidas.'],

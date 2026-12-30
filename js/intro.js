@@ -9,7 +9,7 @@ const INTRO_SHOTS=[
   {k:'leo2a4',t:'Hoy',s:'Visión térmica, telémetro y estabilizador',sky:0x8d97a1,gr:0x6a6650,v:2.2,cam:'front',fire:2.6,dur:5.5}
 ].filter(S=>VEH[S.k]);
 let intro=null;
-const INTRO_ID='13'; // 4: video filmado con el motor (herramientas/cine/filmar3.js + armar3.py)
+const INTRO_ID='14'; // video filmado con el motor (herramientas/cine/filmar3.js + armar4.py): 4.ª versión, cierra con la nuke y la chapa TARAWAR
 const introSeen=()=>{ try{ return localStorage.getItem('tw_intro_vista')===INTRO_ID; }catch(e){ return true; } };
 function introScene(){
   const sc=new THREE.Scene(); sc.fog=new THREE.Fog(0xaaaaaa,40,190); sc.background=new THREE.Color(0xaaaaaa);
@@ -85,7 +85,8 @@ function videoFirst(){
   v.src=introVideoSrc(); v.hidden=false; v.onended=()=>afterVideo(); v.onerror=()=>{ introVideoOk=false; afterVideo(); };
   v.style.pointerEvents='auto'; v.onclick=()=>vidSound();
   let snd=$('iSnd'); if(!snd){ snd=document.createElement('button'); snd.id='iSnd'; snd.className='iSkip iSnd'; snd.textContent=' Tocá para el sonido'; snd.onclick=e=>{ e.stopPropagation(); vidSound(); }; ui.appendChild(snd); }
-  snd.hidden=true; $('iSkip').hidden=false;   // se puede saltear siempre, también la primera vez (22/11/2026: un jugador de itch.io dijo que el prólogo largo lo demoraba)
+  snd.hidden=true; $('iSkip').hidden=false;
+  { const b=$('iSkip'); let fin=false; b.removeAttribute('data-notr'); v.ontimeupdate=()=>{ const f=v.duration-v.currentTime<2.4; if(f===fin) return; fin=f; b.setAttribute('data-notr',''); b.textContent=window.LANG==='en'?(f?'Enter the hangar':'Skip intro'):(f?'Entrar al hangar':'Saltar intro'); }; }   // se puede saltear siempre, también la primera vez (22/11/2026: un jugador de itch.io dijo que el prólogo largo lo demoraba)
   // el negro de la carga se saca recién cuando el video dibuja (sin mostrar antes la portada)
   const bt=$('boot'); if(bt){ const sale=()=>bt.remove(); v.addEventListener('playing',sale,{once:true}); setTimeout(sale,6000); }
   if(typeof musStop==='function'&&AC) musStop(); musMode=null; v.currentTime=0; v.muted=false; v.volume=Math.min(1,volMaster);
@@ -93,7 +94,9 @@ function videoFirst(){
 }
 function vidSound(){ const v=$('iVid'); try{ initAudio(); if(AC.state==='suspended') AC.resume(); }catch(e){} if(v&&v.muted){ v.muted=false; v.volume=Math.min(1,volMaster); } const s=$('iSnd'); if(s) s.hidden=true; }
 function afterVideo(){ if(!intro||!intro.vid) return; intro.vid=false; try{ localStorage.setItem('tw_intro_vista',INTRO_ID); }catch(e){}
-  const v=$('iVid'); if(v){ v.pause(); v.hidden=true; v.onclick=null; } const s=$('iSnd'); if(s) s.hidden=true; if(entro) introEnd(); else coverStart(); }
+  const v=$('iVid'); if(v){ v.pause(); v.hidden=true; v.onclick=null; } const s=$('iSnd'); if(s) s.hidden=true; 
+  // de la intro se entra derecho al hangar (pedido de Sebastián, 30/12/2026: "esa pantalla ya no debería existir"); la portada queda solo si el video no carga. El sonido lo prende el primer toque (05-audio.js)
+  if(entro||introVideoOk) introEnd(); else coverStart(); }
 function introStart(){
   if(INTRO_COVER) return INTRO_VIDEO_ON&&introVideoOk?videoFirst():coverStart();
   if(!INTRO_SHOTS.length&&!introVideoOk) return;
