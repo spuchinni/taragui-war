@@ -44,9 +44,15 @@ function los(a,b){
   const d=a.distanceTo(b), n=Math.ceil(d/4);
   for(let i=1;i<n;i++){const k=i/n, x=a.x+(b.x-a.x)*k, y=a.y+(b.y-a.y)*k, z=a.z+(b.z-a.z)*k; if(y<hAtY(x,z,y)+.4) return false;}
   if(foliageBlocks(a,b)) return false;
-  ray.set(a,b.clone().sub(a).normalize()); ray.far=d; const h=ray.intersectObjects(houseMeshes,false).length; ray.far=Infinity;
+  ray.set(a,b.clone().sub(a).normalize()); if(wallRay(a,ray.ray.direction,d)) return false; ray.far=d; const h=ray.intersectObjects(houseMeshes,false).length; ray.far=Infinity;
   return h===0;
 }
+// Paredes de ruinas en pie: tapan la vista y frenan los tiros (30/12/2026, pedido de Sebastián). Lo llena ruinas.js; devuelve {d,box} o null
+let wallRay=()=>null;
+// ¿El cañón tiene la línea libre? El ojo está arriba de la torre y puede ver por encima de un muro que el cañón no pasa. Devuelve la altura a la que
+// conviene apuntar (el medio del blanco o, si está tapado, la torre), o 0 si no hay tiro
+function gunLine(t,g){ const o=t.coax.getWorldPosition(new THREE.Vector3()), p=new THREE.Vector3(g.pos.x,0,g.pos.z);
+  for(const h of [g.aimH,g.topH*.82]){ if(!(h>0)) continue; p.y=g.pos.y+h; if(los(o,p)) return h; } return 0; }
 function landPoint(){for(let k=0;k<30;k++){const x=rand(-W.bx*.8,W.bx*.8),z=rand(-W.bz*.8,W.bz*.8);
   if(W.boundary&&!inPoly(x,z,W.boundary))continue; if(W.water!=null&&heightAt(x,z)<W.water+1.5)continue; return new THREE.Vector3(x,0,z);} return new THREE.Vector3(0,0,0);}
 // ---------- Ayudas de la IA: moverse a un punto, seguir un camino, buscar cobertura y flanquear ----------
@@ -109,7 +115,7 @@ function updateAI(t,dt){
     // blanco nuevo: tarda en reaccionar antes del primer disparo (menos cuanto más hábil)
     if(best!==t.target){ t.target=best; t.errScale=1; t.flankTried=false; t.reactT=now+rand(2,4)*(1.6-sk); if(t.mode==='cover'||t.mode==='peek'||t.mode==='flank') t.mode='adv'; }
     if(best&&t.mode==='adv') planFlank(t,best);
-    if(t.target) t.target.spottedT=3;
+    if(t.target){ t.target.spottedT=3; t.gunY=gunLine(t,t.target); }
     if(!best&&(!t.infT||t.infT.dead||t.infT.wounded||t.infT.surr)){ t.infT=null; let bi=160; for(const P of infantry){ if(P.dead||isCiv(P)||P.team===t.team||P.wounded||P.surr) continue; /* heridos y rendidos no son blanco */ const d=P.pos.distanceTo(t.pos); if(d<bi&&los(e,infEye(P))){bi=d;t.infT=P;} } }
     if(!t.goal) pickGoal(t);
   }
@@ -131,6 +137,9 @@ function updateAI(t,dt){
       if(t.reloadT<.9||now>t.modeT){ t.mode='peek'; t.modeT=now+4; } else mv=steerTo(t,t.coverP,dt); }
     else if(t.mode==='peek'){
       if(Math.hypot(t.peekP.x-t.pos.x,t.peekP.z-t.pos.z)<2.5||now>t.modeT){ t.mode='adv'; } else mv=steerTo(t,t.peekP,dt); }
+    // lo ve pero un muro le tapa el cañón: sigue avanzando en vez de tirarle a la pared
+    t.tapT=t.gunY===0?(t.tapT||0)+dt:0;
+    if(!mv&&t.tapT>1.2&&!(t.repairT>0)&&!t.T.static){ if(nodes){ if(!t.goal) pickGoal(t); mv=followPath(t,dt); } else mv=steerTo(t,tgt.pos,dt); }
     if(mv){ throttle=mv.throttle; steer=mv.steer; }
     else if(!nodes&&d>t.prefRange){ const diff=wrap(want-t.heading); steer=clamp(diff*2,-1,1); throttle=Math.abs(diff)<.8?1:.3; }
     else if(sk>.4&&!(t.repairT>0)){ // quieto: mostrar el frente un poco girado (ángulo) para que reboten los impactos
@@ -139,19 +148,19 @@ function updateAI(t,dt){
     t.errScale=Math.max(.2+(1-sk)*.5,t.errScale-dt*.12*(.5+sk));
     { const arm=Math.max(tgt.T.armor.hull.front,tgt.T.armor.turret.front); let bi=0,bv=-1;
       t.T.ammo.forEach((A,i)=>{ const p=ammoPen(A,d); const v=p>arm*1.2?1000+(A.kind==='he'?50:0):p; if(v>bv){bv=v;bi=i;} }); t.ammoIdx=bi; }
-    aimErr=aimAt(t,tgt.pos.clone().setY(tgt.pos.y+tgt.aimH),dt,t.eY*t.errScale,t.eP*t.errScale);
+    aimErr=aimAt(t,tgt.pos.clone().setY(tgt.pos.y+(t.gunY||tgt.aimH)),dt,t.eY*t.errScale,t.eP*t.errScale);
     // sin torre (barbetas, casamatas, cañones de campaña): gira el casco para que el blanco entre en el arco del cañón
     if(t.T.arc!=null){ const off=wrap(want-t.heading-(t.T.arcC||0)); if(Math.abs(off)>t.T.arc*.85){ steer=clamp(off*2.5,-1,1); if(!mv) throttle=Math.min(throttle,.15); } }
-    if(t.reloadT<=0&&now>(t.reactT||0)&&aimErr<.02&&Math.abs(t.speed)<(t.T.stab?9:4)&&t.mode!=='cover'&&t.mode!=='retreat'){ botFire(t,tgt,d,sk); if(tgt.isPlayer) t.spottedT=Math.max(t.spottedT||0,6); /* el fogonazo lo delata: queda marcado */ t.eY=rand(-1,1)*.035*(1.6-sk); t.eP=rand(-1,1)*.01*(1.6-sk); t.errScale*=.7;
+    if(t.reloadT<=0&&now>(t.reactT||0)&&aimErr<.02&&Math.abs(t.speed)<(t.T.stab?9:4)&&t.mode!=='cover'&&t.mode!=='retreat'&&t.gunY!==0&&(t.gunY=gunLine(t,tgt))){ botFire(t,tgt,d,sk); if(tgt.isPlayer) t.spottedT=Math.max(t.spottedT||0,6); /* el fogonazo lo delata: queda marcado */ t.eY=rand(-1,1)*.035*(1.6-sk); t.eP=rand(-1,1)*.01*(1.6-sk); t.errScale*=.7;
       // dispara y se cubre mientras recarga (tirar y esconderse)
       if(t.mode==='adv'&&sk>.35&&t.reloadMax>2.5&&Math.random()<sk*.9){ const cp=findCover(t,tgt); if(cp){ t.coverP=cp; t.peekP=t.pos.clone(); t.mode='cover'; t.modeT=now+t.reloadMax+2; } } }
-    if(d<220&&aimErr<.06&&!t.mgLock&&now>t.mgNext){
+    if(d<220&&aimErr<.06&&!t.mgLock&&now>t.mgNext&&t.gunY!==0&&(t.mgBurst%5||(t.gunY=gunLine(t,tgt)))){
       fireMG(t); t.mgBurst++; t.mgNext=now+.1; if(t.mgBurst>14){t.mgBurst=0;t.mgNext=now+rand(1.2,2.2);}
     }
   } else if(t.infT&&!t.infT.dead&&t.infT.pos.distanceTo(t.pos)<180){
     const P=t.infT, d=P.pos.distanceTo(t.pos), he=t.T.ammo.findIndex(A=>A.kind==='he'||A.kind==='hesh');
     const err=aimAt(t,P.pos.clone().setY(P.pos.y+.6),dt,t.eY*.5,t.eP*.5);
-    if(err<.05&&!t.mgLock&&now>t.mgNext&&d<200){ fireMG(t); t.mgBurst++; t.mgNext=now+.1; if(t.mgBurst>16){t.mgBurst=0;t.mgNext=now+rand(1,2);} }
+    if(err<.05&&!t.mgLock&&now>t.mgNext&&d<200&&(t.mgBurst%5||los(t.coax.getWorldPosition(new THREE.Vector3()),P.pos.clone().setY(P.pos.y+.8)))){ fireMG(t); t.mgBurst++; t.mgNext=now+.1; if(t.mgBurst>16){t.mgBurst=0;t.mgNext=now+rand(1,2);} }
     if(he>=0&&d>60&&err<.02&&t.reloadT<=0&&Math.random()<.02){ t.ammoIdx=he; fireGun(t); }
   } else {
     if(t.goal){

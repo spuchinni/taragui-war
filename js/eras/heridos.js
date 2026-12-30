@@ -98,7 +98,7 @@
       if(P.wounded){ woundedThink(P,dt); return; }
       if(P.medicFor&&medicThink(P,dt)) return;
       if(P.target&&P.target.wounded) P.target=null;                                              // no se le tira a un herido:
-      const WL=infantry.filter(Q=>(Q.wounded||Q.surr)&&!Q.dead);   // también los rendidos (infanteria2.js) for(const Q of WL) Q.dead=true;            // mientras elige blanco, los heridos no cuentan
+      const WL=infantry.filter(Q=>(Q.wounded||Q.surr)&&!Q.dead);   for(const Q of WL) Q.dead=true;   // también los rendidos (infanteria2.js): mientras elige blanco no cuentan
       let r; try{ r=_st.apply(this,arguments); } finally{ for(const Q of WL) Q.dead=false; }
       if(!P.dead&&(P.kind==='rifle'||P.kind==='eng')&&P.target&&!P.target.dead&&now>(P.nadeT||0)){
         const T=P.target, d=T.pos.distanceTo(P.pos);

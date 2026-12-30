@@ -117,7 +117,16 @@ rubble=function(b,g){
 // pedazos de pared en pie: chocan; un tanque rápido los voltea
 function ruStub(b,P,i,x,z,hw,hd,gy,h){ const c=Math.cos(b.a), s=Math.sin(b.a); let a=1e9,A=-1e9,e=1e9,E=-1e9;
   for(const [lx,lz] of [[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]]){ const wx=x+lx*c+lz*s, wz=z-lx*s+lz*c; a=Math.min(a,wx); A=Math.max(A,wx); e=Math.min(e,wz); E=Math.max(E,wz); }
-  const box=new THREE.Box3(new THREE.Vector3(a,gy-1,e),new THREE.Vector3(A,gy+h,E)); box.ob={cx:x,cz:z,c,s,hw,hd}; box.stub={P,i,x,z,gy,h,hw,hd,a:b.a,col:b.wall}; gridAdd(box); }
+  const box=new THREE.Box3(new THREE.Vector3(a,gy-1,e),new THREE.Vector3(A,gy+h,E)); box.ob={cx:x,cz:z,c,s,hw,hd}; box.stub={P,i,x,z,gy,h,hw,hd,a:b.a,col:b.wall}; gridAdd(box);
+  if(RUW.g!==grid){ RUW.g=grid; RUW.m=new Map(); } for(let i=Math.floor(a/8);i<=Math.floor(A/8);i++) for(let j=Math.floor(e/8);j<=Math.floor(E/8);j++){ const k=i*100003+j, L=RUW.m.get(k); if(L) L.push(box); else RUW.m.set(k,[box]); } }
+// tiros y vista contra esas paredes: recorre la rejilla de 8 m y prueba cada caja girada (12-ia.js, 09-combate.js, 13-jugador.js)
+const RUW={g:null,m:null};
+wallRay=function(o,d,len){ if(RUW.g!==grid||!RUW.m.size) return null; let best=null, bd=len, ci=null, cj=null; const X=(v,k)=>Math.floor(v/8);
+  const ver=(i,j)=>{ const L=RUW.m.get(i*100003+j); if(L) for(const b of L){ if(b.dead) continue; const q=b.ob, dx=o.x-q.cx, dz=o.z-q.cz; let t0=0, t1=bd;
+      for(const [p,v,lo,hi] of [[dx*q.c-dz*q.s,d.x*q.c-d.z*q.s,-q.hw,q.hw],[dx*q.s+dz*q.c,d.x*q.s+d.z*q.c,-q.hd,q.hd],[o.y,d.y,b.min.y,b.max.y]]){ if(Math.abs(v)<1e-7){ if(p<lo||p>hi) t1=-1; continue; } const a=(lo-p)/v, c=(hi-p)/v; t0=Math.max(t0,Math.min(a,c)); t1=Math.min(t1,Math.max(a,c)); if(t0>t1) break; }
+      if(t0<=t1&&t0<bd){ bd=t0; best=b; } } };
+  for(let s=0;;s+=2){ if(s>len) s=len; const i=X(o.x+d.x*s), j=X(o.z+d.z*s); if(i!==ci||j!==cj){ if(ci!==null&&i!==ci&&j!==cj){ ver(ci,j); ver(i,cj); } ver(i,j); ci=i; cj=j; } if(s>=len||(best&&s>bd+12)) break; }
+  return best?{d:bd,box:best}:null; };
 function knockStub(box,t,dx,dz){ const S=box.stub; if(box.dead) return; box.dead=true; t.speed*=.7;
   _rq.setFromAxisAngle(_rup,S.a); _rm.compose(_rv.set(S.x+dx*S.h*.35,S.gy+.12,S.z+dz*S.h*.35),_rq,_rs.set(Math.max(S.hw*2,.5)*1.05,.35,Math.max(S.hd*2,.5)*1.05)); S.P.B.setMatrixAt(S.i,_rm); S.P.B.instanceMatrix.needsUpdate=true;
   const p=new THREE.Vector3(S.x,S.gy+S.h*.5,S.z); puff(p.clone(),0xa89c8a,rand(4,6),rand(1.5,2.5),.6,.65); ruChunks(p,dx,dz,6,_rc.set(S.col).multiplyScalar(.7).getHex(),.8);

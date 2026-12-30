@@ -43,6 +43,10 @@ function updateShells(dt){
       let hits=ray.intersectObjects(colliders.concat(houseMeshes,treeMeshes(),civHits),false).filter(x=>x.object.userData.tank!==s.owner);
       ray.far=Infinity;
       hits=hits.filter(x=>{const tr=treeOf(x); if(!tr) return true; if(!tr.fallen){ if(typeof snapTree==='function') snapTree(tr,dir.x,dir.z,x.point); else knockTree(tr,dir.x,dir.z); if(typeof matHit==='function') matHit(x.point,{mat:'wood',kind:s.A.kind,leaves:1}); else debris(x.point,4,dirtMat,3,.6);} return false;});
+      { const w=wallRay(p0,dir,hits.length?hits[0].distance:seg);   // pared de una ruina: frena el proyectil y el de cañón la voltea
+        if(w){ const q=p0.clone().addScaledVector(dir,w.d), he=s.A.kind==='he'||s.A.kind==='hesh'; if(he&&!(s.A.sc<1)) blast(q,.35); else explode(q,'ground',impK(s.owner)); boom(distVol(q,.25),.5,500);
+          if(!s.fx){ infBlast(q,(he?6:1.8)*(s.A.sc<1?.4:1),s.owner); if(he) heSplash(q,s.owner,s.A); noise(q,60); }
+          if(!(s.A.sc<1)) knockStub(w.box,{speed:0},dir.x,dir.z); done=true; break; } }
       if(hits.length){ const hit=hits[0];
         if(hit.object.userData.wplane){ explode(hit.point,'metal',impK(s.owner)); if(!s.fx) wplaneHit(hit.object.userData.wplane,s.owner&&s.owner.T&&s.owner.T.auto?(s.owner.T.pen>45?20:9):s.A.kind==='ke'?40:70,s.owner,hit.point); done=true; break; }
         if(hit.object.userData.plane){ explode(hit.point,'metal',impK(s.owner)); if(!s.fx) planeHit(hit.object.userData.plane,999,s.owner,hit.point,s.A);   /* un cañonazo destruye un avión de línea (pedido de Sebastián) */ done=true; break; }
@@ -67,8 +71,13 @@ const FACE_ES={front:'frontal',side:'lateral',rear:'trasero',top:'superior'};
 let mgMsgT=0;
 const SEAT_ES={codriver:'ayudante',driver:'conductor',gunner:'artillero',commander:'comandante',loader:'cargador',mg1:'ametrallador',mg2:'ametrallador',mg3:'ametrallador',mg4:'ametrallador',mech1:'mecánico',mech2:'mecánico',gear1:'cambista',gear2:'cambista'};
 // Tripulante que puede pasar a otro puesto: primero los que sobran (ametralladores, mecánicos, cambistas), después el cargador y el comandante
-const spareOf=t=>{ for(const pre of ['mg','mech','gear','loader','commander']){ const m=t.crewM.find(x=>x.alive&&x.seat.startsWith(pre)); if(m) return m; } return null; };
+const spareOf=(t,L)=>{ for(const pre of L||['mg','mech','gear','codriver','loader','commander']){ const m=t.crewM.find(x=>x.alive&&x.seat.startsWith(pre)); if(m) return m; } return null; };
 const manned=(t,seat)=>t.crewM.some(m=>m.alive&&m.seat===seat);
+// Puesto vacío que otro puede tomar: artillero, conductor y, si sobra gente, cargador. Devuelve [puesto, quién] o null
+const seatGap=t=>{ const has=s=>t.crewM.some(m=>m.seat===s); for(const s of ['gunner','driver','loader']){ if(!has(s)||manned(t,s)||(s==='loader'&&t.T.autoL)) continue;
+  const m=spareOf(t,s==='loader'?['mg','mech','gear','codriver']:null); if(m) return [s,m]; } return null; };
+// Pasa a `m` al puesto y el caído queda anotado en el que dejó (si no, el puesto figuraba dos veces: muerto y vivo)
+function takeSeat(t,s,m){ const d=t.crewM.find(x=>!x.alive&&x.seat===s), old=m.seat; if(d) d.seat=old; m.seat=s; return old; }
 const crewAlive=t=>t.crewM.filter(m=>m.alive).length;
 const flooded=t=>W.water!=null&&W.water-hAtY(t.pos.x,t.pos.z,t.pos.y+.5)>1.3;
 const canMove=t=>t.mod.engine>0&&t.trackT<=0&&manned(t,'driver')&&!(t.repairT>0)&&!flooded(t);
@@ -110,7 +119,6 @@ function afterHit(t,by,rack){
   t.hp=t.T.hp*t.crewM.reduce((a,m)=>a+Math.max(0,m.hp),0)/(t.crewM.length*100);
   if(t.isPlayer){vig=.6;$('vig').style.opacity=.9;}
   if(rack) destroy(t,by,true); else if(crewAlive(t)<2) destroy(t,by,false);
-  if(!t.dead&&!t.swapT&&(!manned(t,'driver')||!manned(t,'gunner'))&&spareOf(t)) t.swapT=t.T.seats&&t.T.seats.length>5?3:5;
   updateHud();
 }
 let playerFocus=null, playerFocusT=0;
@@ -257,6 +265,8 @@ function damage(t,dmg,by,rack){
   afterHit(t,by,rack);
 }
 // Reparaciones, cambio de puestos e incendios
+// El puesto que más falta hace, para el relevo que sube
+const lostSeat=t=>{ for(const s of ['gunner','driver','loader','commander']){ const m=t.crewM.find(x=>!x.alive&&x.seat===s); if(m&&!manned(t,s)) return m; } return t.crewM.find(x=>!x.alive)||null; };
 // Reparación manual: el tanque queda quieto y sin disparar; arregla orugas, motor, cañón y apaga el fuego.
 // Un soldado de infantería aliado corre hasta el tanque y ocupa el puesto de un tripulante caído.
 function callCrew(t){
@@ -304,7 +314,7 @@ function updateModules(t,dt){
   if(!(t.trackT>0)) t.trkFix=0;
   { const lost=t.crewM.some(m=>!m.alive), mine=t.team===0?1:-1;
     if(lost&&Math.abs(t.speed)<1&&zones.some(Z=>Z.owner===mine&&Math.hypot(Z.x-t.pos.x,Z.z-t.pos.z)<Z.r)){ t.crT=(t.crT||0)+dt;
-      if(t.crT>=10){ t.crT=0; const m=t.crewM.find(x=>!x.alive); m.alive=true; m.hp=80; tell(t,`Nuevo ${SEAT_RADIO[m.seat]||'tripulante'} a bordo`,'var(--ally)'); t.hp=t.T.hp*t.crewM.reduce((a,x)=>a+Math.max(0,x.hp),0)/(t.crewM.length*100); } }
+      if(t.crT>=10){ t.crT=0; const m=lostSeat(t); m.alive=true; m.hp=80; tell(t,`Nuevo ${SEAT_RADIO[m.seat]||'tripulante'} a bordo`,'var(--ally)'); t.hp=t.T.hp*t.crewM.reduce((a,x)=>a+Math.max(0,x.hp),0)/(t.crewM.length*100); } }
     else t.crT=0; }
   // Agua profunda: el motor se ahoga y el tanque se hunde; a los 5 s la tripulación se ahoga
   if(!t.air&&flooded(t)){ if(!t.sinkT){ t.sinkT=0; tell(t,'¡Nos hundimos! Entra agua al tanque','var(--enemy)'); if(t.isPlayer) radio('¡Nos hundimos!',2); }
@@ -319,9 +329,8 @@ function updateModules(t,dt){
   if(t.trackT>0) t.trackT-=dt;
   if(t.mod.engine<=0){ t.engT-=dt; if(t.engT<=0&&t.fireT<=0) t.mod.engine=40; }
   if(t.mod.breech<=0){ t.breechT-=dt; if(t.breechT<=0) t.mod.breech=50; }
-  if(t.swapT>0){ t.swapT-=dt; if(t.swapT<=0){ t.swapT=0;
-    for(const seat of ['gunner','driver']) if(!manned(t,seat)){ const m=spareOf(t); if(m) m.seat=seat; }
-    tell(t,'La tripulación cambió de puesto','var(--paper)'); } }
+  if(!(t.swapT>0)){ const g=seatGap(t); if(g){ t.swapT=t.T.seats&&t.T.seats.length>5?3:5; t.swapS=g[0]; tell(t,`Cayó el ${SEAT_ES[g[0]]}: el ${SEAT_ES[g[1].seat]} toma su puesto`,'var(--amber)'); } }
+  else if((t.swapT-=dt)<=0){ t.swapT=0; let g, n=0; while((g=seatGap(t))&&n<3&&(g[0]!=='loader'||!n)){ const old=takeSeat(t,g[0],g[1]); n++; tell(t,`Listo: el ${SEAT_ES[old]} ahora es ${SEAT_ES[g[0]]}`,'var(--ally)'); } }
   if(t.fireT>0){ t.fireT-=dt; t.fireTick=(t.fireTick||0)-dt;
     t.fireAge=(t.fireAge||0)+dt;
     if(!t.isPlayer&&!t.net&&t.ext>0&&t.fireAge>(t.extAt||(t.extAt=rand(2,5)))) extinguish(t); // la IA usa el extintor
@@ -418,6 +427,7 @@ function fireMG(t){
   const hits=ray.intersectObjects(colliders.concat(houseMeshes,treeMeshes(),civHits),false).filter(x=>x.object.userData.tank!==t&&!(treeOf(x)&&treeOf(x).fallen));
   ray.far=Infinity;
   let dist=380, hit=hits[0]||null; if(hit) dist=hit.distance;
+  { const w=wallRay(o,d,dist); if(w){ dist=w.d; hit=null; const p=o.clone().addScaledVector(d,dist); if(typeof matHit==='function') matHit(p,{mat:'stone',kind:'mg'}); else debris(p,2,dirtMat,2,.5); } }
   { const s=infOnRay(o,d,dist,t,.3); if(s>=0){dist=s;hit=null;} }
   { const s=propsOnRay(o,d,dist,t,'mg'); if(s>=0){dist=s;hit=null;} }
   for(let s=3;s<dist;s+=3){const p=o.clone().addScaledVector(d,s); if(p.y<heightAt(p.x,p.z)){dist=s;hit=null; if(typeof matHit==='function') matHit(p,{kind:'mg'}); else debris(p,2,dirtMat,2,.5);break;}}

@@ -35,14 +35,16 @@ float hs(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); }
  mm=modelMatrix*instanceMatrix; of=fract(instanceMatrix[3].xyz*.731)*3.;
 #endif
  vec3 es=vec3(length(mm[0].xyz),length(mm[1].xyz),length(mm[2].xyz)); vLq=transformed*es+of; vNq=normalize(normal/max(es,vec3(1e-4))); vWq=(mm*vec4(transformed,1.)).xyz; }`);
-  // piso: hormigón pulido con rayones, manchas grandes, losas de 4 m con su junta
+  // piso: hormigón pulido con rayones, manchas grandes, paños de 6 × 5 m con junta fina, huellas de oruga por donde entran los tanques y goteras de aceite
   const PISO=`
  vec2 wq=vWq.xz; vec3 c1=texture2D(tD,wq/3.1).rgb, c2=texture2D(tD,vec2(-wq.y,wq.x)/7.7+.37).rgb; float ma1=texture2D(tS,wq/19.).r-.5, ma2=texture2D(tS,vec2(wq.y,-wq.x)/6.3).r-.5, ma3=texture2D(tS,wq/47.+.21).r-.5;
- vec2 jl=abs(fract(wq/4.+.5)-.5)*4.; float jd=min(jl.x,jl.y), jw=max(fwidth(wq.x),fwidth(wq.y)); float jt=1.-smoothstep(.007,.012+jw,jd), js=(1.-smoothstep(0.,.16,jd))*(.4+ma2*1.3); float lo=hs(floor(wq/4.+.5))-.5;
- vec3 ho=(c1*.62+c2*.38)*1.35*vec3(1.05,1.02,.96); ho*=1.+ma1*.75+ma2*.42+ma3*.6+lo*.09; ho=mix(ho,ho*vec3(1.05,.98,.86),clamp(.5+ma3*2.,0.,1.)*.6);
- float ac=smoothstep(.19,.34,ma2+ma1*.7)*.55; ho*=1.-ac*.55; ho*=1.-clamp(js,0.,1.)*.22; float ju=jt*(jw<.05?1.:.05/jw);`;
+ vec2 lz=vec2(6.,5.), jl=abs(fract(wq/lz+.5)-.5)*lz; float jd=min(jl.x,jl.y), jw=max(fwidth(wq.x),fwidth(wq.y)); float jt=1.-smoothstep(.004,.008+jw,jd), js=(1.-smoothstep(0.,.07,jd))*clamp(.15+ma2*1.6,0.,1.); float lo=hs(floor(wq/lz+.5))-.5;
+ vec3 ho=(c1*.62+c2*.38)*1.32*vec3(.985,1.,1.0); ho*=1.+ma1*.75+ma2*.42+ma3*.6+lo*.09; ho=mix(ho,ho*vec3(1.03,.985,.91),clamp(.5+ma3*2.,0.,1.)*.6);
+ float ac=smoothstep(.19,.34,ma2+ma1*.7)*.55; ho*=1.-ac*.55; ho*=1.-clamp(js,0.,1.)*.16; float ju=jt*(jw<.016?1.:.016/jw);
+ { float hu=0.; for(int k=0;k<3;k++){ float fk=float(k), cz=(fk-1.)*.85+sin(wq.x*.045+fk*2.1)*.5; vec2 q=vec2(wq.x,abs(wq.y-cz)-1.28); float ba=1.-smoothstep(.2,.27,abs(q.y)); if(ba>0.){ float g=abs(fract(wq.x/.16+fk*.37)-.5)*2.; float zf=clamp(1.-jw/.08,0.,1.); hu=max(hu,ba*mix(.5,smoothstep(.3,.6,g),zf)*clamp(.42+ma1*1.5+ma2*.9,0.,1.)); } } ho*=1.-hu*.3; }
+ { vec2 ce=floor(wq/3.4), pu=(vec2(hs(ce+.3),hs(ce+7.7))*.6+.2)*3.4, dv=fract(wq/3.4)*3.4-pu; float ra=.1+hs(ce+3.1)*.42, hay=step(.62,hs(ce+11.5)), mo=length(dv)+ma2*.35; ac=max(ac,hay*(1.-smoothstep(ra*.55,ra,mo))*.75); ho*=1.-hay*(1.-smoothstep(ra*.55,ra,mo))*.5; }`;
   const K={
-   suelo:{d:'piso',n:'piso_n',rug:1,mapa:PISO+` diffuseColor.rgb=mix(ho,vec3(.06),ju*.5); float rgq=.46+ma2*.35+ma1*.22-ac*.22+ju*.4;`,nor:` { vec3 a=texture2D(tN,wq/3.1).xyz*2.-1.; vec3 nw=normalize(vec3(a.x*.9,1.,-a.y*.9)); normal=normalize((viewMatrix*vec4(nw,0.)).xyz); }`},
+   suelo:{d:'piso',n:'piso_n',rug:1,mapa:PISO+` diffuseColor.rgb=mix(ho,vec3(.1),ju*.42); float rgq=.46+ma2*.35+ma1*.22-ac*.22+ju*.4;`,nor:` { vec3 a=texture2D(tN,wq/3.1).xyz*2.-1.; vec3 nw=normalize(vec3(a.x*.9,1.,-a.y*.9)); normal=normalize((viewMatrix*vec4(nw,0.)).xyz); }`},
    // pintura sobre el piso: gastada donde se pisa, se ve el hormigón abajo
    linea:{d:'piso',n:'piso_n',rug:1,mapa:PISO+` { float g=texture2D(tS,wq/2.3).r*.55+texture2D(tS,wq/.61+.4).r*.45+ma1*.5; float w=smoothstep(.46,.66,g); vec3 pn=diffuseColor.rgb*(.72+c1.r*.8)*(1.+ma2*.5); diffuseColor.rgb=mix(ho,pn,mix(.93,.16,w)); } float rgq=.46+ma2*.3;`,nor:` normal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);`},
    ladrillo:{uv:[4/1.55,2/1.55],d:'ladrillo',n:'ladrillo_n',rug:1,mapa:` float ma1=texture2D(tS,vec2(vWq.x+vWq.z,vWq.y)/9.).r-.5, ma2=texture2D(tS,vec2(vWq.x+vWq.z,vWq.y*.35)/3.7).r-.5; diffuseColor.rgb*=vec3(1.42,1.2,1.1)*(1.+ma1*.7+ma2*.45); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.115,.1),(1.-smoothstep(0.,1.1,vWq.y+ma2*.9))*.55);`,rq:'texture2D(normalMap,vUv).b*1.05'},

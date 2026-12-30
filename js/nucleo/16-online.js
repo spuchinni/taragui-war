@@ -174,7 +174,7 @@ function netTick(dt){
     net.sbT=(net.sbT||0)-1/15; if(net.sbT<=0){ net.sbT=1; base.sb=crews.map(c=>[c.name,c.team,c.kills|0,c.assists|0,c.deaths|0,c.caps|0,c.score|0,c.tank&&!c.tank.dead?c.tank.key:0,c.tank&&!c.tank.dead?1:0]); }
     for(const conn of net.conns){ if(!conn.ready||!conn.open||!conn.crew) continue; const c=conn.crew, t=c.tank;
       const me={sp:c.sp,uses:c.uses,spawns:c.spawns,ac:r2(c.artyCD),aic:r2(c.airCD),czc:r2(c.cazaCD||0)};
-      if(t) Object.assign(me,{id:t.id,crew:t.crewM.map(m=>[m.seat,Math.round(m.hp),m.alive?1:0]),eng:Math.round(t.mod.engine),br:Math.round(t.mod.breech),bl:Math.round(t.mod.barrel??100),th:t.trkHP?t.trkHP.map(Math.round):[100,100],eh:t.engN|0,tm:Math.round(t.mod.trans),tr:r2(t.trackT),et:r2(t.engT),bt:r2(t.breechT),ft:r2(t.fireT),rp:r2(t.repairT||0),rpm:r2(t.repairMax||1),ex:t.ext|0,cr:r2(t.crT||0)});
+      if(t) Object.assign(me,{id:t.id,crew:t.crewM.map(m=>[m.seat,Math.round(m.hp),m.alive?1:0]),eng:Math.round(t.mod.engine),br:Math.round(t.mod.breech),bl:Math.round(t.mod.barrel??100),th:t.trkHP?t.trkHP.map(Math.round):[100,100],eh:t.engN|0,tm:Math.round(t.mod.trans),tr:r2(t.trackT),et:r2(t.engT),bt:r2(t.breechT),ft:r2(t.fireT),rp:r2(t.repairT||0),rpm:r2(t.repairMax||1),ex:t.ext|0,cr:r2(t.crT||0),sw:r2(t.swapT||0),bo:t.boarding&&!t.boarding.dead?t.boarding.id:0});
       conn.send({...base,me}); }
   } else if(net.guest){
     if(net.sendT<1/20) return; net.sendT=0;
@@ -290,7 +290,7 @@ function guestSnap(m){
     playerCrew.sp=me.sp|0; playerCrew.uses=me.uses||{}; playerCrew.spawns=me.spawns|0; playerCrew.artyCD=+me.ac||0; playerCrew.airCD=+me.aic||0; playerCrew.cazaCD=+me.czc||0; $('spT').textContent=playerCrew.sp;
     if(player&&me.id===player.id&&me.crew){ const before=player.crewM.reduce((a,x)=>a+Math.max(0,x.hp),0);
       player.crewM=me.crew.map(([seat,hp,al])=>({seat,hp,alive:!!al})); player.mod.engine=me.eng; player.mod.breech=me.br; player.mod.barrel=me.bl??100; if(Array.isArray(me.th)) player.trkHP=me.th.map(Number); player.engN=me.eh|0; setBarrelLook(player); player.mod.trans=me.tm??100;
-      player.trackT=me.tr; player.engT=me.et; player.breechT=me.bt; player.fireT=me.ft; player.repairT=+me.rp||0; player.repairMax=+me.rpm||1; player.ext=me.ex|0; player.crT=+me.cr||0;
+      player.trackT=me.tr; player.engT=me.et; player.breechT=me.bt; player.fireT=me.ft; player.repairT=+me.rp||0; player.repairMax=+me.rpm||1; player.ext=me.ex|0; player.crT=+me.cr||0; player.swapT=+me.sw||0; player.boarding=(me.bo&&netInf.get(me.bo))||null;
       const after=player.crewM.reduce((a,x)=>a+Math.max(0,x.hp),0); player.hp=player.T.hp*after/(player.crewM.length*100);
       if(after<before-1){ vig=.6; $('vig').style.opacity=.9; } }
     if(state==='deploy') refreshDeploy();

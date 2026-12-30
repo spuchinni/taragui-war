@@ -320,7 +320,7 @@ function soldierThink(P,dt){
   // reemplazar a un tripulante caído (tecla C)
   if(P.board){ const t=P.board; if(t.dead||!tanks.includes(t)){ P.board=null; if(t) t.boarding=null; return; }
     walk(P,t.pos.x,t.pos.z,4.4,dt);
-    if(P.pos.distanceTo(t.pos)<t.R+1.2){ const m=t.crewM.find(x=>!x.alive)||null; if(m){ m.alive=true; m.hp=70; tell(t,`Nuevo ${SEAT_RADIO[m.seat]||'tripulante'} a bordo`,'var(--ally)'); } t.boarding=null; P.removed=true; }
+    if(P.pos.distanceTo(t.pos)<t.R+1.2){ const m=lostSeat(t); if(m){ m.alive=true; m.hp=70; tell(t,`Nuevo ${SEAT_RADIO[m.seat]||'tripulante'} a bordo`,'var(--ally)'); } t.boarding=null; P.removed=true; }
     return; }
   P.thinkT-=dt;
   if(P.thinkT<=0){ P.thinkT=rand(.5,.9); const e=infEye(P), K=P.kind;
@@ -358,6 +358,7 @@ function soldierThink(P,dt){
       P.flanked=true; }
     if(P.cover&&Math.hypot(P.cover.x-P.pos.x,P.cover.z-P.pos.z)>1.2&&K!=='hmg'){ walk(P,P.cover.x,P.cover.z,4,dt); P.pose=4; }
     if(P.fireT<=0){ const o=infEye(P), aim=T.inf?infEye(T).setY(T.pos.y+1):T.pos.clone().setY(T.pos.y+(T.aimH||1));
+      if(K!=='mortar'&&!los(o,aim)){ P.fireT=.35; if((P.noVe=(P.noVe||0)+1)>3){ P.noVe=0; P.target=null; } return; } P.noVe=0;   // no le tira a través de una pared
       if(K==='at'&&!T.inf){ P.fireT=rand(12,16);
         const miss=!infHit(P,T,d,.12), dx=aim.x-o.x, dz=aim.z-o.z, hd=Math.hypot(dx,dz), yaw=Math.atan2(dx,dz)+rand(-1,1)*.012+(miss?(Math.random()<.5?-1:1)*rand(4,8)/Math.max(hd,20):0), pit=ballisticPitch(hd,aim.y-o.y,ROCKET.v)+rand(-1,1)*.01+(miss?rand(-1,1)*2/Math.max(hd,20):0);
         const v=new THREE.Vector3(Math.sin(yaw)*Math.cos(pit),Math.sin(pit),Math.cos(yaw)*Math.cos(pit)).multiplyScalar(ROCKET.v);

@@ -18,7 +18,7 @@ function aimPoint(){
   const o=camera.position.clone(), d=scoped?new THREE.Vector3(Math.sin(camYaw)*Math.cos(camPitch),Math.sin(camPitch),Math.cos(camYaw)*Math.cos(camPitch)):camera.getWorldDirection(new THREE.Vector3());
   ray.set(o,d); ray.far=600;
   const h=ray.intersectObjects(colliders.filter(c=>c.userData.tank!==player).concat(houseMeshes),false); ray.far=Infinity;
-  let best=h.length?h[0].distance:600;
+  let best=h.length?h[0].distance:600; { const w=wallRay(o,d,best); if(w) best=w.d; }
   for(let s=4;s<best;s+=1.5){const p=o.clone().addScaledVector(d,s); if(p.y<hAtY(p.x,p.z,p.y)){best=s;break;}}
   return o.addScaledVector(d,best);
 }
@@ -86,9 +86,9 @@ function updatePlayer(dt){
   { const mx=Math.max(1,t.T.maxF||10), r=Math.abs(t.speed)/mx;
     const g=t.speed<-.4?'R':Math.abs(t.speed)<.4?'N':String(Math.min(5,1+Math.floor(r*5)));
     txt('gearT',g); setCls('gearT','gear'+(g==='R'?' rev':g==='N'?' neu':'')); }
-  const gunTxt=(t.mod.barrel??100)<=0?'Cañón destruido: repará':t.mod.breech<=0?`Dañado, ${Math.ceil(t.breechT)} s`:!manned(t,'gunner')?'Sin artillero':t.reloadT>0?t.reloadT.toFixed(1)+' s':'Listo';
+  const gunTxt=(t.mod.barrel??100)<=0?'Cañón destruido: repará':t.mod.breech<=0?`Dañado, ${Math.ceil(t.breechT)} s`:!manned(t,'gunner')?(t.swapT>0?`Cambio: ${Math.ceil(t.swapT)} s`:'Sin artillero'):t.reloadT>0?t.reloadT.toFixed(1)+' s':'Listo';
   txt('rld',gunTxt); col('rld',gunTxt==='Listo'?'var(--ally)':(t.mod.breech<=0||(t.mod.barrel??100)<=0||!manned(t,'gunner'))?'var(--enemy)':'');
-  if(mouseDown&&!canFire(t)&&mgMsgT<=0){ hitMsg((t.mod.barrel??100)<=0?'Cañón destruido: no podés disparar hasta repararlo':t.mod.breech<=0?'Cañón dañado: no podés disparar hasta repararlo':'Sin artillero: esperá el cambio de puesto','var(--enemy)'); mgMsgT=1.2; }
+  if(mouseDown&&!canFire(t)&&mgMsgT<=0){ hitMsg((t.mod.barrel??100)<=0?'Cañón destruido: no podés disparar hasta repararlo':t.mod.breech<=0?'Cañón dañado: no podés disparar hasta repararlo':t.swapT>0?'Sin artillero: esperá el cambio de puesto':'Sin artillero: pedí un relevo','var(--enemy)'); mgMsgT=1.2; }
   txt('mgT',t.mgLock?'Recalentada':t.mgHeat>.05?Math.round(t.mgHeat*100)+'% calor':'Lista');
   col('mgT',t.mgLock?'var(--enemy)':t.mgHeat>.6?'var(--amber)':'');
   const sup=(cd,cost)=>cd>0?Math.ceil(cd)+' s':playerCrew.sp<cost?`${cost} pts`:'Lista';

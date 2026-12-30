@@ -150,3 +150,28 @@ test('economía: tripulación, reparaciones y proyectiles', async ({ page }) => 
   expect(r).toEqual({ sinPlata: false, compra: true, sinTrip: true, entrena: true, lugares: [5, 3, 4, 3], queda: 0, tercero: false, xp: 0, niveles: [0, 0, 2, 0, 0], reserva: 0, una: true, tope: 700, sinPremio: 0 });
   sinErrores(errores);
 });
+
+// Tripulación: otro toma el puesto del artillero, el relevo a pie llega, y las paredes de ruinas tapan la vista.
+test('tripulación: cambio de puesto, relevo a pie y paredes de ruinas', async ({ page }) => {
+  const errores = await abrir(page);
+  await page.evaluate(() => startMission('alamhalfa'));
+  await page.waitForFunction(() => state === 'brief', null, { timeout: 90_000 });
+  await page.click('#briefGo');
+  await page.waitForFunction(() => state === 'deploy');
+  await page.evaluate(() => { if (!selKey || !available(playerCrew, selKey)) selKey = playerCrew.lineup.find(k => available(playerCrew, k)); doDeploy(); });
+  await page.waitForFunction(() => state === 'play' && player && !player.dead, null, { timeout: 30_000 });
+  const r = await page.evaluate(() => {
+    frame = () => {};                                          // se corre a mano, sin dibujar
+    const t = player, g = t.crewM.find(m => m.seat === 'gunner'); g.alive = false; g.hp = 0;
+    for (let i = 0; i < 140; i++) { now += .05; updateModules(t, .05); }
+    const cambio = manned(t, 'gunner') && t.crewM.filter(m => m.seat === 'gunner').length;
+    callCrew(t); const viene = !!t.boarding;
+    for (let i = 0; i < 3000 && t.crewM.some(m => !m.alive) && !t.dead; i++) { now += .05; updateInfantry(.05); }
+    const x = t.pos.x + 30, z = t.pos.z, y = heightAt(x, z), P = { B: { setMatrixAt() {}, instanceMatrix: {} } };
+    ruStub({ a: .4, wall: 0x888888 }, P, 0, x, z, .2, 3, y, 6);
+    const o = new THREE.Vector3(x - 8, y + 2, z), d = new THREE.Vector3(1, 0, 0), w = wallRay(o, d, 20); if (w) w.box.dead = true;
+    return { cambio, viene, completa: t.crewM.every(m => m.alive), pared: !!w && Math.abs(w.d - 8) < 1, caida: wallRay(o, d, 20) };
+  });
+  expect(r).toEqual({ cambio: 1, viene: true, completa: true, pared: true, caida: null });
+  sinErrores(errores);
+});

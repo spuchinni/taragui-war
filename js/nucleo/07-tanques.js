@@ -346,6 +346,7 @@ function bestAmmo(t,info){
 function aimInfo(t){
   const o=camera.position.clone(), d=camera.getWorldDirection(new THREE.Vector3()); ray.set(o,d); ray.far=600;
   const h=ray.intersectObjects(colliders.filter(c=>c.userData.tank!==t).concat(houseMeshes),false); ray.far=Infinity;
+  { const w=wallRay(o,d,h.length?h[0].distance:600); if(w) return {soft:true}; }
   if(h.length&&h[0].object.userData.tank){ const T=h[0].object.userData.tank; if(T.dead||T.team===t.team) return null;
     const wn=h[0].face.normal.clone().transformDirection(h[0].object.matrixWorld), sd=h[0].point.clone().sub(t.pos).normalize();
     return {armor:T.T.armor[h[0].object.userData.zone][faceOf(h[0].face.normal)],cos:Math.abs(sd.dot(wn)),d:h[0].point.distanceTo(t.pos)}; }
