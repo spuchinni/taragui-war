@@ -224,6 +224,7 @@ test('jugador viejo: entra al hangar con su último tanque', async ({ page }) =>
 
 // Tutorial por partes: cada parte arranca y se completa salteando pasos con Enter.
 test('tutorial del tanque: las tres partes y la nuke llegan al final', async ({ page }) => {
+  test.setTimeout(480_000);   // arma cuatro mapas seguidos: en GitHub (sin placa de video) no entraba en 3 minutos
   const errores = await abrir(page);
   await page.evaluate(() => { LISTO.on = false; PROG.train = 0; PROG.stats.battles = 9; giveReserves(); PROG.owned.tam = PROG.unlocked.tam = 1; });
   for (const p of [1, 2, 3, 'nuke']) {
