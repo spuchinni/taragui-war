@@ -1,0 +1,27 @@
+# Cola de trabajo de TaraWar
+
+Lo que pidieron los jugadores, para ir haciéndolo **de a uno**. Las opiniones salen de `/panel/`, solapa Opiniones.
+Cómo se usa: se toma el primero que esté en **Pendiente**, se hace, se prueba, se sube y se pasa a **Hecho** con la fecha. No se empieza otro sin que Sebastián diga que siga. Al revisar opiniones nuevas, sumarlas acá (juntar las repetidas y subir el contador) y actualizar «Revisado hasta».
+Este archivo es público: resumir, nunca copiar contactos ni nombres.
+
+**Revisado hasta:** 30/12/2026 13:34 (5 opiniones: cuatro de 5 estrellas y una de 4)
+
+## Pendiente
+
+1. **La pantalla se ve borrosa o pixelada en batalla** — error · 2 jugadores (18 y 21 batallas, versiones del 27 y 28/12, Normandía)
+   - Causa casi segura: el ajuste automático de `js/eras/fluidez.js` (desde el 27/12). Si no llega a 48 cuadros por segundo baja la resolución hasta el 52 % (`RES`), y solo la vuelve a subir si pasa de 57.
+   - Idea: piso más alto (cerca de 75 %), bajar antes el detalle de lejos y las sombras, y avisar la primera vez dónde se apaga. Mirar también si el rendimiento del 30/12 ya lo mejora.
+2. **Poder salir con el Abrams desde el principio de la batalla** — idea · 1 jugador (31 batallas)
+   - La primera salida de cada batalla es gratis con todos los tanques menos los «de élite» (los que tienen `uses` en `VEH`): esos siempre cuestan puntos de la partida, que se juntan con otro tanque (`costOf` en `08-progresion.js`). Está hecho a propósito, así que es una decisión de diseño.
+   - Para decidir con Sebastián: a) primera salida gratis también para los de élite, que siguen saliendo una sola vez; b) más baratos, pero no gratis; c) dejarlo y explicarlo mejor en el despliegue.
+3. **Sumar el Panzer IV Ausf. G** — idea · 1 jugador
+   - Ya estaba entre los tanques que faltan (CLAUDE.md). Va entre el F2 (BR 4.0) y el H (4.3); se puede partir del modelo `p4c` de `tanda8.js`. Chequear datos con fuentes.
+
+## Para confirmar
+
+- **«Entré a una batalla y no me deja jugar porque no tengo tanques»** — error · 1 jugador nuevo (0 batallas, versión del 16/11)
+  - Parece arreglado el 17/11 (`fixNation` en `rapida.js`), un día después de esa versión, y la prueba automática «jugador nuevo» pasa. Si vuelve a aparecer en una versión nueva, sube al primer lugar.
+
+## Hecho
+
+- 30/12/2026 · Las opiniones no llegaban al panel (`window.nube` en `opinion.js`).
