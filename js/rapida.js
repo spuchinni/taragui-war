@@ -146,13 +146,13 @@
     if(PROG&&PROG.lockN){ const L=EN(), has=n=>(PROG.openN||[]).includes(n)||Object.keys(VEH).some(k=>VEH[k].nation===n&&owned(k));
       document.querySelectorAll('.hgN[data-n]').forEach(b=>{ if(!has(b.dataset.n)&&!b.querySelector('.lk')) b.insertAdjacentHTML('beforeend','<span class="lk" data-notr> </span>'); });
       const pb=document.getElementById('hgPlay'); if(pb&&!has(chosenNation)&&['battle','tut','camp'].includes(playMode)){ pb.disabled=true; const f=winsLeft();
-        pb.textContent=f>0?(L?` Opens with ${f} more win${f>1?'s':''}`:` Se abre con ${f} victoria${f>1?'s':''} más`):(L?' Nation locked':' Nación cerrada'); } }
+        pb.textContent=f>0&&!NATIONS[chosenNation].abre?(L?` Opens with ${f} more win${f>1?'s':''}`:` Se abre con ${f} victoria${f>1?'s':''} más`):(L?' Nation locked':' Nación cerrada'); } }
     return r; };
 
   // ---- 4) naciones nuevas por victorias (pedido de Sebastián): después del entrenamiento, con 2 victorias se abre la
   // Argentina (el Nahuel) y después cada 5 victorias otra nación, que elige el jugador entre las que faltan. ----
-  // YA NO SE USA (27/11/2026, línea única: todas las naciones abiertas desde el fin del entrenamiento): PROG.lockN nunca se pone y
-  // loadProg borra el de los progresos viejos, así que checkNations no hace nada. Queda por si se quiere volver.
+  // Vuelve el 30/12/2026 (pedido de Sebastián: "otras naciones se van desbloqueando con progresos"; del 27/11 al 30/12 se abrían todas juntas): PROG.lockN=2 lo pone
+  // primeras.js al terminar el entrenamiento, con PROG.openN=[la nación elegida] y PROG.winBase (las victorias del entrenamiento no cuentan). Cada nación trae sus DOS tanques de reserva.
   const AR_WINS=2, EVERY=5;
   const winsT=()=>Math.max(0,((PROG.stats&&PROG.stats.wins)||0)-(PROG.winBase||0));
   const allowedN=w=>1+(w>=AR_WINS?1+Math.floor((w-AR_WINS)/EVERY):0);
@@ -160,7 +160,12 @@
   window.winsLeft=winsLeft;
   const lockedN=()=>eraNations(3).filter(n=>!(PROG.openN||[]).includes(n)&&vehTreeE(n,3).length&&!NATIONS[n].abre);   // las de requisito (brasil.js) no se abren por victorias
   function openNation(n){ const f=vehTreeE(n,3)[0]; PROG.openN=PROG.openN||[]; if(!PROG.openN.includes(n)) PROG.openN.push(n);
-    if(f){ PROG.unlocked[f]=1; PROG.owned[f]=1; const G=garRef(n,3); if(!G.includes(f)) G.unshift(f); } saveProg(); return f; }
+    giveReserves(); saveProg(); return f; }   // los dos de reserva
+  // cerrada por victorias: se suma a las que tienen requisito (natReqLocked/natReqTxt de brasil.js), así la campaña, los desafíos y el hangar la tratan igual
+  const nCerrada=n=>!!(PROG&&PROG.lockN&&NATIONS[n]&&!NATIONS[n].abre&&!NATIONS[n].special&&!(PROG.openN||[]).includes(n)&&!Object.keys(VEH).some(k=>VEH[k].nation===n&&owned(k)));
+  const nTxt=()=>{ const f=winsLeft(), L=EN(); return L?`Win ${f} more battle${f===1?'':'s'}`:`Ganá ${f} batalla${f===1?'':'s'} más`; };
+  setTimeout(()=>{ const a=window.natReqLocked, b=window.natReqTxt; window.natReqLocked=n=>nCerrada(n)||!!(a&&a(n)); window.natReqTxt=n=>nCerrada(n)?nTxt():b(n); },0);
+  const dos=n=>[vehTreeE(n,3)[0],reserve2(n)].filter(k=>k&&VEH[k]);
   const nbox=document.createElement('div'); nbox.id='natPick'; nbox.setAttribute('data-notr',''); document.body.appendChild(nbox);
   const st2=document.createElement('style'); st2.textContent=`#natPick{position:fixed;inset:0;z-index:62;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.75);padding:12px}
     #natPick .card{width:min(640px,96vw);background:rgba(18,20,24,.97);border:2px solid #ffd24a;border-radius:14px;padding:16px 20px;color:#fff;text-align:center;font:600 17px 'Saira Condensed',TWIco,system-ui,sans-serif}
@@ -173,12 +178,12 @@
     const left=lockedN(); if(!left.length) return false;
     if(left.includes('ar')){ const f=openNation('ar');   // la primera que se abre es siempre la Argentina
       nbox.innerHTML=`<div class="card"><h2>${L?'New nation: Argentina':'Nueva nación: Argentina'}</h2><div>${typeof miniHTML==='function'&&f?miniHTML(f):''}</div>
-        <p>${L?`You unlocked the <b>${VEH[f].label}</b>, the first tank designed and built in Argentina (1943).`:`Desbloqueaste el <b>${VEH[f].label}</b>, el primer tanque diseñado y fabricado en la Argentina (1943).`}</p>
+        <p>${L?`You unlocked the <b>${VEH[f].label}</b>, the first tank designed and built in Argentina (1943)`:`Desbloqueaste el <b>${VEH[f].label}</b>, el primer tanque diseñado y fabricado en la Argentina (1943)`}${dos('ar')[1]?(L?', and the ':', y el ')+`<b>${VEH[dos('ar')[1]].label}</b>`:''}.</p>
         <p><small>${L?`Every ${EVERY} wins you unlock another nation.`:`Cada ${EVERY} victorias se abre otra nación.`}</small></p><div style="display:flex;gap:8px;justify-content:center"><button class="go alt" id="natHist"> ${L?'Its history':'Su historia'}</button><button class="go" id="natOk">${L?'Great!':'¡Genial!'}</button></div></div>`;
       nbox.style.display='flex'; try{ if(typeof miniPedir==='function') miniPedir([f]); }catch(e){}
       document.getElementById('natOk').onclick=()=>{ nbox.style.display='none'; checkNations(); }; document.getElementById('natHist').onclick=()=>{ if(window.nahuelHist) nahuelHist(); }; return true; }
-    nbox.innerHTML=`<div class="card"><h2>${L?'Choose a new nation':'Elegí una nación nueva'}</h2><p>${L?`${EVERY} more wins! You get the first tank of the nation you choose.`:`¡${EVERY} victorias más! Te llevás el primer tanque de la nación que elijas.`}</p>
-      <div class="row">${left.map(n=>{ const f=vehTreeE(n,3)[0]; return `<button data-n="${n}">${NATIONS[n].label}<small>${f?VEH[f].label:''}</small></button>`; }).join('')}</div></div>`;
+    nbox.innerHTML=`<div class="card"><h2>${L?'Choose a new nation':'Elegí una nación nueva'}</h2><p>${L?`${EVERY} more wins! You get two reserve tanks of the nation you choose.`:`¡${EVERY} victorias más! Te llevás dos tanques de reserva de la nación que elijas.`}</p>
+      <div class="row">${left.map(n=>{ return `<button data-n="${n}">${NATIONS[n].label}<small>${dos(n).map(k=>VEH[k].label).join(' + ')}</small></button>`; }).join('')}</div></div>`;
     nbox.style.display='flex';
     nbox.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{ openNation(b.dataset.n); chosenNation=b.dataset.n; nbox.style.display='none'; if(!checkNations()&&menuScreen==='hangar'&&state==='menu') renderHangar(); });
     return true; }

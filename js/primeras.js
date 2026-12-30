@@ -11,7 +11,7 @@
 //  · Batallas 1 y 2: tu tanque no recibe daño y no hay artillería ni bombardeo (todavía no se explicaron). En la 3ª se explican
 //    la reparación, el extintor y la infantería (los apoyos no: son mejoras, 29/12/2026) y desde ahí todo funciona normal (antes en la 4ª; pedido de Sebastián). Las batallas 2 y 3 son más cortas (barras de 150 y 250).
 //  · Cada explicación nueva detiene la partida hasta que el jugador la lee y aprieta "Seguir" (antes tapaba el tanque y la acción seguía).
-//  · Premio de la 1ª batalla: 1.000 Yaguaretés. Al terminar la 3ª (fin del entrenamiento) la caja regala el primero de la línea de la nación elegida.
+//  · El entrenamiento no suma nada. Al terminar la 3ª batalla la caja regala los dos tanques de reserva de la nación elegida y 2.000 Yaguaretés.
 //  · Pedido de Sebastián ("demasiado cargado"): menos tanques (1ª: 2 aliados y 3 enemigos; 2ª: 3 y 4), sin infantería suelta ni
 //    refuerzos en la 1ª y la 2ª (la 3ª la presenta con su cartel), sin humo, morteros, artillería ni bombardeo de nadie hasta la 3ª.
 //  · El primer enemigo que aparece: pausa, zoom sobre él y "apuntá con el mouse y clic para disparar"; ese primero cae de un tiro.
@@ -77,6 +77,7 @@
     #pGift.open .burst{animation:gBurst 1.1s ease-out forwards}
     #pGift .prize{display:none;flex-direction:column;align-items:center} #pGift.open .prize{display:flex;animation:gIn .7s ease-out both .1s}
     #pGift .prize img{width:min(520px,86vw);aspect-ratio:16/9;object-fit:contain} #pGift .prize .nm{font:800 38px 'Saira Condensed',TWIco,system-ui,sans-serif;color:#ffd24a;margin-top:-8px}
+    @media (max-height:680px){ #pGift .prize img{height:34vh;width:auto} #pGift h2{font-size:30px} #pGift .prize .nm{font-size:30px} #pGift .prize .ds{margin:2px 0} #pGift .go{padding-top:8px;padding-bottom:8px} }
     #pGift .prize .ds{max-width:560px;opacity:.9;margin:6px 0 4px;font-size:18px}
     #pGift button{margin-top:18px;font-size:22px;min-width:220px} #pGift.open .openB{display:none}
     @keyframes gWob{0%,100%{transform:rotate(0)}20%{transform:rotate(-4deg) translateY(-4px)}40%{transform:rotate(4deg)}60%{transform:rotate(-2deg) translateY(-2px)}80%{transform:rotate(0)}}
@@ -404,26 +405,27 @@
       document.body.classList.toggle('supOn',!!(B&&B.lvl===3&&(!B.teach||B.said.l4||B.l4on)));
       if(state==='play'&&player){ if(Lk.scope&&(scopeOn||rightDown)){ scopeOn=false; rightDown=false; lockMsg(); } } }catch(e){} return r; }; }
   { const st4=document.createElement('style'); st4.textContent=`body.lkScope #tch .tScope,body.lkScope #tch .tZoom,body.lkAmmo #tch .tMg,body.lkAmmo #ammoSlots{display:none!important}`; document.head.appendChild(st4); }
-  // ---- premio de la 1ª batalla: 1.000 Yaguaretés (un tanque cuesta ~10.000); la caja sale al terminar la 3ª ----
-  { const _br=battleReward; battleReward=function(){ const r=_br.apply(this,arguments); if(B&&B.first&&!tut) r.yp=Math.min(r.yp,1000); return r; }; }
-  // ---- las misiones 1 y 2 del entrenamiento no suman nada: se empieza a contar en la última (26/11/2026, pedido de Sebastián: "acabo de jugar
-  // la segunda misión del entrenamiento y ya tengo todo lo que gané; que empiece a contar a partir del último capítulo del entrenamiento").
-  // Sin PI (ni investigación ni experiencia del tanque, que sale de los PI), sin Yaguaretés y sin experiencia de jugador.
-  const noCuenta=()=>!!(PROG&&PROG.train&&!tut&&!curSpecial&&battles()<2);
+  // ---- el entrenamiento no suma nada (30/12/2026, pedido de Sebastián: "en el entrenamiento no debería sumarse experiencia ni nada más que los 2 mil yaguaretés que vamos a regalar
+  // por completar el entrenamiento"; antes contaba la 3ª y la 1ª daba 1.000): ni PI, ni experiencia del jugador, del tanque o de la tripulación, ni desafíos diarios, medallas o gastos.
+  // Solo quedan las batallas jugadas (cuentan los 3 pasos). El premio (YP_START) se da al terminar la 3ª, más abajo.
+  const noCuenta=()=>!!(PROG&&PROG.train&&!tut&&!curSpecial);
   { const _br=battleReward; battleReward=function(){ const r=_br.apply(this,arguments); if(r&&noCuenta()){ r.rp=0; r.yp=0; } return r; }; }
-  { const _s=summary; summary=function(){ const nc=!summary._done&&noCuenta(), px=PROG&&PROG.pxp; const r=_s.apply(this,arguments);
-      if(nc&&PROG){ PROG.pxp=px; saveProg();
-        try{ document.querySelectorAll('.wchip.xp').forEach(e=>e.innerHTML='+0 <small>XP</small>');
-          const c=document.querySelector('.wchip.rp'); if(c&&!document.getElementById('trNoCuenta')) c.parentElement.insertAdjacentHTML('beforeend','<span class="wchip" id="trNoCuenta">Entrenamiento: lo ganado empieza a contar en la última misión</span>'); }catch(e){} }
+  { const _ar=actionReward; actionReward=function(){ return noCuenta()?{rp:0,yp:0}:_ar.apply(this,arguments); }; }   // los carteles de cada acción tampoco prometen
+  const NADA=['pxp','yp','rp','txp','mods','ex','crews','medals','daily','tstat'];
+  { const _s=summary; summary=function(){ const nc=!summary._done&&noCuenta(), a=nc?JSON.stringify(NADA.map(k=>PROG[k]===undefined?null:PROG[k])):''; const r=_s.apply(this,arguments);
+      if(nc&&PROG){ const A=JSON.parse(a); NADA.forEach((k,i)=>{ if(A[i]===null) delete PROG[k]; else PROG[k]=A[i]; }); saveProg();
+        try{ const c=document.querySelector('#panel .wtsChips'); if(c) c.innerHTML=`<span class="wchip" id="trNoCuenta" data-notr>${EN()?`Training · battle ${Math.min(3,battles())} of 3 · you get ${YP_START.toLocaleString('en-US')} Yaguaretés when you finish it`:`Entrenamiento · batalla ${Math.min(3,battles())} de 3 · al terminarlo te llevás ${YP_START.toLocaleString('es-AR')} Yaguaretés`}</span>`;
+          const L=document.querySelector('#panel .wtsL'); if(L){ L.remove(); document.querySelector('#panel .wts').classList.add('noL'); } }catch(e){} }
       return r; }; }
   const gift=document.createElement('div'); gift.id='pGift'; gift.setAttribute('data-notr',''); document.body.appendChild(gift);
   window.giftBoxVer=k=>giftBox(k||'m4a1');                                                                         // para mirar la caja desde la consola (regala el tanque)
-  function giftBox(k){ const V=VEH[k]; if(!V) return; const E=EN();
+  function giftBox(k){ const V=VEH[k]; if(!V) return; const E=EN(), R2=reserve2(V.nation);
     try{ PROG.unlocked[k]=1; PROG.owned[k]=1; const g=garRef(V.nation,eraOf(k)); if(!g.includes(k)){ if(g.length>=3) g.pop(); g.unshift(k); } saveProg(); }catch(e){}
-    gift.className=''; gift.innerHTML=`<h2>${E?'Training complete!':'¡Terminaste el entrenamiento!'}</h2><div class="sub">${E?'Here is your first tank:':'Acá está tu primer tanque:'}</div>
+    gift.className=''; gift.innerHTML=`<h2>${E?'Training complete!':'¡Terminaste el entrenamiento!'}</h2><div class="sub">${E?'Here is your prize:':'Acá está tu premio:'}</div>
       ${window.cajaRegaloImg?`<div class="crate cnt">${cajaRegaloImg(210)}</div>`:'<div class="crate"><div class="star"></div><div class="body"><div class="q">?</div></div><div class="lid"></div></div>'}<div class="burst"></div>
       <div class="prize">${typeof miniHTML==='function'?miniHTML(k):''}<div class="nm">${V.label}</div>
-        <div class="ds">${E?'It is yours for good. Win battles to research and buy the next ones in the line.':'Es tuyo para siempre. Ganá batallas para investigar y comprar los siguientes de la línea.'}</div>
+        ${R2?`<div class="ds" style="font-size:20px">${E?'and the':'y el'} <b>${VEH[R2].label}</b></div>`:''}<div class="ds" style="color:#ffd24a;font-size:22px">+ ${YP_START.toLocaleString(E?'en-US':'es-AR')} Yaguaretés</div>
+        <div class="ds">${E?'They are yours for good. Win battles to research and buy the next ones. Argentina opens with 2 wins, and then another nation every 5.':'Son tuyos para siempre. Ganá batallas para investigar y comprar los siguientes. Con 2 victorias se abre la Argentina, y después otra nación cada 5.'}</div>
         <button class="go" id="pGiftOk">${EN()?'Great!':'¡Genial!'}</button></div>
       <button class="go openB" id="pGiftOpen">${EN()?'Open the box':'Abrir la caja'}</button>`;
     gift.style.display='flex';
@@ -438,7 +440,7 @@
       try{ if(PROG&&PROG.train&&!tut&&!curSpecial){ PROG.lsSnap=lsSnap(); saveProg(); } }catch(e){}
       try{ const L=PROG&&PROG.loan; if(PROG&&(PROG.train||(L&&!L.done))&&!tut&&!curSpecial&&battles()>=3&&state==='summary'){
         if(L&&window.returnLoan) returnLoan(); if(L) L.done=1; const n=(L&&L.n)||chosenNation, f=vehTreeE(n,3)[0];
-        if(PROG.train){ PROG.train=0; giveReserves(); }   // línea única (27/11/2026): todas las naciones quedan abiertas con su tanque de reserva
+        if(PROG.train){ PROG.train=0; PROG.lockN=2; PROG.openN=[n]; PROG.winBase=PROG.stats.wins||0; giveReserves(); PROG.yp=Math.max(YP_START,PROG.yp||0); }   // una sola nación, con sus dos de reserva; las demás se abren jugando (rapida.js, 4)
         if(f){ const G=garRef(n,3), i=G.indexOf(f); if(i>=0) G.splice(i,1); G.unshift(f); if(typeof hgSel!=='undefined') hgSel=f; chosenNation=n; }
         saveProg(); if(f) setTimeout(()=>giftBox(f),900); } }catch(e){ console.warn('entrenamiento',e); }
       return r; }; }

@@ -93,6 +93,7 @@ async function recUsar(c,p){ c=String(c||'').toUpperCase().replace(/^TW-?/,'').r
 // se suma todo lo investigado, comprado, los PI de cada tanque y las misiones; así nunca se pierde un tanque comprado.
 function progMerge(A,B){ const M=JSON.parse(JSON.stringify(A));
   for(const k of ['unlocked','owned','camp','ex']){ M[k]=M[k]||{}; for(const x in (B[k]||{})) if(!M[k][x]) M[k][x]=B[k][x]; }
+  if(M.lockN&&!B.lockN&&!B.train) delete M.lockN; if(M.lockN){ M.openN=[...new Set([...(M.openN||[]),...(B.openN||[])])]; } if(B.reqN) M.reqN=[...new Set([...(M.reqN||[]),...B.reqN])];   // naciones abiertas: las de los dos
   if(!M.rec&&B.rec) M.rec=B.rec;   // el código de recuperación no se pierde al juntar
   M.rp=M.rp||{}; for(const x in (B.rp||{})) if(!M.unlocked[x]) M.rp[x]=Math.max(M.rp[x]||0,B.rp[x]); for(const x in M.rp) if(M.unlocked[x]) delete M.rp[x];
   return M; }

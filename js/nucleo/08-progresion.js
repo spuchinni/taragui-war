@@ -65,15 +65,15 @@ let PROG_KEY='tw2_progress';
 function loadProg(){ try{ PROG=JSON.parse(localStorage.getItem(PROG_KEY)||'null'); }catch(e){ PROG=null; }
   { const cp=progLS(PROG_KEY+'#copia'); if(cp&&progBat(cp)>progBat(PROG&&PROG.v===PROG_V?PROG:null)+.5){ PROG=cp; PROG.recuperado=1; try{ localStorage.setItem(PROG_KEY,JSON.stringify(cp)); }catch(e){} } }   // se había pisado: vuelve la copia
   if(!PROG||PROG.v!==PROG_V){ for(const k of ['tw2_arranque','tw2_coach','tw2_elegido','tw2_menuFull','tw2_lFoe','tw2_lWeak','tw2_lMira','tw2_lCap']) try{ localStorage.removeItem(k); }catch(e){}   // progreso nuevo: el entrenamiento vuelve a salir
-    PROG={v:PROG_V,unlocked:{},owned:{},rp:{},target:{},yp:YP_START,garage:{},stats:{battles:0,wins:0},eraOpen:{1:1},camp:{},train:1}; }   // train: entrenamiento (3 primeras batallas, rapida.js/primeras.js): sin tanques propios
+    PROG={v:PROG_V,unlocked:{},owned:{},rp:{},target:{},yp:0,garage:{},stats:{battles:0,wins:0},eraOpen:{1:1},camp:{},train:1}; }   // train: entrenamiento (3 primeras batallas, rapida.js/primeras.js): sin tanques propios
   PROG.camp=PROG.camp||{}; PROG.owned=PROG.owned||{}; PROG.target=PROG.target||{};
   // cada nación arranca con el primer tanque de su línea en la puerta de entrada (rango III), investigado y comprado (los jugadores nuevos no:
   // reciben uno solo al terminar el entrenamiento; PROG.openN = naciones abiertas). Lo que ya tenías de otras épocas queda.
   // Solo se regalan los tanques de reserva (26/11/2026, pedido de Sebastián): las naciones con requisito (brasil.js) dejan su primer tanque
   // investigado pero hay que comprarlo.
-  // Desde la línea única ya no hay naciones que se abren por victorias (27/11/2026, pedido de Sebastián): se borra el candado viejo
-  // (PROG.lockN/openN de rapida.js) y todas las naciones sin requisito quedan abiertas con su tanque de reserva.
-  if(PROG.lockN||PROG.openN){ delete PROG.lockN; delete PROG.openN; }
+  // PROG.lockN===2 (30/12/2026, pedido de Sebastián): el que termina el entrenamiento arranca con UNA nación y las demás se abren jugando (rapida.js, 4).
+  // Los de antes ya tenían todas abiertas y las conservan: se borra solo el candado viejo (lockN===1).
+  if((PROG.lockN||PROG.openN)&&PROG.lockN!==2){ delete PROG.lockN; delete PROG.openN; }
   slotsMig(); giveReserves(); aaRefund();
   syncEraOpen(); curEra=PROG.era&&PROG.eraOpen[PROG.era]?PROG.era:3; }
 // Tanque de reserva de cada nación (el primero de su puerta de entrada), investigado y comprado; las naciones con requisito dejan el suyo
@@ -83,7 +83,7 @@ function reserve2(n){ const T=vehTreeE(n,RANK_ENTRY); if(!T.length) return null;
   return T.find(k=>ok2(k)&&VEH[k].br<=b0+.3)||vehTreeE(n,RANK_ENTRY-1).filter(k=>ok2(k)&&VEH[k].br<=b0).pop()||null; }
 const isReserve=k=>{ const n=VEH[k]&&VEH[k].nation; return !!n&&!NATIONS[n].abre&&(vehTreeE(n,RANK_ENTRY)[0]===k||reserve2(n)===k); };
 function giveReserves(){ if(!PROG||PROG.train) return;
-  for(const n in NATIONS){ if(NATIONS[n].special||(NATIONS[n].abre&&!(PROG.reqN||[]).includes(n))) continue; const T=vehTreeE(n,RANK_ENTRY); if(!T.length) continue;
+  for(const n in NATIONS){ if(NATIONS[n].special||(NATIONS[n].abre&&!(PROG.reqN||[]).includes(n))||PROG.lockN&&!NATIONS[n].abre&&!(PROG.openN||[]).includes(n)) continue; const T=vehTreeE(n,RANK_ENTRY); if(!T.length) continue;
     PROG.unlocked[T[0]]=1; if(NATIONS[n].abre) continue; PROG.owned[T[0]]=1; const G=garRef(n); if(!G.length) G.push(T[0]);
     // 2º tanque de reserva (29/11/2026, pedido de Sebastián; primero para los nuevos y después para todos), así al perder el primero en la
     // batalla se puede reaparecer. Tiene que ser de BR bajo como el primero (hasta +0,3; "no regalamos los de línea", p. ej. el M4A1), sin antiaéreos ni
@@ -175,7 +175,7 @@ function ensureDaily(){ if(!PROG) loadProg(); const k=dayKey(); if(PROG.daily&&P
   let h=0; for(const ch of k) h=(h*31+ch.charCodeAt(0))>>>0; const rnd=()=>{ h=(h*1664525+1013904223)>>>0; return h/4294967296; };
   // el desafío del humo solo si ya tiene abierta alguna época con lanzahumos
   const humo=Object.keys(PROG.eraOpen||{}).some(e=>eraReady(+e)&&ERAS[e].smoke!==0);
-  const pool=CH_TYPES.filter(T=>T.id!=='smoke'||humo), list=[], NN=Object.keys(normalNations());
+  const pool=CH_TYPES.filter(T=>T.id!=='smoke'||humo), list=[], NN=Object.keys(normalNations()).filter(n=>!window.natReqLocked||!natReqLocked(n));   // solo naciones que ya tiene abiertas
   for(let i=0;i<3;i++){ const T=pool.splice((rnd()*pool.length)|0,1)[0]; list.push({t:T.id,need:T.a+Math.round(rnd()*(T.b-T.a)),have:0,done:false,nat:NN[(rnd()*NN.length)|0]}); }
   PROG.daily={day:k,list}; saveProg(); return PROG.daily; }
 const chText=c=>{ const T=CH_TYPES.find(x=>x.id===c.t); return T?T.n(c.need,c.nat):'?'; };

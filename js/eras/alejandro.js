@@ -53,8 +53,9 @@
     const gl=M.gl, r=M.gr; for(const dz of [0,.16]){ const c=cyl(G.barrel,r*2.1,r*2.1,.1,0,0,gl-.08-dz,12,mat); c.rotation.x=Math.PI/2; } };
 
   // ---- se regala: queda investigado, comprado y primero en el garaje argentino de la Guerra Fría ----
-  const give=()=>{ if(!PROG||!PROG.unlocked||!PROG.owned||!PROG.garage) return false; if(PROG.owned[K]&&PROG.regaloAle) return false;
+  const give=()=>{ if(!PROG||!PROG.unlocked||!PROG.owned||!PROG.garage) return false; if(PROG.owned[K]&&PROG.regaloAle) return false; if(PROG.train||PROG.lockN&&!(PROG.openN||[]).includes('ar')) return false;   // 30/12/2026: a los nuevos les llega cuando se les abre la Argentina
     PROG.unlocked[K]=1; PROG.owned[K]=1; PROG.regaloAle=1;
+    if(PROG.lockN) return true;   // recién abierta: es tuyo pero no entra solo en la fila (llevaría las batallas a BR 10)
     const g=garRef('ar',5); if(!g.includes(K)){ g.unshift(K); if(g.length>3) g.length=3; } return true; };
   const _load=loadProg; loadProg=function(){ const r=_load.apply(this,arguments); give(); return r; };
   const _save=saveProg; saveProg=function(){ give(); return _save.apply(this,arguments); };

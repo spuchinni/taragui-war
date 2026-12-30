@@ -78,7 +78,8 @@
   // hangar: 🔒 en las naciones con requisito y el botón de jugar dice qué falta
   { const _rh=renderHangar; renderHangar=function(){ const r=_rh.apply(this,arguments);
       try{ document.querySelectorAll('.hgN[data-n]').forEach(b=>{ const n=b.dataset.n; if(!natOpen(n)){ b.title=reqTxt(n); if(!b.querySelector('.lk')) b.insertAdjacentHTML('beforeend','<span class="lk" data-notr> </span>'); } });
-        const pb=document.getElementById('hgPlay'); if(pb&&!natOpen(chosenNation)&&['battle','tut','camp'].includes(playMode)){ pb.disabled=true; pb.textContent=` ${reqTxt(chosenNation)} para abrir ${NATIONS[chosenNation].label}`; }
+        const pb=document.getElementById('hgPlay'); if(pb&&natOpen(chosenNation)&&natReqLocked(chosenNation)&&['battle','tut','camp'].includes(playMode)){ pb.disabled=true; pb.textContent=natReqTxt(chosenNation)+(window.LANG==='en'?' to open ':' para abrir ')+NATIONS[chosenNation].label; }   /* cerrada por victorias (rapida.js) */
+        else if(pb&&!natOpen(chosenNation)&&['battle','tut','camp'].includes(playMode)){ pb.disabled=true; pb.textContent=` ${reqTxt(chosenNation)} para abrir ${NATIONS[chosenNation].label}`; }
         else if(pb&&!garageOf(chosenNation).length&&['battle','camp'].includes(playMode)){ pb.disabled=true; pb.textContent=window.LANG==='en'?'Buy a tank to play':'Comprá un tanque para jugar'; }   // nación abierta pero sin tanques comprados
       }catch(e){ console.warn('naciones',e); }
       return r; }; }

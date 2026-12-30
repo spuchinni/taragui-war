@@ -248,3 +248,22 @@ test('estadísticas: ficha y visita sin datos privados, y el panel abre', async 
   await page.goto('./panel/?demo=1'); await expect(page.locator('#tb table')).toBeVisible();
   sinErrores(errores);
 });
+
+// Entrenamiento y naciones (30/12/2026): no suma nada salvo el premio final, y se arranca con una sola nación y sus dos tanques de reserva.
+test('entrenamiento: sin experiencia, premio de 2.000 y una sola nación', async ({ page }) => {
+  const errores = await abrir(page);
+  await page.locator('#tkPick .c').nth(2).click();   // Panzer IV: Alemania
+  await page.waitForFunction(() => state === 'play' && player && !player.dead, null, { timeout: 90_000 });
+  const r = await page.evaluate(async () => {
+    const o = [], nac = () => [...new Set(Object.keys(PROG.owned).filter(k => VEH[k]).map(k => VEH[k].nation))].sort();
+    for (let i = 0; i < 3; i++) { state = 'play'; summary._done = false; playerCrew.score = 900; playerCrew.kills = 4; playerCrew.uses = { pz4h: 1 }; finish(0); state = 'summary'; summary(0);
+      o.push({ b: PROG.stats.battles, yp: PROG.yp, pxp: PROG.pxp || 0, med: PROG.medals || 0, pi: Object.values(PROG.rp).reduce((a, x) => a + x, 0), txp: Object.keys(PROG.txp || {}).length, adornos: JSON.stringify(PROG).includes('"kills":4') }); }
+    const fin = { nac: nac(), tq: Object.keys(PROG.owned).length, dos: ['de'].map(n => [vehTreeE(n, 3)[0], reserve2(n)])[0].every(owned), uk: natReqLocked('uk') };
+    PROG.stats.wins = PROG.winBase + 2; saveProg(); loadProg(); checkNations(); fin.dos2 = nac(); document.getElementById('natOk').click();
+    PROG.stats.wins = PROG.winBase + 7; checkNations(); fin.elige = document.querySelectorAll('#natPick [data-n]').length; document.querySelector('#natPick [data-n="uk"]').click(); fin.siete = nac(); fin.tq3 = Object.keys(PROG.owned).length;   // 6 de reserva y el AJRM, que llega con la Argentina
+   
+    return { o, fin }; });
+  for (const [i, x] of r.o.entries()) expect(x).toEqual({ b: i + 1, yp: i === 2 ? 2000 : 0, pxp: 0, med: 0, pi: 0, txp: 0, adornos: false });
+  expect(r.fin).toMatchObject({ nac: ['de'], tq: 2, dos: true, uk: true, dos2: ['ar', 'de'], siete: ['ar', 'de', 'uk'], tq3: 7 });
+  sinErrores(errores);
+});
