@@ -68,18 +68,24 @@
     for(const [o,R] of L){ const g=o.geometry.clone(), n=g.attributes.position.count; if(g.attributes.position.isInterleavedBufferAttribute) continue; if(!g.index) g.setIndex([...Array(n).keys()]); g.clearGroups();
       _m.copy(R.matrixWorld).invert().multiply(o.matrixWorld); pintar(g,[{start:0,count:n}],_m); g.computeBoundingSphere(); o.geometry=g; } }
   function radiusOf(o){ const g=o.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); o.getWorldScale(_s); return g.boundingSphere.radius*Math.max(_s.x,_s.y,_s.z); }
+  // 30/12/2026, rendimiento: los colores lisos (acero, madera, goma, luces, insignias) eran una malla por color y por tipo de sombra: ahora van juntos con el color en el vértice
+  const LISO={}, _col=new THREE.Color(); function liso(m){ if(window.LISOS===false||m.map||m.vertexColors||m.transparent||m.alphaTest||m.alphaMap||m.normalMap||m.bumpMap||m.envMap||m.flatShading||m.polygonOffset||m.wireframe||!m.depthWrite||!m.depthTest||m.visible===false||Object.prototype.hasOwnProperty.call(m,'onBeforeCompile')||!m.emissive||m.emissive.getHex()||(m.userData&&Object.keys(m.userData).length)) return null;
+    let k, f; if(m.isMeshStandardMaterial&&!m.isMeshPhysicalMaterial){ const ac=m.roughness>.4&&m.roughness<.72&&m.metalness>.3&&m.metalness<.66, r=ac?.55:m.roughness, e=ac?.5:m.metalness; k='S'+r+'|'+e+'|'+m.side; f=()=>new THREE.MeshStandardMaterial({roughness:r,metalness:e,side:m.side,vertexColors:true}); }
+    else if(m.isMeshLambertMaterial){ k='L'+m.side; f=()=>new THREE.MeshLambertMaterial({side:m.side,vertexColors:true}); } else return null;
+    return LISO[k]||(LISO[k]=f()); }
   // 1) lo fijo de una raíz (casco o torre)
   function fuseRoot(t,R,refs,vp){ R.updateMatrixWorld(true); _inv.copy(R.matrixWorld).invert(); const groups=new Map(), take=[];
     const walk=o=>{ for(const c of o.children){ if(refs.has(c)||c===t.turret) continue; if(c.userData&&(c.userData.tank||c.userData.mark||c.userData.noMerge)) continue; if(!c.visible) continue;
         if(okMesh(c)) take.push(c); else if(!c.isMesh||c.children.length) walk(c); } };
     walk(R);
-    for(const o of take){ const r=radiusOf(o), det=r<LODR, key=o.material.uuid+'|'+(o.castShadow?1:0)+(o.receiveShadow?1:0)+'|'+(det?1:0);
-      let G=groups.get(key); if(!G){ G={mat:o.material,cs:o.castShadow,rs:o.receiveShadow,det,parts:[]}; groups.set(key,G); }
-      G.parts.push({g:o.geometry,m:new THREE.Matrix4().multiplyMatrices(_inv,o.matrixWorld),r,o}); }
+    for(const o of take){ const r=radiusOf(o), det=r<LODR, li=liso(o.material), key=li?li.uuid+'|'+(det?1:0)+(det||o.castShadow?1:0):o.material.uuid+'|'+(det?1:0)+(det&&o.material===t.mat||o.castShadow?1:0)+(o.receiveShadow?1:0);
+      let G=groups.get(key); if(!G){ G={mat:li||o.material,li,cs:o.castShadow,rs:o.receiveShadow,det,parts:[]}; groups.set(key,G); } G.cs=G.cs||o.castShadow; G.rs=G.rs||o.receiveShadow;
+      G.parts.push({g:o.geometry,m:new THREE.Matrix4().multiplyMatrices(_inv,o.matrixWorld),r,o,mat:o.material}); }
     let made=0;
     for(const G of groups.values()){ const pin=G.mat===t.mat||G.mat===t.mud; if(G.parts.length<2&&!pin) continue;
-      const geo=pin?pintar(mergeParts(G.parts),G.parts):mergeParts(G.parts), M=new THREE.Mesh(geo,G.mat); M.castShadow=G.cs; M.receiveShadow=G.rs; M.userData.merged=1; geo.userData.partes=G.parts.map(p=>p.start); if(G.det) M.userData.lodDet=1; R.add(M); made++;
-      for(const p of G.parts){ p.o.parent&&p.o.parent.remove(p.o); if(p.r>=.06&&p.r<=.9){ _sph.copy(p.g.boundingSphere).applyMatrix4(p.m); vp.push({R,g:p.g,mat:G.mat,m:p.m,mesh:M,start:p.start,count:p.count,c:_sph.center.clone(),r:p.r}); } } }
+      const geo=pin?pintar(mergeParts(G.parts),G.parts):mergeParts(G.parts), M=new THREE.Mesh(geo,G.mat);
+      if(G.li){ const col=new Uint8Array(geo.attributes.position.count*3); for(const p of G.parts){ _col.copy(p.mat.color); const a=Math.round(_col.r*255), b=Math.round(_col.g*255), c=Math.round(_col.b*255); for(let i=p.start;i<p.start+p.count;i++){ col[i*3]=a; col[i*3+1]=b; col[i*3+2]=c; } } geo.setAttribute('color',new THREE.BufferAttribute(col,3,true)); } M.castShadow=G.cs; M.receiveShadow=G.rs; M.userData.merged=1; geo.userData.partes=G.parts.map(p=>p.start); if(G.det) M.userData.lodDet=1; R.add(M); made++;
+      for(const p of G.parts){ p.o.parent&&p.o.parent.remove(p.o); if(p.r>=.06&&p.r<=.9){ _sph.copy(p.g.boundingSphere).applyMatrix4(p.m); vp.push({R,g:p.g,mat:p.mat,m:p.m,mesh:M,start:p.start,count:p.count,c:_sph.center.clone(),r:p.r}); } } }
     return made; }
   // 2) ruedas: todas en una malla articulada por material (un hueso por rueda, como en War Thunder). La rueda de verdad queda invisible
   //    y sigue siendo la que mueven runningGear (giro y pozos): cada cuadro el hueso copia su posición, giro y escala.

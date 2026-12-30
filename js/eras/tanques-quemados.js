@@ -27,7 +27,7 @@ window.RESTOS=true;
   function strip(S,root){ const t=S.t; root.traverse(o=>{ if(!o.isMesh||!o.material||Array.isArray(o.material)||o.isInstancedMesh||o.userData.resto||o.userData.tank||o._wrS) return; const m=o.material;
       if((m.userData&&m.userData.wr)||m.isShaderMaterial||!m.color||m.visible===false||(m.isMeshBasicMaterial&&!m.map)||(t.trk&&t.trk.mats.includes(m))) return;
       let c=S.mats.get(m); if(!c){ const n=m.clone(); n.onBeforeCompile=m.onBeforeCompile; n.customProgramCacheKey=m.customProgramCacheKey; if(m.extensions) n.extensions=m.extensions; n.userData=m.userData; if(m.skinning) n.skinning=true;
-        const lum=(m.color.r+m.color.g+m.color.b)/3, to=new THREE.Color(m.map?0x3a2c22:lum<.25?0x4c4036:0x5e402c); c={n,a:m.color.clone(),b:to}; if(n.emissive) c.e=n.emissive.clone(); S.mats.set(m,c); }
+        const lum=(m.color.r+m.color.g+m.color.b)/3, to=m.vertexColors?new THREE.Color(1.1,.78,.6):new THREE.Color(m.map?0x3a2c22:lum<.25?0x4c4036:0x5e402c); c={n,a:m.color.clone(),b:to}; if(n.emissive) c.e=n.emissive.clone(); S.mats.set(m,c); }
       o.material=c.n; o._wrS=1; }); }
 
   function init(t){ if(t._wr||!window.RESTOS) return t._wr; const R=mulberry0((t.id||1)*6151+17), K=kindOf(t), S={t,R,K,mats:new Map(),u:[],k:0,out:[],q:[],y0:t.root.position.y,sag:0};

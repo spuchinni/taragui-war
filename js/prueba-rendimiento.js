@@ -23,7 +23,7 @@
 
   // ---- medición: envuelve el cuadro entero ----
   let M=null, ult=0; const px=new Uint8Array(4);
-  { const _f=frame; frame=function(){ if(!PR.on) return _f.apply(this,arguments); const ini=performance.now(), d=ini-ult; ult=ini; renderer.info.autoReset=false; renderer.info.reset();
+  { const _f=frame; frame=function(){ if(!PR.on) return _f.apply(this,arguments); if(PR.quieto) return; const ini=performance.now(), d=ini-ult; ult=ini; renderer.info.autoReset=false; renderer.info.reset();
       try{ return _f.apply(this,arguments); }finally{ renderer.info.autoReset=true; if(M){ const js=performance.now()-ini; if(M.sync){ gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px); M.tot.push(performance.now()-ini); M.js.push(js); } else if(M.n++) M.d.push(d); M.calls=renderer.info.render.calls; M.tris=renderer.info.render.triangles; } } }; }
   const med=a=>a.length?a.slice().sort((x,y)=>x-y)[a.length>>1]:0, prom=a=>a.reduce((x,y)=>x+y,0)/Math.max(1,a.length);
   const hasta=async(ms,min,max)=>{ const t=performance.now(); let n0=E.n; while(performance.now()-t<max&&(performance.now()-t<ms||E.n-n0<min)){ await esp(40); if(E.fin) throw E.fin; } };
@@ -58,6 +58,17 @@
   function placa(){ let s=''; try{ const x=gl.getExtension('WEBGL_debug_renderer_info'); s=String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)); }catch(e){} return s.replace(/^ANGLE \((.*)\)$/,'$1').slice(0,110); }
   const sinPlaca=s=>/swiftshader|llvmpipe|softpipe|basic render|software/i.test(s), naveg=()=>{ const u=navigator.userAgent, m=/(Edg|OPR|Firefox|Chrome|Version)\/(\d+)/.exec(u.replace(/Chrome(?=.*(Edg|OPR))/,'x'))||[]; return ({Edg:'Edge',OPR:'Opera',Version:'Safari'}[m[1]]||m[1]||'?')+' '+(m[2]||'')+' · '+(/Windows|Android|iPhone|Mac|Linux/.exec(u)||['?'])[0]; };
   const ESC=[['paisaje','Paisaje','Landscape'],['tanques','Tanques','Tanks'],['combate','Combate','Combat']];
+  // 30/12/2026: desglose. Con la escena quieta se dibuja el mismo cuadro sacando una cosa por vez; lo que baja es lo que cuesta en ESA placa (acá no hay una para medir)
+  async function desglose(){ const R=[], T0=E.modo; E.modo='tanques'; await hasta(700,6,4000); PR.quieto=true; const cl=cullList.splice(0), ro=new Set(tanks.map(t=>t.root)), G={tanques:[],suelo:[],mapa:[],cielo:[]};
+    try{ const w=(o,k)=>{ if(ro.has(o)) k='tanques'; else if(o===worldGroup) k='mapa'; if((o.isMesh||o.isPoints||o.isLine)&&o.visible){ const q=o===skyDome?'cielo':k==='mapa'&&!o.isInstancedMesh&&/^Plane/.test(o.geometry.type)&&o.material&&o.material.map?'suelo':k; if(q) G[q].push(o); } for(const c of o.children) if(c.visible) w(c,k); }; w(scene,'');
+      const un=()=>{ const t=performance.now(); renderer.render(scene,camera); gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px); return performance.now()-t; };
+      const mide=async(n,f=un)=>{ f(); f(); const a=[]; const t=performance.now(); while(a.length<5||(a.length<14&&performance.now()-t<450)) a.push(f()); R.push([n,med(a)]); await esp(10); if(E.fin) throw E.fin; };
+      await mide('todo'); for(const k in G){ G[k].forEach(o=>o.visible=false); await mide('sin '+k); G[k].forEach(o=>o.visible=true); }
+      const v=[].concat(...Object.values(G)); v.forEach(o=>o.visible=false); await mide('vacio'); v.forEach(o=>o.visible=true);
+      const pr=renderer.getPixelRatio(); renderer.setPixelRatio(pr/2); await mide('media res'); renderer.setPixelRatio(pr);
+      // bordes suavizados: la misma escena en una imagen aparte, con y sin
+      if(renderer.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget){ const W=renderer.domElement.width, H=renderer.domElement.height; for(const [n,C] of [['con bordes',THREE.WebGLMultisampleRenderTarget],['sin bordes',THREE.WebGLRenderTarget]]){ const t=new C(W,H); await mide(n,()=>{ const a=performance.now(); renderer.setRenderTarget(t); renderer.render(scene,camera); renderer.readRenderTargetPixels(t,0,0,1,1,px); renderer.setRenderTarget(null); return performance.now()-a; }); t.dispose(); } } }
+    finally{ renderer.setRenderTarget(null); for(const k in G) G[k].forEach(o=>o.visible=true); cullList.push(...cl); PR.quieto=false; E.modo=T0; } return R; }
   async function correr(o={}){ if(PR.on||net.on||(state!=='menu'&&state!=='summary')) return null; const g0=gfx, era0=curEra, nac0=chosenNation, br0=battleBR, FL=window.FLUIDEZ, fl0=FL&&FL.on, movil=typeof MOVIL!=='undefined'&&MOVIL;
     if(!PROG) loadProg(); const mods0=JSON.stringify(PROG.mods); const QS=o.calidades||['baja','media','alta',...(window.ULTRA&&ULTRA.puede()?['ultra']:[])], ms=o.ms||4000, res=[]; let err=null;
     box.style.display='none'; bar.style.display='block'; const pinta=(t,k)=>{ bar.innerHTML=`${t}<div style="font-size:14px;color:#cfc6b0">${T('No toques nada. Esc para cancelar.','Hands off. Esc to cancel.')}</div><i style="width:${Math.round(k*100)}%"></i>`; };
@@ -65,6 +76,7 @@
     try{ gfx=QS[0]; applyGfx(); PR.on=true; if(vol!=null) master.gain.value=0; armar(); const tot=QS.length*3+1; let i=0, buena=null;
       for(const q of QS){ gfx=q; applyGfx(); const r={q,w:renderer.domElement.width,h:renderer.domElement.height}; res.push(r);
         for(const [k,es,en] of ESC){ E.modo=k; pinta(`${nom(q)} · ${T(es,en)}`,i++/tot); r[k]=await medir(ms); }
+        if(q===QS[0]&&o.desglose!==false){ pinta(`${nom(q)} · ${T('Desglose','Breakdown')}`,i/tot); res.det=await desglose(); }
         if(!buena||puede(r.combate)>=28) buena=q; if(puede(r.combate)<14&&!o.todas) break; }
       if(o.nuke!==false){ gfx=buena; applyGfx(); E.modo='nuke'; pinta(`${nom(buena)} · Nuke`,.97); const p=new THREE.Vector3(E.c.x+500,0,E.c.z); p.y=heightAt(p.x,p.z); nuke={p,team:0,phase:2,end:now,plane:null,t:now,cloud:nukeCloud(p)}; const v=await medir(ms*1.3); v.q=buena; res.nuke=v; } }
     catch(e){ err=e; if(e!=='esc') console.warn('prueba',e&&e.stack||e); }
@@ -79,6 +91,7 @@
     const c=r=>`${r.q[0].toUpperCase()+r.q.slice(1)} ${r.w}x${r.h}: `+ESC.map(([k,es])=>{ const m=r[k]; return `${es} ${Math.round(m.fps)} fps (bajo ${Math.round(m.bajo)}) ${m.ms.toFixed(1)}ms js ${m.js.toFixed(1)}`; }).join(' | ')+` | ${r.combate.calls} dib ${(r.combate.tris/1e6).toFixed(2)}M tri`;
     const bt=leer('tw2_rend')||[], L=[`TaraWar rendimiento v${window.GAME_V||'?'} ${new Date().toISOString().slice(0,10)}`,`Placa: ${p||'?'}${soft?' (SIN PLACA: dibuja el procesador)':''}`,`Equipo: ${navigator.hardwareConcurrency||'?'} núcleos, ${navigator.deviceMemory?navigator.deviceMemory+(navigator.deviceMemory>=8?'+':'')+' GB':'memoria ?'}, ${naveg()}`,`Pantalla: ${innerWidth}x${innerHeight} x${(+devicePixelRatio).toFixed(2)}, usa ${g0}`,...res.map(c)];
     if(res.nuke){ const n=res.nuke; L.push(`Nuke en ${n.q}: ${Math.round(n.fps)} fps (bajo ${Math.round(n.bajo)}) ${n.ms.toFixed(1)}ms js ${n.js.toFixed(1)}`); }
+    if(res.det) L.push(`Desglose ${res[0].q} (ms): `+res.det.map(([k,v])=>k+' '+v.toFixed(1)).join(', '));
     if(bt.length) L.push('Batallas: '+bt.map(b=>`${b.m} ${b.q} ${b.f} fps (bajo ${b.b})${b.r<100?' res '+b.r+'%':''}`).join('; ')); L.push('Sugerida: '+rec);
     return {res,rec,soft,placa:p,texto:L.join('\n').slice(0,1500),f}; }
   function mostrar(I){ const R=I.res, col=v=>v>=55?'#8fe07a':v>=30?'#ffd24a':'#ff8a70', cel=m=>`<td style="color:${col(puede(m))}">${Math.min(999,puede(m))}</td>`, u=R[R.length-1], js=u.combate.js/u.combate.ms;

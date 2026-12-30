@@ -78,7 +78,7 @@ function wheelDirt(c,m){ c.onBeforeCompile=function(sh){ if(m.onBeforeCompile) m
    float cl=smoothstep(.5,1.2,-w)*smoothstep(.3,.6,r);                                                             // y un sector más limpio y oscuro
    diffuseColor.rgb*=1.-.45*cl; diffuseColor.rgb=mix(diffuseColor.rgb,uWD*(.78+.12*sin(a*11.+r*23.)),mu*.85);
    diffuseColor.rgb*=1.-.35*(1.-smoothstep(.0,.05,abs(r-.3))); }                                                   // grasa alrededor de la maza`); };
-  c.customProgramCacheKey=()=>'rueda|'+(m.onBeforeCompile?m.onBeforeCompile.toString():''); return c; }
+  c.customProgramCacheKey=()=>'rueda|'+(gfx==='baja'?'B':'')+(m.onBeforeCompile?m.onBeforeCompile.toString():''); return c; }
 
 // ---- 3) sombra de cerca ----
 const sunN=new THREE.DirectionalLight(0x000000,0);
@@ -118,15 +118,17 @@ float getShadow( sampler2D shadowMap`);
   // la luz negra no se calcula (solo presta su mapa)
   { const D='NUM_DIR_LIGHTS; i ++ ) {', k=C.lights_fragment_begin.indexOf(D), R0='RE_Direct( directLight, geometry, material, reflectedLight );', j=k<0?-1:C.lights_fragment_begin.indexOf(R0,k);
     if(j>0) C.lights_fragment_begin=C.lights_fragment_begin.slice(0,j)+'\n#if NUM_DIR_LIGHT_SHADOWS < 2 || UNROLLED_LOOP_INDEX == 0 || UNROLLED_LOOP_INDEX >= NUM_DIR_LIGHT_SHADOWS\n'+R0+'\n#endif\n'+C.lights_fragment_begin.slice(j+R0.length); }
+  // 30/12/2026, rendimiento: el fogonazo, la luz de la nuke y las luces negras están casi siempre en cero y se calculaban igual en cada píxel de los tanques
+  { const R0='RE_Direct( directLight, geometry, material, reflectedLight );'; C.lights_fragment_begin=C.lights_fragment_begin.split(R0).join('if(directLight.color.r+directLight.color.g+directLight.color.b>0.) { '+R0+' }'); }
   // materiales Lambert
   const b='shadow *= receiveShadow ? getShadow( directionalShadowMap[ i ], directionalLight.shadowMapSize, directionalLight.shadowBias, directionalLight.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;';
   rep('shadowmask_pars_fragment',b,`#if NUM_DIR_LIGHT_SHADOWS > 1\n#if UNROLLED_LOOP_INDEX == 0\nshadow *= receiveShadow ? twSunShadow() : 1.0;\n#endif\n#else\n${b}\n#endif`);
   // reflejo: solo el brillo, sin sumar luz ambiente (la da hemi)
   rep('lights_fragment_maps','iblIrradiance += getLightProbeIndirectIrradiance( geometry, maxMipLevel );','');
   Object.assign(sunN.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:300}); sunN.shadow.camera.updateProjectionMatrix();
-  sunN.shadow.bias=-.00015; sunN.shadow.normalBias=.025; sunN.shadow.mapSize.set(Q().sh||1024,Q().sh||1024); sunN.castShadow=Q().sh>=2048; scene.add(sunN); scene.add(sunN.target); })();
+  sunN.shadow.bias=-.00015; sunN.shadow.normalBias=.025; sunN.shadow.mapSize.set(Q().sh||1024,Q().sh||1024); sunN.castShadow=sunN.visible=Q().sh>=2048; scene.add(sunN); scene.add(sunN.target); })();
 const _shO=new THREE.Vector3(), _shX=new THREE.Vector3(), _shY=new THREE.Vector3(), _shC=new THREE.Vector3(), _shF=new THREE.Vector3(); let _shN=0;
-function nearShadowTick(){ if(!Q().sh){ sunN.castShadow=false; return; } const q=Q().sh, on=q>=2048&&ORUGAS_LUZ.near; if(sunN.castShadow!==on) sunN.castShadow=on;
+function nearShadowTick(){ if(!Q().sh){ sunN.castShadow=sunN.visible=false; return; } const q=Q().sh, on=q>=2048&&ORUGAS_LUZ.near; if(sunN.castShadow!==on) sunN.castShadow=on; sunN.visible=on;
   if(q&&sunN.shadow.mapSize.x!==q){ if(sunN.shadow.map){ sunN.shadow.map.dispose(); sunN.shadow.map=null; } sunN.shadow.mapSize.set(q,q); }
   if(!on){ sun.shadow.autoUpdate=false; if(!sun.shadow.map||_shN++%ORUGAS_LUZ.cada===0) sun.shadow.needsUpdate=true; return; }   // también en media: cuadro por medio
   sun.shadow.autoUpdate=false; if(!sun.shadow.map||_shN++%ORUGAS_LUZ.cada===0) sun.shadow.needsUpdate=true;             // la grande, cuadro por medio

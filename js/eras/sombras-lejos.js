@@ -12,7 +12,7 @@ const sunL=new THREE.DirectionalLight(0x000000,0);
   sunL.shadow.autoUpdate=false; scene.add(sunL); scene.add(sunL.target);
   const luz=()=>baja()?sun:sunL;
   function config(){ const k=gfx+(LEJOS.on?1:0); if(k===modo) return; const era=modo; modo=k; clave=''; const b=baja(), s=sun.shadow;
-    sunL.castShadow=LEJOS.on&&!!Q().sh; sun.castShadow=!!Q().sh||(b&&LEJOS.on);
+    sunL.castShadow=sunL.visible=LEJOS.on&&!!Q().sh; sun.castShadow=!!Q().sh||(b&&LEJOS.on);
     const pon=(sh,R,n,bias,nb)=>{ Object.assign(sh.camera,{left:-R,right:R,top:R,bottom:-R,near:1,far:900}); sh.camera.updateProjectionMatrix(); sh.bias=bias; sh.normalBias=nb; sh.radius=0; if(sh.mapSize.x!==n){ if(sh.map){ sh.map.dispose(); sh.map=null; } sh.mapSize.set(n,n); } };
     if(b){ LEJOS.R=movil?150:200; pon(s,LEJOS.R,movil?1024:2048,-.0005,.25); s.autoUpdate=false; }
     else { LEJOS.R=330; pon(sunL.shadow,330,2048,-.0006,.4);
