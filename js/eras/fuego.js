@@ -32,7 +32,7 @@
           c=mix(c*vec3(1.,.55,.32),c,smoothstep(0.,.45,k)); c=mix(c,vec3(1.,.96,.82),smoothstep(.5,1.05,k)); tapa=.6; }
         else { i=(1.-x*x)*(.75+.25*n(vec2(vQ.x*2.,v*9.+vK.y)))*smoothstep(0.,.12,v)*(1.-smoothstep(.88,1.,v)*.4); tapa=1.; }                                                              // estela
         i*=vC.a; if(i<.004) discard; vec4 q=linearToOutputTexel(vec4(c,1.)); gl_FragColor=vec4(q.rgb*i,i*tapa); }`});
-  const mesh=new THREE.Mesh(g,m); mesh.frustumCulled=false; mesh.renderOrder=4; mesh.visible=false; mesh.userData.fxBatch=1;
+  const mesh=new THREE.Mesh(g,m); mesh.frustumCulled=false; mesh.renderOrder=4; mesh.visible=false; mesh.userData.fxBatch=1; (window.ENSAYO=window.ENSAYO||[]).push(()=>{ if(mesh.parent!==scene) scene.add(mesh); return [mesh]; });
   const _c=new THREE.Color(), attach=()=>{ if(mesh.parent!==scene) scene.add(mesh); };
   // o: {a,b,w,c,op,k,life | v (m/s) y len: bala que viaja de a hasta b}
   function haz(o){ attach(); if(H.length>=N) H.shift(); _c.set(o.c); o.r=_c.r; o.g=_c.g; o.bl=_c.b; o.max=o.life; o.s=Math.random()*9; if(o.v){ o.D=o.a.distanceTo(o.b); o.d=V3().subVectors(o.b,o.a).normalize(); o.x=o.x0||0; o.life=o.max=1; } H.push(o); return o; }

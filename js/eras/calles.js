@@ -162,6 +162,7 @@
   const gMat=new THREE.PointsMaterial({color:0xdbe8f0,size:.5,map:dropTex,transparent:true,opacity:.8,depthWrite:false});
   const gPts=new THREE.Points(gGeo,gMat); gPts.frustumCulled=false; gPts.renderOrder=3;
   const puddleM=new THREE.MeshLambertMaterial({color:0x5a6a72,transparent:true,opacity:.55,depthWrite:false}), puddleG=new THREE.CircleGeometry(1,20).rotateX(-Math.PI/2);
+  (window.ENSAYO=window.ENSAYO||[]).push(()=>[new THREE.Points(gGeo,gMat),new THREE.Mesh(puddleG,puddleM)]);   // se arman antes de jugar (precompilar.js)
   for(let i=0;i<GN;i++) gPos[i*3+1]=-1e4;
   function geyser(P){ if(geysers.length>=6) return; const y=heightAt(P.x,P.z); const pd=new THREE.Mesh(puddleG,puddleM); pd.position.set(P.x,y+.04,P.z); pd.scale.setScalar(.3); worldGroup.add(pd);
     if(!gPts.parent) worldGroup.add(gPts); geysers.push({x:P.x,z:P.z,y:y+.55,t:0,life:rand(38,50),pd,acc:0}); }

@@ -139,6 +139,7 @@ const DEC_G=240; let gDec=null;
 function gDecInit(){ if(gDec) return; const geo=new THREE.PlaneGeometry(1,1); geo.rotateX(-Math.PI/2);
   gDec={}; for(const [k,tx] of [['cr',craterTex],['sc',scorchTex2],['du',dustTex]]){ const im=new THREE.InstancedMesh(geo,_decM(tx),DEC_G); im.frustumCulled=false; im.renderOrder=1;
     const m=new THREE.Matrix4().makeScale(0,0,0); for(let i=0;i<DEC_G;i++) im.setMatrixAt(i,m); scene.add(im); gDec[k]={im,i:0}; } }
+(window.ENSAYO=window.ENSAYO||[]).push(()=>{ gDecInit(); return Object.values(gDec).map(d=>d.im); });   // se arma antes de jugar (precompilar.js)
 function groundDecal(kind,x,z,r){ gDecInit(); const D=gDec[kind], e=1.2, y=heightAt(x,z), nx=heightAt(x-e,z)-heightAt(x+e,z), nz=heightAt(x,z-e)-heightAt(x,z+e);
   const n=new THREE.Vector3(nx,2*e,nz).normalize(), q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),n).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),rand(0,6.28)));
   const m=new THREE.Matrix4().compose(new THREE.Vector3(x,y+.07,z),q,new THREE.Vector3(r*2,1,r*2)); D.im.setMatrixAt(D.i,m); D.i=(D.i+1)%DEC_G; D.im.instanceMatrix.needsUpdate=true; }

@@ -44,6 +44,7 @@ void main(){ vec3 c=texture2D(t,vUv).rgb; float l=dot(c,LU), n=curve(l*ex);
  vec2 q=vUv-.5; c*=1.-vig*smoothstep(.18,.72,dot(q,q)*1.6);
  c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;                // sin escalones en el cielo
  gl_FragColor=vec4(clamp(c,0.,1.),1.); }`);
+  (window.ENSAYO=window.ENSAYO||[]).push(()=>{ if(Q().sh>=2048) renderer.compile(rays.s,cam); return []; });   // los rayos aparecen recién al mirar hacia el sol
   const free=()=>{ if(tex) tex.dispose(); if(A){ A.dispose(); B.dispose(); C.dispose(); } tex=A=B=C=null; };
   function targets(w,h){ if(tex&&W0===w&&H0===h) return; free(); W0=w; H0=h; const a=renderer.getContext().getContextAttributes().alpha;
     tex=new THREE.DataTexture(null,w,h,a?THREE.RGBAFormat:THREE.RGBFormat); tex.minFilter=tex.magFilter=THREE.LinearFilter; tex.generateMipmaps=false; tex.unpackAlignment=1; tex.needsUpdate=true;

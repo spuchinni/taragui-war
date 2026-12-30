@@ -75,6 +75,7 @@
     pinta(T('Armando la escena…','Building the scene…'),0); await esp(80); E.fin=null; if(FL) FL.on=false; const vol=typeof master!=='undefined'&&master?master.gain.value:null;
     try{ gfx=QS[0]; applyGfx(); PR.on=true; if(vol!=null) master.gain.value=0; armar(); const tot=QS.length*3+1; let i=0, buena=null;
       for(const q of QS){ gfx=q; applyGfx(); const r={q,w:renderer.domElement.width,h:renderer.domElement.height}; res.push(r);
+        await esp(700); if(window.precompilarAviones) precompilarAviones();   // que no mida el armado de los programas
         for(const [k,es,en] of ESC){ E.modo=k; pinta(`${nom(q)} · ${T(es,en)}`,i++/tot); r[k]=await medir(ms); }
         if(q===QS[0]&&o.desglose!==false){ pinta(`${nom(q)} · ${T('Desglose','Breakdown')}`,i/tot); res.det=await desglose(); }
         if(!buena||puede(r.combate)>=28) buena=q; if(puede(r.combate)<14&&!o.todas) break; }

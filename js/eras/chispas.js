@@ -19,7 +19,7 @@ const impK=t=>clamp(((t&&t.T&&t.T.cal)||75)/90,.24,1.45);      // 20 mm: 0,24 ·
     fragmentShader:`varying vec2 vQ; varying vec4 vC;
       #include <common>
       void main(){ float e=1.-vQ.y*vQ.y, q=1.-vQ.x; float i=e*(.35*q+.65*q*q); i*=vC.a; vec4 k=linearToOutputTexel(vec4(mix(vC.rgb,vec3(1.,.97,.86),e*q*.45),1.)); gl_FragColor=vec4(k.rgb*i,i*.75); }`});
-  const mesh=new THREE.Mesh(g,m); mesh.frustumCulled=false; mesh.renderOrder=4; mesh.visible=false; mesh.userData.fxBatch=1;
+  const mesh=new THREE.Mesh(g,m); mesh.frustumCulled=false; mesh.renderOrder=4; mesh.visible=false; mesh.userData.fxBatch=1; (window.ENSAYO=window.ENSAYO||[]).push(()=>{ if(mesh.parent!==scene) scene.add(mesh); return [mesh]; });
   const _n=new THREE.Vector3(), _d=new THREE.Vector3(), _r=new THREE.Vector3(), _v=new THREE.Vector3();
   function add(p,v,life,w,o){ if(S.length>=N) S.shift(); S.push(Object.assign({x:p.x,y:p.y,z:p.z,vx:v.x,vy:v.y,vz:v.z,life,max:life,w,dr:2.6,tr:.022,y0:-1e9},o)); }
   window.sparks=function(p,o={}){ if(mesh.parent!==scene) scene.add(mesh); const k=o.k==null?.2:o.k, c=Math.round((o.c==null?5+k*30:o.c)), n=o.n?_n.copy(o.n):_n.set(0,1,0);

@@ -172,6 +172,12 @@ test('tripulación: cambio de puesto, relevo a pie y paredes de ruinas', async (
     const o = new THREE.Vector3(x - 8, y + 2, z), d = new THREE.Vector3(1, 0, 0), w = wallRay(o, d, 20); if (w) w.box.dead = true;
     return { cambio, viene, completa: t.crewM.every(m => m.alive), pared: !!w && Math.abs(w.d - 8) < 1, caida: wallRay(o, d, 20) };
   });
+  // las chispas y el humo no arman programas nuevos en plena batalla (precompilar.js, ENSAYO)
+  const nuevos = await page.evaluate(() => {
+    const n = renderer.info.programs.length, p = camera.position.clone().add(new THREE.Vector3(0, 0, -5).applyQuaternion(camera.quaternion));
+    sparks(p, {}); puff(p, 0x888888, 3, 2, 1, 1); updateFx(.016); renderer.render(scene, camera); return renderer.info.programs.length - n;
+  });
+  expect(nuevos).toBe(0);
   expect(r).toEqual({ cambio: 1, viene: true, completa: true, pared: true, caida: null });
   sinErrores(errores);
 });

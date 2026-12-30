@@ -38,6 +38,8 @@
     snaps.push({stump,top,ax,a:0,w:0,lie,h0,bounce:0,t:0,cmat,lmat,geos:[sg,tg]});
     debris(new THREE.Vector3(tr.x,tr.y+h0,tr.z),10,woodM,4,.7); puff(new THREE.Vector3(tr.x,tr.y+h0,tr.z),0xb9a27c,1.4,.8,.5,.5); }
   window.snapTree=snapTree;
+  // el árbol quebrado usa copias sueltas de la copa y las hojas: se ensayan antes de jugar (precompilar.js)
+  (window.ENSAYO=window.ENSAYO||[]).push(()=>{ const r=[]; if(typeof treeSets!=='undefined') for(const k in treeSets) for(const i of [1,2]){ const t=treeSets[k][i]; if(t) r.push(new THREE.Mesh(t.geometry,t.material.clone())); } return r; });
 
   const _q=new THREE.Quaternion();
   function updSnaps(dt){ for(const s of snaps){ if(s.done) continue; s.t+=dt;

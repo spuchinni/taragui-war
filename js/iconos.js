@@ -42,7 +42,7 @@
     let rt=null; const old=renderer.getRenderTarget(), sa=renderer.shadowMap.autoUpdate, cc=new THREE.Color(), ca=renderer.getClearAlpha(); renderer.getClearColor(cc);
     try{ if(!sc) estudio(); const q=mun3D(A,.1,PN[ty]), g=q.g, w=new THREE.Group(), N=256; g.position.y=-q.L/2; w.add(g); w.scale.setScalar(1.06/q.L*(q.L>.32?1.080:1)); w.rotation.z=ty==='apfsds'?-.5:-.3; sc.add(w);
       rt=new THREE.WebGLRenderTarget(N,N); renderer.shadowMap.autoUpdate=false; renderer.setClearColor(0x000000,0); renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc,cam);
-      const px=new Uint8Array(N*N*4); renderer.readRenderTargetPixels(rt,0,0,N,N,px); sc.remove(w); g.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose(); });
+      const px=new Uint8Array(N*N*4); renderer.readRenderTargetPixels(rt,0,0,N,N,px); sc.remove(w); g.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material){ if(sc.userData.m) o.material.dispose(); else sc.userData.m=o.material; } });   // uno queda: así el programa no se arma de nuevo en cada foto
       const c=document.createElement('canvas'); c.width=c.height=N; const x=c.getContext('2d'), im=x.createImageData(N,N), sr=v=>Math.round(255*Math.pow(v/255,1/2.200)), lin=renderer.outputEncoding===THREE.sRGBEncoding;
       for(let y=0;y<N;y++) for(let i=0;i<N;i++){ const s=((N-1-y)*N+i)*4, d=(y*N+i)*4; for(let k=0;k<3;k++) im.data[d+k]=lin?sr(px[s+k]):px[s+k]; im.data[d+3]=px[s+3]; } x.putImageData(im,0,0);
       FT[ty]=c.toDataURL(); }
