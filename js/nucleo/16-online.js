@@ -77,7 +77,7 @@ const sideOf=conn=>net.mode==='vs'?(conn.side?1:0):0;
 function remoteCrew(conn){ const nat=conn.nation||allyNation, c=newCrew(conn.name,sideOf(conn),nat,false); c.lineup=conn.garage&&conn.garage.length?conn.garage.slice():NATIONS[nat].lineup.slice();
   // línea única: el invitado sale con su garaje (de cualquier rango); solo si viene vacío, con los primeros de la época de la partida
   { const e=W.era||5; c.lineup=c.lineup.filter(k=>VEH[k]); if(!c.lineup.length){ const n2=eraNations(e).includes(nat)?nat:(sideOf(conn)===0?allyNation:foeNation); c.nation=n2; c.lineup=vehTreeE(n2,e).slice(0,2); } }
-  c.peer=conn.peer; c.wasHuman=true; c.lvs=conn.lvs||{}; c.crw=conn.crw||{}; c.cams=conn.cams||{}; c.own=conn.own||{}; conn.crew=c; return c; }
+  c.peer=conn.peer; c.wasHuman=true; c.ap=conn.ap; c.lvs=conn.lvs||{}; c.crw=conn.crw||{}; c.cams=conn.cams||{}; c.own=conn.own||{}; conn.crew=c; return c; }
 const battleOn=()=>['brief','play','deploy','spectate','end','paused'].includes(state)&&crews.length&&!tut;
 function hostData(conn,d){
   if(!d||typeof d!=='object') return;
@@ -91,6 +91,7 @@ function hostData(conn,d){
     conn.name=n; conn.ready=true; conn.side=d.side?1:0;
     if(net.quick){ const hum=tm=>crews.filter(c=>c.team===tm&&!c.out&&(c.isPlayer||c.peer)).length+net.conns.filter(c=>c.ready&&c!==conn&&!c.crew&&c.side===tm).length; conn.side=hum(1)<=hum(0)?1:0; } conn.nation=normalNations()[d.nation]?d.nation:chosenNation;
     conn.garage=(Array.isArray(d.garage)?d.garage:[]).filter(k=>typeof k==='string'&&VEH[k]).slice(0,GAR_TOPE);
+    conn.ap=d.ap==null?3:(d.ap|0)&3;   // rama Apoyos (apoyos-rama.js); versiones viejas: todo
     conn.lvs={}; if(d.lvs&&typeof d.lvs==='object') for(const k of conn.garage) { const v=(+d.lvs[k])|0; conn.lvs[k]=v>=100?Math.min(v,100+511):clamp(v,1,5); }
     conn.crw={}; if(d.crw&&typeof d.crw==='object') for(const k of conn.garage) if(Array.isArray(d.crw[k])) conn.crw[k]=d.crw[k].slice(0,5).map(v=>clamp(v|0,0,6));   // habilidades de la tripulación (tripulacion.js)
     conn.cams={}; if(d.cams&&typeof d.cams==='object') for(const k of conn.garage) if(CAMOS[d.cams[k]]||d.cams[k]==='auto') conn.cams[k]=d.cams[k];
@@ -214,7 +215,7 @@ async function netJoin(code,onFail,quick,peerId){
 function guestConnect(peer,target,code,quick,onOpen){
   const conn=peer.connect(target,{reliable:true,serialization:'json'});
   conn.on('open',()=>{ onOpen&&onOpen(); net.lastT=performance.now(); Object.assign(net,{on:true,host:false,guest:true,peer,hostConn:conn,code,name:myName(),quick:!!quick}); sala.busca=false;
-    conn.send({t:'hi',name:net.name,side:net.side?1:0,nation:chosenNation,garage:listosDe(chosenNation),lvs:Object.fromEntries(garageOf(chosenNation).map(k=>[k,modCode(k)])),crw:typeof crewLvs==='function'?Object.fromEntries(garageOf(chosenNation).map(k=>[k,crewLvs(k)])):{},cams:typeof camoDe==='function'?Object.fromEntries(garageOf(chosenNation).map(k=>[k,camoDe(k)])):PROG.camo||{},own:Object.keys(PROG.camoOwn||{})});
+    conn.send({t:'hi',ap:typeof apBits==='function'?apBits(chosenNation):3,name:net.name,side:net.side?1:0,nation:chosenNation,garage:listosDe(chosenNation),lvs:Object.fromEntries(garageOf(chosenNation).map(k=>[k,modCode(k)])),crw:typeof crewLvs==='function'?Object.fromEntries(garageOf(chosenNation).map(k=>[k,crewLvs(k)])):{},cams:typeof camoDe==='function'?Object.fromEntries(garageOf(chosenNation).map(k=>[k,camoDe(k)])):PROG.camo||{},own:Object.keys(PROG.camoOwn||{})});
     if(!battleOn()&&state!=='summary') guestWait(null); });
   conn.on('data',d=>{ try{ guestData(d); }catch(e){ console.error(e); } });
   conn.on('close',()=>{ if(net.guest&&net.hostConn===conn) hostGone(); });

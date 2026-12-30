@@ -343,3 +343,23 @@ test('puerta de los primeros tanques: entrenamiento, reservas y naciones', async
   expect(r.nac).toEqual(expect.arrayContaining(['mk1', 'mk4m', 'ft17', 'schneider'])); expect(r.nac.length).toBe(6);
   sinErrores(errores);
 });
+
+// Rama «Apoyos» (30/12/2026): sin comprar nada el punto queda con un fusilero; con el nido y el cañón comprados, se arman. Al que ya jugaba no se le saca nada.
+test('apoyos: se investigan, se compran y se arman en el punto', async ({ page }) => {
+  const errores = await abrir(page);
+  const r = await page.evaluate(() => { LISTO.on = false; PROG.train = 0; PROG.stats.battles = 9; giveReserves(); PROG.txp = { pz3j: 500 }; delete PROG.apV; PROG.yp = 20000; const o = {};
+    o.mig = [apBits('de'), apBits('uk')];
+    addRP('uk', 2600); o.inv = [apListo('uk').id, apDe('uk').x, apCompra('uk', 'cn'), apCompra('uk', 'mg'), apBits('uk'), PROG.yp]; const b = JSON.parse(JSON.stringify(PROG)); b.ap.uk = { x: 50, d: { mg: 1, cn: 1 }, o: { mg: 1 } };
+    const m = progMerge(PROG, b); o.junta = [m.ap.uk.x, !!m.ap.uk.d.cn, !!m.ap.de.o.cn, m.apV]; PROG.ap.uk = { x: 0, d: {}, o: {} };
+    chosenNation = 'uk'; curEra = 3; net.quick = false; startBattle(false, 'normandia'); return o; });
+  expect(r).toEqual({ mig: [3, 0], inv: ['mg', 100, false, true, 1, 16000], junta: [50, true, true, 1] });
+  const f = await page.evaluate(() => { curSpecial = null; const q = (Z, t) => { fortifyZone(Z, t); const F = Z.fort; const o = [!!F.mount, !!F.mg, !!F.gun, !!F.rf]; Z.fort = null; return o; }, o = {}, A = apDe('uk');
+    for (let i = 0; i < 30; i++) updRefuerzos(1 / 30);
+    if (!crews.some(c => c.isPlayer)) { const c = newCrew('Vos', 0, 'uk', true); crews.push(c); }
+    o.nada = q(zones[0], 0); A.o.mg = 1; o.nido = q(zones[0], 0); o.bots = q(zones[1], 1); A.o.cn = 1; o.todo = q(zones[0], 0); o.bots2 = q(zones[1], 1); fortifyZone(zones[0], 0); A.o = {}; fortifyZone(zones[1], 0); for (let i = 0; i < 60; i++) updRefuerzos(1 / 30);
+    return o; });
+  expect(f).toEqual({ nada: [false, false, false, true], nido: [true, true, false, true], bots: [true, true, false, true], todo: [true, true, true, true], bots2: [true, true, true, true] });
+  const t = await page.evaluate(() => { state = 'play'; summary._done = false; PROG.ap.uk = { x: 0, d: {}, o: {} }; const c = crews.find(c => c.isPlayer); c.uses = { [garageOf('uk')[0]]: 1 }; finish(0); state = 'summary'; summary(0); return [document.querySelectorAll('.apR').length, apDe('uk').x + (apDe('uk').d.mg ? 2500 : 0) > 0]; });
+  expect(t).toEqual([1, true]);
+  sinErrores(errores);
+});

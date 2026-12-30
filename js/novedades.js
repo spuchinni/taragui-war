@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+{id:'2026-12-30v',fecha:'30/12/2026',es:['Apoyos: cada nación tiene su propia rama en el hangar. Jugando investigás el nido de ametralladora y el cañón de campo, los comprás con Yaguaretés y tu equipo los arma en los puntos que captura. Si ya jugabas con una nación, ahí los tenés todos.'],
+ en:['Support: each nation has its own branch in the hangar. Play to research the machine-gun nest and the field gun, buy them with Yaguaretés and your team sets them up at captured points. If you already played a nation, you own them all there.']},
 {id:'2026-12-30u',fecha:'30/12/2026',es:['Intro nueva: recorre la historia de los tanques, de las trincheras de 1916 a la Guerra del Chaco, la Segunda Guerra y los de hoy en Corrientes.'],
  en:['New intro: the history of tanks, from the trenches of 1916 to the Chaco War, World War II and today in Corrientes.']},
 {id:'2026-12-30t',fecha:'30/12/2026',es:['Los que empiezan eligen por qué época arrancar: los primeros tanques (Primera Guerra y entreguerras) o de la Segunda Guerra a hoy. Entrenan con un tanque y un mapa de esa época y reciben sus dos tanques de reserva. Después se puede jugar con todos.'],
