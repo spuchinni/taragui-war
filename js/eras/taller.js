@@ -31,7 +31,7 @@
     // tanque: bordes de la miniatura en blanco
     const pone=img=>{ const im=new Image(); im.onload=()=>{ if(BP.k!==k) return; edgeDraw(x,im); BP.tex.needsUpdate=true; }; im.src=img; };
     // la miniatura (arma el tanque y lo dibuja aparte) espera a que el garaje esté quieto: antes frenaba 1,5 s la entrada
-    const espera=()=>{ if(BP.k!==k||typeof mini==='undefined') return; if(!mini.img.has(k)&&performance.now()-(mini.quieto||0)<1400){ setTimeout(espera,300); return; } try{ if(miniInit()){ let u=mini.img.get(k); if(!u){ u=miniDibujar(k); mini.img.set(k,u); } if(u) pone(u); } }catch(e){} };
+    const espera=()=>{ if(BP.k!==k||typeof mini==='undefined') return; miniFoto(k); if(!mini.img.has(k)&&performance.now()-(mini.quieto||0)<1400){ setTimeout(espera,300); return; } try{ if(mini.img.has(k)||miniInit()){ let u=mini.img.get(k); if(!u){ u=miniDibujar(k); mini.img.set(k,u); } if(u) pone(u); } }catch(e){} };
     if(typeof mini!=='undefined'&&mini.img.has(k)) espera(); else setTimeout(espera,300);
     // cotas
     if(V&&V.m){ x.strokeStyle='rgba(255,255,255,.7)'; x.lineWidth=1.5; x.font='18px sans-serif';

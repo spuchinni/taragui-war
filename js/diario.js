@@ -149,8 +149,8 @@
     // Se puede girar de nuevo desde las 0 h (fecha local del aparato). El que nunca jugó la ve después de su 1ª batalla.
     if(!document.querySelector('.homeBar, .hgTop')||!PROG) return r;
     const nb=(PROG.stats&&PROG.stats.battles)||0;
-    if(canClaim()&&nb>=1&&shownDay!==today()){ shownDay=today(); const abrir=()=>{ if(state==='menu'&&/llega|taller/.test(document.body.className)){ setTimeout(abrir,1200); return; }   // que termine de bajar el tanque del camión
-        if(state==='menu'&&(document.body.classList.contains('home')||hangarOn())){ showDaily(); setTimeout(()=>{ const g=document.getElementById('dayGo'); if(g&&box.style.display==='flex') g.click(); },900); } else shownDay=null; }; setTimeout(abrir,900); }
+    if(canClaim()&&nb>=1&&shownDay!==today()){ shownDay=today(); const abrir=()=>{ if(state==='menu'&&(/llega|taller/.test(document.body.className)||typeof LISTO!=='undefined'&&!LISTO.fin&&hangarOn())){ setTimeout(abrir,1200); return; }   // que termine de bajar el tanque del camión
+        if(state==='menu'&&(document.body.classList.contains('home')||hangarOn())){ showDaily(); setTimeout(()=>{ const g=document.getElementById('dayGo'); if(g&&box.style.display==='flex') g.click(); },900); } else shownDay=null; }; setTimeout(abrir,1800); }
     return r; };
 
   // ---- mejoras de una batalla ----

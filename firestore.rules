@@ -4,10 +4,47 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Panel de estadísticas (/panel/): solo la cuenta de Sebastián. Se compara la huella del mail, que no se escribe acá.
+    function esAdmin() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && hashing.sha256(request.auth.token.email.lower()).toHexString().lower() == 'd00b6ca80289605a41d2f27bdc6392c3c8e232d7f335a92fe17a7f6c92e07019';
+    }
+
+    // Visitas y fichas (js/conexiones.js): cada aparato escribe lo suyo (el id es al azar, de 24 letras) y las lee solo el panel.
+    match /conex/{id} {
+      allow read, delete: if esAdmin();
+      allow create, update: if id.matches('^[0-9a-f]{24}$') && comun(request.resource.data)
+        && request.resource.data.keys().hasOnly(['d','u','c','v','pl','mov','lang','zh','yo','t','ini','s','seg','bs','nueva','na','m','gpu','gfx','px'])
+        && request.resource.data.gpu is string && request.resource.data.gpu.size() <= 60
+        && request.resource.data.m is string && request.resource.data.m.size() <= 24
+        && request.resource.data.s is string && request.resource.data.s.size() <= 24
+        && request.resource.data.px is string && request.resource.data.px.size() <= 12
+        && request.resource.data.gfx is string && request.resource.data.gfx.size() <= 8
+        && request.resource.data.na is string && request.resource.data.na.size() <= 8
+        && request.resource.data.ini is int && request.resource.data.seg is int && request.resource.data.bs is int && request.resource.data.nueva is bool;
+    }
+    match /fichas/{id} {
+      allow read, delete: if esAdmin();
+      allow create, update: if id.matches('^[0-9a-f]{24}$') && request.resource.data.d == id && comun(request.resource.data)
+        && request.resource.data.keys().hasOnly(['d','u','c','v','pl','mov','lang','zh','yo','t','p0','nv','b','w','xp','yp','tk','inv','ent','mi','na','fav','seg'])
+        && request.resource.data.fav is string && request.resource.data.fav.size() <= 40
+        && request.resource.data.na is string && request.resource.data.na.size() <= 8
+        && request.resource.data.p0 is int && request.resource.data.nv is int && request.resource.data.b is int && request.resource.data.w is int
+        && request.resource.data.xp is int && request.resource.data.yp is int && request.resource.data.tk is int && request.resource.data.inv is int
+        && request.resource.data.ent is int && request.resource.data.mi is int && request.resource.data.seg is int;
+    }
+    function comun(D) {
+      return D.t == request.time && D.d is string && D.d.size() == 24
+        && D.u is string && D.u.size() <= 24 && D.c in ['no','inv','si'] && D.v is string && D.v.size() <= 16
+        && D.pl is string && D.pl.size() <= 12 && D.mov is bool && D.lang is string && D.lang.size() <= 5
+        && D.zh is string && D.zh.size() <= 40 && D.yo is bool;
+    }
+
     // Progreso de cada jugador: solo lo lee y escribe su dueño. Desde el 25/11/2026 también con el mail sin verificar
     // y con la cuenta invisible (anónima): antes ese progreso quedaba solo en el navegador y se podía perder.
     match /jugadores/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read: if esAdmin();   // el panel muestra las cuentas que ya había
     }
 
     // Código de recuperación sin mail (js/nube.js): el id es sha256("tw2:"+código+":"+PIN), así que solo lo encuentra
@@ -39,9 +76,10 @@ service cloud.firestore {
     }
 
     // Opiniones de los jugadores (js/opinion.js): cualquiera puede mandar una, nadie las lee desde el juego
-    // (se ven en la consola de Firebase). Solo estos campos y tamaños.
+    // (se ven en el panel). Solo estos campos y tamaños.
     match /opiniones/{id} {
-      allow read, update, delete: if false;
+      allow read: if esAdmin();
+      allow update, delete: if false;
       allow create: if request.resource.data.keys().hasOnly(['r','c','x','k','de','v','b','e','m','tk','mov','lang','ua','w','h','t'])
         && request.resource.data.r is int && request.resource.data.r >= 0 && request.resource.data.r <= 5
         && request.resource.data.c in ['error','idea','bien','otro']

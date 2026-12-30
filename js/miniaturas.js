@@ -31,10 +31,13 @@ function miniTick(){
   setTimeout(()=>requestAnimationFrame(miniTick),60);
 }
 // Pide las miniaturas de una lista de vehículos (las que ya están se ponen enseguida)
+// las que ya vienen hechas (img/mini, lista en mini-lista.js): no se dibuja nada. ?mini=0 las ignora
+const MINI_HECHAS=typeof MINI_LISTA!=='undefined'&&!/[?&]mini=0/.test(location.search)?MINI_LISTA:new Set();
+function miniFoto(k){ if(!mini.img.has(k)&&MINI_HECHAS.has(k)) mini.img.set(k,'img/mini/'+k+'.webp'); return mini.img.get(k); }
+document.addEventListener('error',e=>{ const i=e.target, k=i&&i.classList&&i.classList.contains('vmini')&&i.dataset.k; if(k&&MINI_HECHAS.delete(k)){ mini.img.delete(k); i.classList.remove('ok'); miniPedir([k]); } },true);   // si falta el archivo, se dibuja
 function miniPedir(keys){
-  if(!miniInit()) return;
-  for(const k of keys){ if(mini.img.has(k)){ const u=mini.img.get(k); if(u) document.querySelectorAll(`img.vmini[data-k="${k}"]`).forEach(i=>{ i.src=u; i.classList.add('ok'); }); } else if(!mini.cola.includes(k)) mini.cola.push(k); }
-  if(!mini.corriendo&&mini.cola.length){ mini.corriendo=true; requestAnimationFrame(miniTick); }
+  for(const k of keys){ miniFoto(k); if(mini.img.has(k)){ const u=mini.img.get(k); if(u) document.querySelectorAll(`img.vmini[data-k="${k}"]`).forEach(i=>{ i.src=u; i.classList.add('ok'); }); } else if(!mini.cola.includes(k)) mini.cola.push(k); }
+  if(!mini.corriendo&&mini.cola.length&&miniInit()){ mini.corriendo=true; requestAnimationFrame(miniTick); }
 }
 const miniHTML=k=>`<img class="vmini" data-k="${k}" alt="" draggable="false">`;
 // Ficha técnica grande al pasar el mouse por una fila

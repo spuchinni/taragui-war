@@ -387,7 +387,7 @@ const normalNations=()=>Object.fromEntries(Object.entries(NATIONS).filter(([k,v]
 function menuSec(id,label,html){ return `<button class="mi${menuOpen===id?' open':''}" data-s="${id}">${label}<i>▾</i></button><div class="sec"${menuOpen===id?'':' hidden'}>${html}</div>`; }
 let menuScreen='home', playMode='battle';   // 'home' = pantalla simple de las 3 primeras batallas (la portada con la ilustración se fue el 30/12/2026)
 // después de la intro, de una batalla o de Ajustes se vuelve al hangar (30/12/2026, pedido de Sebastián); las 3 primeras batallas siguen saliendo de la portada, donde se elige el tanque
-const pantInicio=()=>PROG&&!PROG.train&&((PROG.stats&&PROG.stats.battles)||0)>=3?'hangar':'home';
+const pantInicio=()=>PROG&&!PROG.train?'hangar':'home';   // 'home' = solo mientras dura el entrenamiento (js/eras/entrada.js le pone encima la pantalla de elegir o seguir)
 function mainMenu(){
   stopAllLoops(); if(typeof objUI==='function'){ objUI(''); curObj=null; } if(typeof vfichaOff==='function') vfichaOff();
   if(net.on) netLeave(); listaSalaFuera(); aviso.pend=null; if(wxKey!=='dia') applyWeather('dia');

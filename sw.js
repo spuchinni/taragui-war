@@ -1,13 +1,20 @@
 // Juego sin conexión (service worker). La primera vez que se abre con internet guarda todo el juego en el navegador
 // (lista en offline.json, la arma version.sh); después anda sin conexión: batallas con bots, campaña, tutorial.
 // version.sh cambia V en cada versión: el navegador baja el service worker nuevo, guarda la versión nueva y borra la vieja.
-const V='20261230-1241', CACHE='tw-'+V;
+const V='20261230-1519', CACHE='tw-'+V;
 
+// Sin robarle internet ni disco a la intro (30/12/2026): espera, baja de a dos, y lo que no cambió desde la versión anterior (offline-h.json) lo copia de lo guardado.
+const pausa=ms=>new Promise(f=>setTimeout(f,ms));
 self.addEventListener('install',e=>{ self.skipWaiting();
-  e.waitUntil((async()=>{ const c=await caches.open(CACHE);
-    const L=await fetch('offline.json?v='+V,{cache:'no-store'}).then(r=>r.json()).catch(()=>[]);
-    // de a uno: si falta un archivo no se pierde todo lo demás
-    await Promise.all(L.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})));
+  e.waitUntil((async()=>{ const viejas=(await caches.keys()).filter(k=>k.startsWith('tw-')&&k!==CACHE).sort(), va=viejas.length?await caches.open(viejas[viejas.length-1]):null;
+    await pausa(va?30000:3000);
+    const c=await caches.open(CACHE), J=async(u,o)=>{ const r=await fetch(u,o); return r.json(); };
+    const L=await J('offline.json?v='+V,{cache:'no-store'}).catch(()=>[]), H=await J('offline-h.json?v='+V,{cache:'no-store'}).catch(()=>({}));
+    const H0=va?await va.match('offline-h.json').then(r=>r?r.json():{}).catch(()=>({})):{}, sin=u=>u.split('?')[0];
+    let i=0; const uno=async()=>{ while(i<L.length){ const u=L[i++]; if(await c.match(u)) continue;
+        try{ const h=H[sin(u)], v=va&&h&&h===H0[sin(u)]&&await va.match(u,{ignoreSearch:true}); if(v) await c.put(u,v); else await c.add(new Request(u,{cache:'no-cache'})); }catch(_){} } };
+    await Promise.all([uno(),uno()]);   // si falta un archivo no se pierde todo lo demás
+    await c.put('offline-h.json',new Response(JSON.stringify(H)));
   })()); });
 
 self.addEventListener('activate',e=>{ e.waitUntil((async()=>{
@@ -18,6 +25,7 @@ const guardar=(req,res)=>{ if(res&&(res.ok||res.type==='opaque')){ const r=res.c
 
 self.addEventListener('fetch',e=>{ const req=e.request; if(req.method!=='GET') return;
   const u=new URL(req.url), local=u.origin===location.origin;
+  if(local&&/\/panel\//.test(u.pathname)) return;                               // el panel de estadísticas va aparte
   if(local&&/\/version\.json$/.test(u.pathname)) return;                       // siempre de la red (aviso de versión nueva)
   if(local&&(req.mode==='navigate'||/\/(index\.html)?$/.test(u.pathname))){    // la página: de la red si hay, si no la guardada
     e.respondWith(fetch(req).then(r=>guardar(req,r)).catch(async()=>

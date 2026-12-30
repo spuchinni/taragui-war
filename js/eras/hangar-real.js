@@ -124,7 +124,7 @@ float hs(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); }
   function tick(){ const sc=hg&&hg.sc; if(!sc||!on()) return false; carga(); if(pend&&sc!==sc0) return false; if(sc!==sc0){ sc0=sc; hecha=false; muros=[]; if(!ENV){ PM=PM||new THREE.PMREMGenerator(renderer); const e=new THREE.Scene(); e.background=new THREE.Color(.3,.32,.34); ENV=PM.fromScene(e); } luces(sc); viste(sc); sucia=true; } const HV=window.HANGAR_VIDA&&HANGAR_VIDA.V, V=HV&&HV.listo?HV.root:null; if(V&&V!==rt0){ rt0=V; viste(V); if(hecha) try{ contacto(sc); }catch(e){} }   // la gente y los tanques no salen en la foto: solo se rehace la sombra de contacto
     if(rev&&!--rev) revisa(sc);
     if(sucia&&!pend&&++n>3){ sucia=false; n=0; viste(sc); foto(); hecha=true; tS=99; } return !!ENV; }
-  window.HANGAR_REAL={on,tx,tick:()=>tick(),lista:()=>hecha,viste,cajones,foto,P,U,solMapa,LISTA,ENV:()=>ENV};
+  window.HANGAR_REAL={on,gente,tx,tick:()=>tick(),lista:()=>hecha,viste,cajones,foto,P,U,solMapa,LISTA,ENV:()=>ENV};
   addEventListener('load',()=>{ if(on()) setTimeout(carga,1200); const _r=hgRender; hgRender=function(dt){ let s=false; try{ s=tick(); }catch(e){ if(!HANGAR_REAL.err){ HANGAR_REAL.err=e; console.warn('hangar-real',e); } }
       const T=hg&&hg.obj&&hg.obj.root; tS+=dt||0; if(s&&T&&(T!==ob0||tS>(document.body.className.match(/saliendo|llega/)?.12:.5))){ ob0=T; tS=0; try{ solMapa(hg.sc); }catch(e){} } return _r.apply(this,arguments); }; });
 })();

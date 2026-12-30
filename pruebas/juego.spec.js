@@ -4,19 +4,18 @@ const { abrir, jugar, sinErrores } = require('./ayuda');
 
 test('abre y llega al menú (español)', async ({ page }) => {
   const errores = await abrir(page);
-  await expect(page.locator('#playB')).toBeVisible();
+  await expect(page.locator('#tkPick .c').first()).toBeVisible();   // el nuevo entra derecho a elegir tanque
   sinErrores(errores);
 });
 
 test('abre y llega al menú (inglés)', async ({ page }) => {
   const errores = await abrir(page, '&lang=en');
-  await expect(page.locator('#playB')).toBeVisible();
+  await expect(page.locator('#tkPick .c').first()).toBeVisible();   // el nuevo entra derecho a elegir tanque
   sinErrores(errores);
 });
 
-test('jugador nuevo: Jugar ahora → elige tanque → batalla', async ({ page }) => {
+test('jugador nuevo: elige tanque → batalla', async ({ page }) => {
   const errores = await abrir(page);
-  await page.click('#playB');
   await page.locator('#tkPick .c').first().click();       // "Elegí tu tanque": el primero
   await page.waitForFunction(() => state === 'play' && player && !player.dead, null, { timeout: 90_000 });
   await jugar(page, 20);   // el entrenamiento puede frenar en una lección (state 'lesson'): igual cuenta
@@ -97,7 +96,6 @@ for (const id of ['plaza', 'timbu', 'magda']) {
 // Cámara de muerte en el mundo (killcam.js): te destruye un tanque enemigo, la cámara vuela hasta él con el cartel y Espacio la saltea.
 test('cámara de muerte: va hasta el que te destruyó', async ({ page }) => {
   const errores = await abrir(page);
-  await page.click('#playB');
   await page.locator('#tkPick .c').first().click();
   await page.waitForFunction(() => state === 'play' && player && !player.dead, null, { timeout: 90_000 });
   await page.waitForTimeout(2000);
@@ -208,5 +206,45 @@ test('barrio, rayos X y agujeros de bala se dibujan', async ({ page }) => {
     return { agujero, casas: casas.length > 50, techos: techos > 50, fantasma: fantasma > 5 };
   });
   expect(r).toEqual({ agujero: true, casas: true, techos: true, fantasma: true });
+  sinErrores(errores);
+});
+
+// Arranque (30/12/2026): el que ya jugó entra al hangar con el último tanque y nación, y lo pesado se preparó antes de mostrarlo.
+test('jugador viejo: entra al hangar con su último tanque', async ({ page }) => {
+  const errores = await abrir(page);
+  await page.evaluate(() => { PROG.train = 0; PROG.stats.battles = 9; giveReserves(); const k = garageOf('jp')[0]; PROG.ult = { n: 'jp', k }; saveProg(); localStorage.removeItem('tw2_enCamino'); });
+  await page.reload();
+  await page.waitForFunction(() => typeof state !== 'undefined' && state === 'intro', null, { timeout: 90_000 });
+  await page.evaluate(() => introEnd());
+  const r = await page.evaluate(() => ({ n: chosenNation, k: hgSel, u: PROG.ult, h: menuScreen }));
+  expect(r).toEqual({ n: 'jp', k: r.u.k, u: r.u, h: 'hangar' });
+  await page.waitForFunction(() => LISTO.fin && !LISTO.telon, null, { timeout: 60_000 });   // el telón se abre
+  sinErrores(errores);
+});
+
+// Tutorial por partes: cada parte arranca y se completa salteando pasos con Enter.
+test('tutorial del tanque: las tres partes y la nuke llegan al final', async ({ page }) => {
+  const errores = await abrir(page);
+  await page.evaluate(() => { LISTO.on = false; PROG.train = 0; PROG.stats.battles = 9; giveReserves(); PROG.owned.tam = PROG.unlocked.tam = 1; });
+  for (const p of [1, 2, 3, 'nuke']) {
+    await page.evaluate(p => tutorialTanque('tam', p), p);
+    for (let i = 0; i < 40 && await page.evaluate(() => state !== 'summary'); i++) { await page.keyboard.press('Enter'); await page.waitForTimeout(250); }
+    expect(await page.evaluate(() => state), 'la parte ' + p + ' no terminó').toBe('summary');
+  }
+  sinErrores(errores);
+});
+
+// Estadísticas (js/conexiones.js): lo que se manda no lleva mail y entra en lo que aceptan las reglas; el panel de ejemplo abre.
+test('estadísticas: ficha y visita sin datos privados, y el panel abre', async ({ page }) => {
+  const errores = await abrir(page);
+  const L = await page.evaluate(() => { window.firebase = { firestore: { FieldValue: { serverTimestamp: () => 0 } } }; const o = []; CONEX.prueba = (c, i, d) => o.push([c, i, d]); conexEmpieza(); return o; });
+  expect(L.map(x => x[0])).toEqual(['conex', 'fichas']);
+  const reglas = require('fs').readFileSync(require('path').join(__dirname, '..', 'firestore.rules'), 'utf8');
+  for (const [c, id, d] of L) {
+    expect(id).toMatch(/^[0-9a-f]{24}$/); expect(JSON.stringify(d)).not.toContain('@');
+    const ok = reglas.split(`match /${c}/`)[1].match(/hasOnly\(\[([^\]]+)/)[1].replace(/[' ]/g, '').split(',');
+    expect(Object.keys(d).sort()).toEqual(ok.sort());
+  }
+  await page.goto('./panel/?demo=1'); await expect(page.locator('#tb table')).toBeVisible();
   sinErrores(errores);
 });

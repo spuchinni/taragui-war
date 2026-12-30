@@ -14,11 +14,11 @@ const nubeAnon=()=>!!(nube.user&&nube.user.isAnonymous);
 const nubeNombre=()=>nube.user?(nube.user.displayName||String(nube.user.email||'').split('@')[0]||(typeof netName!=='undefined'&&netName)||'Jugador'):'';
 
 // Recarga el progreso de la clave actual y redibuja el menú si se está viendo (sin cortar una sala online)
-function nubeCargarLocal(){ loadProg(); if(state==='menu'&&!net.on) mainMenu(); else nubeChip(); }
+function nubeCargarLocal(){ nube.busca=false; loadProg(); if(state==='menu'&&!net.on) mainMenu(); else nubeChip(); }
 function nubeUsarClave(k){ if(PROG_KEY!==k){ PROG_KEY=k; nubeCargarLocal(); } else nubeChip(); }
 
 async function nubeSesion(u){
-  nube.user=u; nube.ok=false; clearTimeout(nube.timer); nube.timer=0;
+  nube.user=u; nube.ok=false; nube.busca=!!u; try{ localStorage.setItem('tw2_cta',u?'1':'0'); }catch(e){} clearTimeout(nube.timer); nube.timer=0;
   if(!u){ nubeUsarClave('tw2_progress'); nubeVista(); nubeInvisible(); return; }
   // con el mail sin verificar también se guarda en la nube (antes quedaba solo en el navegador y se podía perder; 25/11/2026)
   if(!u.isAnonymous&&!u.emailVerified&&nube.vista) nube.vista='verificar';
@@ -41,7 +41,7 @@ async function nubeSesion(u){
   else if(remoto||cache){ nubeCargarLocal(); saveProg(); } // lo de este navegador es más nuevo: se sube
   else { // cuenta sin progreso: se ofrece pasarle el que hay en este navegador sin cuenta
     const inv=leerLS('tw2_progress'); nubeCargarLocal();
-    if(progJugado(inv)>0&&u.isAnonymous){ try{ localStorage.setItem(PROG_KEY,inv); }catch(e){} nubeCargarLocal(); saveProg(); }   // cuenta invisible: se lleva lo de este navegador sin preguntar
+    if(u.isAnonymous&&(progJugado(inv)>0||(progDe(inv)||{}).loan)){ try{ localStorage.setItem(PROG_KEY,inv); }catch(e){} nubeCargarLocal(); saveProg(); }   // cuenta invisible: se lleva lo de este navegador sin preguntar
     else if(progJugado(inv)>0){ nube.local=inv; nube.vista='pasar'; } else saveProg();
   }
   nubeVista();

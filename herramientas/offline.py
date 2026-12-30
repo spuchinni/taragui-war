@@ -1,6 +1,6 @@
 """Arma offline.json: la lista de archivos que el service worker (sw.js) guarda en el navegador la primera vez,
 para que el juego ande sin conexión. La llama version.sh; también se puede correr sola desde la carpeta del repo."""
-import os, re, json
+import os, re, json, hashlib
 RAIZ=os.path.abspath(os.path.join(os.path.dirname(__file__),'..'))
 os.chdir(RAIZ)
 h=open('index.html',encoding='utf-8').read()
@@ -16,6 +16,12 @@ L+=['img/suelo/suelo.png?v='+V,'img/suelo/metal.png?v='+V,'modelos/gente.json?v=
 L+=['js/osm/%s?v=%s'%(a,V) for a in sorted(os.listdir('js/osm')) if a.endswith('.json')]
 L=list(dict.fromkeys(L))
 json.dump(L,open('offline.json','w'),indent=0)
+# huella de cada archivo: el service worker copia de la versión anterior lo que no cambió
+H={}
+for u in L:
+    p=u.split('?')[0]
+    if os.path.isfile(p) and p not in ('index.html',): H[p]=hashlib.md5(open(p,'rb').read()).hexdigest()[:10]
+json.dump(H,open('offline-h.json','w'),separators=(',',':'),sort_keys=True)
 s=open('sw.js',encoding='utf-8').read()
 open('sw.js','w',encoding='utf-8').write(re.sub(r"const V='[^']*'","const V='%s'"%V,s,count=1))
 print('offline.json: %d archivos'%len(L))
