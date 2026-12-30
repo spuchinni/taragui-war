@@ -354,7 +354,7 @@
     return ok; };
   const _un=updateNuke;
   updateNuke=function(dt){ const N=nuke, F=N&&N.ferry, PL=N&&N.plane; if(F&&PL&&!F.done) PL.g.position.copy(F.start); const r=_un.apply(this,arguments);
-    try{ if(F&&PL&&nuke===N&&!F.done){ const t=now-F.t0, a=pathAt(F,t); if(F.salto){ F.salto=0; delete PL.g.userData._or; } F.yaw=orient(PL.g,a.p,a.q,F.yaw,dt,0,.7);   // el B-29 cargado: hasta 40° if(PL.snd) PL.snd.set(PL.g.position);
+    try{ if(F&&PL&&nuke===N&&!F.done){ const t=now-F.t0, a=pathAt(F,t); if(F.salto){ F.salto=0; delete PL.g.userData._or; } F.yaw=orient(PL.g,a.p,a.q,F.yaw,dt,0,.7);   if(PL.snd) PL.snd.set(PL.g.position);   // el B-29 cargado: hasta 40°
         if(t>=F.T){ F.done=true; PL.g.position.copy(F.start); PL.g.rotation.set(0,0,0); PL.g.lookAt(F.start.clone().add(PL.dir)); delete PL.g.userData._or; } } }catch(e){ console.warn('nuke ferry',e); }
     return r; };
 

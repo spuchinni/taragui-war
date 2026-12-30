@@ -181,3 +181,32 @@ test('tripulación: cambio de puesto, relevo a pie y paredes de ruinas', async (
   expect(r).toEqual({ cambio: 1, viene: true, completa: true, pared: true, caida: null });
   sinErrores(errores);
 });
+
+// Un comentario `//` en medio de una línea larga tapa lo que sigue: pasó nueve veces (techos del barrio, rayos X, humo). Los comentarios van al final.
+test('ningún comentario tapa código', async () => {
+  const fs = require('fs'), path = require('path'), raiz = path.join(__dirname, '..', 'js'), malos = [];
+  const anda = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) { if (e.name !== 'lib') anda(f); } else if (f.endsWith('.js') && e.name !== 'idioma-en.js') mira(f); } };
+  const mira = f => fs.readFileSync(f, 'utf8').split('\n').forEach((l, i) => { const m = /[\s;{}),]\/\/(.*)$/.exec(l); if (m && l.slice(0, m.index).trim() && /([\w\])]\s*[-+*/]?=[^=].*|\))\s*;\s*$/.test(m[1])) malos.push(path.basename(f) + ':' + (i + 1)); });
+  anda(raiz); expect(malos).toEqual([]);
+});
+
+// Lo que esos comentarios habían apagado sin que nadie lo notara.
+test('barrio, rayos X y agujeros de bala se dibujan', async ({ page }) => {
+  const errores = await abrir(page);
+  await page.evaluate(() => { battleBR = null; startBattle(false, 'posadas', null, true); });
+  await page.waitForFunction(() => window._precompMs && traffic.length, null, { timeout: 90_000 });
+  const r = await page.evaluate(() => {
+    frame = () => {};
+    const casas = buildings.filter(b => b.hs), techos = casas.filter(b => b.hs.parts.length && b.hs.parts.every(p => p[0].parent)).length;
+    const t = tanks[0] || spawnCrew(playerCrew, playerCrew.lineup[0], { label: '', x: 0, z: 0 });
+    hitcamShow(t, { point: t.root.position.clone(), face: null, object: t.root.children[0], distance: 5 }, new THREE.Vector3(1, 0, 0), 'Penetración');
+    let fantasma = 0; HC.g.traverse(o => { if (o.material === hcGhost) fantasma++; });
+    // un tiro de costado al primer auto que tenga carrocería: el agujero tiene que quedar con tamaño
+    let agujero = false; for (const C of traffic) { if (!C.g || C.state > 1) continue; const D = autosDanio.prep(C); if (!D.body) continue; const d = new THREE.Vector3(-Math.cos(C.h), 0, Math.sin(C.h));
+      const p = new THREE.Vector3(C.x, C.g.position.y + .62, C.z).addScaledVector(d, -D.W / 2 + .05); if (!autosDanio.hole(C, p, d, false) || !D.nh) continue;
+      const m = new THREE.Matrix4(); D.holes.getMatrixAt(0, m); agujero = Math.abs(m.determinant()) > 1e-6 && m.elements[13] > 0; break; }
+    return { agujero, casas: casas.length > 50, techos: techos > 50, fantasma: fantasma > 5 };
+  });
+  expect(r).toEqual({ agujero: true, casas: true, techos: true, fantasma: true });
+  sinErrores(errores);
+});

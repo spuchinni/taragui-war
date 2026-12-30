@@ -103,7 +103,7 @@
     if(!D.holes){ D.holes=new THREE.InstancedMesh(holeGeo,holeMat,80); D.holes.count=0; D.rims=new THREE.InstancedMesh(ringGeo,rimMatH,80); D.rims.count=0; g.add(D.holes); g.add(D.rims); }
     if(D.nh>=80) return true; const inv=_m.copy(g.matrixWorld).invert(), nw=h.face.normal.clone().transformDirection(h.object.matrixWorld), nl=nw.clone().transformDirection(inv);
     const pl=h.point.clone().addScaledVector(nw,.008).applyMatrix4(inv); _q.setFromUnitVectors(Z,nl);
-    const r=big?rand(.15,.22):rand(.045,.065);   // más grandes: de lejos no se veían (11/12/2026) _m.compose(pl,_q,_s.set(r,r,r)); D.holes.setMatrixAt(D.nh,_m);
+    const r=big?rand(.15,.22):rand(.045,.065);   _m.compose(pl,_q,_s.set(r,r,r)); D.holes.setMatrixAt(D.nh,_m);   // más grandes: de lejos no se veían (11/12/2026)
     _m.compose(pl.addScaledVector(nl,-.003),_q,_s.set(r*(big?1.25:1.05),r*(big?1.25:1.05),r)); D.rims.setMatrixAt(D.nh,_m); D.nh++;
     D.holes.count=D.rims.count=D.nh; D.holes.instanceMatrix.needsUpdate=D.rims.instanceMatrix.needsUpdate=true; return true; }
 
@@ -269,7 +269,7 @@
         const n=Math.hypot(push.x,push.z)||1, into=-(fx*push.x+fz*push.z)/n*dir, v=Math.abs(t.speed), ratio=mv/mt;
         if(into>.2&&ratio<.45&&v>.8){                                     // el tanque pesa mucho más: lo corre despacio (y se abolla)
           const sh=n*(1-ratio); C.x-=push.x*(1-ratio); C.z-=push.z*(1-ratio); C.h+=(R0()-.5)*sh*.08; C._shv=(C._shv||0)+sh; if(C.state<2) abandonCar(C);
-          p.x+=push.x*ratio; p.z+=push.z*ratio;   // choque resuelto entero: antes el tanque se metía adentro y lo atravesaba t.speed*=1-Math.min(.6,ratio*dt*6);
+          p.x+=push.x*ratio; p.z+=push.z*ratio;   t.speed*=1-Math.min(.6,ratio*dt*6);   // choque resuelto entero: antes el tanque se metía adentro y lo atravesaba
           if((C._dn||0)<.45){ const [lx,lz]=local(C,cx,cz), dl=Math.hypot(lx,lz)||1, D=prep(C); C._dn=(C._dn||0)+.02; dent(C,clamp(lx,-D.W/2,D.W/2),.9,clamp(lz,-D.L/2,D.L/2),-lx/dl,-lz/dl,.08,.9); }
           if(C.state!==3&&C._shv>4){ C._cause='crush'; C._heavy=1; wreckCar(C,t,C.state<2); } }
         else { p.x+=push.x; p.z+=push.z; if(into>0){ const hard=v>2.5&&!C._bump; t.speed*=hard?.15:1-Math.min(.95,into*dt*12);   // frena en seco
@@ -407,5 +407,5 @@
     return r; };
   // limpiar al terminar la batalla
   if(typeof clearBattle==='function'){ const _cb=clearBattle; clearBattle=function(){ for(const C of LW) if(C.g&&C.g.parent) C.g.parent.remove(C.g); LW.length=0; FIRES.clear(); return _cb.apply(this,arguments); }; }
-  window.autosDanio={prep,crushStep,ignite,wreckFx,LW,FIRES,info:()=>({fuego:FIRES.size,props:LW.length,danados:traffic.filter(c=>c.g&&c.g.userData._dmg).length})};
+  window.autosDanio={prep,hole,crushStep,ignite,wreckFx,LW,FIRES,info:()=>({fuego:FIRES.size,props:LW.length,danados:traffic.filter(c=>c.g&&c.g.userData._dmg).length})};
 })();

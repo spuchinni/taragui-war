@@ -821,7 +821,7 @@ function m10Turret(tur,G,M,I,mat){ const hw=M.tw/2, hl=M.tl/2, th=M.th;
     for(const sx of [-1,1]){ const c=cyl(G.gp,.045,.045,.05,sx*.36,.12,.42,8,darkMat); c.rotation.x=Math.PI/2; }   // bulones de la cara
     const c1=cyl(G.gp,.19,.21,.26,0,-.02,.62,12,mat); c1.rotation.x=Math.PI/2; const c2=cyl(G.gp,.14,.16,.16,0,-.02,.8,12,mat); c2.rotation.x=Math.PI/2; }
   // contrapesos: chapas en pentágono a cada lado del fondo, que sobresalen atrás y arriba del borde
-  const prof=new THREE.Shape(); [[.2,-.04],[-.62,-.04],[-.86,.3],[-.66,th+.12],[.2,th+.12]].forEach(([z,y],i)=>i?prof.lineTo(-z,y):prof.moveTo(-z,y));   // (rotateY da vuelta el eje) prof.closePath();
+  const prof=new THREE.Shape(); [[.2,-.04],[-.62,-.04],[-.86,.3],[-.66,th+.12],[.2,th+.12]].forEach(([z,y],i)=>i?prof.lineTo(-z,y):prof.moveTo(-z,y));   prof.closePath();   // (rotateY da vuelta el eje)
   const cwG=new THREE.ExtrudeGeometry(prof,{depth:.3,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:1}); cwG.rotateY(Math.PI/2);
   for(const sx of [-1,1]){ const m=new THREE.Mesh(cwG,mat); m.position.set(sx*(hw*.86)-.15,0,-hl*.8); m.castShadow=m.receiveShadow=true; tur.add(m);
     for(const [z,y] of [[-.1,.2],[-.45,.2],[-.1,.6],[-.45,.62],[-.66,.42]]){ const b=cyl(tur,.04,.045,.05,sx*(hw*.86)+sx*.17,y,-hl*.8+z,8,mat); b.rotation.z=Math.PI/2; } }   // bulones

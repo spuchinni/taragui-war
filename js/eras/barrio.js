@@ -143,7 +143,7 @@
       const groups=H.osm?[...cells(B.list,260,e=>e.h.b.x,e=>e.h.b.z).values()]:[B.list];
       for(const L of groups){ const im=new THREE.InstancedMesh(B.geo,B.mat,L.length); let cx=0,cz=0,y=0;
         L.forEach((e,i)=>{ im.setMatrixAt(i,e.m); im.setColorAt(i,_c.set(e.c)); e.h.parts.push([im,i,e.tag]); cx+=e.h.b.x; cz+=e.h.b.z; y+=e.h.b.top; });
-        im.castShadow=B.shadow&&(k==='chapa'||k==='teja'||k==='gable'||k==='wedge'||(!H.osm&&(k==='box'||k==='tank')));   // en los mapas reales solo los techos hacen sombra im.receiveShadow=true; im.frustumCulled=false; im.instanceMatrix.needsUpdate=true; im.instanceColor.needsUpdate=true; worldGroup.add(im);
+        im.castShadow=B.shadow&&(k==='chapa'||k==='teja'||k==='gable'||k==='wedge'||(!H.osm&&(k==='box'||k==='tank')));   im.receiveShadow=true; im.frustumCulled=false; im.instanceMatrix.needsUpdate=true; im.instanceColor.needsUpdate=true; worldGroup.add(im);   // en los mapas reales solo los techos hacen sombra
         if(H.osm){ cx/=L.length; cz/=L.length; y/=L.length; const r=Math.max(...L.map(e=>Math.hypot(e.h.b.x-cx,e.h.b.z-cz)))+14; cullAdd(im,cx,y,cz,r,SMALLK[k]?260:0); } } }
     for(const hs of H.houses) hs.b.hs=hs;
     if(!H.osm)     driveways(); }

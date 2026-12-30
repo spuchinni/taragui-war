@@ -159,7 +159,7 @@
     const vo=HR.vol&&HR.vol.activo(), ao=HR.ao&&HR.ao.activo();   // ao = sombras de contacto (ultra.js)
       // el hongo nuclear (hongo-volumen.js) también se dibuja chico y se pega acá
     if(!HR.on||!HR.ok||sc!==scene||renderer.getRenderTarget()!==null||!cam||!cam.isPerspectiveCamera||!(EST[state]||HR.forz)||!(HR.forz||L[0].mesh.visible||L[1].mesh.visible||vo||ao||!HR.listo)) return _rr.apply(this,arguments);
-    const nu=HR.nubes&&HR.nubes()&&(L[0].list.length+L[1].list.length>0), cv=HR.cov=coverage(cam), ini=!HR.listo||!!HR.forz;   // forz = ensayo antes de jugar (precompilar.js). nu = nubes con volumen (nubes.js): se funden con el suelo, necesitan la profundidad HR.act=cv>(HR.act?HR.min*.7:HR.min); HR.div=cv>(HR.div===3?HR.alto*.7:HR.alto)?3:2;
+    const nu=HR.nubes&&HR.nubes()&&(L[0].list.length+L[1].list.length>0), cv=HR.cov=coverage(cam), ini=!HR.listo||!!HR.forz;   HR.act=cv>(HR.act?HR.min*.7:HR.min); HR.div=cv>(HR.div===3?HR.alto*.7:HR.alto)?3:2;   // forz = ensayo antes de jugar (precompilar.js). nu = nubes con volumen (nubes.js): se funden con el suelo, necesitan la profundidad
     if(!HR.act&&!ini&&!vo&&!ao&&!nu) return _rr.apply(this,arguments);                                          // (la primera vez se hace igual: arma los programas sin tirón)
     const vis=L.map(l=>l.mesh.visible), au=renderer.autoClear, su=renderer.shadowMap.autoUpdate, ia=renderer.info.autoReset, ca=renderer.getClearAlpha(); renderer.getClearColor(_cc);
     try{ L.forEach(l=>l.mesh.visible=false); _rr.call(this,sc,cam); L.forEach((l,i)=>l.mesh.visible=vis[i]);      // 1) la escena sin humo

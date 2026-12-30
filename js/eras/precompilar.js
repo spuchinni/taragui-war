@@ -16,7 +16,11 @@
     window[k]=function(){ const m=PRE[k]; if(m&&!arguments.length){ PRE[k]=null; delete m.userData._pre; m.position.set(0,0,0); m.rotation.set(0,0,0); m.updateMatrixWorld(true); return m; } return ORIG[k].apply(this,arguments); }; }
   const FIJO=[]; let guarda=[], fotos=false;                       // las copias se guardan: si se borra el material, se borra el programa
   function sueltos(){ if(!FIJO.length){ const G=new THREE.BoxGeometry(.1,.1,.1);
-      if(typeof trkLinkMat!=='undefined'){ const im=new THREE.InstancedMesh(G,trkLinkMat,1); im.setMatrixAt(0,new THREE.Matrix4()); FIJO.push(im); } }
+      if(typeof trkLinkMat!=='undefined'){ const im=new THREE.InstancedMesh(G,trkLinkMat,1); im.setMatrixAt(0,new THREE.Matrix4()); im.setColorAt(0,new THREE.Color(1,1,1)); FIJO.push(im); }
+      // variedades que recién aparecen al romper cosas: escombro de ruina (con y sin imagen), vidrio, agujero de bala. Vale una por tipo: el programa se comparte
+      const im1=(m,col)=>{ const im=new THREE.InstancedMesh(G,m,1); im.setMatrixAt(0,new THREE.Matrix4()); if(col) im.setColorAt(0,new THREE.Color(1,1,1)); FIJO.push(im); }, LB=THREE.MeshLambertMaterial;
+      if(typeof ruMat!=='undefined'){ im1(ruMat.M,1); im1(ruMat.B,1); im1(ruMat.R,1); }
+      im1(new THREE.MeshBasicMaterial()); im1(new LB()); im1(new THREE.MeshStandardMaterial()); FIJO.push(new THREE.Mesh(G,new LB()),new THREE.Mesh(G,new THREE.MeshBasicMaterial({transparent:true}))); }
     if(typeof trkLinkMat!=='undefined'&&typeof envMat==='function'){ try{ if(ORUGAS_LUZ.env&&Q().sh) envMake(); }catch(e){} if(ENVT.tex) envMat(trkLinkMat); }   // el eslabón que salta refleja el cielo
     if(window.munFoto&&!fotos){ const V=new Set(); try{ for(const k in VEH) for(const A of VEH[k].ammo||[]){ ammoTy(A); if(!V.has(A.t)){ V.add(A.t); munFoto(A); } } }catch(e){} fotos=true; }   // las fotos de la munición, de antemano (una por tipo)
     const r=FIJO.slice(); for(const f of window.ENSAYO||[]) try{ r.push(...(f()||[])); }catch(e){ console.warn('ensayo',e); } return r; }
@@ -50,6 +54,8 @@
   // espera a que el mapa esté armado (cullList con sectores) y la partida en briefing, despliegue o juego
   let seq=0; const wait=(id,n)=>{ if(id!==seq) return; const ok=typeof cullList!=='undefined'&&cullList.length&&['brief','deploy','play','spectate','lesson'].includes(state);
     if(ok) warm(); else if(n<60) setTimeout(()=>wait(id,n+1),300); };
-  if(typeof startBattle==='function'){ const _sb=startBattle; startBattle=function(){ for(const k of POOL) PRE[k]=null; const r=_sb.apply(this,arguments); const id=++seq; setTimeout(()=>wait(id,0),400); return r; }; }
+  // la cámara de impacto muestra el tanque con otra luz: se arma apenas hay tanques en el mapa, no con el primer tiro
+  const rayosX=(id,n)=>{ if(id!==seq||n>240) return; if(!tanks.length||!['deploy','play','spectate'].includes(state)){ setTimeout(()=>rayosX(id,n+1),250); return; } try{ if(typeof hcEnsaya==='function') hcEnsaya(); }catch(e){ console.warn('ensayo rayos X',e); } };
+  if(typeof startBattle==='function'){ const _sb=startBattle; startBattle=function(){ for(const k of POOL) PRE[k]=null; const r=_sb.apply(this,arguments); const id=++seq; setTimeout(()=>wait(id,0),400); setTimeout(()=>rayosX(id,0),900); return r; }; }
   window.precompilarAviones=warm;   // la prueba de rendimiento lo vuelve a pedir después de cambiar la calidad
 })();

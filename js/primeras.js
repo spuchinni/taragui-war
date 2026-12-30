@@ -147,7 +147,7 @@
   { const _r=startRepair; startRepair=function(t){ if(t&&!t.isPlayer&&PROG&&PROG.train&&!PROG.firstRep) return; const r=_r.apply(this,arguments);
       if(t&&t.isPlayer&&t.repairT>0&&PROG&&!PROG.firstRep){ PROG.firstRep=1; try{ saveProg(); }catch(e){} } return r; }; }
   const _sb=startBattle; startBattle=function(spectator){ if(!spectator&&PROG&&PROG.train&&!tut) lsRestore(PROG.lsSnap||{});
-    B=null; preLvl=lvlNow(); medSeen=false; TUT1.stg=-1; TUT1.hid=[]; TUT1.pre=!spectator&&!!(window.coach&&coach.closeNext)&&!net.on;   // closeNext: todavía no lo leyó arranque.js (corre adentro)   // 1ª batalla: los demás tanques se esconden apenas aparecen (antes se veían un instante) window.TEAM_N=tut||net.on?null:preLvl===1?[2,3]:preLvl===2?[3,4]:null;
+    B=null; preLvl=lvlNow(); medSeen=false; TUT1.stg=-1; TUT1.hid=[]; TUT1.pre=!spectator&&!!(window.coach&&coach.closeNext)&&!net.on;   window.TEAM_N=tut||net.on?null:preLvl===1?[2,3]:preLvl===2?[3,4]:null;   // closeNext: todavía no lo leyó arranque.js (corre adentro)   // 1ª batalla: los demás tanques se esconden apenas aparecen (antes se veían un instante)
     let r; try{ r=_sb.apply(this,arguments); } finally{ window.TEAM_N=null; }
     HUD_LVL=lvlNow(); for(const n of [1,2,3]) document.body.classList.toggle('hud'+n,HUD_LVL===n); document.body.classList.remove('tkOn');
     TUT1.A=TUT1.B=null; TUT1.t=0;   // stg, hid y pre se ponen antes de armar la batalla (los tanques se esconden al aparecer)

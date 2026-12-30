@@ -22,7 +22,7 @@ function hitcamShow(t,hit,dir,res){
   const ud=[]; t.root.traverse(o=>{ ud.push(o.userData); o.userData={col:!!o.userData.tank||!!o.userData.som,mark:!!o.userData.mark,skW:!!o.userData.skW,skP:!!o.userData.skP,wr:!!o.userData.wheelReal,merged:!!o.userData.merged}; });   // userData del tanque se apunta a sí mismo: no se puede copiar
   const c=t.root.clone(true); c.traverse(o=>o.layers.set(0)); /* la copia con todo el detalle aunque el tanque esté lejos (rendimiento.js) */ { let i=0; t.root.traverse(o=>{ o.userData=ud[i++]; }); } c.position.set(0,0,0); g.add(c); let ne=0;
   // casco en rayos X: transparente con los bordes marcados
-  c.traverse(o=>{ if(o.userData.wr) o.visible=true; if(!o.isMesh) return; if(o.userData.col||o.userData.skW||o.userData.skP){ o.visible=false; return; }   // ruedas: en la copia van las de verdad, no la malla articulada (fusion.js) o.userData.hcOrig=o.material; o.material=hcGhost; o.castShadow=false;
+  c.traverse(o=>{ if(o.userData.wr) o.visible=true; if(!o.isMesh) return; if(o.userData.col||o.userData.skW||o.userData.skP){ o.visible=false; return; }   o.userData.hcOrig=o.material; o.material=hcGhost; o.castShadow=false;   // ruedas: en la copia van las de verdad, no la malla articulada (fusion.js)
     if(window.mallaEntera) o.geometry=mallaEntera(o.geometry);   // de lejos el tanque usa la lista liviana (tanques-livianos.js)
     const gm=o.geometry; if(!gm.boundingSphere) gm.computeBoundingSphere(); if(ne<90&&gm.boundingSphere.radius>.18&&!o.userData.mark){ const e=new THREE.LineSegments(o.userData.merged?(gm.userData.hcE||(gm.userData.hcE=new THREE.EdgesGeometry(gm,32))):new THREE.EdgesGeometry(gm,32),hcEdge); o.add(e); HC.edges.push(e); ne++; } });
   // módulos y tripulantes por dentro, con el color según el daño
@@ -66,6 +66,14 @@ function hitcamDraw(){ const r=hcBox.getBoundingClientRect(); if(r.width<10) ret
   const cv=hcBox.querySelector('canvas'), pr=renderer.getPixelRatio(), w=Math.round(r.width*pr), h=Math.round(r.height*pr);
   if(cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; }
   try{ cv.getContext('2d').drawImage(renderer.domElement,Math.round(r.left*pr),Math.round(r.top*pr),w,h,0,0,w,h); }catch(e){} }
+// arma de antemano los programas de esta cámara con los materiales de los tanques que hay (precompilar.js)
+function hcEnsaya(){ const g=new THREE.Group(), V=new Set(), G=new THREE.BoxGeometry(.1,.1,.1), pon=m=>g.add(new THREE.Mesh(G,m)); [hcGhost,hcShellM,hcSpallM,hcM.ok].forEach(pon); g.add(new THREE.LineSegments(G,hcEdge));
+  for(const t of tanks) if(t.root) t.root.traverse(o=>{ if(!o.isMesh||Array.isArray(o.material)) return; const k=o.material.uuid+(o.isSkinnedMesh?'s'+(o.skeleton?o.skeleton.bones.length:0):o.isInstancedMesh?'i':''); if(V.has(k)) return; V.add(k);
+    let m; if(o.isSkinnedMesh){ m=new THREE.SkinnedMesh(o.geometry,o.material); m.skeleton=o.skeleton; } else if(o.isInstancedMesh){ m=new THREE.InstancedMesh(o.geometry,o.material,1); } else m=new THREE.Mesh(o.geometry,o.material); g.add(m); });
+  // la cinta de la oruga vista de los dos lados (con y sin dibujo): se arma recién de cerca
+  if(!hcEnsaya.o){ const t=new THREE.DataTexture(new Uint8Array(4),1,1,THREE.RGBAFormat); t.needsUpdate=true; hcEnsaya.o=[null,t].map(map=>new THREE.MeshStandardMaterial({side:THREE.DoubleSide,map})); }
+  hcEnsaya.o.forEach(m=>{ if(typeof envMat==='function'&&ENVT.tex) envMat(m); pon(m); });
+  hcScene.add(g); try{ renderer.compile(hcScene,hcCam); }finally{ hcScene.remove(g); } }
 const _hcRender=renderer.render.bind(renderer);
 renderer.render=function(sc,cam){ _hcRender(sc,cam); if(HC.on&&sc===scene&&renderer.getRenderTarget()===null) hitcamDraw(); };
 // quién disparó (hitMark recibe el resultado del impacto)
