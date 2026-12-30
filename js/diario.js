@@ -74,7 +74,7 @@
     if(r.acc){ const k=pickNew(ACC,C.acc); if(k){ C.acc[k]=1; r.m=k; msg=' '+T2(ACC[k].es,ACC[k].en)+' '+fotoA(k,44); } else { PROG.yp+=800; msg=' 800'; } }
     if(r.camo){ PROG.camoOwn=PROG.camoOwn||{base:1}; const k=DAILY_CAMOS.find(x=>!PROG.camoOwn[x]); if(k){ PROG.camoOwn[k]=1; msg=' '+T2('Camuflaje','Camo')+': '+CAMOS[k].n; } else { PROG.yp+=1000; msg=' 1.000'; } }
     if(r.boost){ C.boost[r.boost]=(C.boost[r.boost]||0)+(r.n||1); }
-    if(r.tank){ const S=specialOf(c); if(S){ msg=(window.cajaRegaloImg?cajaRegaloImg(30):'')+' '+T2(S.es,S.en); const V=VEH[S.k]; PROG.unlocked[S.k]=1; PROG.owned[S.k]=1; const g=garRef(V.nation,eraOf(S.k)); const i=g.indexOf(S.k); if(i>=0) g.splice(i,1); g.unshift(S.k); if(g.length>3) g.length=3; } }
+    if(r.tank){ const S=specialOf(c); if(S){ msg=(window.cajaRegaloImg?cajaRegaloImg(30):'')+' '+T2(S.es,S.en); const V=VEH[S.k]; if(!owned(S.k)) (PROG.sinT=PROG.sinT||{})[S.k]=1; /* solo los de reserva traen tripulación */ PROG.unlocked[S.k]=1; PROG.owned[S.k]=1; const g=garRef(V.nation,eraOf(S.k)); const i=g.indexOf(S.k); if(i>=0) g.splice(i,1); g.unshift(S.k); if(g.length>3) g.length=3; } }
     return msg; }
   // se cobra ANTES de que gire la ruleta (cerrar a mitad de giro no da otro tiro)
   function claim(){ const R=racha(); if(!canClaim()) return null; if(broken()) R.n=0;

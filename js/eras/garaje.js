@@ -74,7 +74,7 @@
     document.body.classList.remove('llega'); tag.style.display='none'; veil.style.display='none'; const f=S.cb; S.cb=null; if(f) setTimeout(f,60); }   // 60 ms: que el negro se llegue a dibujar antes de armar el mapa (traba la pantalla)
   window.salidaMision=cb=>{ if(S.on) return;
     if(!hangarOn()||!PROG||PROG.train||busy()){ ini=null; cb(); return; }
-    if(!owned(hgSel)){ const G=garageOf(chosenNation); if(!G.length){ cb(); return; } hgSel=G[0]; renderHangar(); }                  // mirabas uno que no tenés: sale el primero del garaje
+    if(!owned(hgSel)){ const G=garageOf(chosenNation); if(!G.length){ cb(); return; } hgSel=G.find(trained)||G[0]; renderHangar(); }                  // mirabas uno que no tenés: sale el primero del garaje
     { const G=garRef(chosenNation); if(!G.includes(hgSel)){ if(G.length>=garMax()) G.shift(); G.push(hgSel); saveProg(); } }
     if(owned(hgSel)&&window.pedirTrip&&pedirTrip(hgSel)) return;                                                                          // sin tripulación no sale
     if(!hg||!hg.obj||busy()){ ini=hgSel; cb(); return; }

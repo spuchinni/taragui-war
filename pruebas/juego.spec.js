@@ -309,3 +309,20 @@ test('sala con bots: el que entra saca a un bot y nadie rebota', async ({ page }
   expect(r).toEqual({ ini: { tot: 10, hum: 1, a: 5, b: 5 }, lleno: { tot: 10, hum: 10, a: 5, b: 5 }, start: true, once: ['full'], nuevo: true, fin: { tot: 10, hum: 10, a: 5, b: 5 } });
   sinErrores(errores);
 });
+
+// Tripulación: solo la traen los de reserva, también al juntar el progreso de dos aparatos y en los tanques regalados.
+test('tanque nuevo sin tripulación: también al juntar dos aparatos y en los regalados', async ({ page }) => {
+  const errores = await abrir(page);
+  const r = await page.evaluate(() => { PROG.train = 0; giveReserves(); const de = o => ({ unlocked: {}, owned: {}, rp: {}, ...o });
+    const viejo = de({ owned: { pz3j: 1 } }), sin = de({ owned: { pz3j: 1, tiger1: 1 }, sinT: { tiger1: 1 } }), con = de({ owned: { tiger1: 1 }, sinT: {} }), T = (a, b) => !!progMerge(a, b).sinT.tiger1;
+    delete PROG.owned.ajrm; const K = Object.keys(VEH).find(k => /AJRM/.test(VEH[k].label)); delete PROG.owned[K]; delete PROG.regaloAle; delete PROG.lockN; regaloAlejandro();
+    return { nube: T(viejo, sin), aca: T(sin, viejo), entrenada: T(sin, con) || T(con, sin), reserva: !!progMerge(viejo, sin).sinT.pz3j, ajrm: owned(K) && trained(K), reservaOk: trained('pz3j') }; });
+  expect(r).toEqual({ nube: true, aca: true, entrenada: false, reserva: false, ajrm: false, reservaOk: true });
+  // el hangar lo dice y el botón grande entrena en vez de salir
+  await page.evaluate(() => { PROG.unlocked.tiger1 = 1; PROG.yp = 9e6; PROG.guia = 1; buyTank('tiger1'); PROG.llegaPend = {}; chosenNation = 'de'; hgSel = 'tiger1'; playMode = 'battle'; menuScreen = 'hangar'; mainMenu(); });
+  await expect(page.locator('.crwB.falta')).toHaveCount(1);
+  await expect(page.locator('#hgPlay')).toHaveText('Entrenar tripulación');
+  await page.evaluate(() => { document.getElementById('hgPlay').click(); document.getElementById('trOk').click(); });
+  expect(await page.evaluate(() => [trained('tiger1'), state, document.querySelectorAll('.crwB.falta').length])).toEqual([true, 'menu', 0]);
+  sinErrores(errores);
+});

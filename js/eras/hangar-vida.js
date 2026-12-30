@@ -23,7 +23,8 @@
   // ---------------- tanques ----------------
   function candidates(nat,era){ const ok=k=>{ const v=VEH[k]; return v&&v.nation===nat&&v.m&&!v.support&&!v.special&&!v.static&&!v.aa&&!/^(ht_|aa_)/.test(k); };
     let L1=Object.keys(VEH).filter(k=>ok(k)&&VEH[k].era===era); if(L1.length<2) L1=Object.keys(VEH).filter(ok); return L1; }
-  function tank(k){ try{ const t=introTank(k); t.root.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } }); return t; }catch(e){ console.warn('hangar-vida:',k,e); return null; } }
+  function tank(k,gente){ try{ const t=introTank(k); t.root.traverse(o=>{ if(o.isMesh&&o.userData.crewFig&&!gente) o.visible=false;   /* estacionados: sin nadie adentro (los descubiertos mostraban a la tripulación); los que andan por el camino sí */
+      if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } }); return t; }catch(e){ console.warn('hangar-vida:',k,e); return null; } }
   function rescueKey(nat,era){ const H=k=>VEH[k]?k:null; if(era>=5) return nat==='ru'?H('vt55_ru'):['de','la','br'].includes(nat)?H('bpz2_de'):H('m88_us');
     return nat==='de'||nat==='it'||nat==='jp'?H('berge_de'):nat==='ru'?H('su100g_ru'):H('m31_us'); }
   // hollín: copia los materiales del tanque y los oscurece (k = 0 limpio, 1 quemado)
@@ -249,12 +250,12 @@
       const p=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.9),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)})); p.position.set(0,2.3,0); p.rotation.y=Math.PI/2; s.add(p); }
     // la columna: tanques, el camión con el antitanque enganchado y otro tanque atrás
     const add=(o,len)=>{ R.add(o); if(AF) AF.mancha(o,1.9,len*.6); RD.units.push({o,len}); };
-    for(let i=0;i<2;i++){ yield; const t=tank(pick(keys)); if(t) add(t.root,((VEH[t.key]||{}).m||{}).L||6.5); }
+    for(let i=0;i<2;i++){ yield; const t=tank(pick(keys),1); if(t) add(t.root,((VEH[t.key]||{}).m||{}).L||6.5); }
     yield;
     try{ const ti=era>=5?(window.VEH4&&VEH4.camion):(window.VEH30&&VEH30.I_CAM); if(ti!=null&&typeof carMesh==='function'){ const tr=carMesh((ti<<4)|2); add(tr,8);
         const gk=(GUN_ERA[era]||GUN_ERA[3]||{})[V.nat]||(GUN_ERA[3]||{}).us; if(gk&&VEH[gk]){ const g=tank(gk); if(g){ R.add(g.root); RD.units.push({o:g.root,len:5,gun:1}); } } } }catch(e){ console.warn('hangar-vida camino',e); }
     yield;
-    { const t=tank(pick(keys)); if(t) add(t.root,((VEH[t.key]||{}).m||{}).L||6.5); }
+    { const t=tank(pick(keys),1); if(t) add(t.root,((VEH[t.key]||{}).m||{}).L||6.5); }
     yield;
     // infantería que marcha por la banquina
     for(let i=0;i<8;i++){ if(i===4) yield; const P=person('rifle',V.nat); if(!P) continue; if(P.p.wep) P.p.wep.visible=true; R.add(P.g); if(AF) AF.mancha(P.g,.42,.75); P.road=1; RD.inf.push(P); } }
@@ -269,7 +270,7 @@
   const PLEN=PATH.getLength(), at=s=>PATH.getPointAt(Math.max(0,Math.min(1,s/PLEN))), tan=s=>PATH.getTangentAt(Math.max(0,Math.min(1,s/PLEN)));
   const place=(o,s,rev)=>{ const p=at(s), d=tan(s); o.position.set(p.x,0,p.z); o.rotation.y=Math.atan2(d.x,d.z)+(rev?Math.PI:0); };
   function convNew(){ const C=V.conv, keys=candidates(V.nat,V.era); const rk=rescueKey(V.nat,V.era); if(!keys.length||!rk) return false;
-    const lead=tank(rk), tow=tank(pick(keys)); if(!lead||!tow) return false; V.root.add(lead.root,tow.root);
+    const lead=tank(rk,1), tow=tank(pick(keys)); if(!lead||!tow) return false; V.root.add(lead.root,tow.root);
     const lenOf=t=>(((VEH[t.key]||{}).m||{}).L||6); C.lead=lead; C.tow=tow; C.D=lenOf(lead)/2+lenOf(tow)/2+2.2; C.soot=sootable(tow); C.soot(1); C.k=1;
     const bar=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1,8),MAT.dk); bar.castShadow=true; V.root.add(bar); C.bar=bar;
     C.sEnd=PLEN-(lenOf(lead)/2+2); C.sTow=C.sEnd-C.D; C.s=0; C.phase='in'; C.T=0;

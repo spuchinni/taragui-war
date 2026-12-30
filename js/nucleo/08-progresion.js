@@ -139,7 +139,7 @@ const garMax=n=>{ slotsMig(); return Math.max(GAR_BASE,Math.min(GAR_TOPE,(PROG&&
 function buySlot(na){ const k=na||chosenNation, n=garMax(k)+1, c=GAR_PRECIO[n]; if(!c||(PROG.yp||0)<c) return false; PROG.yp-=c; (PROG.slotN=PROG.slotN||{})[k]=n; saveProg(); return true; }
 const garageOf=n=>garRef(n).filter(k=>owned(k)&&VEH[k]);
 // Tripulación (28/12/2026, Sebastián: "compré un tanque y no me pidió comprar tripulación, salí a la batalla sin problemas"): PROG.sinT = comprados
-// que todavía no tienen tripulación. No salen a la batalla hasta entrenarla. Los de antes, los regalados y los de reserva ya la tienen.
+// que todavía no tienen tripulación. No salen a la batalla hasta entrenarla. Solo los de reserva la traen (30/12/2026: los regalados tampoco); los de antes del 28/12 ya la tienen.
 const trained=k=>!(PROG&&PROG.sinT&&PROG.sinT[k]);
 function trainTank(k){ const c=trainCost(k); if(!owned(k)||trained(k)||(PROG.yp||0)<c) return false; PROG.yp-=c; delete PROG.sinT[k]; saveProg(); return true; }
 // Unirse a una sala de otro BR (aviso.js): mientras dura esa partida salís con los tanques que le corresponden
