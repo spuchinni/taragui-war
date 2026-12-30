@@ -40,11 +40,12 @@ function startLoops(){
     const g=AC.createGain(); g.gain.value=0; src.connect(g).connect(k==='turret'||k==='mgburst'?master:engGain); src.start(0,k==='mgburst'?.05:.2); if(k==='mgburst'){src.loopStart=.05; src.loopEnd=.05+LOOP_LEN.mgburst;} LOOPS[k]={src,g}; }
   if(LOOPS.idle) engMix.gain.value=.12; // con grabaciones, el motor sintético queda solo como refuerzo grave
 }
+let MUTE=null, MUDO=false; try{ MUDO=localStorage.getItem('tw2_mudo')==='1'; }catch(e){}   // botón de silencio (ajustes.js)
 function initAudio(){
   if(AC) return; AC=new (window.AudioContext||window.webkitAudioContext)();
   noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
   const comp=AC.createDynamicsCompressor(); comp.threshold.value=-16; comp.knee.value=12; comp.ratio.value=5; comp.attack.value=.003; comp.release.value=.25;
-  master=AC.createGain(); master.gain.value=volMaster; master.connect(comp).connect(AC.destination);
+  master=AC.createGain(); master.gain.value=volMaster; MUTE=AC.createGain(); MUTE.gain.value=MUDO?0:1; master.connect(comp).connect(MUTE).connect(AC.destination);
   // Todo lo que pasa afuera del tanque va por extBus: con la mira puesta se filtra, como oído desde adentro.
   extLP=AC.createBiquadFilter(); extLP.type='lowpass'; extLP.frequency.value=18000; extBus=AC.createGain(); extBus.connect(extLP).connect(master);
   // Motor diésel por capas: dos dientes de sierra + ruido, con un "golpeteo" de cilindros (LFO sobre el volumen).

@@ -56,7 +56,7 @@ let introVideoOk=INTRO_VIDEO_ON;
 function introVideo(){
   const ui=introUI(); let v=$('iVid'); if(!v){ v=document.createElement('video'); v.id='iVid'; v.src=introVideoSrc(); v.playsInline=true; v.preload='auto'; ui.insertBefore(v,ui.firstChild); v.onended=()=>introEnd(); v.onerror=()=>{ introVideoOk=false; introEnd(); }; }
   v.hidden=false; v.currentTime=0; $('iFade').style.opacity=0; ui.querySelectorAll('.iBar').forEach(b=>b.hidden=true);
-  if(typeof musStop==='function') musStop(); musMode=null; v.volume=Math.min(1,volMaster); $('iSkip').hidden=false; v.play().catch(()=>introEnd());
+  if(typeof musStop==='function') musStop(); musMode=null; v.volume=MUDO?0:Math.min(1,volMaster); $('iSkip').hidden=false; v.play().catch(()=>introEnd());
 }
 // Arranca la intro. Sin sonido habilitado todavía (primera visita) muestra "Hacé clic para empezar": el clic habilita el audio.
 // Portada (pedido de Sebastián): la ilustración quieta (img/portada-nueva.jpg) con "Hacé clic para empezar".
@@ -89,10 +89,10 @@ function videoFirst(){
   { const b=$('iSkip'); let fin=false; b.removeAttribute('data-notr'); v.ontimeupdate=()=>{ const f=v.duration-v.currentTime<2.4; if(f===fin) return; fin=f; if(f&&!PROG) loadProg(); const h=pantInicio()==='hangar'; b.setAttribute('data-notr',''); b.textContent=window.LANG==='en'?(f?(h?'Enter the hangar':'Play'):'Skip intro'):(f?(h?'Entrar al hangar':'Jugar'):'Saltar intro'); }; }   // se puede saltear siempre, también la primera vez (22/11/2026: un jugador de itch.io dijo que el prólogo largo lo demoraba)
   // el negro de la carga se saca recién cuando el video dibuja (sin mostrar antes la portada)
   const bt=$('boot'); if(bt){ const sale=()=>bt.remove(); v.addEventListener('playing',sale,{once:true}); setTimeout(sale,6000); }
-  if(typeof musStop==='function'&&AC) musStop(); musMode=null; v.currentTime=0; v.muted=false; v.volume=Math.min(1,volMaster);
+  if(typeof musStop==='function'&&AC) musStop(); musMode=null; v.currentTime=0; v.muted=false; v.volume=MUDO?0:Math.min(1,volMaster);
   v.play().catch(()=>{ v.muted=true; snd.hidden=false; v.play().catch(()=>afterVideo()); });
 }
-function vidSound(){ const v=$('iVid'); try{ initAudio(); if(AC.state==='suspended') AC.resume(); }catch(e){} if(v&&v.muted){ v.muted=false; v.volume=Math.min(1,volMaster); } const s=$('iSnd'); if(s) s.hidden=true; }
+function vidSound(){ const v=$('iVid'); try{ initAudio(); if(AC.state==='suspended') AC.resume(); }catch(e){} if(v&&v.muted){ v.muted=false; v.volume=MUDO?0:Math.min(1,volMaster); } const s=$('iSnd'); if(s) s.hidden=true; }
 function afterVideo(){ if(!intro||!intro.vid) return; intro.vid=false; try{ localStorage.setItem('tw_intro_vista',INTRO_ID); }catch(e){}
   const v=$('iVid'); if(v){ v.pause(); v.hidden=true; v.onclick=null; } const s=$('iSnd'); if(s) s.hidden=true; 
   // de la intro se entra derecho al hangar (pedido de Sebastián, 30/12/2026: "esa pantalla ya no debería existir"); la portada queda solo si el video no carga. El sonido lo prende el primer toque (05-audio.js)

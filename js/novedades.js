@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+{id:'2026-12-31a',fecha:'31/12/2026',es:['Ajustes nuevo: ocupa toda la pantalla y cada tema se abre y se cierra. Al lado del botón de pantalla completa hay uno para silenciar el juego.','Si una batalla te anduvo lenta, el juego te ofrece hacer una prueba y mandarnos el resultado. La prueba ahora suma escenas al azar: bombardeo, artillería, tanques destruidos, lluvia y noche.'],
+ en:['New Settings: it fills the screen and each topic opens and closes. Next to the fullscreen button there is now one to mute the game.','If a battle ran slowly, the game offers to run a test and send us the result. The test now adds random scenes: air strike, artillery, destroyed tanks, rain and night.']},
 {id:'2026-12-30z',fecha:'30/12/2026',es:['Ahora te contestamos dentro del juego: si mandás una opinión, la respuesta te aparece en el hangar la próxima vez que entres.'],
  en:['We can now reply inside the game: if you send feedback, the answer shows up in the hangar the next time you play.']},
 {id:'2026-12-30y',fecha:'30/12/2026',es:['La artillería y los aviones se piden a cubierto: si un tanque enemigo te está viendo, el botón muestra un ojo rojo y no se puede pedir. Tapan las casas, las lomas, las ruinas, los árboles y el humo.'],

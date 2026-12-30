@@ -313,6 +313,22 @@ test('cartel de opinión: sale en el hangar y manda la sugerencia', async ({ pag
   sinErrores(errores);
 });
 
+// Ajustes (js/ajustes.js): desplegables en columnas, silencio y el aviso de lentitud que hace la prueba y la manda.
+test('ajustes: desplegables, silencio y aviso de lentitud', async ({ page }) => {
+  const errores = await abrir(page);
+  const r = await page.evaluate(async () => {
+    PROG.train = 0; PROG.guia = 1; giveReserves(); PROG.stats = { battles: 9 }; menuScreen = 'settings'; mainMenu();
+    const G = () => [...document.querySelectorAll('#panel .ajG')], de = id => G().find(d => d.dataset.id === id), o = {};
+    o.cols = document.querySelectorAll('.ajC>div').length; o.abiertos = G().filter(d => d.open).map(d => d.dataset.id).sort(); o.sueltos = document.querySelectorAll('.settings>h2').length; o.pasto = !!de('gfxR').querySelector('#pastoR');
+    o.pie = [...document.querySelectorAll('.ajF>button')].map(b => b.id).includes('back');
+    de('teclas').querySelector('summary').click(); await new Promise(r => setTimeout(r, 50)); document.querySelector('.kb').click(); o.sigue = de('teclas').open && !!document.querySelector('.kb.cap');   // al redibujar queda abierto
+    initAudio(); const v = volMaster; document.getElementById('muB').click(); o.mudo = [MUDO, MUTE.gain.value, localStorage.tw2_mudo, volMaster === v]; document.getElementById('muB').click(); o.suena = [MUDO, MUTE.gain.value];
+    PRUEBA.correr = x => { o.correr = x; return Promise.resolve({}); }; lentoVer({ f: 21 }); o.txt = document.getElementById('lento').textContent.includes('21'); document.querySelector('#lento [data-s]').click(); await new Promise(r => setTimeout(r, 50));
+    o.cerro = !document.getElementById('lento'); o.env = JSON.parse(localStorage.tw2_lento).env > 0; return o; });
+  expect(r).toMatchObject({ cols: 3, abiertos: ['gfxR', 'volR'], sueltos: 0, pasto: true, pie: true, sigue: true, mudo: [true, 0, '1', true], suena: [false, 1], correr: { mandar: 1 }, txt: true, cerro: true, env: true });
+  sinErrores(errores);
+});
+
 // Salas online: mientras quede un bot (o el lugar de alguien que se fue) nadie rebota; llena = 10 personas.
 test('sala con bots: el que entra saca a un bot y nadie rebota', async ({ page }) => {
   const errores = await abrir(page);

@@ -110,7 +110,7 @@
   const box=document.createElement('div'); box.id='dayBox'; box.setAttribute('data-notr',''); document.body.appendChild(box);
   const itemHTML=(r,c)=>{ const K=cardOf(r,c), R=RAR[r.rar||0]; return `<div class="it" style="--rc:${R.c}"><div class="i">${K.i}</div><div class="t">${K.t}</div><div class="s">${K.s}</div><div class="r">${T2(R.es,R.en)}</div></div>`; };
   function tick(){ try{ if(typeof AC==='undefined'||!AC||AC.state!=='running') return; const o=AC.createOscillator(), g=AC.createGain(); o.type='square'; o.frequency.value=1400;
-    g.gain.setValueAtTime(.05,AC.currentTime); g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.04); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime+.05); }catch(e){} }
+    g.gain.setValueAtTime(.05,AC.currentTime); g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.04); o.connect(g); g.connect(master||AC.destination); o.start(); o.stop(AC.currentTime+.05); }catch(e){} }
   function dotsHTML(cur,done){ let h=''; for(let i=0;i<DAYS;i++){ const last=i===DAYS-1; h+=`<span class="dot${i<done?' ok':''}${i===cur?' now':''}${last?' tk':''}">${last?(window.cajaRegaloImg?cajaRegaloImg(18):'')+' 14':i+1}</span>`; } return h; }
   function showDaily(){ if(!PROG) return; const R=racha(), can=canClaim(), brk=can&&broken(), cur=brk?0:R.n, c=R.ciclo||0, S=specialOf(c), done=can?cur:(R.n||DAYS);
     // tira de muestra: premios al azar para ver qué puede salir (el día 14 muestra el tanque)
