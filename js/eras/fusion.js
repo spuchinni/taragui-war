@@ -73,18 +73,19 @@
     let k, f; if(m.isMeshStandardMaterial&&!m.isMeshPhysicalMaterial){ const ac=m.roughness>.4&&m.roughness<.72&&m.metalness>.3&&m.metalness<.66, r=ac?.55:m.roughness, e=ac?.5:m.metalness; k='S'+r+'|'+e+'|'+m.side; f=()=>new THREE.MeshStandardMaterial({roughness:r,metalness:e,side:m.side,vertexColors:true}); }
     else if(m.isMeshLambertMaterial){ k='L'+m.side; f=()=>new THREE.MeshLambertMaterial({side:m.side,vertexColors:true}); } else return null;
     return LISO[k]||(LISO[k]=f()); }
+  function pintaLisos(geo,parts){ const col=new Uint8Array(geo.attributes.position.count*3); for(const p of parts){ _col.copy(p.mat.color); const a=Math.round(_col.r*255), b=Math.round(_col.g*255), c=Math.round(_col.b*255); for(let i=p.start;i<p.start+p.count;i++){ col[i*3]=a; col[i*3+1]=b; col[i*3+2]=c; } } geo.setAttribute('color',new THREE.BufferAttribute(col,3,true)); }
   // 1) lo fijo de una raíz (casco o torre)
-  function fuseRoot(t,R,refs,vp){ R.updateMatrixWorld(true); _inv.copy(R.matrixWorld).invert(); const groups=new Map(), take=[];
+  function fuseRoot(t,R,refs,vp,som){ R.updateMatrixWorld(true); _inv.copy(R.matrixWorld).invert(); const groups=new Map(), take=[];
     const walk=o=>{ for(const c of o.children){ if(refs.has(c)||c===t.turret) continue; if(c.userData&&(c.userData.tank||c.userData.mark||c.userData.noMerge)) continue; if(!c.visible) continue;
         if(okMesh(c)) take.push(c); else if(!c.isMesh||c.children.length) walk(c); } };
     walk(R);
-    for(const o of take){ const r=radiusOf(o), det=r<LODR, li=liso(o.material), key=li?li.uuid+'|'+(det?1:0)+(det||o.castShadow?1:0):o.material.uuid+'|'+(det?1:0)+(det&&o.material===t.mat||o.castShadow?1:0)+(o.receiveShadow?1:0);
-      let G=groups.get(key); if(!G){ G={mat:li||o.material,li,cs:o.castShadow,rs:o.receiveShadow,det,parts:[]}; groups.set(key,G); } G.cs=G.cs||o.castShadow; G.rs=G.rs||o.receiveShadow;
+    for(const o of take){ const r=radiusOf(o), det=r<LODR, li=liso(o.material), sb=som&&(!o.castShadow||frente(o)), key=sb?(li||o.material).uuid+'|s'+(det?1:0):li?li.uuid+'|'+(det?1:0)+(det||o.castShadow?1:0):o.material.uuid+'|'+(det?1:0)+(det&&o.material===t.mat||o.castShadow?1:0)+(o.receiveShadow?1:0);
+      let G=groups.get(key); if(!G){ G={mat:li||o.material,li,cs:o.castShadow,rs:o.receiveShadow,det,parts:[]}; groups.set(key,G); } if(sb){ G.cs=false; if(o.castShadow) som.push({g:o.geometry,m:new THREE.Matrix4().multiplyMatrices(_inv,o.matrixWorld)}); } else G.cs=G.cs||o.castShadow; G.rs=G.rs||o.receiveShadow;
       G.parts.push({g:o.geometry,m:new THREE.Matrix4().multiplyMatrices(_inv,o.matrixWorld),r,o,mat:o.material}); }
     let made=0;
     for(const G of groups.values()){ const pin=G.mat===t.mat||G.mat===t.mud; if(G.parts.length<2&&!pin) continue;
       const geo=pin?pintar(mergeParts(G.parts),G.parts):mergeParts(G.parts), M=new THREE.Mesh(geo,G.mat);
-      if(G.li){ const col=new Uint8Array(geo.attributes.position.count*3); for(const p of G.parts){ _col.copy(p.mat.color); const a=Math.round(_col.r*255), b=Math.round(_col.g*255), c=Math.round(_col.b*255); for(let i=p.start;i<p.start+p.count;i++){ col[i*3]=a; col[i*3+1]=b; col[i*3+2]=c; } } geo.setAttribute('color',new THREE.BufferAttribute(col,3,true)); } M.castShadow=G.cs; M.receiveShadow=G.rs; M.userData.merged=1; geo.userData.partes=G.parts.map(p=>p.start); if(G.det) M.userData.lodDet=1; R.add(M); made++;
+      if(G.li) pintaLisos(geo,G.parts); M.castShadow=G.cs; M.receiveShadow=G.rs; M.userData.merged=1; geo.userData.partes=G.parts.map(p=>p.start); if(G.det) M.userData.lodDet=1; R.add(M); made++;
       for(const p of G.parts){ p.o.parent&&p.o.parent.remove(p.o); if(p.r>=.06&&p.r<=.9){ _sph.copy(p.g.boundingSphere).applyMatrix4(p.m); vp.push({R,g:p.g,mat:p.mat,m:p.m,mesh:M,start:p.start,count:p.count,c:_sph.center.clone(),r:p.r}); } } }
     return made; }
   // 2) ruedas: todas en una malla articulada por material (un hueso por rueda, como en War Thunder). La rueda de verdad queda invisible
@@ -94,12 +95,12 @@
   function skMat(t,m){ if(m===t.mat||m===t.mud){ const c=m.clone(); c.skinning=true; c.onBeforeCompile=m.onBeforeCompile; c.extensions=m.extensions; c.userData=m.userData; if(typeof wheelDirt==='function') wheelDirt(c,m); (t._skM||(t._skM=[])).push([m,c]); return c; }
     let c=SKC.get(m); if(!c){ c=m.clone(); c.skinning=true; c.onBeforeCompile=m.onBeforeCompile; c.extensions=m.extensions; c.userData=m.userData; if(typeof wheelDirt==='function') wheelDirt(c,m); SKC.set(m,c); } return c; }
   function skinWheels(t){ const R=t.root, W=(t.wheels||[]).filter(w=>w.w&&w.w.parent===R&&w.w.visible); if(W.length<2) return null;
-    R.updateMatrixWorld(true); _inv.copy(R.matrixWorld).invert(); const groups=new Map(), bones=[];
+    R.updateMatrixWorld(true); _inv.copy(R.matrixWorld).invert(); const groups=new Map(), bones=[], LS=[];
     W.forEach((w,bi)=>{ const b=new THREE.Bone(); b.position.copy(w.w.position); b.quaternion.copy(w.w.quaternion); b.scale.copy(w.w.scale); R.add(b); bones.push(b);
       w.w.traverse(o=>{ if(!o.isMesh||!o.material||Array.isArray(o.material)||!o.geometry||!o.geometry.attributes.position) return;
         let vis=true; for(let p=o;p&&p!==R;p=p.parent) if(!p.visible) vis=false; if(!vis) return;
-        const key=o.material.uuid+'|'+(o.castShadow?1:0); let G=groups.get(key); if(!G){ G={mat:o.material,cs:o.castShadow,parts:[]}; groups.set(key,G); }
-        G.parts.push({g:o.geometry,m:new THREE.Matrix4().multiplyMatrices(_inv,o.matrixWorld),bi}); }); });
+        const li=liso(o.material), sb=conSom()&&(!o.castShadow||frente(o)), key=(li||o.material).uuid+'|'+(sb?'s':o.castShadow?1:0); let G=groups.get(key); if(!G){ G={mat:li||o.material,li,cs:!sb&&o.castShadow,parts:[]}; groups.set(key,G); }
+        const p={g:o.geometry,m:new THREE.Matrix4().multiplyMatrices(_inv,o.matrixWorld),bi,mat:o.material}; G.parts.push(p); if(sb&&o.castShadow) LS.push(p); }); });
     R.updateMatrixWorld(true); const sk=new THREE.Skeleton(bones), meshes=[];
     for(const G of groups.values()){ const geo=G.mat===t.mat||G.mat===t.mud?pintar(mergeParts(G.parts),G.parts):mergeParts(G.parts), n=geo.attributes.position.count, si=new Uint16Array(n*4), sw=new Float32Array(n*4);
       for(const p of G.parts) for(let k=p.start;k<p.start+p.count;k++){ si[k*4]=p.bi; sw[k*4]=1; }
@@ -108,16 +109,29 @@
         for(let k=p.start;k<p.start+p.count;k++){ _v.fromBufferAttribute(P0,k).applyMatrix4(_m); wh[k*2]=_v.x/r; wh[k*2+1]=_v.z/r; } }
       geo.userData.partes=G.parts.map(p=>p.start); geo.setAttribute('aWh',new THREE.BufferAttribute(wh,2));
       geo.setAttribute('skinIndex',new THREE.BufferAttribute(si,4)); geo.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));
-      const M=new THREE.SkinnedMesh(geo,skMat(t,G.mat)); M.castShadow=G.cs; M.receiveShadow=true; M.userData.skW=1; M.frustumCulled=false; R.add(M); M.bind(sk); meshes.push(M); }
+      if(G.li) pintaLisos(geo,G.parts); const M=new THREE.SkinnedMesh(geo,skMat(t,G.mat)); M.castShadow=G.cs; M.receiveShadow=true; M.userData.skW=1; M.frustumCulled=false; R.add(M); M.bind(sk); meshes.push(M); }
     for(const w of W){ w.w.visible=false; w.w.userData.wheelReal=1; w.w._ocu=1; }
-    return {bones,W,meshes}; }
+    return {bones,W,meshes,sk,L:LS}; }
+  // 31/12/2026, rendimiento: la sombra de cada tanque eran ~30 dibujos por mapa. Lo unido del casco, lo de la torre y las ruedas van cada uno en una sola malla que solo existe
+  // para la sombra (userData.som): su material se prende únicamente mientras se dibujan las sombras (sombras-lejos.js). Se comparte entre tanques iguales.
+  const SOM=window.SOMBRA={on:true,m:new THREE.MeshLambertMaterial(),s:new THREE.MeshLambertMaterial({skinning:true}),cache:new Map()}; SOM.m.visible=SOM.s.visible=false;
+  const conSom=()=>SOM.on&&typeof LEJOS!=='undefined', frente=o=>o.castShadow&&o.material.side===THREE.FrontSide;
+  function malla(t,R,k,sk,arma){ let G=SOM.cache.get(k); if(!G){ G=arma(); G.computeBoundingSphere(); SOM.cache.set(k,G); if(SOM.cache.size>90) SOM.cache.delete(SOM.cache.keys().next().value); }
+    const M=sk?new THREE.SkinnedMesh(G,SOM.s):new THREE.Mesh(G,SOM.m); M.castShadow=true; M.receiveShadow=false; M.userData.som=1; M.raycast=()=>{}; R.add(M); if(sk){ M.frustumCulled=false; M.bind(sk); } }
+  const cuenta=L=>{ let n=0; for(const p of L) n+=p.g.attributes.position.count; return n; };
+  function sombra(t,R,L){ if(L.length) malla(t,R,[t.key,R===t.root?0:1,L.length,cuenta(L)].join('|'),null,()=>{ const G=mergeParts(L.map(p=>({g:p.g,m:p.m}))); G.deleteAttribute('uv'); G.deleteAttribute('normal'); return G; }); }
+  function sombraRuedas(t,sk,L){ if(L.length) malla(t,t.root,[t.key,'r',L.length,cuenta(L)].join('|'),sk,()=>{ const Q=L.map(p=>({g:p.g,m:p.m})), G=mergeParts(Q), n=G.attributes.position.count, si=new Uint8Array(n*4), sw=new Float32Array(n*4); Q.forEach((q,i)=>{ for(let k=q.start;k<q.start+q.count;k++){ si[k*4]=L[i].bi; sw[k*4]=1; } }); G.deleteAttribute('uv'); G.deleteAttribute('normal'); G.setAttribute('skinIndex',new THREE.BufferAttribute(si,4)); G.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4)); return G; }); }
   function skinSync(t){ const S=t._fu&&t._fu.sk; if(!S) return; for(let i=0;i<S.W.length;i++){ const o=S.W[i].w, b=S.bones[i]; b.position.copy(o.position); b.quaternion.copy(o.quaternion); b.scale.copy(o.scale); }
     if(t._skM) for(const [m,c] of t._skM){ c.emissive.copy(m.emissive); c.color.copy(m.color); c.opacity=m.opacity; } }
   function fuse(t){ if(!t||!t.root||t._fu) return; const t0=performance.now();
     try{ const refs=refsOf(t), vp=[]; refs.delete(t.root);
-      let made=fuseRoot(t,t.root,refs,vp);
-      if(t.turret&&t.turret!==t.root){ refs.delete(t.turret); made+=fuseRoot(t,t.turret,refs,vp); refs.add(t.turret); }
-      const sk=skinWheels(t); pintarSueltas(t); t._fu={sk,ms:performance.now()-t0,made}; t._vp=vp; t._lod=null; }
+      const s0=conSom()?[]:null, s1=conSom()?[]:null; let made=fuseRoot(t,t.root,refs,vp,s0);
+      if(t.turret&&t.turret!==t.root){ refs.delete(t.turret); made+=fuseRoot(t,t.turret,refs,vp,s1); refs.add(t.turret); }
+      // ametralladoras y soportes que se mueven: cada parte móvil, junta
+      for(const M of t.mgs||[]) for(const g of [M&&M.pg,M&&M.yg]) if(g&&g.isObject3D&&!g.isMesh) made+=fuseRoot(t,g,refs,vp);
+      if(t.gunPivot&&t.gunPivot!==t.turret&&t.gunPivot!==t.root&&!t.gunPivot.isMesh) made+=fuseRoot(t,t.gunPivot,refs,vp);
+      const sk=skinWheels(t); pintarSueltas(t);
+      if(s0){ sombra(t,t.root,s0); if(t.turret&&t.turret!==t.root) sombra(t,t.turret,s1); if(sk) sombraRuedas(t,sk.sk,sk.L); } t._fu={sk,ms:performance.now()-t0,made}; t._vp=vp; t._lod=null; }
     catch(e){ console.warn('fusion',e); t._fu={err:1}; } }
   { const _tf=tankFX; tankFX=function(t){ const r=_tf.apply(this,arguments); try{ skinSync(t); }catch(e){} return r; }; }
   const _mt=makeTank; makeTank=function(){ const t=_mt.apply(this,arguments);
@@ -130,7 +144,7 @@
   // ---- rendimiento.js: las mallas unidas chicas siguen siendo "detalle"; las ruedas de verdad de cerca y la copia de lejos ----
   if(typeof lodScan==='function'){
     lodScan=function(t){ const det=[], big=[]; t.root.updateMatrixWorld(true);
-      t.root.traverse(o=>{ if(!o.isMesh||!o.geometry||(o.userData&&o.userData.tank)) return; if(o._cs0===undefined) o._cs0=o.castShadow;
+      t.root.traverse(o=>{ if(!o.isMesh||!o.geometry||(o.userData&&o.userData.tank)) return; if(o._cs0===undefined) o._cs0=o.castShadow; if(o.userData.som){ big.push(o); return; }
         if(o.userData.merged||o.userData.skW){ (o.userData.lodDet?det:big).push(o); return; } (radiusOf(o)<LODR||o.userData.lodDet?det:big).push(o); });
       t._lod={det,big,t:5,lv:-1}; }; }
   // ---- danos.js: piezas que saltan, también las que quedaron unidas ----

@@ -24,7 +24,7 @@ window.RESTOS=true;
     g.computeVertexNormals(); const b=g.clone(); const I=b.index.array; for(let i=0;i<I.length;i+=3){ const q=I[i]; I[i]=I[i+1]; I[i+1]=q; } const o=THREE.BufferGeometryUtils.mergeBufferGeometries([g,b]); { const N=o.attributes.normal; for(let i=N.count/2;i<N.count;i++) N.setXYZ(i,-N.getX(i),-N.getY(i),-N.getZ(i)); } return o; }
 
   // materiales que no son la pintura del tanque
-  function strip(S,root){ const t=S.t; root.traverse(o=>{ if(!o.isMesh||!o.material||Array.isArray(o.material)||o.isInstancedMesh||o.userData.resto||o.userData.tank||o._wrS) return; const m=o.material;
+  function strip(S,root){ const t=S.t; root.traverse(o=>{ if(!o.isMesh||!o.material||Array.isArray(o.material)||o.isInstancedMesh||o.userData.resto||o.userData.som||o.userData.tank||o._wrS) return; const m=o.material;
       if((m.userData&&m.userData.wr)||m.isShaderMaterial||!m.color||m.visible===false||(m.isMeshBasicMaterial&&!m.map)||(t.trk&&t.trk.mats.includes(m))) return;
       let c=S.mats.get(m); if(!c){ const n=m.clone(); n.onBeforeCompile=m.onBeforeCompile; n.customProgramCacheKey=m.customProgramCacheKey; if(m.extensions) n.extensions=m.extensions; n.userData=m.userData; if(m.skinning) n.skinning=true;
         const lum=(m.color.r+m.color.g+m.color.b)/3, to=m.vertexColors?new THREE.Color(1.1,.78,.6):new THREE.Color(m.map?0x3a2c22:lum<.25?0x4c4036:0x5e402c); c={n,a:m.color.clone(),b:to}; if(n.emissive) c.e=n.emissive.clone(); S.mats.set(m,c); }

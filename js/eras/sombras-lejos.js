@@ -37,7 +37,14 @@ const sunL=new THREE.DirectionalLight(0x000000,0);
     clave=k; if(pide&&t>pide) pide=0; ult=t; D.set(sp[0],sp[1],sp[2]).normalize(); cx=camera.position.x; cz=camera.position.z; cy=heightAt(cx,cz); if(!isFinite(cy)) cy=0; C.set(cx,cy,cz);
     // de a puntos enteros del mapa: el borde de la sombra no salta al volver a dibujarla
     const px=2*LEJOS.R/luz().shadow.mapSize.x; X.set(0,1,0).cross(D).normalize(); Y.copy(D).cross(X); const a=C.dot(X), b=C.dot(Y); C.addScaledVector(X,Math.round(a/px)*px-a).addScaledVector(Y,Math.round(b/px)*px-b); return true; }
-  SM.render=function(ls,sc,cam){ if(sc===scene&&LEJOS.on) try{ if(toca()) dibuja(cam); }catch(e){ LEJOS.on=false; config(); console.warn('sombras de lejos',e&&e.stack||e); } return _r.apply(this,arguments); };
+  SM.render=function(ls,sc,cam){ if(sc===scene&&LEJOS.on) try{ if(toca()) dibuja(cam); }catch(e){ LEJOS.on=false; config(); console.warn('sombras de lejos',e&&e.stack||e); } const so=window.SOMBRA; if(so) so.m.visible=so.s.visible=true;
+    try{ if(sc!==scene||!LEJOS.junta) return _r.apply(this,arguments); const nu=SM.needsUpdate; for(const L of ls){ SM.needsUpdate=nu; const f=(L===sun&&!baja()||L===sunN)&&(L.shadow.autoUpdate||L.shadow.needsUpdate)?aparta(L):null; try{ _r.call(SM,[L],sc,cam); }finally{ if(f) for(const o of f) o.visible=true; } } }
+    finally{ if(so) so.m.visible=so.s.visible=false; } };
+  // 31/12/2026, rendimiento: cada mapa de sombra dibujaba también los árboles, casas y tanques que caen fuera de él (las instancias no se recortan solas). Se esconden mientras dura
+  LEJOS.junta=true; const A1=new THREE.Vector3(), A2=new THREE.Vector3(), A3=new THREE.Vector3();
+  function aparta(L){ const R=L.shadow.camera.right+2, T=L.target.position, off=[]; A3.copy(L.position).sub(T).normalize(); A1.set(0,1,0).cross(A3).normalize(); A2.copy(A3).cross(A1); const tx=T.dot(A1), ty=T.dot(A2), fuera=(p,r)=>Math.abs(p.dot(A1)-tx)>R+r||Math.abs(p.dot(A2)-ty)>R+r;
+    for(const c of cullList) if((c.o.visible||c.lod&&c.lod.m.visible)&&fuera(c.s.center,c.s.radius)){ if(c.o.visible){ c.o.visible=false; off.push(c.o); } if(c.lod&&c.lod.m.visible){ c.lod.m.visible=false; off.push(c.lod.m); } }
+    for(const t of tanks) if(t.root&&t.root.visible&&fuera(t.root.position,9)){ t.root.visible=false; off.push(t.root); } return off; }
   // Baja: mancha debajo de tanques y autos
   const MX=80, mt=canvasTex(64,(x,n)=>{ const I=x.createImageData(n,n); for(let j=0;j<n;j++) for(let i=0;i<n;i++){ const u=Math.abs(i/(n-1)*2-1), v=Math.abs(j/(n-1)*2-1), f=q=>{ q=Math.max(0,Math.min(1,(1-q)/.42)); return q*q*(3-2*q); }; I.data[(j*n+i)*4+3]=255*f(u)*f(v); } x.putImageData(I,0,0); });
   const pg=new THREE.PlaneBufferGeometry(1,1); pg.rotateX(-Math.PI/2);
