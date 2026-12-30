@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+{id:'2026-12-30x',fecha:'30/12/2026',es:['Apoyos, tercer paso: el rescate reforzado. La grúa que te remolca aguanta el doble y tira humo al llegar, y en el taller te cambian el motor en 12 segundos en vez de 25. El rescate de siempre sigue gratis.'],
+ en:['Support, third step: reinforced recovery. The recovery vehicle takes twice the damage and lays smoke on arrival, and the workshop swaps your engine in 12 seconds instead of 25. Standard recovery is still free.']},
 {id:'2026-12-30w',fecha:'30/12/2026',es:['Apoyos, segundo paso: el antiaéreo del punto. Ahora también se investiga y se compra, después del cañón de campo; si ya tenías los dos primeros, es tuyo.','Los mapas modernos también se fortifican: nido de ametralladora, antitanque y antiaéreo en los puntos que capturás, con piezas reales como el Czekalski de 105 mm argentino y el Rheinmetall doble que estuvo en Malvinas.'],
  en:['Support, second step: the point anti-aircraft gun. It is now researched and bought too, after the field gun; if you already had the first two, it is yours.','Modern maps get fortified too: machine-gun nest, anti-tank gun and anti-aircraft gun at captured points, with real pieces such as the Argentine 105 mm Czekalski and the twin Rheinmetall used in the Falklands.']},
 {id:'2026-12-30v',fecha:'30/12/2026',es:['Apoyos: cada nación tiene su propia rama en el hangar. Jugando investigás el nido de ametralladora y el cañón de campo, los comprás con Yaguaretés y tu equipo los arma en los puntos que captura. Si ya jugabas con una nación, ahí los tenés todos.'],

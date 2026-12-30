@@ -11,7 +11,11 @@
    Solo el anfitrión (o sin red) decide; los invitados siguen como antes. `rescateInfo()` en la consola. */
 (()=>{
   const ERA=()=>W.era||(W.osm?5:3), ERA_OK=()=>typeof W!=='undefined'&&W&&(ERA()===3||ERA()===5)&&!net.guest;   // 2ª Guerra y Guerra Fría (09/12/2026)
-  const SHOP_T=25, BOT_SHOP_T=20, BACK_T=90, MAX_RV=3;
+  const SHOP_T=25, BOT_SHOP_T=20, BACK_T=90, MAX_RV=3, SHOP_R=12;
+  // «Rescate reforzado» (rama Apoyos, apoyos-rama.js, bit 8; 30/12/2026): taller en 12 s, el vehículo aguanta el doble y tira humo al llegar. Sin comprarlo, el rescate sigue como siempre y gratis.
+  const refz=tm=>typeof apFuerte==='function'&&!!(apFuerte(tm)&8), tallerT=t=>refz(t.team)?SHOP_R:t.isPlayer?SHOP_T:BOT_SHOP_T;
+  function tapaHumo(rv,t){ let e=null, bd=600; for(const o of tanks){ if(o.dead||o.team===t.team) continue; const d=o.pos.distanceTo(t.pos); if(d<bd){ bd=d; e=o; } }   // una cortina del lado del enemigo más cercano y otra al costado
+    const a=e?Math.atan2(e.pos.x-t.pos.x,e.pos.z-t.pos.z):t.heading; for(const [q,d] of [[-.45,10],[.45,10]]){ const x=t.pos.x+Math.sin(a+q)*d, z=t.pos.z+Math.cos(a+q)*d, y=heightAt(x,z); addSmoke(x,y,z); if(net.host) netAll({t:'smk',x,y,z}); } sfx('metal',rv.pos,.3,{rate:1.4}); }
 
   /* ================= vehículos de rescate (apoyo: no se juegan ni aparecen en el árbol) ================= */
   const pm=VEH.panther&&VEH.panther.m, tm=VEH.t34&&VEH.t34.m;
@@ -254,7 +258,7 @@
     const key=RV_OF(t.team); if(!VEH[key]) return false;
     const c=newCrew(`${VEH[key].label} (${NATIONS[teamNation(t.team)].label})`,t.team,teamNation(t.team),false); c.lineup=[key]; c.gun=true;
     let s0={x:S.x,z:S.z}; for(const q of (W.sp[t.team]||[])) if(Math.hypot(q.x-S.x,q.z-S.z)<Math.hypot(s0.x-S.x,s0.z-S.z)+60) { s0=q; break; }   // sale por el frente abierto de la base (adentro se trababa con los muros)
-    const p=findSpawnPos({x:s0.x,z:s0.z}), rv=makeTank(c,key,p.x,p.z,Math.atan2(t.pos.x-p.x,t.pos.z-p.z)); rv.immuneT=0; c.uses[key]=1; c.spawns=1; c.tank=rv; c.respawnT=1e9; crews.push(c);
+    const p=findSpawnPos({x:s0.x,z:s0.z}), rv=makeTank(c,key,p.x,p.z,Math.atan2(t.pos.x-p.x,t.pos.z-p.z)); rv.immuneT=0; if(refz(t.team)){ rv.refz=1; rv.vitK=(rv.vitK||1)*.5; rv.mod.engine=rv.mod.trans=200; } c.uses[key]=1; c.spawns=1; c.tank=rv; c.respawnT=1e9; crews.push(c);
     rv.rescue={tgt:t,phase:'go',shop:S,t0:now,hookT:0}; rv.goal=null; rv.path=null; rvs.push(rv); t.rescT=now;
     feed(`${t.name}: sale un ${VEH[key].label} a rescatarlo`,t.team===0?'var(--ally)':'var(--enemy)');
     if(t.isPlayer){ banner('Rescate pedido',`Un ${VEH[key].label} sale de tu base · ${Math.round(t.pos.distanceTo(rv.pos))} m`,2.5); radio('¡Mándenme el rescate!',2); }
@@ -268,7 +272,7 @@
     endShop(t,false); t.dead=true; t.swapped=true; removeTank(t); c.tank=null; back.push({c,key:t.key,t:now+BACK_T});
     feed(`${t.name} mandó su ${t.T.label} al taller`,'var(--ally)'); banner('Tanque al taller',`Vuelve a estar disponible en ${BACK_T} s · elegí otro`,2.5);
     openDeploy(); return true; }
-  window.rescate={rescue:t=>rescue(t||player),swap:swapTank};
+  window.rescate={rescue:t=>rescue(t||player),swap:swapTank,cual:RV_OF};
 
   /* ---- conducción del vehículo de rescate: va al tanque, lo engancha y lo remolca al taller ---- */
   function routeTo(rv,x,z){ if(nodes){ try{ rv.path=astar(nearestNode(rv.pos.x,rv.pos.z),nearestNode(x,z)).map(n=>n.p.clone()); rv.path.push(new THREE.Vector3(x,0,z)); rv.goal=rv.path[rv.path.length-1]; return; }catch(e){} }
@@ -284,7 +288,7 @@
     if(!t||t.dead||!tanks.includes(t)){ if(R.phase!=='leave'){ R.phase='leave'; R.t0=now; const S=R.shop; routeTo(rv,S.x,S.z); if(t&&t.towed===rv) t.towed=null; R.tgt=null; } }
     if(R.phase==='go'){ const d=Math.hypot(t.pos.x-rv.pos.x,t.pos.z-rv.pos.z), need=(rv.T.m.L+t.T.m.L)/2+3;
       if(!rv.goal||now-(R.rt||0)>6){ R.rt=now; routeTo(rv,t.pos.x,t.pos.z); }
-      if(d<need+1.5){ R.phase='hook'; R.hookT=0; drive(rv,0,0,dt); if(t.isPlayer) banner('Enganchando…','El rescate llegó: en unos segundos te remolca al taller',2.5); return; }
+      if(d<need+1.5){ R.phase='hook'; R.hookT=0; drive(rv,0,0,dt); if(rv.refz) tapaHumo(rv,t); if(t.isPlayer) banner('Enganchando…','El rescate llegó: en unos segundos te remolca al taller',2.5); return; }
       const [th,st]=steer(rv,dt,1); drive(rv,th,st,dt);
       if(now-R.t0>150){ R.phase='leave'; R.tgt=null; if(t.isPlayer) tell(t,'El rescate no pudo llegar: pedí otro (H) o cambiá de tanque (J)','var(--enemy)'); }
       return; }
@@ -310,7 +314,7 @@
 
   /* ---- taller: pórtico, motor colgando y dos mecánicos ---- */
   const engM=new THREE.MeshLambertMaterial({color:0x3a3c36});
-  function startShop(t,S){ const tt=t.isPlayer?SHOP_T:BOT_SHOP_T; t.shop={T:tt,max:tt,S}; t.speed=0;
+  function startShop(t,S){ const tt=tallerT(t); t.shop={T:tt,max:tt,S}; t.speed=0;
     if(S.b){ placeAt0(t,S.x,S.z,S.h); }
     const g=new THREE.Group(); g.position.set(t.pos.x,heightAt(t.pos.x,t.pos.z),t.pos.z); g.rotation.y=t.heading; scene.add(g);
     const zE=-t.T.m.L*.28, eng=new THREE.Group(); eng.position.set(0,t.hTop+.9||2.6,zE); g.add(eng); box(eng,1.0,.65,.9,0,0,0,engM); box(eng,.8,.25,.6,0,.42,0,engM); for(const s of [-1,1]) cyl(eng,.08,.08,.6,s*.35,.3,.2,6,engM);
@@ -390,7 +394,7 @@
     if(t.shop){ s='shop'+Math.ceil(t.shop.T); h=`<b> Taller de campaña</b><div>Cambiando el motor: ${Math.ceil(t.shop.T)} s</div><div class="bar"><i style="width:${(100*(1-t.shop.T/t.shop.max)).toFixed(0)}%"></i></div><div class="r"><button data-a="swap"> Cambiar de tanque (${K('swapTank')})</button></div>`; }
     else if(t.towed){ const d=Math.round(Math.hypot(rv.rescue.shop.x-t.pos.x,rv.rescue.shop.z-t.pos.z)); s='tow'+Math.round(d/10); h=`<b> Remolcado al taller</b><div>Faltan ${d} m · la torre sigue tirando</div><div class="r"><button data-a="swap"> Cambiar de tanque (${K('swapTank')})</button></div>`; }
     else if(rv){ const d=Math.round(rv.pos.distanceTo(t.pos)); s='rv'+Math.round(d/10)+rv.rescue.phase; h=`<b> ${rv.rescue.phase==='hook'?'Enganchando…':'Rescate en camino'}</b><div>${rv.T.label} · a ${d} m</div><div class="r"><button data-a="swap"> Cambiar de tanque (${K('swapTank')})</button></div>`; }
-    else { const ns=noShop(t.team); s='g'+ns; h=`<b> Motor destruido</b><div>${ns?'El taller de tu base fue destruido: no hay rescate.':'No se arregla en el campo. Elegí una opción:'}</div>${ns?'':`<div style="max-width:460px;text-align:center;font-size:14px;opacity:.9"> <b style="font-size:14px;color:#ffd24a">Rescate</b>: sale un vehículo de tu base, te engancha y te remolca al taller; ahí cambian el motor (${SHOP_T} s) y volvés como nuevo sin gastar salida. La torre sigue tirando mientras te llevan.<br> <b style="font-size:14px;color:#ffd24a">Cambiar de tanque</b>: elegís otro ya; este vuelve a estar disponible en ${BACK_T} s.</div>`}<div class="r">${ns?'':`<button data-a="resc"> Pedir rescate (${K('rescue')})</button>`}<button data-a="swap"> Cambiar de tanque (${K('swapTank')})</button></div>`; }
+    else { const ns=noShop(t.team); s='g'+ns; h=`<b> Motor destruido</b><div>${ns?'El taller de tu base fue destruido: no hay rescate.':'No se arregla en el campo. Elegí una opción:'}</div>${ns?'':`<div style="max-width:460px;text-align:center;font-size:14px;opacity:.9"> <b style="font-size:14px;color:#ffd24a">Rescate</b>: sale un vehículo de tu base, te engancha y te remolca al taller; ahí cambian el motor (${tallerT(t)} s) y volvés como nuevo sin gastar salida. La torre sigue tirando mientras te llevan.<br> <b style="font-size:14px;color:#ffd24a">Cambiar de tanque</b>: elegís otro ya; este vuelve a estar disponible en ${BACK_T} s.</div>`}<div class="r">${ns?'':`<button data-a="resc"> Pedir rescate (${K('rescue')})</button>`}<button data-a="swap"> Cambiar de tanque (${K('swapTank')})</button></div>`; }
     if(s!==sig){ sig=s; box2.innerHTML=h; box2.querySelectorAll('button').forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); if(b.dataset.a==='resc') rescue(player); else swapTank(); }); }
     box2.style.display='flex'; }
   window.rescateInfo=()=>({vehiculos:rvs.map(r=>({k:r.key,fase:r.rescue.phase,a:r.rescue.tgt&&r.rescue.tgt.name})),taller:shops.map(t=>({n:t.name,s:Math.ceil(t.shop.T)})),graves:tanks.filter(t=>t.grave).map(t=>t.name)});

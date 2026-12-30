@@ -380,3 +380,20 @@ test('apoyos en los mapas modernos: se arman fuera de la calle y tiran', async (
   await page.waitForTimeout(3000);
   sinErrores(errores);
 });
+
+// Rescate reforzado (30/12/2026): comprado, taller en 12 s, la grúa aguanta el doble y tira humo; sin comprarlo, el de siempre
+test('apoyos: rescate reforzado y el de siempre', async ({ page }) => {
+  test.setTimeout(300_000);
+  const errores = await abrir(page);
+  await page.evaluate(() => { LISTO.on = false; PROG.train = 0; PROG.stats.battles = 9; giveReserves(); PROG.txp = { pz3j: 500 }; delete PROG.apV; chosenNation = 'uk'; curEra = 3; net.quick = false; startBattle(false, 'normandia'); });
+  const r = await page.evaluate(() => { const o = { mig: [apBits('de'), apSigue('de').id] }; curSpecial = null; const c = newCrew('Vos', 0, 'uk', true); crews.push(c); state = 'play';
+    const una = bits => { PROG.ap.uk = { x: 0, d: {}, o: bits ? { rg: 1 } : {} }; for (const t of tanks.slice()) if (t.T.support || t.crew === c) { t.crew.out = t.crew !== c; removeTank(t); } smokes.length = 0;
+      const k = garageOf('uk')[0], s = W.sp[0][0], p = findSpawnPos({ x: s.x, z: s.z }), t = makeTank(c, k, p.x, p.z, 0); c.tank = t; t.immuneT = 0; t.grave = true; t.mod.engine = 0; const ok = rescate.rescue(t), rv = tanks.find(q => q.rescue && q.rescue.tgt === t);
+      if (!ok || !rv) return ['sin rescate', ok]; const vit = rv.vitK || 1, mot = rv.mod.engine; rv.pos.set(t.pos.x + 6, t.pos.y, t.pos.z); let max = 0, humo = 0;
+      for (let i = 0; i < 2400 && !max; i++) { now += 1 / 20; updateAI(rv, 1 / 20); humo = Math.max(humo, smokes.length); if (rv.rescue.phase === 'tow') { rv.pos.x = rv.rescue.shop.x; rv.pos.z = rv.rescue.shop.z; } if (t.shop) max = t.shop.max; }
+      return [vit, mot, humo, max]; };
+    o.comun = una(0); o.reforzado = una(1); return o; });
+  expect(r.mig).toEqual([7, 'rg']); expect(r.comun).toEqual([1, 100, 0, 25]); expect(r.reforzado).toEqual([.5, 200, 2, 12]);
+  await page.waitForTimeout(2000);
+  sinErrores(errores);
+});
