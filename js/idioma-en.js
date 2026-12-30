@@ -1775,6 +1775,7 @@ I18N.add({
 "Este tanque no pide artillería": "This tank can't call artillery",
 "Este tanque no pide apoyo aéreo": "This tank can't call air support",
 "Este tanque no tiene ese apoyo": "This tank doesn't have that support",
+"Un enemigo te ve: ponete a cubierto para pedir apoyo": "An enemy can see you: get behind cover to call support",
 "Cazas: investigalo en las Mejoras de este tanque": "Fighters: research it in this tank's Upgrades",
 "Bombardeo: investigalo en las Mejoras de este tanque": "Bombing: research it in this tank's Upgrades",
 "Artillería: investigalo en las Mejoras de este tanque": "Artillery: research it in this tank's Upgrades",

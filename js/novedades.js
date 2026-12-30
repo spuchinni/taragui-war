@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+{id:'2026-12-30y',fecha:'30/12/2026',es:['La artillería y los aviones se piden a cubierto: si un tanque enemigo te está viendo, el botón muestra un ojo rojo y no se puede pedir. Tapan las casas, las lomas, las ruinas, los árboles y el humo.'],
+ en:['Artillery and aircraft are called from cover: if an enemy tank can see you, the button shows a red eye and you cannot call them. Houses, hills, ruins, trees and smoke all hide you.']},
 {id:'2026-12-30x',fecha:'30/12/2026',es:['Apoyos, tercer paso: el rescate reforzado. La grúa que te remolca aguanta el doble y tira humo al llegar, y en el taller te cambian el motor en 12 segundos en vez de 25. El rescate de siempre sigue gratis.'],
  en:['Support, third step: reinforced recovery. The recovery vehicle takes twice the damage and lays smoke on arrival, and the workshop swaps your engine in 12 seconds instead of 25. Standard recovery is still free.']},
 {id:'2026-12-30w',fecha:'30/12/2026',es:['Apoyos, segundo paso: el antiaéreo del punto. Ahora también se investiga y se compra, después del cañón de campo; si ya tenías los dos primeros, es tuyo.','Los mapas modernos también se fortifican: nido de ametralladora, antitanque y antiaéreo en los puntos que capturás, con piezas reales como el Czekalski de 105 mm argentino y el Rheinmetall doble que estuvo en Malvinas.'],

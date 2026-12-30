@@ -397,3 +397,18 @@ test('apoyos: rescate reforzado y el de siempre', async ({ page }) => {
   await page.waitForTimeout(2000);
   sinErrores(errores);
 });
+
+// Apoyos solo a cubierto (30/12/2026): a la vista no deja pedir; con una pared de humo o lejos, sí; la infantería no lo exige
+test('apoyos: solo se piden a cubierto', async ({ page }) => {
+  const errores = await abrir(page);
+  await page.evaluate(() => { LISTO.on = false; PROG.train = 0; PROG.stats.battles = 9; giveReserves(); chosenNation = 'uk'; curEra = 3; net.quick = false; startBattle(false, 'normandia'); });
+  const r = await page.evaluate(() => { const o = {}; curSpecial = null; const c = newCrew('Vos', 0, 'uk', true); crews.push(c); playerCrew = c; state = 'play';
+    for (const t of tanks.slice()) removeTank(t); const k = Object.keys(VEH).find(k => supOf(k).includes('art') && !VEH[k].static), s = W.sp[0][0], p = findSpawnPos({ x: s.x, z: s.z }), t = makeTank(c, k, p.x, p.z, 0); c.tank = t; player = t; t.mods = 511; t.isPlayer = true; c.sp = 1000; c.artyCD = 0; WX = Object.assign({}, WX, { see: 1 });
+    const e = newCrew('Rojo', 1, 'de', false); crews.push(e); let b = null; for (let a = 0; a < 6.28 && !b; a += .2) { const x = p.x + Math.sin(a) * 40, z = p.z + Math.cos(a) * 40, q = makeTank(e, 'pz3j', x, z, 0); if (los(eyeOf(q), eyeOf(t))) b = q; else removeTank(q); } if (!b) return 'sin lugar';
+    const pide = () => { artyPick = false; supKey('arty'); const k = artyPick; if (artyPick) artyMap(false); return k; };
+    o.niebla = (() => { const w = WX; WX = WXS.niebla; const v = aCubierto(t); WX = w; return v; })(); o.vista = [aCubierto(t), pide()]; for (let i = 0; i < 20; i++) { now += .1; updateAmmoBar(t); } o.ojo = $('ammoSlots')._els.arty.el.className;
+    const m = t.pos.clone().lerp(b.pos, .5); addSmoke(m.x, m.y - 2, m.z); o.humo = [aCubierto(t), pide()]; for (let i = 0; i < 20; i++) { now += .1; updateAmmoBar(t); } o.sinOjo = $('ammoSlots')._els.arty.el.className;
+    smokes.length = 0; artyMap('arty'); const cd = c.artyCD; artyFire(b.pos.clone()); o.justo = [artyPick, c.artyCD === cd, c.sp]; b.dead = true; o.solo = aCubierto(t); return o; });
+  expect(r).toEqual({ niebla: false, vista: [false, false], ojo: 'as exp', humo: [true, 'arty'], sinOjo: 'as', justo: [false, true, 1000], solo: true });
+  sinErrores(errores);
+});
