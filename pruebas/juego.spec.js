@@ -248,3 +248,28 @@ test('estadísticas: ficha y visita sin datos privados, y el panel abre', async 
   await page.goto('./panel/?demo=1'); await expect(page.locator('#tb table')).toBeVisible();
   sinErrores(errores);
 });
+
+// Cartel «¿Te está gustando?» (opinion.js): sale en el hangar después de una batalla y la opinión se manda a Firestore (acá, uno de mentira).
+test('cartel de opinión: sale en el hangar y manda la sugerencia', async ({ page }) => {
+  const errores = await abrir(page);
+  await page.evaluate(() => {
+    window._op = []; nube.on = true;
+    const fs = () => ({ collection: c => ({ add: d => { window._op.push([c, d]); return Promise.resolve(); }, doc: () => ({ get: () => Promise.reject(new Error('prueba')), set: () => Promise.resolve() }) }) });
+    fs.FieldValue = { serverTimestamp: () => 0 }; window.firebase = { firestore: fs };
+    PROG.train = 0; PROG.guia = 1; giveReserves(); PROG.stats = { battles: 9 };
+    menuScreen = 'hangar'; mainMenu(); gustaVer();
+  });
+  await expect(page.locator('#gusta')).toBeVisible();
+  await page.locator('#gusta .s button').nth(3).click();
+  await expect(page.locator('#gusta')).toHaveCount(0);
+  await expect(page.locator('#opBox .stars b.on')).toHaveCount(4);
+  await page.fill('#opT', 'más mapas');
+  await page.click('#opS');
+  await expect(page.locator('#opX2')).toBeVisible();
+  const r = await page.evaluate(() => ({ op: window._op.filter(x => x[0] === 'opiniones').map(x => x[1]), g: JSON.parse(localStorage.tw2_gusta), q: localStorage.tw2_opin || '[]' }));
+  expect(r.op.length).toBe(1);
+  expect(r.op[0]).toMatchObject({ r: 4, x: 'más mapas', de: 'cartel', c: 'otro' });
+  expect(r.g.ok).toBe(1);
+  expect(r.q).toBe('[]');
+  sinErrores(errores);
+});

@@ -1,6 +1,7 @@
 // "Dar opinión" (semana 4 del plan, pedido de Sebastián): botón en el menú principal, en el menú de Esc y en el resumen de la batalla.
 // Formulario corto: cómo te pareció (1–5), qué es (error, idea, me gustó, otro), texto y contacto opcional.
-// Se guarda en Firestore en `opiniones` (las reglas solo dejan crear, nadie lee desde el juego: Sebastián las ve en la consola de Firebase).
+// Se guarda en Firestore en `opiniones` (las reglas solo dejan crear, nadie lee desde el juego: Sebastián las ve en /panel/, solapa Opiniones).
+// Ojo: `nube` es const, no existe como window.nube (hasta el 30/12/2026 se preguntaba así y ninguna opinión salía del navegador).
 // Sin conexión o si falla, queda en el navegador (tw2_opin) y se manda sola la próxima vez que se abre el juego.
 (function(){
   const GLOBO='<svg viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" style="vertical-align:-.22em" aria-hidden="true"><path d="M4 4h16v12H11l-5 4v-4H4zM8 8.500h8M8 12h5"/></svg>';
@@ -33,13 +34,13 @@
       ua:String(navigator.userAgent||'').slice(0,160), w:innerWidth|0, h:innerHeight|0}; }
   // cola local: lo que no se pudo mandar
   const qGet=()=>{ try{ return JSON.parse(LSg('tw2_opin')||'[]'); }catch(e){ return []; } }, qSet=a=>LSs('tw2_opin',JSON.stringify(a.slice(-10)));
-  function send(d){ if(!(window.nube&&nube.on&&window.firebase&&firebase.firestore)||!navigator.onLine) return Promise.reject(new Error('sin red'));
+  function send(d){ if(!(typeof nube!=='undefined'&&nube.on&&window.firebase&&firebase.firestore)||!navigator.onLine) return Promise.reject(new Error('sin red'));
     const doc=Object.assign({},d,{t:firebase.firestore.FieldValue.serverTimestamp()});
     return Promise.race([firebase.firestore().collection('opiniones').add(doc),new Promise((_,r)=>setTimeout(()=>r(new Error('tiempo')),9000))]); }
   function flush(){ const q=qGet(); if(!q.length) return; const d=q[0]; send(d).then(()=>{ qSet(qGet().slice(1)); setTimeout(flush,1500); }).catch(()=>{}); }
   setTimeout(flush,8000);
 
-  function open(from){ const en=EN(); let rate=0, cat='';
+  function open(from,r0){ const en=EN(); let rate=r0|0, cat='';
     if(document.pointerLockElement) try{ document.exitPointerLock(); }catch(e){}
     box.innerHTML=`<div class="card"><h2>${en?'Give feedback':'Dar opinión'}</h2><p class="sub">${en?'Read by the developer. Thanks for helping make TaraWar better!':'Lo lee el que hace el juego. ¡Gracias por ayudar a mejorar TaraWar!'}</p>
       <div class="lbl">${en?'How do you like the game?':'¿Qué te parece el juego?'}</div><div class="stars">${[1,2,3,4,5].map(i=>`<b data-r="${i}"></b>`).join('')}</div>
@@ -50,7 +51,8 @@
       <div class="row"><button class="go" id="opS">${en?'Send':'Enviar'}</button><button class="go alt" id="opX">${en?'Cancel':'Cancelar'}</button></div></div>`;
     box.style.display='flex';
     const stars=[...box.querySelectorAll('.stars b')], paint=()=>stars.forEach(s=>s.classList.toggle('on',+s.dataset.r<=rate));
-    stars.forEach(s=>s.onclick=()=>{ rate=+s.dataset.r; paint(); });
+    stars.forEach(s=>s.onclick=()=>{ rate=+s.dataset.r; paint(); }); paint();
+    if(from==='cartel') box.querySelector('.sub').textContent=en?'What would you improve? Write it here, or just send the stars.':'¿Qué mejorarías? Escribilo acá, o mandá solo las estrellas.';
     box.querySelectorAll('.cats button').forEach(b=>b.onclick=()=>{ cat=b.dataset.c; box.querySelectorAll('.cats button').forEach(x=>x.classList.toggle('on',x===b)); });
     const T=box.querySelector('#opT'), N=box.querySelector('#opN'), M=box.querySelector('#opM');
     T.oninput=()=>{ N.textContent=T.value.length+' / 1500'; }; setTimeout(()=>{ try{ T.focus(); }catch(e){} },50);
@@ -62,12 +64,33 @@
       if(Date.now()-lastSent<30000){ M.textContent=en?'Wait a few seconds before sending another one.':'Esperá unos segundos para mandar otra.'; return; }
       lastSent=Date.now();
       const d=Object.assign({r:rate,c:cat||'otro',x:txt.slice(0,1500),k:box.querySelector('#opC').value.trim().slice(0,120),de:from||'menu'},ctx());
-      const done=sent=>{ box.querySelector('.card').innerHTML=`<div class="ok"><b></b>${sent?(en?'Sent. Thank you!':'¡Enviado, gracias!'):(en?'Saved: it will be sent when you are online.':'Guardado: se manda solo cuando haya conexión.')}</div><div class="row"><button class="go" id="opX2">${en?'Close':'Cerrar'}</button></div>`;
+      const done=sent=>{ gSet({ok:1,b:nb(),t:Date.now()}); box.querySelector('.card').innerHTML=`<div class="ok"><b></b>${sent?(en?'Sent. Thank you!':'¡Enviado, gracias!'):(en?'Saved: it will be sent when you are online.':'Guardado: se manda solo cuando haya conexión.')}</div><div class="row"><button class="go" id="opX2">${en?'Close':'Cerrar'}</button></div>`;
         box.querySelector('#opX2').onclick=close; };
       M.textContent=en?'Sending…':'Enviando…';
       send(d).then(()=>done(true)).catch(()=>{ const q=qGet(); q.push(d); qSet(q); done(false); }); };
   }
   window.darOpinion=open;
+  // Cartel «¿Te está gustando?» (30/12/2026, pedido de Sebastián): en el hangar, después de una batalla, con el entrenamiento terminado y nada más en pantalla. Una vez por sesión.
+  // Primera vez con 5 batallas; después cada 12 batallas y 3 días, o 40 y 21 días si ya mandó una opinión. «No preguntar más» lo apaga. tw2_gusta={b,t,ok,no}. gustaVer() en la consola lo muestra.
+  let jugo=false, salio=false, quieto=0;
+  const nb=()=>{ try{ return (PROG&&PROG.stats&&PROG.stats.battles)||0; }catch(e){ return 0; } };
+  const gGet=()=>{ try{ return JSON.parse(LSg('tw2_gusta')||'{}')||{}; }catch(e){ return {}; } }, gSet=o=>LSs('tw2_gusta',JSON.stringify(Object.assign(gGet(),o)));
+  const toca=()=>{ const g=gGet(), n=nb(); if(g.no||n<5) return false; return !g.t||n-g.b>=(g.ok?40:12)&&Date.now()-g.t>=(g.ok?21:3)*864e5; };
+  const libre=()=>{ if(document.hidden||state!=='menu'||menuScreen!=='hangar'||net.on||!PROG||PROG.train||document.getElementById('guia')) return false; const p=document.getElementById('hgPlay'); if(!p) return false;
+    const r=p.getBoundingClientRect(), e=r.width&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2); return !!e&&(e===p||p.contains(e)); };
+  setInterval(()=>{ try{ if(!jugo||salio||!(typeof nube!=='undefined'&&nube.on)||!toca()) return; quieto=libre()?quieto+1:0; if(quieto>=4) gusta(); }catch(e){} },1000);
+  function gusta(){ const en=EN(); salio=true; gSet({b:nb(),t:Date.now()}); const D=document.createElement('div'); D.id='gusta'; D.setAttribute('data-notr','');
+    D.innerHTML=`<style>#gusta{position:fixed;inset:0;z-index:66;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:12px} #gusta .c{width:min(460px,94vw);max-height:92vh;overflow:auto;box-sizing:border-box;background:rgba(18,20,24,.97);border:2px solid #ffd24a;border-radius:14px;padding:18px 22px;color:#efe7d2;text-align:center;font:500 18px/1.35 'Saira Condensed',TWIco,system-ui,sans-serif}
+      #gusta h2{margin:0 0 6px;color:#ffd24a;font:800 28px 'Saira Condensed',TWIco,system-ui,sans-serif} #gusta p{margin:0 0 10px} #gusta .s{display:flex;justify-content:center;gap:4px;margin:0 0 12px} #gusta .s button{background:none;border:0;padding:4px 6px;font-size:36px;line-height:1;color:#ffd24a;opacity:.45;cursor:pointer} #gusta .s button.on{opacity:1}
+      #gusta .r{display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap} #gusta .n{background:none;border:0;color:#cfc6b0;font:600 15px 'Saira Condensed',TWIco,system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:8px}</style>
+      <div class="c" role="dialog" aria-modal="true" aria-labelledby="gusT"><h2 id="gusT">${en?'Are you enjoying TaraWar?':'¿Te está gustando TaraWar?'}</h2>
+      <p>${en?'The game is still in development and your suggestions help improve it. How many stars would you give it?':'El juego está en desarrollo y tus sugerencias ayudan a mejorarlo. ¿Cuántas estrellas le ponés?'}</p>
+      <div class="s">${[1,2,3,4,5].map(i=>`<button data-r="${i}" aria-label="${i} ${en?(i>1?'stars':'star'):(i>1?'estrellas':'estrella')}"></button>`).join('')}</div>
+      <div class="r"><button class="go" data-e>${en?'Write a suggestion':'Escribir una sugerencia'}</button><button class="go alt" data-x>${en?'Not now':'Ahora no'}</button></div><button class="n" data-n>${en?"Don't ask again":'No preguntar más'}</button></div>`;
+    document.body.appendChild(D); const sale=()=>{ removeEventListener('keydown',k,true); D.remove(); }, k=e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); sale(); } }; addEventListener('keydown',k,true);
+    const S=[...D.querySelectorAll('.s button')], pinta=n=>S.forEach(b=>b.classList.toggle('on',+b.dataset.r<=n)); S.forEach(b=>{ b.onmouseenter=b.onfocus=()=>pinta(+b.dataset.r); b.onmouseleave=b.onblur=()=>pinta(0); b.onclick=()=>{ sale(); open('cartel',+b.dataset.r); }; });
+    D.querySelector('[data-e]').onclick=()=>{ sale(); open('cartel'); }; D.querySelector('[data-x]').onclick=sale; D.querySelector('[data-n]').onclick=()=>{ gSet({no:1}); sale(); }; D.querySelector('[data-x]').focus(); }
+  window.gustaVer=gusta;
   // informe de la prueba de rendimiento (prueba-rendimiento.js): por el mismo camino; de = 'rendimiento'
   window.mandarInforme=x=>{ const d=Object.assign({r:0,c:'otro',x:String(x).slice(0,1500),k:'',de:'rendimiento'},ctx()); return send(d).then(()=>true).catch(()=>{ const q=qGet(); q.push(d); qSet(q); return false; }); };
   // menú principal: al lado de Novedades
@@ -80,7 +103,7 @@
     try{ const p=$('panel'); if(p&&!document.getElementById('opP')){ const b=document.createElement('button'); b.id='opP'; b.setAttribute('data-notr',''); b.innerHTML=GLOBO+` ${EN()?'Give feedback':'Dar opinión'}`; b.onclick=()=>open('pause'); p.appendChild(b); } }catch(e){}
     return r; };
   // resumen de la batalla
-  const _su=summary; summary=function(){ const r=_su.apply(this,arguments);
+  const _su=summary; summary=function(){ const r=_su.apply(this,arguments); if(!tut) jugo=true;
     try{ const p=$('panel'); if(p&&!document.getElementById('opP')&&!tut){ const b=document.createElement('button'); b.id='opP'; b.setAttribute('data-notr',''); b.innerHTML=GLOBO+` ${EN()?'What did you think? Give feedback':'¿Qué te pareció? Dar opinión'}`; b.onclick=()=>open('resumen'); p.appendChild(b); } }catch(e){}
     return r; };
 })();
