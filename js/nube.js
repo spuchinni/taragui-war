@@ -97,6 +97,7 @@ function progMerge(A,B){ const M=JSON.parse(JSON.stringify(A));
   { const T={}, falta=P=>k=>P.owned&&P.owned[k]?!!(P.sinT&&P.sinT[k]):null, a=falta(A), b=falta(B); for(const k in M.owned){ const x=a(k), y=b(k); if((x===null||x)&&(y===null||y)&&(x||y)) T[k]=1; } M.sinT=T; }   // comprado sin tripulación: sigue sin tripulación, salvo que en el otro aparato ya se haya entrenado (hasta el 30/12/2026 se perdía y quedaba entrenada gratis)
   if(M.puerta===1&&B.puerta!==1&&!B.train) delete M.puerta;   // si en el otro aparato se empezó por la 2ª Guerra, quedan los de reserva de siempre
   if(typeof apJunta==='function') apJunta(M,A,B);   // rama Apoyos
+  if(typeof crewJunta==='function') crewJunta(M,B);   // tripulación de cada tanque
   if(!M.rec&&B.rec) M.rec=B.rec;   // el código de recuperación no se pierde al juntar
   M.rp=M.rp||{}; for(const x in (B.rp||{})) if(!M.unlocked[x]) M.rp[x]=Math.max(M.rp[x]||0,B.rp[x]); for(const x in M.rp) if(M.unlocked[x]) delete M.rp[x];
   return M; }

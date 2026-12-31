@@ -4,6 +4,14 @@
    panza clara, hocico y cascos. Las formas se calculan una vez por tipo; después solo se pinta cada pelaje.
    El cuello y la cabeza son una pieza que gira en la cruz: al pastar baja la cabeza hasta el pasto.
    `PIELES.build(t)` lo usa animales.js (dress) y `PIELES.grupo(t)` el carro y la carreta. Va después de animales.js. */
+// Pelaje y plumón (31/12/2026): vetas finas a lo largo del cuerpo, por píxel, que se apagan de lejos. fx = finura de costado, fz = a lo largo, k = cuánto se nota
+function PELO(S,fx,fz,k){ const f=v=>v.toFixed(2); S.vertexShader=S.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vPelo; varying float vPd;').replace('#include <project_vertex>','#include <project_vertex>\nvPelo=position; vPd=-mvPosition.z;');
+  S.fragmentShader=S.fragmentShader.replace('#include <common>',`#include <common>
+    varying vec3 vPelo; varying float vPd; float pelK=0.;
+    float pH(vec3 p){ p=fract(p*.1031); p+=dot(p,p.yzx+33.33); return fract((p.x+p.y)*p.z); }
+    float pN(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(pH(i),pH(i+vec3(1,0,0)),f.x),mix(pH(i+vec3(0,1,0)),pH(i+vec3(1,1,0)),f.x),f.y),mix(mix(pH(i+vec3(0,0,1)),pH(i+vec3(1,0,1)),f.x),mix(pH(i+vec3(0,1,1)),pH(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
+    .replace('#include <color_fragment>',`#include <color_fragment>
+    { float ce=1.-smoothstep(${f(8)},${f(34)},vPd*min(1.,projectionMatrix_y())); if(ce>.01){ vec3 q=vPelo*vec3(${f(fx)},${f(fx*.8)},${f(fz)}); q.y+=vPelo.z*${f(fx*.35)}; pelK=((pN(q+40.)-.5)*1.1+(pN(q*.31+9.)-.5)*.8)*ce; diffuseColor.rgb*=1.+pelK*${f(k*2)}; } }`.replace('*min(1.,projectionMatrix_y())','')); }
 (()=>{
   const V=(x,y,z)=>[x,y,z], e=(x,y,z,a,b,c,col)=>({t:0,p:[x,y,z],r:[a,b,c],col}), c=(a,b,ra,rb,col)=>({t:1,a,b,ra,rb,col});
   const par=f=>[f(1),f(-1)];
@@ -92,5 +100,5 @@
 
   const PI=window.PIELES={build:t=>B[t]?B[t](t):null,red,pinta,FORMA};
   // un animal armado suelto (carro, carreta): {g, legs, head}
-  const M=new THREE.MeshLambertMaterial({vertexColors:true}); PI.grupo=t=>{ const A=PI.build(t), g=new THREE.Group(); g.add(new THREE.Mesh(A.bodyG,M)); const h=new THREE.Mesh(A.headG,M); h.position.fromArray(A.head.p); g.add(h); const legs=A.legs.map(([x,y,z],i)=>{ const l=new THREE.Mesh(A.LG[i>1?1:0],M); l.position.set(x,y,z); g.add(l); return l; }); g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); return {g,legs,head:h}; };
+  const M=window.PIEL_MAT; PI.grupo=t=>{ const A=PI.build(t), g=new THREE.Group(); g.add(new THREE.Mesh(A.bodyG,M)); const h=new THREE.Mesh(A.headG,M); h.position.fromArray(A.head.p); g.add(h); const legs=A.legs.map(([x,y,z],i)=>{ const l=new THREE.Mesh(A.LG[i>1?1:0],M); l.position.set(x,y,z); g.add(l); return l; }); g.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); return {g,legs,head:h}; };
 })();

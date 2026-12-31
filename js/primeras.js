@@ -411,7 +411,7 @@
   const noCuenta=()=>!!(PROG&&PROG.train&&!tut&&!curSpecial);
   { const _br=battleReward; battleReward=function(){ const r=_br.apply(this,arguments); if(r&&noCuenta()){ r.rp=0; r.yp=0; } return r; }; }
   { const _ar=actionReward; actionReward=function(){ return noCuenta()?{rp:0,yp:0}:_ar.apply(this,arguments); }; }   // los carteles de cada acción tampoco prometen
-  const NADA=['pxp','yp','rp','txp','mods','ex','crews','medals','daily','tstat'];
+  const NADA=['pxp','yp','rp','txp','mods','ex','crews','crewK','medals','daily','tstat'];
   { const _s=summary; summary=function(){ const nc=!summary._done&&noCuenta(), a=nc?JSON.stringify(NADA.map(k=>PROG[k]===undefined?null:PROG[k])):''; const r=_s.apply(this,arguments);
       if(nc&&PROG){ const A=JSON.parse(a); NADA.forEach((k,i)=>{ if(A[i]===null) delete PROG[k]; else PROG[k]=A[i]; }); saveProg();
         try{ const c=document.querySelector('#panel .wtsChips'); if(c) c.innerHTML=`<span class="wchip" id="trNoCuenta" data-notr>${EN()?`Training · battle ${Math.min(3,battles())} of 3 · you get ${YP_START.toLocaleString('en-US')} Yaguaretés when you finish it`:`Entrenamiento · batalla ${Math.min(3,battles())} de 3 · al terminarlo te llevás ${YP_START.toLocaleString('es-AR')} Yaguaretés`}</span>`;

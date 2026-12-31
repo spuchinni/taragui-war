@@ -80,7 +80,7 @@ const seatGap=t=>{ const has=s=>t.crewM.some(m=>m.seat===s); for(const s of ['gu
 function takeSeat(t,s,m){ const d=t.crewM.find(x=>!x.alive&&x.seat===s), old=m.seat; if(d) d.seat=old; m.seat=s; return old; }
 const crewAlive=t=>t.crewM.filter(m=>m.alive).length;
 const flooded=t=>W.water!=null&&W.water-hAtY(t.pos.x,t.pos.z,t.pos.y+.5)>1.3;
-const canMove=t=>t.mod.engine>0&&t.trackT<=0&&manned(t,'driver')&&!(t.repairT>0)&&!flooded(t);
+const canMove=t=>t.mod.engine>0&&t.trackT<=0&&manned(t,'driver')&&!(t.repairT>0)&&!(flooded(t)&&(t.sinkT||0)>2.5);   // en agua honda el motor aguanta 2,5 s: alcanza para volver atrás
 const canFire=t=>t.mod.breech>0&&(t.mod.barrel??100)>0&&manned(t,'gunner'); // reparando se puede disparar si el cañón está sano
 const reloadFactor=t=>t.T.autoL||manned(t,'loader')?1:1.8;
 function compPos(t){ // posiciones locales del casco (x lateral, y alto, z adelante)

@@ -192,7 +192,7 @@ function progressDaily(v,nat){ const D=ensureDaily(), done=[];
 /* ---------- Clima y hora: se sortea en cada batalla ---------- */
 const WXS={dia:{n:'Día despejado'},
   tarde:{n:'Atardecer',sky:0xd29a72,fog:[120,400],hemi:.55,sun:.75,sunCol:0xffb070,sunPos:[140,26,50]},
-  noche:{n:'Noche',sky:0x0c1422,fog:[40,190],hemi:.24,sun:.2,sunCol:0x8ea4d8,night:true,see:.5},
+  noche:{n:'Noche',sky:0x0c1422,fog:[40,190],hemi:.24,sun:.2,sunCol:0x8ea4d8,sunPos:[74,50,48],night:true,see:.5},
   niebla:{n:'Niebla',sky:0xc4c9c6,fog:[25,140],hemi:.68,sun:.4,see:.45},
   lluvia:{n:'Lluvia',sky:0x7f878c,fog:[70,280],hemi:.5,sun:.35,rain:1,mud:true,see:.75},
   nieve:{n:'Nevada',sky:0xc9ced2,fog:[60,260],hemi:.72,sun:.35,sunCol:0xdfe6f0,rain:.9,snow:true,see:.65},

@@ -18,7 +18,8 @@
       for(let i=0;i<col.length;i+=3){ col[i]=cc.r; col[i+1]=cc.g; col[i+2]=cc.b; } n.setAttribute('color',new THREE.BufferAttribute(col,3)); n.deleteAttribute('uv'); parts.push(n); }
     const out=new THREE.BufferGeometry(); for(const k of ['position','normal','color']){ const arrs=parts.map(p=>p.attributes[k].array), A=new Float32Array(arrs.reduce((a,b)=>a+b.length,0)); let o=0; for(const a of arrs){ A.set(a,o); o+=a.length; } out.setAttribute(k,new THREE.BufferAttribute(A,3)); }
     out.computeBoundingSphere(); return out; }
-  const vmat=new THREE.MeshLambertMaterial({vertexColors:true}), _lm=new Map(), lmat=c=>{ let m=_lm.get(c); if(!m){ m=new THREE.MeshLambertMaterial({color:c}); _lm.set(c,m); } return m; };
+  const vmat=window.PIEL_MAT=new THREE.MeshPhongMaterial({vertexColors:true,specular:0x1c1a17,shininess:14}); vmat.onBeforeCompile=S=>{ PELO(S,130.,20.,.15); S.fragmentShader=S.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n normal=normalize(normal+vec3(pelK*.22,pelK*.15,0.));'); };   // luz por píxel y pelo (PELO, pieles.js)
+  const _lm=new Map(), lmat=c=>{ let m=_lm.get(c); if(!m){ m=new THREE.MeshLambertMaterial({color:c}); _lm.set(c,m); } return m; };
   const pick=a=>a[(Math.random()*a.length)|0];
   // cada tipo: arma {body (geometría), legs:[[x,y,z]], legGeo, legCol, h (alto para apuntar)}
   // pata con forma (muslo grueso, rodilla, caña fina y pezuña oscura), colores por vértice, pivote arriba

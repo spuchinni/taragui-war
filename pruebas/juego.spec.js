@@ -135,14 +135,14 @@ test('apoyos: cada tanque pide lo suyo y los cazas atacan', async ({ page }) => 
 test('economía: tripulación, reparaciones y proyectiles', async ({ page }) => {
   const errores = await abrir(page);
   const r = await page.evaluate(() => {
-    PROG.train = 0; giveReserves(); PROG.unlocked.tiger1 = 1; delete PROG.owned.tiger1; PROG.crews = {}; PROG.ex = {};
+    PROG.train = 0; giveReserves(); PROG.unlocked.tiger1 = 1; delete PROG.owned.tiger1; PROG.crews = {}; PROG.crewK = {}; PROG.ex = {};
     PROG.yp = ypCost('tiger1') - 1; const sinPlata = buyTank('tiger1');
     PROG.yp = ypCost('tiger1') + trainCost('tiger1'); const compra = buyTank('tiger1');
     const sinTrip = !trained('tiger1') && !listosDe('de').includes('tiger1'), entrena = trainTank('tiger1') && listosDe('de').includes('tiger1'), queda = PROG.yp;
     PROG.slots = 5; PROG.garage = { ar: ['a', 'b', 'c', 'd', 'e'], de: ['tiger1'] }; const lugares = [garMax('ar'), garMax('de')]; PROG.yp = 1e6; buySlot('de'); lugares.push(garMax('de'), garMax('us')); PROG.garage = {};
-    crewOf('de').x = 1000; crewUp('de', 'car'); crewUp('de', 'car'); const tercero = crewUp('de', 'car');
+    crewOf('tiger1').x = 500; crewUp('tiger1', 'car'); crewUp('tiger1', 'car'); const tercero = crewUp('tiger1', 'car');
     const cuenta = (uses, gan) => gastosBatalla({ uses, score: 1000 }, Object.keys(uses), gan, true, 'de').total;
-    return { sinPlata, compra, sinTrip, entrena, lugares, queda, tercero, xp: crewOf('de').x, niveles: crewLvs('tiger1'), reserva: isReserve('pz3j') && repairCost('pz3j'), una: cuenta({ tiger1: 1 }, 3000) === repairCost('tiger1'), tope: cuenta({ tiger1: 20 }, 1000), sinPremio: cuenta({ tiger1: 2 }, 0) };
+    return { sinPlata, compra, sinTrip, entrena, lugares, queda, tercero, xp: crewOf('tiger1').x, niveles: crewLvs('tiger1'), reserva: isReserve('pz3j') && repairCost('pz3j'), una: cuenta({ tiger1: 1 }, 3000) === repairCost('tiger1'), tope: cuenta({ tiger1: 20 }, 1000), sinPremio: cuenta({ tiger1: 2 }, 0) };
   });
   expect(r).toEqual({ sinPlata: false, compra: true, sinTrip: true, entrena: true, lugares: [5, 3, 4, 3], queda: 0, tercero: false, xp: 0, niveles: [0, 0, 2, 0, 0], reserva: 0, una: true, tope: 700, sinPremio: 0 });
   sinErrores(errores);
@@ -151,15 +151,38 @@ test('economía: tripulación, reparaciones y proyectiles', async ({ page }) => 
 // Mejora automática de la tripulación: reparte según el tipo de tanque, no gasta de más y saltea al cargador si es automático.
 test('tripulación: mejora automática según el tanque', async ({ page }) => {
   const errores = await abrir(page);
-  const r = await page.evaluate(() => { PROG.train = 0; PROG.guia = 1; giveReserves(); const de = (k, x) => { const n = VEH[k].nation; PROG.crews = {}; crewOf(n).x = x; crewAuto(n, k); return { l: CREW_SK.map(S => crewOf(n).s[S.id] | 0), x: crewOf(n).x }; };
-    const au = Object.keys(VEH).find(k => VEH[k].autoL && NATIONS[VEH[k].nation]), todo = de('tiger1', 1e6), P = de('tiger1', 2228), A = de(au, 1e6);
-    PROG.owned.tiger1 = 1; PROG.sinT = {}; PROG.llegaPend = {}; PROG.crews = { de: { x: 2228, s: {} } }; chosenNation = 'de'; hgSel = 'tiger1'; menuScreen = 'hangar'; mainMenu(); crewModal('de', 'tiger1');
+  const r = await page.evaluate(() => { PROG.train = 0; PROG.guia = 1; giveReserves(); const de = (k, x) => { PROG.crews = {}; PROG.crewK = {}; crewOf(k).x = x; crewAuto(k); return { l: CREW_SK.map(S => crewOf(k).s[S.id] | 0), x: crewOf(k).x }; };
+    const au = Object.keys(VEH).find(k => VEH[k].autoL && NATIONS[VEH[k].nation]), todo = de('tiger1', 1e6), P = de('tiger1', 1114), A = de(au, 1e6);
+    PROG.owned.tiger1 = 1; PROG.sinT = {}; PROG.llegaPend = {}; PROG.crews = {}; PROG.crewK = { tiger1: { x: 1114, s: {} } }; chosenNation = 'de'; hgSel = 'tiger1'; menuScreen = 'hangar'; mainMenu(); crewModal('tiger1');
     const antes = document.getElementById('crAuto').textContent; document.getElementById('crAuto').click();
-    return { todo: todo.l, gasto: 1e6 - todo.x, P, A: A.l, antes, dps: CREW_SK.map(S => crewOf('de').s[S.id] | 0), no: document.getElementById('crAuto').disabled }; });
-  expect(r.todo).toEqual([5, 5, 5, 5, 5]); expect(r.gasto).toBe(7600 * 5);
-  expect(r.P.x).toBeGreaterThanOrEqual(0); expect(r.P.x).toBeLessThan(300); expect(r.P.l[4], 'el pesado mejora primero la resistencia').toBeGreaterThan(r.P.l[0]);
+    return { todo: todo.l, gasto: 1e6 - todo.x, P, A: A.l, antes, dps: CREW_SK.map(S => crewOf('tiger1').s[S.id] | 0), no: document.getElementById('crAuto').disabled }; });
+  expect(r.todo).toEqual([5, 5, 5, 5, 5]); expect(r.gasto).toBe(3800 * 5);
+  expect(r.P.x).toBeGreaterThanOrEqual(0); expect(r.P.x).toBeLessThan(150); expect(r.P.l[4], 'el pesado mejora primero la resistencia').toBeGreaterThan(r.P.l[0]);
   expect(r.A, 'el cargador automático no gasta en cargador').toEqual([5, 5, 0, 5, 5]);
   expect(r.antes).toContain('XP'); expect(r.dps).toEqual(r.P.l); expect(r.no).toBe(true);
+  sinErrores(errores);
+});
+
+// Agua honda: avisa antes, deja 2,5 s para salir y después ahoga el motor.
+test('agua honda: aviso y tiempo para salir', async ({ page }) => {
+  const errores = await abrir(page);
+  await page.evaluate(() => { PROG.train = 0; giveReserves(); startBattle(false, 'costanera', null, true); });
+  await page.waitForFunction(() => state === 'deploy' || state === 'play', null, { timeout: 60000 });
+  const r = await page.evaluate(() => { if (state !== 'play') doDeploy(); window.requestAnimationFrame = () => 0; let g = null;
+    for (let x = -W.bx + 40; x < W.bx - 40 && !g; x += 6) for (let z = -W.bz + 40; z < W.bz - 40 && !g; z += 6) if (W.water - heightAt(x, z) > 1.6) for (let a = 0; a < 6.28; a += .3) { const X = x + Math.sin(a) * 6, Z = z + Math.cos(a) * 6; if (heightAt(X, Z) > W.water + .1) { g = [x, z, X, Z, a + Math.PI]; break; } }
+    const t = player, pon = (x, z) => { t.pos.set(x, heightAt(x, z), z); t.heading = g[4]; t.speed = 0; }; pon(g[2], g[3]); const seco = aguaAviso(t); pon(g[0], g[1]); t.sinkT = 1; const dentro = aguaAviso(t), sale = canMove(t); t.sinkT = 3; return { d: seco && seco.d > 0, q: dentro.q, sale, tarde: canMove(t) }; });
+  expect(r).toEqual({ d: true, q: 4, sale: true, tarde: false });
+  sinErrores(errores);
+});
+
+// La experiencia es de cada tanque; lo que ya se tenía por nación pasa a los tanques propios y no se pierde, tampoco al juntar dos aparatos.
+test('tripulación: experiencia de cada tanque y pase de lo viejo', async ({ page }) => {
+  const errores = await abrir(page);
+  const r = await page.evaluate(() => { PROG.train = 0; giveReserves(); PROG.owned = { tiger1: 1, pz4h: 1 }; delete PROG.crewK; PROG.ex = {}; PROG.crews = { de: { x: 500, s: { art: 3, vit: 1 } } };
+    const viejo = JSON.parse(JSON.stringify(PROG)), a = [crewLvs('tiger1'), crewLvs('pz4h'), crewLvs('panther')], res = crewX('tiger1'); crewOf('tiger1').x = 100; crewUp('tiger1', 'con'); const queda = [crewOf('tiger1').x, crewRes('pz4h')];
+    uso = { tiger1: { t: 300, p: 900 }, pz4h: { t: 100, p: 100 } }; const rep = crewReparto(['tiger1', 'pz4h'], { tiger1: 1, pz4h: 1 }, 500, 80), M = progMerge(PROG, viejo), M2 = progMerge(viejo, PROG);
+    return { a, res, queda, rep, m: [M.crewK.tiger1.s.con, M.crews.de.x, M2.crewK.tiger1.s.con, M2.crewK.pz4h.s.art] }; });
+  expect(r).toEqual({ a: [[0, 3, 0, 0, 1], [0, 3, 0, 0, 1], [0, 0, 0, 0, 0]], res: 500, queda: [0, 450], rep: [['tiger1', 510], ['pz4h', 70]], m: [1, 450, 1, 3] });
   sinErrores(errores);
 });
 
