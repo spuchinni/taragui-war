@@ -16,8 +16,9 @@ const hcBox=document.createElement('div'); hcBox.id='hcBox'; hcBox.innerHTML='<c
 function hcBeam(a,b,r,mat){ const L=a.distanceTo(b), m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,1,6),mat); m.position.copy(a).add(b).multiplyScalar(.5);
   m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize()); m.scale.y=Math.max(.01,L); m.userData.L=L; return m; }
 function hcClear(){ if(HC.g){ hcScene.remove(HC.g); for(const e of HC.edges) if(!(e.geometry===e.parent?.geometry?.userData?.hcE)) e.geometry.dispose(); for(const p of HC.path) p.geometry.dispose(); } HC.g=null; HC.edges=[]; HC.path=[]; HC.mods=[]; }
+function hcOff(){ HC.on=false; HC.kill=false; HC.dur=5.4; hcBox.classList.remove('on','kill'); hcClear(); }
 function hitcamShow(t,hit,dir,res){
-  if(!t||!t.root||!dir) return; hcClear(); t.root.updateMatrixWorld(true);
+  if(!t||!t.root||!dir) return; hcOff(); t.root.updateMatrixWorld(true);
   const g=new THREE.Group(); HC.g=g; hcScene.add(g);
   const ud=[]; t.root.traverse(o=>{ ud.push(o.userData); o.userData={col:!!o.userData.tank||!!o.userData.som,mark:!!o.userData.mark,skW:!!o.userData.skW,skP:!!o.userData.skP,wr:!!o.userData.wheelReal,merged:!!o.userData.merged}; });   // userData del tanque se apunta a sí mismo: no se puede copiar
   const c=t.root.clone(true); c.traverse(o=>o.layers.set(0)); /* la copia con todo el detalle aunque el tanque esté lejos (rendimiento.js) */ { let i=0; t.root.traverse(o=>{ o.userData=ud[i++]; }); } c.position.set(0,0,0); g.add(c); let ne=0;
@@ -57,7 +58,7 @@ function hitcamUpd(dt){ if(!HC.on) return; HC.t+=dt; const T=HC.t;
   // al final, el tanque como quedó (sin rayos X)
   if(T>3.3&&HC.phase===0){ HC.phase=1; HC.g.traverse(o=>{ if(o.userData.hcOrig){ o.material=o.userData.hcOrig; } }); for(const e of HC.edges) e.visible=false; for(const m of HC.mods) m.visible=false; if(HC.seg) HC.seg.forEach(m=>m.visible=false); }
   const a=T*.12; hcCam.position.copy(HC.cam0).applyAxisAngle(new THREE.Vector3(0,1,0),a*(HC.phase?1.6:1)); hcCam.lookAt(HC.look);
-  if(T>HC.dur||(state!=='play'&&!(HC.kill&&['play','deploy','spectate','paused'].includes(state)))){ HC.on=false; HC.kill=false; HC.dur=5.4; hcBox.classList.remove('on','kill'); hcClear(); } }
+  if(T>HC.dur||(state!=='play'&&!(HC.kill&&['play','deploy','spectate','paused'].includes(state))))hcOff(); }
 function hitcamDraw(){ const r=hcBox.getBoundingClientRect(); if(r.width<10) return;
   hcCam.aspect=r.width/r.height; hcCam.updateProjectionMatrix();
   const y=innerHeight-r.bottom; renderer.setScissorTest(true); renderer.setScissor(r.left,y,r.width,r.height); renderer.setViewport(r.left,y,r.width,r.height);
@@ -86,12 +87,14 @@ function hcKill(t,K,by){ hitcamShow(t,K.hit,K.dir,t.rack?'Estiba de munición':'
   const B=K.by||by, nm=B&&B.name?B.name:'', lb=B&&B.T?B.T.label:'';
   hcBox.querySelector('b').textContent=` ${window.LANG==='en'?'Destroyed by':'Te destruyó'} ${nm}${lb?' · '+lb:''}`; }
 { const _hm=hitMark; hitMark=function(hit,pen,res,dir,A){ _hm.apply(this,arguments); const t=hit.object.userData.tank;
-    if(hcBy&&hcBy.isPlayer&&t&&t.team!==hcBy.team) hitcamShow(t,hit,dir,res);
+    if(hcBy&&hcBy.isPlayer&&t&&t.team!==hcBy.team&&!(HC.on&&HC.kill))   /* un tiro tuyo que llega después de morir no pisa el que te mató */
+      hitcamShow(t,hit,dir,res);
     if(t&&t.isPlayer&&hcBy&&!hcBy.isPlayer&&t.team!==hcBy.team&&dir){ HCK.hit={hit:{point:hit.point.clone(),face:hit.face,object:hit.object},dir:dir.clone(),res,by:hcBy,at:now};
       // hitTank marca el impacto después de destruir: si este mismo tiro te mató, la cámara de muerte sale recién acá (19/12/2026)
       const P=HCK.pend; if(t.dead&&P&&P.t===t&&now-P.at<1){ HCK.pend=null; hcKill(t,HCK.hit,P.by); HCK.hit=null; } } }; }
 { const _ds=destroy; destroy=function(t,by){ const mine=!!(t&&t.isPlayer&&!t.dead), r=_ds.apply(this,arguments);
-    try{ const K=HCK.hit; if(mine&&t.root){ if(K&&now-K.at<8){ HCK.hit=null; hcKill(t,K,by); } else HCK.pend={t,by,at:now}; } }catch(e){ console.warn('cámara de muerte',e); }
+    try{ const K=HCK.hit; if(mine&&t.root){ if(K&&now-K.at<8&&K.hit.object.userData.tank===t&&(!by||by===K.by)){   /* solo si el que te mató es el de ese tiro: antes mostraba el de otro enemigo, o uno al tanque anterior */
+      HCK.hit=null; hcKill(t,K,by); } else HCK.pend={t,by,at:now}; } }catch(e){ console.warn('cámara de muerte',e); }
     return r; }; }
 { const _ua=updateArty; updateArty=function(dt){ _ua(dt); hitcamUpd(dt); }; }
-{ const _cb=clearBattle; clearBattle=function(){ HCK.hit=HCK.pend=null; HC.on=false; HC.kill=false; HC.dur=5.4; hcBox.classList.remove('on','kill'); hcClear(); return _cb.apply(this,arguments); }; }
+{ const _cb=clearBattle; clearBattle=function(){ HCK.hit=HCK.pend=null; hcOff(); return _cb.apply(this,arguments); }; }

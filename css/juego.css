@@ -467,7 +467,7 @@ body.movil #hcBox.kill{width:min(300px,40vw);height:min(188px,34vh);bottom:calc(
 .hgInfo{display:flex;flex-direction:column} .hgInfo>*{flex:none;order:2} .hgInfo>.nm,.hgInfo>.sub{order:0} .hgInfo>.btns{order:1;margin:2px 0 10px} /* los botones arriba: se ven siempre, sin bajar */
 @media (max-height:480px){.hgGo{flex-flow:row wrap} .hgGo>*{flex:1 1 100%;box-sizing:border-box} .hgGo>.hgMapB{flex:1 1 40%;min-width:0} .hgGo>.garTxt{display:none} .hgInfo .hgB{padding:5px 3px}}
 /* Munición: lista, corte, animación y blindajes (js/municion.js) */
-#hgModal .amM{width:min(1040px,96vw);max-height:92vh;overflow-y:auto;box-sizing:border-box} .amM h2 small{font-size:13px;opacity:.75;margin-left:8px;color:#e8e4da}
+:is(#hgModal,#amFloat) .amM{width:min(1040px,96vw);max-height:92vh;overflow-y:auto;box-sizing:border-box} .amM h2 small{font-size:13px;opacity:.75;margin-left:8px;color:#e8e4da}
 .amG{display:grid;grid-template-columns:210px minmax(0,1fr);gap:12px} .amTabs{display:flex;flex-direction:column;gap:6px}
 .amTab{background:#22272e;border:1px solid #444b55;padding:7px 9px;cursor:pointer;text-align:left} .amTab:hover{background:#2b3139} .amTab.on{border-color:var(--khaki);background:#3b3a2c} .amTab.lk canvas{opacity:.55}
 .amTab canvas{display:block;width:100%;height:44px} .amTab b{font-size:13px} .amTab small{display:block;opacity:.75;font-size:11.5px} .amCt{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:12px} .amCt .hgB{flex:0 0 34px;height:28px;padding:0;font-size:16px} .amCt b{min-width:2em;text-align:center;font-size:15px}
@@ -476,7 +476,7 @@ body.movil #hcBox.kill{width:min(300px,40vw);height:min(188px,34vh);bottom:calc(
 .amB{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px} .amB th{text-align:left;font-weight:600;opacity:.7;padding:3px 6px} .amB td{padding:4px 6px;border-top:1px solid #3a4049} .amB .si{color:#9fd58a} .amB .no{color:#e58a78} .amNt{opacity:.6}
 .amBt{display:flex;gap:8px;justify-content:center;margin-top:10px} @media (max-width:640px){.amG{grid-template-columns:1fr}.amVs{grid-template-columns:1fr}}
 /* lugares del garaje */
-#hgModal .amM p.amD{max-width:none} .amBt{position:sticky;bottom:-16px;background:rgba(18,20,23,.96);padding:8px 0 6px;margin-bottom:-10px} .amBt .go{margin:0;font-size:16px;padding:8px 20px}
+:is(#hgModal,#amFloat) .amM p.amD{max-width:none} .amBt{position:sticky;bottom:-16px;z-index:2;background:#121417;padding:8px 0 6px;margin-bottom:-10px} .amBt .go{margin:0;font-size:16px;padding:8px 20px}
 .hgHint{bottom:84px} body.movil .hgHint{bottom:auto;top:104px}
 /* Barra de batalla con íconos propios y foto del proyectil (iconos.js, 27/12/2026) */
 #ammoSlots .as .ic{background:linear-gradient(180deg,rgba(38,46,58,.86),rgba(13,17,24,.86))} #ammoSlots .as .ic .icb{width:31px;height:31px;fill:#e9e4d2;filter:drop-shadow(0 1px 1px #000)}
@@ -500,3 +500,7 @@ body.movil #ammobar,body.novato #ammobar,body.hud2 #ammobar,body.hud3 #ammobar{m
 /* partida de otro jugador: al lado de «¡A la batalla!» */
 #hgUnir{display:block;width:100%;box-sizing:border-box;padding:8px 10px;text-align:center;cursor:pointer;color:#fff;background:linear-gradient(180deg,#3f7a3a,#24491f);border:1px solid #8fe07a;border-radius:4px;font:700 19px 'Saira Condensed',TWIco,sans-serif;letter-spacing:.03em}
 #hgUnir small{display:block;font:500 13px 'Saira Condensed',TWIco,sans-serif;letter-spacing:0;opacity:.95;overflow:hidden;text-overflow:ellipsis} #hgUnir:hover{filter:brightness(1.12)} #hgUnir[disabled]{filter:grayscale(.7);cursor:not-allowed}
+/* ventana de munición desde el despliegue (municion.js) y texto de lo recomendado */
+#amFloat{display:none} #amFloat.on{display:flex;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);align-items:center;justify-content:center}
+#amFloat .hgM{background:rgba(18,20,23,.97);border:1px solid #6a7280;padding:16px 18px;color:#eee8d8} #amFloat h2{margin:0 0 8px;color:var(--khaki)}
+:is(#hgModal,#amFloat) .amM p.amRt{margin:8px 0 0;font-size:13.5px;line-height:1.4;max-width:none} .amRt:empty{display:none}

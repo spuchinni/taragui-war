@@ -10,10 +10,12 @@
   function loadCur(k){ const V=VEH[k], L=V.ammo||[], tot=totOf(V), s=PROG&&PROG.load&&PROG.load[k];
     if(s&&s.length===L.length) return s.map((n,i)=>unl(k,i)?n|0:0);
     const sh=L.length===1?[1]:L.length===2?[.6,.4]:[.5,.3,.2], w=sh.map((x,i)=>unl(k,i)?x:0), sw=w.reduce((a,b)=>a+b,0)||1; return w.map(x=>Math.round(tot*x/sw)); }
-  function ammoHTML(k){ const V=VEH[k], L=V.ammo||[]; if(!L.length) return ''; const cur=loadCur(k), tot=totOf(V), used=cur.reduce((a,b)=>a+b,0);
-    return `<div class="dpAm"><div class="dpH">${T2('Munición','Ammunition')} <small>${used} / ${tot}</small></div>${L.map((A,i)=>{ const op=unl(k,i);
-      return `<div class="dpAr${op?'':' off'}"><span class="dpAn"><b>${A.n}</b><small>${ammoName(A)} · ${A.pen} mm</small></span>
-        ${op?`<button data-am="-${i}">−</button><b class="dpAc">${cur[i]}</b><button data-am="+${i}">+</button>`:`<span class="dpLk"> ${T2('en Mejoras','in Upgrades')}</span>`}</div>`; }).join('')}</div>`; }
+  function ammoHTML(k){ const V=VEH[k], L=V.ammo||[]; if(!L.length) return ''; const cur=loadCur(k), tot=totOf(V), used=cur.reduce((a,b)=>a+b,0), rec=window.ammoRecomienda?ammoRecomienda(k):null;
+    return `<div class="dpAm"><div class="dpH">${T2('Munición','Ammunition')} <small>${used} / ${tot}</small>${rec?`<button class="dpRec${rec.cnt.every((n,i)=>n===cur[i])?' on':''}" data-rec title="${T2('La mejor munición y cuántas llevar contra los rivales de esta batalla','Best ammunition and how many to carry against the rivals in this battle')}">${T2('Recomendado','Recommended')}</button>`:''}</div>${L.map((A,i)=>{ const op=unl(k,i);
+      return `<div class="dpAr${op?'':' off'}"><button class="dpAv" data-ver="${i}" title="${T2('Ver cómo es, cómo funciona y qué blindajes pasa','See what it is, how it works and what armour it pierces')}"><canvas data-ic="${i}"></canvas><span class="dpAn"><b>${A.n}</b><small>${ammoName(A)} · ${A.pen} mm</small></span></button>
+        ${op?`<button data-am="-${i}">−</button><b class="dpAc">${cur[i]}</b><button data-am="+${i}">+</button>`:`<span class="dpLk"> ${T2('en Mejoras','in Upgrades')}</span>`}</div>`; }).join('')}
+      <button class="dpAll" data-ver="${rec?rec.m:0}">${T2('Ver la animación y los ángulos','Watch the animation and angles')}</button>${recK===k?`<p class="dpRx">${ammoRecTxt(k)}</p>`:''}</div>`; }
+  let recK=null;   // tanque con la explicación de lo recomendado a la vista
   function ammoStep(k,i,d){ const V=VEH[k], tot=totOf(V), cur=loadCur(k);
     if(d<0){ if(cur[i]<=0) return; cur[i]--; }
     else if(cur.reduce((a,b)=>a+b,0)<tot) cur[i]++;
@@ -59,6 +61,9 @@
     P.querySelectorAll('.dpT').forEach(b=>{ b.onclick=()=>{ if(b.getAttribute('aria-disabled')==='true') return; selKey=b.dataset.k; vfichaOff(); renderDeploy(); };
       b.onmouseenter=()=>{ try{ vficha(b.dataset.k,b); }catch(e){} }; b.onmouseleave=vfichaOff; });
     P.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{ const s=b.dataset.am; ammoStep(selKey,+s.slice(1),s[0]==='-'?-1:1); renderDeploy(); });
+    P.querySelectorAll('[data-ic]').forEach(cv=>{ try{ munIcono(cv,VEH[selKey].ammo[+cv.dataset.ic]); }catch(e){} });
+    P.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{ vfichaOff(); hgAmmoVer(+b.dataset.ver,{k:selKey,al:()=>{ if(state==='deploy') renderDeploy(); }}); });
+    P.querySelectorAll('[data-rec]').forEach(b=>b.onclick=()=>{ const R=ammoRecomienda(selKey); PROG.load=PROG.load||{}; PROG.load[selKey]=R.cnt.slice(); saveProg(); recK=selKey; renderDeploy(); });
     P.querySelectorAll('.dpS').forEach(b=>b.onclick=()=>{ selSp=+b.dataset.sp; renderDeploy(); });
     $('dpMap').onclick=e=>{ if(!MP) return; const r=e.target.getBoundingClientRect(), s=e.target.width/r.width, X=(e.clientX-r.left)*s, Y=(e.clientY-r.top)*s;
       let best=null,bd=40; for(const p of MP.pts){ const d=Math.hypot(p.X-X,p.Y-Y); if(d<bd){ bd=d; best=p; } } if(best){ selSp=best.i; renderDeploy(); } };
@@ -67,7 +72,8 @@
     $('quit').onclick=()=>{ vfichaOff(); clearBattle(); mainMenu(); };
   };
   // el mapa se redibuja mientras elegís (los tanques aliados se mueven, los puntos cambian de dueño)
-  setInterval(()=>{ if(typeof state!=='undefined'&&state==='deploy'&&$('dpMap')) drawMap($('dpMap')); },1000);
+  setInterval(()=>{ const f=$('amFloat'); if(f&&f.classList.contains('on')&&state!=='deploy') f._cierra();   // terminó la batalla con la ventana abierta
+    if(typeof state!=='undefined'&&state==='deploy'&&$('dpMap')) drawMap($('dpMap')); },1000);
   // fuera del despliegue, el panel vuelve a ser el de siempre
   { const _mm=mainMenu; mainMenu=function(){ const P=$('panel'); if(P) P.classList.remove('dp'); vfichaOff(); return _mm.apply(this,arguments); }; }
   { const _dd=doDeploy; doDeploy=function(){ const P=$('panel'); vfichaOff(); const r=_dd.apply(this,arguments); if(P&&state==='play') P.classList.remove('dp'); return r; }; }
@@ -97,6 +103,13 @@
   #panel.dp .dpAr.off{opacity:.45}
   #panel.dp .dpAn{flex:1;display:flex;flex-direction:column;font-size:14px;line-height:1.2}
   #panel.dp .dpAn small{opacity:.7}
+  #panel.dp .dpRec{float:right;font:700 14px "Saira Condensed",Arial;padding:3px 10px;background:var(--khaki);border:1px solid var(--khaki);color:#1a1610;border-radius:3px;cursor:pointer}
+  #panel.dp .dpRec.on{background:none;color:var(--khaki)}
+  #panel.dp .dpAr .dpAv{flex:1;min-width:0;width:auto;height:auto;display:flex;align-items:center;gap:8px;padding:3px 6px;font:inherit;text-align:left;background:none;border:1px solid transparent}
+  #panel.dp .dpAr .dpAv:hover{border-color:rgba(232,217,160,.4);background:rgba(232,217,160,.08)}
+  #panel.dp .dpAv canvas{flex:0 0 64px;width:64px;height:26px}
+  #panel.dp .dpAll{width:100%;margin-top:8px;padding:6px;font:600 15px "Saira Condensed",Arial;background:rgba(232,217,160,.12);border:1px solid rgba(232,217,160,.4);color:inherit;border-radius:3px;cursor:pointer}
+  #panel.dp .dpRx{margin:8px 0 0;font-size:13px;line-height:1.35;max-width:none}
   #panel.dp .dpAr button{width:30px;height:30px;font:700 18px Arial;background:rgba(232,217,160,.15);border:1px solid rgba(232,217,160,.4);color:inherit;border-radius:3px;cursor:pointer}
   #panel.dp .dpAc{min-width:2.2em;text-align:center}
   #panel.dp .dpSp{display:flex;gap:8px;flex-wrap:wrap}

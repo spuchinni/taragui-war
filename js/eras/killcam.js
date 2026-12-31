@@ -14,25 +14,34 @@ function kcName(B){ if(!B) return ''; return B.inf?(B.name||(window.LANG==='en'?
 function kcLabel(B){ if(!B) return ''; if(B.inf) return window.LANG==='en'?'Infantry':(B.at?'Antitanque':'Infantería'); return B.T&&B.T.label||''; }
 function killcamStart(t,by){
   if(!t||!t.isPlayer||!t.pos) return;
+  if(!by&&KC.net&&KC.net.id===t.id&&performance.now()-KC.net.at<5000) by=kcNetBy(KC.net);   // invitado: quién fue lo avisa el anfitrión
+  KC.net=null;
   // si no vino el que disparó, el último que te pegó en los últimos 15 s (fuego, munición que explota, hundido)
   let B=by; if(!B&&t.lastBy&&t.lastBy.team!==t.team&&now-(t.lastHitT||0)<15) B=t.lastBy;
-  if(!B&&typeof HCK!=='undefined'&&HCK.hit&&now-HCK.hit.at<15) B=HCK.hit.by;
+  if(!B&&typeof HCK!=='undefined'&&HCK.hit&&HCK.hit.hit.object.userData.tank===t&&now-HCK.hit.at<15) B=HCK.hit.by;
   if(B&&(B===t||B.team===t.team||!kcPos(B))) B=null;
   if(B){ const p=kcPos(B), lim=typeof W!=='undefined'&&W.bx?Math.max(W.bx,W.bz)*2.5:3000; if(Math.hypot(p.x-t.pos.x,p.z-t.pos.z)>lim) B=null; }   // fuera del mapa: no se vuela
-  KC.on=true; KC.t=0; KC.lift=0; KC.wreck=t; KC.by=B; KC.dur=B?7.2:4.2; KC.done=false;
+  KC.on=true; KC.t=0; KC.lift=0; KC.up=0; KC.chk=0; KC.pull=1; KC.wreck=t; KC.by=B; KC.dur=B?7.2:4.2; KC.done=false;
   KC.a0=(typeof camYaw==='number'?camYaw:0)+Math.PI;   // arranca de donde estaba mirando la cámara
+  KC.cut=typeof scoped!=='undefined'&&scoped; KC.c0=camera.position.clone(); KC.l0=camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(12).add(KC.c0); KC.f0=camera.fov;   // desde la vista de afuera la cámara se desliza; desde la mira, corta
   if(typeof scoped!=='undefined'){ scoped=false; scopeOn=false; rightDown=false; mouseDown=false; }
   playerDeadT=Math.max(playerDeadT||0,KC.dur+.2);
   document.body.classList.add('killcam');
   kcSkip.textContent=window.LANG==='en'?'Space / click: skip':'Espacio o clic: saltear';
 }
-function killcamStop(){ if(!KC.on) return; KC.on=false; KC.by=null; KC.wreck=null; kcTag.style.display='none'; document.body.classList.remove('killcam'); }
+function killcamStop(){ if(!KC.on) return; KC.on=false; KC.by=null; KC.wreck=null; kcTag.style.display='none'; document.body.classList.remove('killcam');
+  if(typeof HC!=='undefined'&&HC.kill) hcOff(); }   // el recuadro del tiro se va con la cámara: tapaba el mapa del despliegue
+// una casa entre a y b: a qué distancia de a (0 = libre). Se tira desde el tanque hacia la cámara, así también se nota si la cámara quedó adentro de una casa
+function kcWall(a,b){ if(typeof houseMeshes==='undefined') return 0; const d=b.clone().sub(a), L=d.length(); if(L<1) return 0; ray.set(a,d.multiplyScalar(1/L)); ray.far=L; const h=ray.intersectObjects(houseMeshes,false); ray.far=Infinity; return h.length?Math.max(.1,h[0].distance):0; }
 function killcamCam(dt){
   const t=KC.wreck; KC.t+=dt; const T=KC.t, L=t.T&&t.T.m&&t.T.m.L||6;
   const Wc=t.pos.clone(); Wc.y+=(t.topH||2)*.6;
   const r=Math.max(9,L*1.9), hUp=4.2;
   // fase 1: giro lento alrededor del tanque destruido
   const a=KC.a0+T*.38, orb=new THREE.Vector3(Wc.x+Math.sin(a)*r, Wc.y+hUp, Wc.z+Math.cos(a)*r);
+  // con una casa pegada, el giro se cierra y sube en lugar de meterse adentro
+  if(T<3.1){ const h=kcWall(Wc,orb), want=h?clamp((h-.8)/orb.distanceTo(Wc),.12,1):1; KC.pull+=(want-KC.pull)*Math.min(1,dt*(want<KC.pull?14:2)); }
+  orb.x=Wc.x+(orb.x-Wc.x)*KC.pull; orb.z=Wc.z+(orb.z-Wc.z)*KC.pull; orb.y+=(1-KC.pull)*7;
   let cp=orb, look=Wc.clone(), B=KC.by, kp=kcPos(B);
   if(B&&kp){
     KC.k.copy(kp); KC.k.y+=B.inf?1.2:((B.topH||2)*.6);
@@ -48,11 +57,13 @@ function killcamCam(dt){
     if(!B.inf&&B.mat&&T>2.2){ const k=.35+.25*Math.sin(now*7); B.mat.emissive.setRGB(k,k*.12,k*.08); if(B.mud) B.mud.emissive.copy(B.mat.emissive); }
   }
   // la cámara no se mete en el suelo ni en las casas
-  if(B&&kp&&T>2.2&&typeof houseMeshes!=='undefined'){ const to=KC.k.clone().sub(cp), L2=to.length(); ray.set(cp,to.normalize()); ray.far=L2-2;
-    const hit=ray.intersectObjects(houseMeshes,false).length>0; ray.far=Infinity; KC.lift=clamp((KC.lift||0)+(hit?28:-10)*dt,0,60); }   // si una casa tapa al que te mató, la cámara sube
-  else KC.lift=0; cp.y+=KC.lift||0;
+  // si una casa tapa al que te mató, la cámara sube. Baja solo si más abajo también se ve: antes subía y bajaba sin parar y temblaba
+  if(B&&kp&&T>2.2){ KC.chk-=dt; if(KC.chk<=0){ KC.chk=.15; const at=u=>kcWall(KC.k,new THREE.Vector3(cp.x,cp.y+u,cp.z)); if(at(KC.up)) KC.up=Math.min(60,KC.up+7); else if(KC.up>0&&!at(KC.up-7)) KC.up-=7; }
+    KC.lift+=(KC.up-KC.lift)*Math.min(1,dt*4); }
+  cp.y+=KC.lift;
   const gy=typeof hAtY==='function'?hAtY(cp.x,cp.z,cp.y):heightAt(cp.x,cp.z); if(cp.y<gy+2) cp.y=gy+2;
-  camera.position.copy(cp); camera.lookAt(look); camera.fov=52; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);   // sin esto `project` usa la matriz del cuadro anterior y el cartel queda corrido
+  { const u=KC.cut?1:kcEase(T/.7); if(u<1){ cp.lerpVectors(KC.c0,cp,u); look.lerpVectors(KC.l0,look,u); } camera.fov=KC.f0+(52-KC.f0)*u; }
+  camera.position.copy(cp); camera.lookAt(look); camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);   // sin esto `project` usa la matriz del cuadro anterior y el cartel queda corrido
   // cartel sobre el que te mató
   if(B&&kp&&T>2.6){ const p=KC.k.clone(); p.y+=B.inf?.9:1.3; p.project(camera);
     if(p.z<1&&Math.abs(p.x)<1.1&&Math.abs(p.y)<1.1){ kcTag.style.display='block'; kcTag.style.left=((p.x+1)/2*innerWidth)+'px'; kcTag.style.top=((1-p.y)/2*innerHeight)+'px';
@@ -68,14 +79,24 @@ function killcamCam(dt){
 { const _nk=netKill; netKill=function(t){ const mine=t===player&&!t.dead; const r=_nk.apply(this,arguments);
     if(mine&&state==='play') try{ killcamStart(t,null); }catch(e){ console.warn('cámara de muerte',e); } return r; }; }
 { const _up=updatePlayer; updatePlayer=function(dt){ _up.apply(this,arguments);
-    if(KC.on){ if(state!=='play'||!player||player!==KC.wreck||!player.dead) killcamStop(); else killcamCam(dt); } }; }
+    if(KC.on){ const ps=state==='paused'||state==='lesson'; if((state!=='play'&&!ps)||!player||player!==KC.wreck||!player.dead) killcamStop(); else killcamCam(ps?0:dt); } }; }   // con el menú o un cartel abierto queda quieta y después sigue
 { const _cb=clearBattle; clearBattle=function(){ killcamStop(); return _cb.apply(this,arguments); }; }
 { const _od=openDeploy; openDeploy=function(){ killcamStop(); return _od.apply(this,arguments); }; }
+// en línea (31/12/2026): el invitado no sabía quién lo había destruido y la cámara solo giraba. El anfitrión se lo avisa
+{ const _ds=destroy; destroy=function(t,by){ const was=t&&t.dead, r=_ds.apply(this,arguments);
+    try{ if(net.host&&t&&!was&&t.dead&&t.crew&&t.crew.peer){ let B=by||(t.lastBy&&now-(t.lastHitT||0)<15?t.lastBy:null); const p=kcPos(B), c=net.conns.find(q=>q.peer===t.crew.peer&&q.open);
+      if(c&&B&&p&&B!==t&&B.team!==t.team) c.send({t:'x',k:'kc',id:t.id,b:B.id,inf:B.inf?1:0,at:B.at?1:0,n:B.name,l:B.T&&B.T.label,p:[p.x,p.y,p.z]}); } }catch(e){ console.warn('cámara de muerte',e); } return r; }; }
+function kcNetBy(d){ const B=d.inf?netInf.get(d.b):netTanks.get(d.b); if(B&&kcPos(B)) return d.inf?{inf:true,at:d.inf&&d.arm,name:d.n,team:-9,get pos(){ return B.pos; }}:B;
+  const p=(d.p||[]).map(Number); return p.length===3&&p.every(isFinite)?{inf:!!d.inf,at:d.arm,name:d.n,team:-9,pos:new THREE.Vector3(...p),T:{label:d.l}}:null; }
+{ const _n=window.netExt; window.netExt=function(d){ if(!d||d.k!=='kc') return _n&&_n(d); if(!net.guest) return;
+    KC.net={id:d.id,b:d.b,inf:!!d.inf,arm:!!d.at,n:String(d.n||'').slice(0,24),l:String(d.l||'').slice(0,40),p:Array.isArray(d.p)?d.p:[],at:performance.now()};
+    if(KC.on&&!KC.by&&KC.wreck&&KC.wreck.id===d.id&&KC.t<2){ KC.by=kcNetBy(KC.net); KC.net=null; if(KC.by){ KC.dur=7.2; playerDeadT=Math.max(playerDeadT,KC.dur-KC.t+.2); } } }; }
 // saltear
 function kcSkipNow(e){ if(!KC.on||state!=='play') return; KC.t=KC.dur; playerDeadT=0; killcamStop(); if(e){ e.preventDefault(); e.stopPropagation(); } }
-addEventListener('keydown',e=>{ if(KC.on&&KC.t>.8&&(e.code==='Space'||e.code==='Enter')) kcSkipNow(e); },true);
-addEventListener('mousedown',e=>{ if(KC.on&&KC.t>.8&&e.button===0) kcSkipNow(e); },true);
-addEventListener('touchstart',e=>{ if(KC.on&&KC.t>.8) kcSkipNow(); },{capture:true,passive:true});
+// morir con Espacio (ametralladora) o el botón de tiro apretado la cortaba: no vale la tecla repetida y el clic recién a los 1,5 s
+addEventListener('keydown',e=>{ if(KC.on&&KC.t>.8&&!e.repeat&&(e.code==='Space'||e.code==='Enter')) kcSkipNow(e); },true);
+addEventListener('mousedown',e=>{ if(KC.on&&KC.t>1.5&&e.button===0) kcSkipNow(e); },true);
+addEventListener('touchstart',e=>{ if(KC.on&&KC.t>1.5) kcSkipNow(); },{capture:true,passive:true});
 // prueba en la consola: te destruye el enemigo vivo más cercano
 window.killcamVer=function(){ if(!player||player.dead) return 'Sin tanque vivo'; let B=null,bd=1e9;
   for(const o of tanks) if(!o.dead&&o.team!==player.team&&!o.T.static&&o.root&&o.root.visible){ const d=o.pos.distanceTo(player.pos); if(d<bd){ bd=d; B=o; } }

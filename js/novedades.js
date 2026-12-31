@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+{id:'2026-12-31j',fecha:'31/12/2026',es:['Despliegue: botón Recomendado, que carga la mejor munición y la cantidad justa contra los rivales de esa batalla. También está en el hangar.','Desde el despliegue podés ver la animación de cada munición contra blindaje recto, inclinado, muy inclinado, grueso o con faldón.','Cámara de muerte arreglada: ya no se va al cielo si hay una casa en el medio, no muestra el tiro de otro tanque y no se corta sola.'],
+ en:['Deployment: a Recommended button loads the best ammo and the right amount against the rivals in that battle. It is in the hangar too.','From the deployment screen you can watch each round hit straight, sloped, steeply sloped, thick or skirted armor.','Death camera fixed: it no longer flies up into the sky when a house is in the way, no longer shows another tank\'s shot, and no longer cuts itself short.']},
 {id:'2026-12-31i',fecha:'31/12/2026',es:['Tu nombre de jugador ahora es solo tuyo: nadie más lo puede usar, y es el mismo en todos tus aparatos si iniciás sesión. Se elige en el hangar o en Ajustes.'],
  en:['Your player name is now yours alone: nobody else can use it, and it is the same on all your devices if you sign in. Choose it in the hangar or in Settings.']},
 {id:'2026-12-31h',fecha:'31/12/2026',es:['Ajustes más parejo: los desplegables quedan alineados en columnas del mismo alto.'],

@@ -596,3 +596,53 @@ test('memoria: el mapa y los tanques de la batalla anterior se sueltan', async (
   expect(await page.evaluate(() => LIMPIEZA.on), 'la limpieza se apagó por un error').toBe(true);
   sinErrores(errores);
 });
+
+// Munición recomendada (municion.js, despliegue.js): el botón reparte la carga entera y la ventana con la animación se abre desde el despliegue.
+test('despliegue: munición recomendada y ventana con la animación', async ({ page }) => {
+  const errores = await abrir(page);
+  await page.evaluate(() => startMission('alamhalfa'));
+  await page.waitForFunction(() => state === 'brief', null, { timeout: 90_000 });
+  await page.click('#briefGo');
+  await page.waitForFunction(() => state === 'deploy');
+  await page.click('[data-rec]');
+  const r = await page.evaluate(() => { const R = ammoRecomienda(selKey), c = PROG.load[selKey], V = VEH[selKey]; return { igual: c.join() === R.cnt.join(), suma: c.reduce((a, b) => a + b, 0), marcado: !!document.querySelector('[data-rec].on'),
+    // todos los tanques: carga completa, sin negativos y nada de lo que está sin investigar
+    mal: Object.keys(VEH).filter(k => VEH[k].ammo && VEH[k].ammo.length && VEH[k].armor && !VEH[k].static).filter(k => { const q = ammoRecomienda(k).cnt; return q.some((n, i) => !(n >= 0) || (n > 0 && !ammoUnlocked(k, i))) || !(q.reduce((a, b) => a + b, 0) > 0); }) }; });
+  expect(r.igual && r.marcado && r.suma > 0, JSON.stringify(r)).toBe(true); expect(r.mal).toEqual([]);
+  await page.click('.dpAll');
+  await expect(page.locator('#amFloat #amA')).toBeVisible();
+  await page.locator('#amFloat #amEs button').nth(1).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#amFloat')).toBeHidden();
+  expect(await page.evaluate(() => state)).toBe('deploy');
+  sinErrores(errores);
+});
+
+// Cámara de muerte: no se corta con la tecla repetida, el recuadro es solo del que te mató, no tiembla con una casa en el medio y al terminar no queda nada encima.
+test('cámara de muerte: casos que fallaban', async ({ page }) => {
+  const errores = await abrir(page);
+  await page.evaluate(() => startMission('alamhalfa'));
+  await page.waitForFunction(() => state === 'brief', null, { timeout: 90_000 });
+  await page.click('#briefGo');
+  await page.waitForFunction(() => state === 'deploy');
+  await page.evaluate(() => { if (!selKey || !available(playerCrew, selKey)) selKey = playerCrew.lineup.find(k => available(playerCrew, k)); doDeploy(); });
+  await page.waitForFunction(() => state === 'play' && player && !player.dead, null, { timeout: 30_000 });
+  const r = await page.evaluate(() => {
+    frame = () => {};                                          // se corre a mano, sin dibujar
+    const o = {}, E = tanks.filter(t => t.team === 1 && !t.dead && !t.T.static), A = E[0], B = E[1], p = player;
+    B.pos.set(p.pos.x + 120, 0, p.pos.z); B.pos.y = heightAt(B.pos.x, B.pos.z); B.root.position.copy(B.pos);
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(4, 8, 40), new THREE.MeshBasicMaterial()); wall.position.set(p.pos.x + 105, p.pos.y + 4, p.pos.z); wall.updateMatrixWorld(true); houseMeshes.push(wall);
+    const col = colliders.find(c => c.userData.tank === p);
+    HCK.hit = { hit: { point: p.pos.clone(), face: null, object: col }, dir: new THREE.Vector3(1, 0, 0), res: 'x', by: A, at: now };
+    p.immuneT = 0; destroy(p, B, false); o.recuadroDeOtro = HC.on; o.arranca = KILLCAM.on && KILLCAM.by === B;
+    const ys = []; let salto = 0, ant = null;
+    for (let i = 0; i < 132; i++) { now += .05; updatePlayer(.05); if (ant && KILLCAM.t < 2) salto = Math.max(salto, camera.position.distanceTo(ant)); ant = camera.position.clone(); if (KILLCAM.t > 5.7) ys.push(camera.position.y);
+      if (i === 40) { dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', repeat: true })); o.repetida = KILLCAM.on; state = 'paused'; const t0 = KILLCAM.t; updatePlayer(.05); o.pausa = KILLCAM.on && KILLCAM.t === t0; state = 'play'; } }
+    let giros = 0; for (let i = 2; i < ys.length; i++) if ((ys[i] - ys[i - 1]) * (ys[i - 1] - ys[i - 2]) < -1e-6) giros++;
+    o.giros = giros; o.alta = KILLCAM.lift > 30; o.seVe = !kcWall(KILLCAM.k, camera.position); o.salto = salto;
+    for (let i = 0; i < 40 && state === 'play'; i++) { now += .05; updatePlayer(.05); }
+    o.fin = state === 'deploy' && !KILLCAM.on && !HC.on && !document.body.classList.contains('killcam'); return o; });
+  expect(r).toMatchObject({ recuadroDeOtro: false, arranca: true, repetida: true, pausa: true, seVe: true, fin: true });
+  expect(r.alta, 'la cámara se va al cielo por una casa baja').toBe(false); expect(r.giros, 'la cámara tiembla').toBeLessThan(2); expect(r.salto, 'la cámara pega un salto').toBeLessThan(4);
+  sinErrores(errores);
+});

@@ -12,6 +12,8 @@ el juego anda sin conexión, con bots.
 | campaña | Misión Alam Halfa: briefing → despliegue → 15 s con el objetivo en pantalla → se da por cumplida y sale el resumen |
 | tanque destruido | Destruye 4 tanques (con y sin fuego): todos quedan con escotilla abierta y los tripulantes salen sin errores |
 | cámara de muerte | Te destruye un tanque enemigo: la cámara vuela hasta él con el cartel "Te destruyó…" y Espacio la saltea |
+| cámara de muerte, casos que fallaban | Recuadro de otro tiro, tecla apretada, pausa, casa baja en el medio y final limpio |
+| munición recomendada | Botón del despliegue y ventana con la animación y los ángulos |
 
 ## Correrlas
 
