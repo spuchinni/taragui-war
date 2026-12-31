@@ -83,16 +83,16 @@
   const col=(c,d)=>{ _k.set(c); const k=1+rand(-d,d); return _k.multiplyScalar(k).getHex(); };
   // bola de fuego que se vuelve humo: n nubes que salen para todos lados, frenan de golpe y suben
   const fuego=NU.fuego=(p,k,n=8,hu=1,sy)=>{ for(let i=0;i<n;i++){ const a=i/n*6.283+rand(-.5,.5), e=rand(.05,1.25), v=rand(7,13)*k; nube(p.x+Math.cos(a)*.5*k,p.y+rand(.2,.9)*k,p.z+Math.sin(a)*.5*k,col(0x2a2622,.25),{vx:Math.cos(a)*Math.cos(e)*v,vz:Math.sin(a)*Math.cos(e)*v,vy:Math.sin(e)*v*1.15,up:rand(1.6,3.2),fr:5,s:rand(1.8,2.8)*k,g0:rand(9,14)*k,s1:rand(.7,1.2)*k,gk:5,h:rand(1.05,1.35),hk:rand(1.5,2.6),t:rand(2.4,4.2)*hu,op:.95,du:.6,sy}); } };
-  NU.explosion=(p,big)=>{ const k=Math.max(.35,big), g=heightAt(p.x,p.z), s=p.y-g<3.5*k+1, W0=typeof W!=='undefined'&&W||{}, tie=W0.dust||0x6f6049, f=Math.min(1,k);
+  NU.explosion=(p,big)=>{ const k=Math.max(.35,big), g=heightAt(p.x,p.z), s=p.y-g<3.5*k+1, W0=typeof W!=='undefined'&&W||{}, tie=W0.dust||0x6f6049, ca=Math.max(.5,Math.min(1,1.4-L[0].list.length/650)), f=Math.min(1,k), m=v=>Math.max(3,Math.round(v*ca));   // ca = carga: con muchas explosiones juntas (más de 260 nubes) cada una tira menos, hasta la mitad; entre tanto humo no se nota (31/12/2026)
     puff(_p.copy(p).setY(p.y+1.2*k),0xfff0c8,6*k,.1,0,1,true); puff(_p.copy(p).setY(p.y+1.6*k),0xff9a40,7*k,.16,2,.4,true);
-    fuego(p,k*.8,Math.round(5+4*f),1,s?g+.8*k:null);
+    fuego(p,k*.8,m(5+4*f),1,s?g+.8*k:null);
     if(s){ // tierra arrancada: chorros que suben y caen
-      for(let i=0,n=Math.round(4+4*f);i<n;i++){ const a=i/n*6.283+rand(-.45,.45), e=rand(.8,1.42), v=rand(14,25)*Math.sqrt(k), c=i%3?tie:0x4a3f32; for(let j=0;j<4;j++){ const w=v*(1-j*.2), z=1-j*.02;   // cada chorro es una estela de cuatro: finita en la punta, ancha abajo
+      for(let i=0,n=m(4+4*f);i<n;i++){ const a=i/n*6.283+rand(-.45,.45), e=rand(.8,1.42), v=rand(14,25)*Math.sqrt(k), c=i%3?tie:0x4a3f32; for(let j=0;j<4;j++){ const w=v*(1-j*.2), z=1-j*.02;   // cada chorro es una estela de cuatro: finita en la punta, ancha abajo
         nube(p.x+Math.cos(a)*.7*k,g+.6*k,p.z+Math.sin(a)*.7*k,col(c,.14),{vx:Math.cos(a)*Math.cos(e)*w,vz:Math.sin(a)*Math.cos(e)*w,vy:Math.sin(e)*w*z,up:-.6,fr:1.5,g:7,s:(.45+j*.2)*rand(.8,1.2)*k,g0:(1.5+j*.75)*k,s1:rand(.7,1.1)*k,gk:1.4,t:rand(1.2,1.9)+j*.3,op:.42+j*.11,du:.2,sy:g+.6*k}); } }
       // polvo que corre a ras del suelo
-      for(let i=0,n=Math.round(8+4*f);i<n;i++){ const a=i/n*6.283+rand(-.25,.25), v=rand(13,19)*k; nube(p.x+Math.cos(a)*k,g+.7*k,p.z+Math.sin(a)*k,col(tie,.1),{vx:Math.cos(a)*v,vz:Math.sin(a)*v,vy:.6,up:.35,fr:2.6,s:rand(1.8,2.6)*k,g0:rand(4,6)*k,s1:rand(.8,1.3)*k,gk:1.8,t:rand(2.8,4.8),op:.5,du:.08,sy:g+.5*k}); } }
+      for(let i=0,n=m(8+4*f);i<n;i++){ const a=i/n*6.283+rand(-.25,.25), v=rand(13,19)*k; nube(p.x+Math.cos(a)*k,g+.7*k,p.z+Math.sin(a)*k,col(tie,.1),{vx:Math.cos(a)*v,vz:Math.sin(a)*v,vy:.6,up:.35,fr:2.6,s:rand(1.8,2.6)*k,g0:rand(4,6)*k,s1:rand(.8,1.3)*k,gk:1.8,t:rand(2.8,4.8),op:.5,du:.08,sy:g+.5*k}); } }
     // columna de humo que queda
-    for(let i=0;i<9;i++){ const u=i/8; nube(p.x+rand(-1.2,1.2)*k,p.y+(1+u*3.5)*k,p.z+rand(-1,1)*k,col(i%3?0x35302b:0x4a4238,.15),{vx:rand(-1.2,1.2)*k,vz:rand(-1.2,1.2)*k,vy:(5+u*9)*Math.sqrt(k),up:.7+u*2.8+rand(0,.5),fr:1.7,s:rand(2.6,3.6)*k,g0:rand(4,6)*k,s1:rand(1.1,1.7)*k,gk:2,h:u<.5?.55:0,hk:3,t:rand(4.4,7.2),op:.85,du:.32}); } };
+    for(let i=0,n=m(9);i<n;i++){ const u=i/(n-1); nube(p.x+rand(-1.2,1.2)*k,p.y+(1+u*3.5)*k,p.z+rand(-1,1)*k,col(i%3?0x35302b:0x4a4238,.15),{vx:rand(-1.2,1.2)*k,vz:rand(-1.2,1.2)*k,vy:(5+u*9)*Math.sqrt(k),up:.7+u*2.8+rand(0,.5),fr:1.7,s:rand(2.6,3.6)*k,g0:rand(4,6)*k,s1:rand(1.1,1.7)*k,gk:2,h:u<.5?.55:0,hk:3,t:rand(4.4,7.2),op:.85,du:.32}); } };
   NU.tanque=t=>{ const p=t.pos, y=p.y+(t.topH||2.2)*.75; puff(_p.set(p.x,y+.6,p.z),0xffe0a0,7,.12,0,1,true); fuego({x:p.x,y,z:p.z},.72,9,1.1,p.y+1); };
   NU.info=()=>({pu,ms:NU.ms,luz:U.uL.value.toArray(),amb:U.uA.value.toArray()});
 })();

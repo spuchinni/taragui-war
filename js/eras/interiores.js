@@ -59,6 +59,11 @@
   function addGeo(G,g,M,col,dark){ g=g.index?g.toNonIndexed():g; g.applyMatrix4(M); const P=g.attributes.position, N=g.attributes.normal; _c.set(col).multiplyScalar(dark);
     for(let i=0;i<P.count;i++){ G.p.push(P.getX(i),P.getY(i),P.getZ(i)); G.n.push(N.getX(i),N.getY(i),N.getZ(i)); G.c.push(_c.r,_c.g,_c.b); } }
 
+  // caja sin crear geometrías: un cuarto son cientos y armarlas una por una frenaba el cuadro cuando un tanque rompía la pared (31/12/2026)
+  const CJ=(()=>{ const g=new THREE.BoxGeometry(1,1,1).toNonIndexed(), r=[g.attributes.position.array,g.attributes.normal.array]; g.dispose(); return r; })();
+  function addBox(G,sx,sy,sz,M,col,dark){ const e=M.elements, P=CJ[0], N=CJ[1]; _c.set(col).multiplyScalar(dark);
+    for(let i=0;i<P.length;i+=3){ const x=P[i]*sx, y=P[i+1]*sy, z=P[i+2]*sz, a=N[i], b=N[i+1], c=N[i+2]; G.p.push(e[0]*x+e[4]*y+e[8]*z+e[12],e[1]*x+e[5]*y+e[9]*z+e[13],e[2]*x+e[6]*y+e[10]*z+e[14]); G.n.push(e[0]*a+e[4]*b+e[8]*c,e[1]*a+e[5]*b+e[9]*c,e[2]*a+e[6]*b+e[10]*c); G.c.push(_c.r,_c.g,_c.b); } }
+
   // ---- un interior ----
   function build(B,entry,fx,fz){
     const old=oldEra(), era=W.era||5, rng=mulberry0(B.i*131+977), rr=(a,b)=>a+rng()*(b-a), pick=a=>a[(rng()*a.length)|0];
@@ -83,7 +88,7 @@
     let IT=null;
     const item=(x,z,ry,broken)=>{ IT={m:new THREE.Matrix4()}; _e.set(0,ry,0); _q.setFromEuler(_e); IT.m.compose(_v.set(x,0,z),_q,_s);
       if(broken){ const fall=rng()<.6; _e.set(fall?rr(-1.5,1.5)*(rng()<.5?1:.3):rr(-.25,.25),rr(-.8,.8),fall?rr(-1.5,1.5)*(rng()<.5?.3:1):rr(-.25,.25)); const m2=new THREE.Matrix4().makeRotationFromEuler(_e); m2.setPosition(rr(-.6,.6),fall?.35:0,rr(-.6,.6)); IT.m.multiply(m2); } };
-    const bx=(x,y,z,sx,sy,sz,col,ry=0,rx=0,rz=0)=>{ const g=new THREE.BoxGeometry(sx,sy,sz); _e.set(rx,ry,rz); _q.setFromEuler(_e); _m.compose(_v.set(x,y,z),_q,_s); const M=IT?IT.m.clone().multiply(_m):_m; addGeo(G,g,M,col,dk); };
+    const bx=(x,y,z,sx,sy,sz,col,ry=0,rx=0,rz=0)=>{ _e.set(rx,ry,rz); _q.setFromEuler(_e); _m.compose(_v.set(x,y,z),_q,_s); if(IT) _m.premultiply(IT.m); addBox(G,sx,sy,sz,_m,col,dk); };
     const cy=(x,y,z,r0,r1,h,col,seg=8)=>{ const g=new THREE.CylinderGeometry(r0,r1,h,seg); _m.makeTranslation(x,y,z); addGeo(G,g,IT?IT.m.clone().multiply(_m):_m,col,dk); };
     const WOOD=old?[0x5a3a22,0x6b4428,0x4a3020,0x7a5634]:[0x8a6a48,0x6e6a64,0xa08a6a,0x5a5a5e], FAB=[0x7a3a32,0x4a5a3a,0x6a5a42,0x3a4a5e,0x8a7a5a];
     const P={
@@ -183,7 +188,7 @@
     // cascotes del lado de adentro del boquete
     const rng=mulberry0((B.i*31+I.gaps[wi].length*7)|0), rr=(a,b)=>a+rng()*(b-a), G=GB(), n=[[0,1],[0,-1],[1,0],[-1,0]][wi], tt=[[1,0],[-1,0],[0,-1],[0,1]][wi], o=[[0,-hd+e],[0,hd-e],[-hw+e,0],[hw-e,0]][wi];
     for(let k=0;k<26;k++){ const along=rr(-half-.6,half+.6), out=rr(0,2.4)*Math.pow(rng(),.6), x=o[0]+tt[0]*(u+along)+n[0]*out, z=o[1]+tt[1]*(u+along)+n[1]*out, sz=rr(.15,.6)*(1-out/3.2);
-      const g=new THREE.BoxGeometry(sz*rr(.8,1.7),sz*rr(.3,.8),sz); _e.set(rr(-.5,.5),rr(0,3),rr(-.5,.5)); _q.setFromEuler(_e); _m.compose(_v.set(x,sz*.25,z),_q,_s); addGeo(G,g,_m,pick2(rng,[0xa89c84,0x9a5a44,0xbab4a2,0x8a8070]),.62); }
+      const s1=sz*rr(.8,1.7), s2=sz*rr(.3,.8); _e.set(rr(-.5,.5),rr(0,3),rr(-.5,.5)); _q.setFromEuler(_e); _m.compose(_v.set(x,sz*.25,z),_q,_s); addBox(G,s1,s2,sz,_m,pick2(rng,[0xa89c84,0x9a5a44,0xbab4a2,0x8a8070]),.62); }
     const m=mesh(G,new THREE.MeshLambertMaterial({vertexColors:true})); I.grp.add(m); };
   const pick2=(rng,a)=>a[(rng()*a.length)|0];
   function drop(I){ scene.remove(I.grp); I.grp.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material&&o.material!==I.wallM&&!o.material.map) o.material.dispose(); }); }

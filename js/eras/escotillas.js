@@ -41,6 +41,7 @@
     obj.add(g); (t._hatches||(t._hatches=[])).push(g); return g; }
 
   // Lugares de salida: jefe (torre, atrás a la izquierda), conductor (casco, adelante), cargador (torre, a la derecha)
+  // devuelve las tres búsquedas sin hacerlas: cada una es un rayo contra todo el tanque y las tres juntas frenaban el cuadro al destruirlo; se hace una por cuadro (31/12/2026)
   function exits(t){
     const M=t.T.m, W=M.W||3, L=M.L||6, tw=M.tw||W*.8, tl=M.tl||L*.45, out=[];
     const openTop=t.crewFig&&t.crewFig.some(c=>c.seat==='gunner');     // torre abierta (openCrew): se salta por el costado
@@ -48,13 +49,13 @@
     const add=(seat,obj,x,z,r)=>{ let R=roofAt(t,obj,x,z,obj===t.root?t.turret:null);
       if(!R&&obj!==t.root){ const w=obj.localToWorld(new THREE.Vector3(x,0,z)), l=t.root.worldToLocal(w);   // "torre" sin techo (casamatas, 1ª Guerra): el techo del casco
         obj=t.root; R=roofAt(t,obj,l.x,l.z,t.turret); }
-      out.push({seat,obj,R,r}); };
-    if(tur){ add('commander',tur,-tw*.2,-tl*.18,.3); add('driver',t.root,-W*.24,L*.3,.25); add('loader',tur,tw*.22,-tl*.08,.28); }
-    else { add('commander',t.root,-W*.2,-L*.08,.3); add('driver',t.root,-W*.24,L*.3,.25); add('loader',t.root,W*.2,-L*.12,.28); }
+      return {seat,obj,R,r}; }, ad=(...a)=>out.push(()=>add(...a));
+    if(tur){ ad('commander',tur,-tw*.2,-tl*.18,.3); ad('driver',t.root,-W*.24,L*.3,.25); ad('loader',tur,tw*.22,-tl*.08,.28); }
+    else { ad('commander',t.root,-W*.2,-L*.08,.3); ad('driver',t.root,-W*.24,L*.3,.25); ad('loader',t.root,W*.2,-L*.12,.28); }
     return out; }
 
   /* ---- tripulantes que salen ---- */
-  const bail=[];
+  const bail=[], cola=[];
   function charOf(P){ const mats=[]; P.g.traverse(m=>{ if(m.isMesh&&m.material&&!Array.isArray(m.material)){ m.material=m.material.clone(); if(m.material.color) mats.push({m:m.material,c0:m.material.color.clone()}); } }); return mats; }
   function spawnBail(t,E,burning,R,delay,i){
     let P; try{ P=personMesh({kind:'crew',team:t.team,nat:(t.crew&&t.crew.nation)||t.T.nation}); }catch(e){ return; }
@@ -70,6 +71,7 @@
     return t.root.localToWorld(new THREE.Vector3(s*(M.W||3)*.3,(t.hTop||M.H||1.6)+.2,-(M.L||6)*.05)); }
 
   function updBail(dt){
+    if(cola.length) try{ cola.shift()(); }catch(e){ console.warn('escotillas',e); }
     for(let i=bail.length-1;i>=0;i--){ const B=bail[i], t=B.t, P=B.P, p=P.parts;
       if(!tanks.includes(t)||!t.root.parent){ scene.remove(P.g); if(B.mats) B.mats.forEach(x=>x.m.dispose()); bail.splice(i,1); continue; }
       B.T+=dt; if(B.T<0) continue;
@@ -120,13 +122,11 @@
     else if(engine){ n=1+(R()*2|0); pBurn=.5; }
     else { n=R()*3|0; pBurn=.85; }                                     // fuego en el compartimento de combate: salen pocos y en llamas
     n=Math.min(n,N,3);
-    const E=exits(t);
-    E.forEach((e,i)=>{ if(e.R&&(i===0||i<n)) e.h=openHatch(t,e.obj,e.R,e.r); });   // la del jefe siempre queda abierta
-    for(let i=0;i<n;i++) spawnBail(t,E[i],R()<pBurn,R,.6+i*(1+R()*1.2)+R()*1.2,i);
+    exits(t).forEach((f,i)=>{ if(i&&i>=n) return; const q=R()<pBurn, d=.6+i*(1+R()*1.2)+R()*1.2; cola.push(()=>{ if(!t.root.parent) return; const e=f(); if(e.R) e.h=openHatch(t,e.obj,e.R,e.r); if(i<n) spawnBail(t,e,q,R,d,i); }); });   // la del jefe siempre queda abierta
   }
   { const _d=destroy; destroy=function(t,by,rack){ const was=t.dead; _d.apply(this,arguments); if(!was&&t.dead) try{ abandon(t,rack); }catch(e){ console.warn('escotillas',e); } }; }
   { const _nk=netKill; netKill=function(t,rack){ const was=t.dead; _nk.apply(this,arguments); if(!was&&t.dead) try{ abandon(t,rack); }catch(e){ console.warn('escotillas',e); } }; }
   { const _ua=updateArty; updateArty=function(dt){ _ua(dt); updBail(dt); }; }
-  { const _cb=clearBattle; clearBattle=function(){ for(const B of bail){ scene.remove(B.P.g); if(B.mats) B.mats.forEach(x=>x.m.dispose()); } bail.length=0; return _cb.apply(this,arguments); }; }
+  { const _cb=clearBattle; clearBattle=function(){ for(const B of bail){ scene.remove(B.P.g); if(B.mats) B.mats.forEach(x=>x.m.dispose()); } bail.length=0; cola.length=0; return _cb.apply(this,arguments); }; }
   window.escotillas={bail,abandon,openHatch};                                   // para mirar desde la consola
 })();

@@ -23,8 +23,8 @@
 
   // ---- medición: envuelve el cuadro entero ----
   let M=null, ult=0; const px=new Uint8Array(4);
-  { const _f=frame; frame=function(){ if(!PR.on) return _f.apply(this,arguments); if(PR.quieto) return; const ini=performance.now(), d=ini-ult; ult=ini; renderer.info.autoReset=false; renderer.info.reset();
-      try{ return _f.apply(this,arguments); }finally{ renderer.info.autoReset=true; if(M){ const js=performance.now()-ini; if(M.sync){ gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px); M.tot.push(performance.now()-ini); M.js.push(js); } else if(M.n++) M.d.push(d); M.calls=renderer.info.render.calls; M.tris=renderer.info.render.triangles; } } }; }
+  { const _f=frame; frame=function(){ if(!PR.on) return _f.apply(this,arguments); if(PR.quieto) return; const ini=performance.now(), d=ini-ult; ult=ini; if(M&&!M.sync&&M.n>0&&d>(M.peor||0)){ M.peor=d; M.pjs=M.ujs||0; M.pen=ini-(M.ufin||ini); M.ppr=M.upr||0; } const pr0=renderer.info.programs.length; renderer.info.autoReset=false; renderer.info.reset();
+      try{ return _f.apply(this,arguments); }finally{ renderer.info.autoReset=true; if(M){ const js=performance.now()-ini; M.ujs=js; M.ufin=ini+js; M.upr=renderer.info.programs.length-pr0; if(M.sync){ gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px); M.tot.push(performance.now()-ini); M.js.push(js); } else if(M.n++) M.d.push(d); M.calls=renderer.info.render.calls; M.tris=renderer.info.render.triangles; } } }; }
   const med=a=>a.length?a.slice().sort((x,y)=>x-y)[a.length>>1]:0, prom=a=>a.reduce((x,y)=>x+y,0)/Math.max(1,a.length);
   const hasta=async(ms,min,max)=>{ const t=performance.now(); let n0=E.n; while(performance.now()-t<max&&(performance.now()-t<ms||E.n-n0<min)){ await esp(40); if(E.fin) throw E.fin; } };
   // el tiempo forzado (leer un píxel) en celulares sale inflado: si los cuadros reales fueron más, valen esos
@@ -33,7 +33,9 @@
   async function medir(ms){ E.n=0; await hasta(1300,8,9000);                                        // calienta: programas y texturas que se arman
     M={n:0,d:[],tot:[],js:[],sync:false}; await hasta(ms*.62,6,ms*3); M.sync=true; await hasta(ms*.38,5,ms*2); const m=M; M=null;
     const d=m.d.length?m.d:m.tot, peor=d.slice().sort((a,b)=>b-a).slice(0,Math.max(1,Math.ceil(d.length*.05)));
-    return {fps:1000/prom(d),bajo:1000/prom(peor),ms:med(m.tot),js:med(m.js),calls:m.calls,tris:m.tris}; }
+    return {fps:1000/prom(d),bajo:1000/prom(peor),ms:med(m.tot),js:med(m.js),calls:m.calls,tris:m.tris,peor:m.peor||0,pjs:m.pjs||0,ppr:m.ppr||0}; }
+  // el cuadro más largo y cuánto de eso fue cálculo del juego: si el juego puso poco, lo frenó la placa o el navegador
+  const tir=v=>v.peor>Math.max(70,v.ms*3)?` peor ${Math.round(v.peor)}ms (juego ${Math.round(v.pjs)}${v.ppr>0?', programas '+v.ppr:''})`:'';
 
   // ---- escena ----
   const TK=['m4a1','panther','t34','pz4h','kv1','firefly','cromwell','tiger','pz3j','is2','m10','stug'];
@@ -98,10 +100,10 @@
 
   function informe(res,g0){ const p=placa(), soft=sinPlaca(p), f=puede, nvl=q=>Math.min(f(q.combate),f(q.tanques)), firme=q=>ESC.every(([k])=>q[k].bajo>=22||1000/q[k].ms>=45);   // sin tirones largos en ninguna escena
     let rec=res[0].q; for(const r of res) if(nvl(r)>=(soft?30:45)&&firme(r)) rec=r.q;
-    const c=r=>`${r.q[0].toUpperCase()+r.q.slice(1)} ${r.w}x${r.h}: `+ESC.map(([k,es])=>{ const m=r[k]; return `${es} ${Math.round(m.fps)} fps (bajo ${Math.round(m.bajo)}) ${m.ms.toFixed(1)}ms js ${m.js.toFixed(1)}`; }).join(' | ')+` | ${r.combate.calls} dib ${(r.combate.tris/1e6).toFixed(2)}M tri`;
+    const c=r=>`${r.q[0].toUpperCase()+r.q.slice(1)} ${r.w}x${r.h}: `+ESC.map(([k,es])=>{ const m=r[k]; return `${es} ${Math.round(m.fps)} fps (bajo ${Math.round(m.bajo)}) ${m.ms.toFixed(1)}ms js ${m.js.toFixed(1)}${tir(m)}`; }).join(' | ')+` | ${r.combate.calls} dib ${(r.combate.tris/1e6).toFixed(2)}M tri`;
     const bt=leer('tw2_rend')||[], L=[`TaraWar rendimiento v${window.GAME_V||'?'} ${new Date().toISOString().slice(0,10)}`,`Placa: ${p||'?'}${soft?' (SIN PLACA: dibuja el procesador)':''}`,`Equipo: ${navigator.hardwareConcurrency||'?'} núcleos, ${navigator.deviceMemory?navigator.deviceMemory+(navigator.deviceMemory>=8?'+':'')+' GB':'memoria ?'}, ${naveg()}`,`Pantalla: ${innerWidth}x${innerHeight} x${(+devicePixelRatio).toFixed(2)}, usa ${g0} · Sugerida: ${rec}`,...res.map(c)];
-    if(res.nuke){ const n=res.nuke; L.push(`Nuke en ${n.q}: ${Math.round(n.fps)} fps (bajo ${Math.round(n.bajo)}) ${n.ms.toFixed(1)}ms js ${n.js.toFixed(1)}`); }
-    if(res.azar) L.push(`Al azar en ${res.azar.m}, ${res.azar.q}: `+res.azar.L.map(v=>`${v.es} ${Math.round(v.fps)} (bajo ${Math.round(v.bajo)}) ${v.ms.toFixed(1)}ms`).join(' | '));
+    if(res.nuke){ const n=res.nuke; L.push(`Nuke en ${n.q}: ${Math.round(n.fps)} fps (bajo ${Math.round(n.bajo)}) ${n.ms.toFixed(1)}ms js ${n.js.toFixed(1)}${tir(n)}`); }
+    if(res.azar) L.push(`Al azar en ${res.azar.m}, ${res.azar.q}: `+res.azar.L.map(v=>`${v.es} ${Math.round(v.fps)} (bajo ${Math.round(v.bajo)}) ${v.ms.toFixed(1)}ms js ${v.js.toFixed(1)}${tir(v)}`).join(' | '));
     if(res.det) L.push(`Desglose ${res[0].q} (ms): `+res.det.map(([k,v])=>k+' '+v.toFixed(1)).join(', '));
     if(bt.length) L.push('Batallas: '+bt.map(b=>`${b.m} ${b.q} ${b.f} fps (bajo ${b.b})${b.r<100?' res '+b.r+'%':''}`).join('; '));
     return {res,rec,soft,placa:p,texto:L.join('\n').slice(0,1500),f}; }
