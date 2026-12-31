@@ -72,9 +72,10 @@ test('tanque destruido: escotillas abiertas y tripulación que sale', async ({ p
   const r = await page.evaluate(() => {
     const vivos = tanks.filter(t => !t.dead && !t.T.static && !t.T.support).slice(0, 4);
     vivos.forEach((t, i) => { if (i % 2 === 0) t.fireT = 30; if (i === 1) t.mod.engine = 0; destroy(t, null, false); });
-    return { escotillas: vivos.filter(t => (t._hatches || []).length > 0).length, total: vivos.length };
+    window._vivos = vivos; return vivos.length;
   });
-  expect(r.escotillas, 'tanques destruidos sin escotilla abierta').toBe(r.total);
+  expect(r, 'no había tanques para destruir').toBe(4);   // las escotillas se abren una por cuadro: se espera que estén todas
+  await expect.poll(() => page.evaluate(() => _vivos.filter(t => (t._hatches || []).length > 0).length), { message: 'tanques destruidos sin escotilla abierta', timeout: 20_000 }).toBe(r);
   await jugar(page, 12);
   sinErrores(errores);
 });
@@ -103,10 +104,8 @@ test('cámara de muerte: va hasta el que te destruyó', async ({ page }) => {
     const e = tanks.find(o => !o.dead && o.team !== player.team && !o.T.static); e._tutP = null; e.root.visible = true;
     e.pos.set(player.pos.x + Math.sin(player.heading) * 170, 0, player.pos.z + Math.cos(player.heading) * 170);
     e.pos.y = heightAt(e.pos.x, e.pos.z); e.root.position.copy(e.pos); killcamVer(); KILLCAM.t = 5; });
-  await page.waitForTimeout(1500);
-  const r = await page.evaluate(() => ({ on: KILLCAM.on, tag: document.getElementById('kcTag').textContent }));
-  expect(r.on, 'la cámara de muerte no arrancó').toBe(true);
-  expect(r.tag, 'no salió el cartel del que te destruyó').toContain('Te destruyó');
+  expect(await page.evaluate(() => KILLCAM.on), 'la cámara de muerte no arrancó').toBe(true);   // después se espera el cartel: en GitHub un cuadro puede tardar más de un segundo
+  await expect.poll(() => page.evaluate(() => document.getElementById('kcTag').textContent), { message: 'no salió el cartel del que te destruyó', timeout: 20_000, intervals: [100] }).toContain('Te destruyó');
   await page.keyboard.press('Space');
   await page.waitForFunction(() => !KILLCAM.on, null, { timeout: 15_000 });
   sinErrores(errores);
