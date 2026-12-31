@@ -48,7 +48,12 @@
     const f=document.getElementById('fsBtn'), eb=document.getElementById('entB'), r=x=>x&&!x.hidden&&x.getBoundingClientRect().width?x.getBoundingClientRect():null, bat=!document.body.classList.contains('menu'); let R=r(document.body.classList.contains('entra')?eb:f), w=40, x, y;
     if(!R&&eb) R=r(eb); if(bat&&typeof MOVIL!=='undefined'&&MOVIL){ w=36; x=(R?R.left:innerWidth-164)-w-6; y=R?R.top:8; } else if(bat&&state!=='intro'){ w=34; x=R?R.left:innerWidth-48; y=(R?R.top:innerHeight-274)-w-6; }
     else { let l=R?R.left:innerWidth-16; if(R) document.querySelectorAll('.acctB,.setB').forEach(e=>{ const q=r(e); if(q&&q.top<90&&q.left>innerWidth*.45&&Math.abs(q.top-R.top)<40) l=Math.min(l,q.left); }); w=R?Math.min(40,Math.round(R.height)):40; if(R&&R.left<innerWidth*.45) l=R.right+w+12; x=l-w-6; y=R?R.top:16; }
-    mu.style.cssText=`left:${Math.round(x)}px;top:${Math.round(y)}px;width:${w}px;height:${w}px`; }; ubica(); setInterval(ubica,400); addEventListener('resize',ubica); document.addEventListener('scroll',ubica,{capture:true,passive:true});
+    mu.style.cssText=`left:${Math.round(x)}px;top:${Math.round(y)}px;width:${w}px;height:${w}px`; banderas(); };
+  // las banderas del hangar se achican para no quedar debajo de los botones (en celulares angostos tapaban dos)
+  const banderas=()=>{ const t=document.querySelector('.hg .hgTop'); if(!t) return; const z=parseFloat(getComputedStyle(document.getElementById('overlay')).zoom)||1, L=['muB','fsBtn','setB'].map(i=>document.getElementById(i)).filter(Boolean).map(b=>b.getBoundingClientRect()).filter(r=>r.width>4&&r.top<70).map(r=>r.left);
+    if(L.length) t.style.maxWidth=Math.min(920,Math.round((Math.min(...L)-t.getBoundingClientRect().left-8)/z))+'px'; };
+  { const _rh=renderHangar; renderHangar=function(){ const r=_rh.apply(this,arguments); try{ ubica(); if(typeof fitInfo==='function') fitInfo(); }catch(e){ console.warn('ajustes',e); } return r; }; }
+  ubica(); setInterval(ubica,400); addEventListener('resize',ubica); document.addEventListener('scroll',ubica,{capture:true,passive:true});
 
   // ---- ¿anduvo lento? hacé la prueba y mandala ----
   const puede=()=>{ const L=leer('tw2_lento',{}), d=864e5; return !L.no&&Date.now()-(L.t||0)>3*d&&Date.now()-(L.env||0)>14*d&&window.PRUEBA&&window.mandarInforme; };

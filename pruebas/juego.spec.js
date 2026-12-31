@@ -465,3 +465,19 @@ test('apoyos: solo se piden a cubierto', async ({ page }) => {
   expect(r).toEqual({ niebla: false, vista: [false, false], ojo: 'as exp', humo: [true, 'arty'], sinOjo: 'as', justo: [false, true, 1000], solo: true });
   sinErrores(errores);
 });
+
+test('hangar: barra de abajo con tus tanques, la raya y lo que sigue', async ({ page }) => {
+  const errores = await abrir(page);
+  const r = await page.evaluate(() => {
+    PROG.train = 0; PROG.guia = 1; giveReserves(); PROG.stats = { battles: 9 };
+    for (const k in VEH) if (VEH[k].nation === 'ar' && !['tam', 'patagon', 'tam2c'].includes(k)) PROG.owned[k] = PROG.unlocked[k] = 1;
+    PROG.unlocked.tam = 1; PROG.target.ar = 'patagon'; PROG.slotN = { ar: 4 }; PROG.sinT = {}; saveProg(); PROG.llegaPend = {};
+    const g = garRef('ar'); g.length = 0; g.push('nahuel', 'vctp', 'sk105'); chosenNation = 'ar'; hgSel = null; menuScreen = 'hangar'; mainMenu();
+    const L = () => [...document.querySelectorAll('.hgRow>*')].map(e => e.dataset.k || (e.id === 'slBuy' ? 'comprar' : e.className.includes('vac') ? 'libre' : '|')), o = {};
+    o.a = L(); o.viejo = document.querySelectorAll('.hgSl,#hgEp').length; o.btns = ['hgCh', 'hgTree', 'hgAp'].every(i => document.querySelector('.hgRank .btns #' + i));
+    document.querySelector('.hgc[data-k=tam]').click(); o.sel = [hgSel, document.querySelector('.hgc.sel').dataset.k, !!document.getElementById('hgBuy')];
+    document.querySelector('[data-libre]').click(); o.arbol = arbolHangar.abierto(); arbolHangar.cerrar();
+    hgSel = 'tam2c'; renderHangar(); o.b = L(); return o; });
+  expect(r).toEqual({ a: ['nahuel', 'vctp', 'sk105', 'libre', 'comprar', '|', 'tam', 'patagon'], viejo: 0, btns: true, sel: ['tam', 'tam', true], arbol: 'ar', b: ['nahuel', 'vctp', 'sk105', 'libre', 'comprar', '|', 'tam2c', 'tam', 'patagon'] });
+  sinErrores(errores);
+});

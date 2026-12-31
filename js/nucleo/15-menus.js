@@ -53,20 +53,25 @@ function hgGetHTML(k,S){
   if(S.res) return `<div class="lvl">Investigando: ${S.have.toLocaleString('es-AR')} / ${S.cost.toLocaleString('es-AR')} PI<i class="pb"><i style="width:${Math.round(S.have/S.cost*100)}%"></i></i><small>Ganás PI en cada batalla con esta nación. Después lo comprás con ${YP}.</small></div>`;
   if(S.can) return `<div class="lvl">Se puede investigar · ${S.cost.toLocaleString('es-AR')} PI${S.have?` (llevás ${S.have.toLocaleString('es-AR')})`:''}<div class="btns"><button class="hgB" id="hgRes">Investigar este</button></div></div>`;
   return `<div class="lvl"> ${S.why} · ${S.cost.toLocaleString('es-AR')} PI</div>`; }
+// Lo que sigue en la barra del hangar: el elegido si no lo llevás, los dos más baratos que ya podés comprar y el que estás investigando
+function hgSiguen(n,G,sel){ const L=Object.keys(VEH).filter(k=>VEH[k].nation===n&&!VEH[k].static&&!VEH[k].support&&!owned(k)&&researched(k)&&(!VEH[k].special||k===sel)).sort((a,b)=>buyCost(a)-buyCost(b)).slice(0,2), r=nextResearch(n);
+  if(r&&!owned(r)&&!L.includes(r)) L.push(r); if(sel&&!G.includes(sel)&&!L.includes(sel)) L.unshift(sel); return L; }
 function renderHangar(){
   if(!PROG) loadProg(); menuScreen='hangar'; document.body.classList.remove('home');
   const NN=Object.fromEntries(lineNations().map(k=>[k,NATIONS[k]])); if(!NN[chosenNation]) chosenNation=Object.keys(NN)[0];
   syncLineEra(chosenNation);    // la época de la batalla sale del garaje; las pestañas eligen qué rango se mira
   if(hgSel&&VEH[hgSel]&&VEH[hgSel].nation===chosenNation&&lineRanks(chosenNation).includes(rankOf(hgSel))) viewRank=rankOf(hgSel);
   const strip=eraStripHTML(chosenNation);
-  const T=vehTreeE(chosenNation,viewRank); if(!hgSel||!(T.includes(hgSel)||garageOf(chosenNation).includes(hgSel)||VEH[hgSel].special&&VEH[hgSel].nation===chosenNation&&owned(hgSel))) hgSel=garageOf(chosenNation).find(k=>T.includes(k))||T[0]||garageOf(chosenNation)[0];   // los tanques especiales (diario.js) no están en el árbol
+  const T=vehTreeE(chosenNation,viewRank); if(!hgSel||!(T.includes(hgSel)||garageOf(chosenNation).includes(hgSel)||VEH[hgSel].special&&VEH[hgSel].nation===chosenNation&&owned(hgSel))) hgSel=garageOf(chosenNation).find(k=>T.includes(k))||garageOf(chosenNation)[0]||T[0];   // los tanques especiales (diario.js) no están en el árbol
   hgShow(hgSel,chosenNation);
   const V=VEH[hgSel], S=hgStatus(hgSel), lv=tankLv(hgSel), xp=tankXP(hgSel);
   const eq=[`Mira ${V.optic.join('/')}×`,`Ametralladora ${String(V.mgc||MG_CAL[hgSel]||7.62).replace('.',',')} mm`,V.arc!=null?`Sin torre: ±${Math.round(V.arc*180/Math.PI)}°`:'',V.trench?`Cruza trincheras de ${String(V.trench).replace('.',',')} m`:'',V.fcs?'Telémetro':'',V.stab?'Estabilizador':'',V.thermal?'Térmica':'',V.autoL?'Cargador automático':'',V.auto?'Cañón automático':'',V.troops?`Lleva ${V.troops} soldados`:''].filter(Boolean);
-  const card=k=>{ const W2=VEH[k], s=hgStatus(k);
-    return `<button class="hgc${k===hgSel?' sel':''}${s.own?'':' lock'}" data-k="${k}"><span class="br">${RANK_ROMAN[rankOf(k)]} · ${brTxt(W2.br)}</span>${s.inG?'<span class="gar" title="En el garaje"></span>':''}
-      <b>${W2.label}</b><small>${s.own?`${CLS_ES[W2.cls]||W2.cls} · Nv ${tankLv(k)}`:s.done?`Comprar · ${ypTxt(s.yc)}`:s.res?'Investigando':s.can?'Se puede investigar':' Bloqueado'}</small>
-      ${s.res?`<i class="pb"><i style="width:${Math.round(s.have/s.cost*100)}%"></i></i>`:''}</button>`; };
+  // la barra de abajo: primero los tanques que llevás a la batalla, una raya, y lo que sigue (30/12/2026, pedido de Sebastián); el resto está en el árbol
+  const G0=garageOf(chosenNation), sig=hgSiguen(chosenNation,G0,hgSel);
+  const card=k=>{ const W2=VEH[k], s=hgStatus(k), g=G0.includes(k);
+    return `<button class="hgc${k===hgSel?' sel':''}${s.own?'':' lock'}${g?' lleva':''}" data-k="${k}"><span class="br">${RANK_ROMAN[rankOf(k)]} · ${brTxt(W2.br)}</span>
+      <b>${W2.label}</b><small>${s.own?(g?'':'En reserva'):s.done?`<u class="cp" data-notr>${window.LANG==='en'?'Buy':'Comprar'} · </u>${ypTxt(s.yc)}`:s.res?'Investigando':s.can?'Se puede investigar':' Bloqueado'}</small>
+      ${s.res&&!s.own?`<i class="pb"><i style="width:${Math.round(s.have/s.cost*100)}%"></i></i>`:''}</button>`; };
   const upg=[2,3,4,5].map(l=>`<li class="${lv>=l?'ok':''}"><b>Nv ${l}</b> ${lvUp(l,hgSel).n}</li>`).join('');
   const modes={battle:'Batalla',camp:'Campaña',...(curEra===5?{esp:'Ctes. vs. Resistencia'}:{}),watch:'Ver partida',tut:'Tutorial'}; if(!modes[playMode]) playMode='battle';
   const playTxt=playMode==='camp'?'Abrir la campaña':playMode==='tut'?(S.own?'Tutorial con este tanque':'Tanque bloqueado'):playMode==='watch'?'Mirar una partida':playMode==='online'?'Jugar online':playMode==='esp'?'¡Al puente!':'¡A la batalla!';
@@ -87,10 +92,10 @@ function renderHangar(){
         <div class="btns"><button class="hgB" id="hgGar">${S.inG?'Quitar del garaje':'Al garaje'}</button><button class="hgB" id="hgCam">Camuflaje</button><button class="hgB" id="hgTut">Tutorial</button></div>`
        :hgGetHTML(hgSel,S)}
     </div>
-    <div class="hgRow">${T.map(card).join('')}</div>
-    <div class="hgRank">${(()=>{ const xp=PROG.pxp||0, r=rankIdx(xp), nx=RANKS[r+1]; return `<b>${RANKS[r][1]}</b> · ${xp.toLocaleString('es-AR')} XP ·  ${PROG.medals||0} · <span title="${YP}">${ypTxt(PROG.yp||0)}</span>${nx?`<i class="pb"><i style="width:${Math.round((xp-RANKS[r][0])/(nx[0]-RANKS[r][0])*100)}%"></i></i><small>Próximo: ${nx[1]} (${nx[0].toLocaleString('es-AR')} XP)</small>`:''}`; })()}
+    <div class="hgRow">${G0.map(card).join('')}<i class="hgSep"></i>${sig.map(card).join('')}</div>
+    <div class="hgRank"><div class="hgG">${(()=>{ const xp=PROG.pxp||0, r=rankIdx(xp), nx=RANKS[r+1], f=v=>v.toLocaleString('es-AR'); return `<b>${RANKS[r][1]}</b>${nx?`<i class="pb"><i style="width:${Math.round((xp-RANKS[r][0])/(nx[0]-RANKS[r][0])*100)}%"></i></i>`:''}<small data-notr>${f(xp)}${nx?' / '+f(nx[0]):''} XP</small><span data-notr> ${PROG.medals||0}</span><span title="${YP}" data-notr>${ypTxt(PROG.yp||0)}</span>`; })()}</div>
       <div class="btns"><button class="hgB" id="hgCh">Desafíos ${(()=>{const D=ensureDaily(); return D.list.filter(c=>c.done).length+'/'+D.list.length;})()}</button><button class="hgB" id="hgTree">Árbol ▸</button></div></div>
-    <div class="hgGo"><div class="garTxt">Garaje: ${garageOf(chosenNation).map(k=>VEH[k].label).join(', ')||'vacío'} · BR ${brTxt(garageBR(chosenNation))} · Enemigos: ${skillName(enemySkill())}</div>
+    <div class="hgGo"><div class="garTxt">BR de batalla ${brTxt(garageBR(chosenNation))} · Enemigos: ${skillName(enemySkill())}</div>
       <div class="hgModes">${Object.entries(modes).map(([k,l])=>`<button class="${k===playMode?'sel':''}" data-m="${k}">${l}</button>`).join('')}</div>
       ${playMode==='esp'?`<div class="hgOpt"><button class="${specialSide==='ctes'?'sel':''}" data-side="ctes">Corrientes</button><button class="${specialSide==='chaco'?'sel':''}" data-side="chaco">Resistencia</button><label><input type="checkbox" id="espWatch"> solo mirar</label></div>`:''}
       <button class="hgPlay" id="hgPlay" ${playMode==='tut'&&!S.own?'disabled':''}>${playTxt}</button></div>

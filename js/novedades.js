@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+{id:'2026-12-31b',fecha:'31/12/2026',es:['Hangar más simple: abajo quedan tus tanques de batalla y, después de la raya, lo que podés comprar o estás investigando. El resto está en el Árbol.'],
+ en:['Simpler hangar: your battle tanks sit at the bottom and, after the line, what you can buy or are researching. Everything else is in the Tree.']},
 {id:'2026-12-31a',fecha:'31/12/2026',es:['Ajustes nuevo: ocupa toda la pantalla y cada tema se abre y se cierra. Al lado del botón de pantalla completa hay uno para silenciar el juego.','Si una batalla te anduvo lenta, el juego te ofrece hacer una prueba y mandarnos el resultado. La prueba ahora suma escenas al azar: bombardeo, artillería, tanques destruidos, lluvia y noche.'],
  en:['New Settings: it fills the screen and each topic opens and closes. Next to the fullscreen button there is now one to mute the game.','If a battle ran slowly, the game offers to run a test and send us the result. The test now adds random scenes: air strike, artillery, destroyed tanks, rain and night.']},
 {id:'2026-12-30z',fecha:'30/12/2026',es:['Ahora te contestamos dentro del juego: si mandás una opinión, la respuesta te aparece en el hangar la próxima vez que entres.'],

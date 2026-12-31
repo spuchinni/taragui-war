@@ -43,10 +43,9 @@
       try{ if(hg&&hg.obj&&(hg.obj!==o||!ST||ST.k!==key)){ crewShow(hg.obj,false); stand(hg.obj,key); } }catch(e){ console.warn('garaje',e); } return r; }; }
 
   // ---- 2) lugares ----
-  { const _rh=renderHangar; renderHangar=function(){ const r=_rh.apply(this,arguments); try{ const R=document.querySelector('.hgRank'); if(R&&!R.querySelector('.hgSl')){
-        const G=garageOf(chosenNation), n=garMax(), c=GAR_PRECIO[n+1]; let h=''; for(let i=0;i<GAR_TOPE;i++) h+=G[i]&&i<n?`<button class="${G[i]===hgSel?'on':''}" data-gk="${G[i]}" title="${VEH[G[i]].label}">${miniHTML(G[i])}</button>`:i<n?`<button class="vac" disabled>${T2('libre','free')}</button>`:i===n&&c?`<button class="buy" id="slBuy" title="${T2('Comprar un lugar más','Buy one more slot')}">＋<br> ${c.toLocaleString('es-AR')}</button>`:`<button class="vac" disabled></button>`;
-        R.insertAdjacentHTML('beforeend',`<div class="hgSl" data-notr>${h}</div>`); miniPedir(G);
-        R.querySelectorAll('[data-gk]').forEach(b=>b.onclick=()=>{ hgSel=b.dataset.gk; renderHangar(); });
+  { const _rh=renderHangar; renderHangar=function(){ const r=_rh.apply(this,arguments); try{ const R=document.querySelector('.hgRow'), sep=R&&R.querySelector('.hgSep'); if(sep&&!R.querySelector('.hgLu')){
+        const G=garageOf(chosenNation), n=garMax(), c=GAR_PRECIO[n+1]; let h=''; for(let i=G.length;i<n;i++) h+=`<button class="hgLu vac" data-libre>${T2('Lugar libre','Free slot')}</button>`; if(c) h+=`<button class="hgLu" id="slBuy" title="${T2('Comprar un lugar más: llevás un tanque más a cada batalla','Buy one more slot: take one more tank to every battle')}">＋<br>${T2('Lugar','Slot')}<br> ${c.toLocaleString('es-AR')}</button>`;
+        sep.insertAdjacentHTML('beforebegin',h.replace(/<button /g,'<button data-notr ')); R.querySelectorAll('[data-libre]').forEach(b=>b.onclick=()=>window.arbolHangar&&arbolHangar.abrir(chosenNation));
         const B=document.getElementById('slBuy'); if(B) B.onclick=()=>{ const box=$('hgModal'), ok=(PROG.yp||0)>=c;
           box.innerHTML=`<div class="hgM" data-notr><h2>${T2(`Lugar ${n+1} del garaje`,`Garage slot ${n+1}`)}</h2><p class="s">${T2(`Con un lugar más llevás ${n+1} tanques a cada batalla con ${natN()}: los lugares se compran por nación. Cuesta <b>${ypTxt(c)}</b> y tenés <b>${ypTxt(PROG.yp||0)}</b>.`,`One more slot lets you take ${n+1} tanks to every battle with ${natN()}: slots are bought per nation. It costs <b>${ypTxt(c)}</b> and you have <b>${ypTxt(PROG.yp||0)}</b>.`)}</p>
             <button class="go" id="slOk" ${ok?'':'disabled'}>${ok?T2('Comprar','Buy'):T2('No te alcanza','Not enough')}</button><button class="go alt" id="slNo">${T2('Cancelar','Cancel')}</button></div>`;
