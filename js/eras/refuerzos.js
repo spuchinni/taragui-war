@@ -158,16 +158,16 @@ function unhit(P){ if(!P.hit) return; const j=civHits.indexOf(P.hit); if(j>=0) c
     if(planes.length>n){ const P=planes[planes.length-1], hit=new THREE.Mesh(new THREE.BoxGeometry(14,2.5,11),new THREE.MeshBasicMaterial({visible:false})); P.g.add(hit); P.hit=hit; P.hp=60; P.team=by.team; hit.userData.wplane=P; civHits.push(hit); } }; }
 
 // ---- Antiaéreos ----
-function aaTargets(team){ const L=[]; for(const P of planes) if(!P.down&&P.by&&P.by.team!==team) L.push({P,pos:P.g.position,vel:P.dir.clone().multiplyScalar(P.v)});
+function aaTargets(team){ const L=[]; for(const P of planes) if(!P.down&&P.by&&P.by.team!==team) L.push({P,pos:P.g.position,vel:P.nk&&P.nk.vi&&!P.pil.aut?P.dir.clone().multiplyScalar(P.v).add(new THREE.Vector3(P.nk.vi.x,0,P.nk.vi.z)):P.dir.clone().multiplyScalar(P.v)});
   for(const P of transports) if(!P.down&&P.team!==team) L.push({P,pos:P.g.position,vel:P.dir.clone().multiplyScalar(P.v)}); return L; }
 function updateAA(t,dt){
-  const L=aaTargets(t.team); let best=null,bd=750; for(const o of L){ const d=o.pos.distanceTo(t.pos); if(d<bd){bd=d;best=o;} }
+  const L=aaTargets(t.team); let best=null,bd=1e9; for(const o of L){ const d=o.pos.distanceTo(t.pos); if(d<bd&&d<(o.P.nk?2200:750)){bd=d;best=o;} }
   t.aaBusy=!!best; if(!best) return;
   const A=ammoOf(t), v=A.v||850, lead=best.pos.clone().addScaledVector(best.vel,bd/v);
   const err=aimAt(t,lead,dt); t.aaT=(t.aaT||0)-dt; if(err>.12||t.aaT>0) return;
   if(t.mz2&&t.muzzle) t.muzzle.position.x*=-1;   // los dobles tiran una vez con cada caño
   t.aaT=t.T.auto?Math.max(.11,t.T.auto.rof)*rand(.9,1.4):.3; t.root.updateMatrixWorld(true);
-  const o=t.muzzle.getWorldPosition(new THREE.Vector3()), end=lead.clone().add(new THREE.Vector3(rand(-1,1),rand(-1,1),rand(-1,1)).multiplyScalar(4+bd*.02));
+  const o=t.muzzle.getWorldPosition(new THREE.Vector3()), end=lead.clone().add(new THREE.Vector3(rand(-1,1),rand(-1,1),rand(-1,1)).multiplyScalar(4+(best.P.nk?Math.min(bd,650)*.014:bd*.02)));
   tracer(o,end,0xffd27a); puff(o,0xffb050,.8,.08,0,1,true); if(!sfx('mgshot',o,.5,{rate:t.key==='aa_al'?.55:.8,maxD:900})) boom(distVol(o,.06),.05,1500);
   if(t.T.pen>30) puff(end,0x2a2622,rand(2.5,3.5),1.8,.3,.8);                                      // 40 mm: nubecitas negras
   if(best.P.pil&&window.PILOTO){ PILOTO.aa(best.P,o,end,bd/v,t.T.pen>30?24:10,t); return; }   // avión pilotado: el proyectil llega más tarde y se puede esquivar

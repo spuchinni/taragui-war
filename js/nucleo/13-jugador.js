@@ -181,7 +181,7 @@ function updateAmmoBar(t){
     ...(infOK()&&(c.sp>=INF_COST||full0)?[{id:'inf',key:binds.inf,ic:ICO.inf,title:'Pedir infantería'}]:[]),
     ...(t.repairT>0||needsRepair(t)||full0?[{id:'rep',key:binds.repair,ic:ICO.rep,title:'Reparar'}]:[]),...(t.ext>0&&t.fireT>0||full0?[{id:'ext',key:binds.ext,ic:ICO.ext,title:'Extintor'}]:[]),
     ...(t.crewM.length>crewAlive(t)?[{id:'crew',key:binds.crewSwap,ic:ICO.crew,title:'Reemplazar tripulante con infantería'}]:[]),
-    ...(RULE().sup.nuke&&(nuke||c.sp>=NUKE_COST)?[{id:'nuke',key:binds.nuke,ic:ICO.nuke,title:'Nuke'}]:[])];
+    ...(RULE().sup.nuke&&(nuke||c.sp>=nukeCost(c))?[{id:'nuke',key:binds.nuke,ic:ICO.nuke,title:'Nuke'}]:[])];
   const sig=t.T.label+'|'+slots.map(S=>S.id||'-').join()+AI.caza+'|'+(W.era||5)+'|'+JSON.stringify(binds);
   if(box._sig!==sig){ box._sig=sig; box.innerHTML=slots.map(S=>S.gap?'<span class="gap"></span>':`<div class="as" data-id="${S.id}" title="${S.title}"><div class="k">${keyName(S.key)}</div><div class="ic">${S.ic}<span class="n"></span><span class="cd"></span></div></div>`).join('');
     box._els=Object.fromEntries([...box.querySelectorAll('.as')].map(el=>[el.dataset.id,{el,n:el.querySelector('.n'),cd:el.querySelector('.cd')}])); }
@@ -192,7 +192,7 @@ function updateAmmoBar(t){
   set('arty',c.artyCD>0||c.sp<ARTY_COST?' off':'',c.artyCD>0?Math.ceil(c.artyCD):c.sp<ARTY_COST?ARTY_COST:'',c.artyCD/ARTY_CD);
   set('air',AI.cd>0||c.sp<AI.cost?' off':'',AI.cd>0?Math.ceil(AI.cd):c.sp<AI.cost?AI.cost:'',AI.cd/AI.max);
   set('inf',(c.infCD||0)>0||c.sp<INF_COST?' off':'',(c.infCD||0)>0?Math.ceil(c.infCD):INF_COST,(c.infCD||0)/INF_CD);
-  set('nuke',nuke||c.sp<NUKE_COST?' off':'',c.sp<NUKE_COST?NUKE_COST:'',0);
+  set('nuke',nuke||c.sp<nukeCost(c)?' off':'',c.sp<nukeCost(c)?nukeCost(c):'',0);
   set('rep',t.repairT>0?' sel':needsRepair(t)?'':' off',t.repairT>0?Math.ceil(t.repairT):'',t.repairT>0?t.repairT/t.repairMax:0);
   const lost=t.crewM.length-crewAlive(t); set('crew',lost&&!t.boarding?'':' off',lost||'',0);
   set('smk',t.smoke>0?'':' off',t.lv>=2?t.smoke:'',0); { const o=E.smk, k=!(t.lv>=2); if(o&&o._lk!==k){ o._lk=k; o.el.querySelector('.ic').classList.toggle('lk',k); } }
@@ -231,7 +231,7 @@ function updateHud(){
     col('modT',player.repairT>0||player.resupply?'var(--amber)':st.length?'var(--enemy)':'');
     { const mg=player.T.optic||[8]; txt('optT',mg.map((v,i)=>i===(player.magIdx||0)?`<${v}×>`:`${v}×`).join(' ').replace(/</g,'[').replace(/>/g,']')); }
     const A=ammoOf(player); txt('ammoT',`${A.n} (${KIND_ES[A.kind]})`+(player.reloadT>0?' · cargando':'')+(player.thermal?' · térmica':''));
-    txt('nukeT',nuke?'En curso':playerCrew.sp>=NUKE_COST?'Lista':`${NUKE_COST} pts`); col('nukeT',playerCrew.sp>=NUKE_COST&&!nuke?'var(--ally)':'');
+    txt('nukeT',nuke?'En curso':playerCrew.sp>=nukeCost(playerCrew)?'Lista':`${nukeCost(playerCrew)} pts`); col('nukeT',playerCrew.sp>=nukeCost(playerCrew)&&!nuke?'var(--ally)':'');
     {const B=$('hpB'),c=hp<35?'var(--enemy)':hp<65?'var(--amber)':'var(--ally)'; if(B._bg!==c){B._bg=c; B.style.background=c;}}
     updateXray(player);
     txt('typeT',`${player.T.label}, ${player.T.cls}`+(player.immuneT>0&&!player.prot?` · protegido ${Math.ceil(player.immuneT)} s`:''));}

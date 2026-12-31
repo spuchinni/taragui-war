@@ -212,8 +212,8 @@
         let best=null, bd=1e9; for(const t of tanks){ if(t.dead||t===player) continue; const d=t.pos.distanceTo(p); if(d<bd){ bd=d; best=t; } }
         if(best&&bd<400) a10Strike(best); else banner('Ataque aéreo','No hay ningún tanque cerca de donde mirás (a menos de 400 m)',2.5); }
       else if(k==='nuke'){ if(nuke&&nuke.phase>=2) nuke=null; if(nuke){ banner('Nuke','Ya hay una en curso',1.5); return; }
-        const S=RULE().sup, o=S.nuke, foe=1-team, sp=W.sp[foe]; S.nuke=1; W.sp[foe]=[{x:p.x/.85,z:p.z/.85}];   // callNuke tira sobre la base enemiga: le pongo una "base" donde mirás
-        try{ callNuke(by); } finally{ S.nuke=o; W.sp[foe]=sp; } } }catch(e){ console.warn(e); banner('No se pudo',e.message,2); } }
+        const S=RULE().sup, o=S.nuke, _b=nukeBlanco; S.nuke=1; by._pilP=team===player.team; nukeBlanco=()=>p.clone().setY(heightAt(p.x,p.z));   // en las pruebas cae donde mirás
+        try{ callNuke(by); } finally{ S.nuke=o; nukeBlanco=_b; } } }catch(e){ console.warn(e); banner('No se pudo',e.message,2); } }
   function clearAll(){ for(const t of (tut.add||[])){ try{ removeTank(t); }catch(e){} crews=crews.filter(c=>c!==t.crew); } tut.add=[];
     for(const D of tut.pd){ if(D.t){ removeTank(D.t); crews=crews.filter(c=>c!==D.t.crew); } } tut.pd.length=0;
     for(const P of infantry.slice()) if(P.kind!=='civ'&&P.kind!=='dog') try{ removeInf(P); }catch(e){}

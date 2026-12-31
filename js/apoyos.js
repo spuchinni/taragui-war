@@ -233,7 +233,7 @@
   // 1) detrás y al costado del B-29 que llega, 2) sigue a la Fat Man que cae, 3) toma lejana y alta de la detonación y el hongo (7 s).
   // La batalla sigue mientras tanto; con CI.keep no se corta si te destruye la onda (despliegue, espectador o fin de la partida).
   const _UP=new THREE.Vector3(0,1,0);
-  function nukeCine(enemy){ const N=nuke; if(!N||!N.plane) return; const dir=N.plane.dir.clone(), sd=new THREE.Vector3(-dir.z,0,dir.x), p0=N.p.clone(); let last=null, tC=null, W0=null;
+  function nukeCine(enemy){ const N=nuke, mia=!!(N&&N.by&&(N.by.isPlayer||N.by._pilP)); if(!N||!N.plane) return; const dir=N.plane.dir.clone(), sd=new THREE.Vector3(-dir.z,0,dir.x), p0=N.p.clone(); let last=null, tC=null, W0=null;
     const imm=player?player.immuneT||0:0;
     const wide=()=>{ const gh=heightAt(N.p.x,N.p.z); if(W0&&W0.p.distanceTo(N.p)<1) return W0;
       // el lado de siempre; si un cerro lo tapa, el que se ve con la cámara más baja (09-combate.js, alturaVista)
@@ -241,20 +241,21 @@
       return W0={p:N.p.clone(),pos:new THREE.Vector3(b.x,b.y,b.z),look:N.p.clone().setY(gh+110)}; };
     cineStart({dur:60,title:enemy?(EN()?' Enemy nuclear strike!':' ¡Ataque nuclear enemigo!'):'',   // propio: sin cartel (antes "Llega el B-29" con cualquier nación), solo las sirenas
       upd:(k,t,c)=>{ if(nuke!==N){ CI.dur=Math.max(.01,t-.01); return; }
+        if(!N.bomb&&!N.hit&&N.phase<1&&(N.plane&&N.plane.P||!mia&&t>5)){ CI.dur=Math.max(.01,t-.01); return; }   // despegó: el que la pidió toma la mira y los demás vuelven a pelear; vuelve cuando cae la bomba
         let pos, look;
         if(N.phase>=1||N.hit){ if(tC==null){ tC=t; CI.dur=t+7; } const W2=wide(), f=Math.min(1,(t-tC)/1.4), s=f*f*(3-2*f);
           pos=last?last.clone().lerp(W2.pos,s):W2.pos; look=W2.look.clone().setY(W2.look.y-80+175*Math.min(1,(t-tC)/7)); }      // sube con el hongo
         else if(N.bomb){ const b=N.bomb.m.position; pos=b.clone().addScaledVector(sd,34).addScaledVector(dir,-26).setY(b.y+8); look=b.clone(); }
         else if(N.plane&&N.ferry&&!N.ferry.done){ const F=N.ferry, A=F.A, g=N.plane.g.position, tt=now-F.t0;                          // 28/12/2026: en la pista, de cerca y bajo; después el despegue pasa por arriba
           pos=tt<3.4?A.lw(-228+tt*3,19-tt*.8).setY(A.y0+1.9+tt*.2):A.lw(-20,30).setY(A.y0+2.4); look=g.clone().setY(g.y+(tt<3.4?1:0)); }
-        else if(N.plane&&!N.plane.dropped&&now<N.t-7.6){ const g=N.plane.g.position, u=1-clamp((N.t-7.6-now)/2,0,1); pos=g.clone().addScaledVector(dir,60-u*8).addScaledVector(sd,-30).setY(g.y-7); look=g.clone(); }   // de frente, contra el cielo
         else if(N.plane){ const g=N.plane.g.position; pos=g.clone().addScaledVector(dir,-52).addScaledVector(sd,20).setY(g.y+7); look=g.clone().addScaledVector(dir,40).setY(g.y-4); }
         else { const W2=wide(); pos=W2.pos; look=W2.look; }
         pos.y=Math.max(pos.y,heightAt(pos.x,pos.z)+(tC==null?6:32));   // nunca adentro del cerro
         c.far=6000; c.position.copy(pos); c.lookAt(look); last=pos.clone(); },
-      end:()=>{ CI.keep=false; } });
+      end:()=>{ CI.keep=false; if(player&&!player.dead&&!tut&&N.phase<1&&!N.bomb) player.immuneT=Math.max(imm,1.5); } });
     CI.keep=true; if(player&&!player.dead) player.immuneT=Math.max(imm,13); }   // cineStart lo dejaba inmune 61 s: solo hasta que cae la bomba (la onda igual lo destruye)
   // 28/12/2026 (pedido de Sebastián): queda una sola sirena, la grabada (callNuke, 09-combate.js); se sacó la sintetizada que seguía hasta que estallaba.
+  window.nukeCineBomba=()=>{ if(nuke&&cineOk(1)&&player) nukeCine(player.team!==nuke.by.team); };   // la caída y el hongo (piloto.js, al soltarla)
   const _cn=callNuke; callNuke=function(by){ const ok=_cn.apply(this,arguments);
     try{ if(ok&&by&&cineOk(1)&&!CI.on){ const enemy=player.team!==by.team; if(state==='play') nukeCine(enemy); else supQ.push({t:now,f:()=>{ if(cineOk()&&!CI.on) nukeCine(enemy); }}); } }catch(e){ console.warn(e); }
     return ok; };

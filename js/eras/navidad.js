@@ -279,6 +279,7 @@
       return r; }; }
   // la primera vez en la temporada (con el entrenamiento terminado) la ventana se abre sola en el garaje
   if(typeof hgShow==='function'){ const _hs=hgShow; hgShow=function(){ const r=_hs.apply(this,arguments);
-      try{ sync(); const N=st(); if(season()&&N&&!N.visto&&!PROG.train) setTimeout(function ab(){ if(typeof LISTO!=='undefined'&&!LISTO.fin&&hangarOn()){ setTimeout(ab,1200); return; } if(document.body.classList.contains('llega')||document.body.classList.contains('taller')||box.style.display==='flex') return; if(typeof hangarOn==='function'&&!hangarOn()) return; open(); },1800); }catch(e){}
+      try{ sync(); const N=st(); if(season()&&N&&!N.visto&&!PROG.train) setTimeout(function ab(){ if(hangarOn()&&(typeof LISTO!=='undefined'&&!LISTO.fin||document.querySelector('#gusta,#aviso')||(o=>o&&getComputedStyle(o).display!=='none')(document.getElementById('opBox')))){   /* espera a que se cierre el cartel de opiniones: se tapaban */
+         setTimeout(ab,1200); return; } if(document.body.classList.contains('llega')||document.body.classList.contains('taller')||box.style.display==='flex') return; if(typeof hangarOn==='function'&&!hangarOn()) return; open(); },1800); }catch(e){}
       return r; }; }
 })();

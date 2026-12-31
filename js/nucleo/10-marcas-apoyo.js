@@ -120,7 +120,7 @@ function botSupport(dt){
     if(!tg) continue;
     // el observador no da la posición exacta: el error crece cuanto menos hábil es el bot
     const e=4+14*(1-(t.sk||.6)), p=tg.pos.clone().add(new THREE.Vector3(rand(-e,e),0,rand(-e,e))), S=teamSup[t.team], k=t.team===1?difOf().sup:1;
-    if(c.sp>=NUKE_COST&&callNuke(t)) continue;
+    if(c.sp>=nukeCost(c)&&callNuke(t)) continue;
     const A=airInfo(t);   // los bots siguen la misma regla: cada clase pide lo suyo
     if(RULE().sup.air&&supCan(t,'air')&&S.air<=0&&c.sp>=A.cost&&(c[A.f]||0)<=0&&Math.random()<.4){ if(callAirstrike(t,p)) S.air=(A.caza?TEAM_CAZA_CD:TEAM_AIR_CD)*k; }
     else if(supCan(t,'arty')&&S.arty<=0&&c.sp>=ARTY_COST&&c.artyCD<=0&&Math.random()<.5){ if(callArtillery(t,p)) S.arty=TEAM_ARTY_CD*k; }

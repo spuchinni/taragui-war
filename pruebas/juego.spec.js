@@ -473,11 +473,43 @@ test('hangar: barra de abajo con tus tanques, la raya y lo que sigue', async ({ 
     for (const k in VEH) if (VEH[k].nation === 'ar' && !['tam', 'patagon', 'tam2c'].includes(k)) PROG.owned[k] = PROG.unlocked[k] = 1;
     PROG.unlocked.tam = 1; PROG.target.ar = 'patagon'; PROG.slotN = { ar: 4 }; PROG.sinT = {}; saveProg(); PROG.llegaPend = {};
     const g = garRef('ar'); g.length = 0; g.push('nahuel', 'vctp', 'sk105'); chosenNation = 'ar'; hgSel = null; menuScreen = 'hangar'; mainMenu();
-    const L = () => [...document.querySelectorAll('.hgRow>*')].map(e => e.dataset.k || (e.id === 'slBuy' ? 'comprar' : e.className.includes('vac') ? 'libre' : '|')), o = {};
+    const L = () => [...document.querySelectorAll('.hgRow>*')].map(e => e.dataset.k || (e.id === 'slBuy' ? 'comprar' : e.className.includes('vac') ? 'libre' : /cerr|nada/.test(e.className) ? 'nada' : '|')), o = {};
     o.a = L(); o.viejo = document.querySelectorAll('.hgSl,#hgEp').length; o.btns = ['hgCh', 'hgTree', 'hgAp'].every(i => document.querySelector('.hgRank .btns #' + i));
     document.querySelector('.hgc[data-k=tam]').click(); o.sel = [hgSel, document.querySelector('.hgc.sel').dataset.k, !!document.getElementById('hgBuy')];
     document.querySelector('[data-libre]').click(); o.arbol = arbolHangar.abierto(); arbolHangar.cerrar();
     hgSel = 'tam2c'; renderHangar(); o.b = L(); return o; });
-  expect(r).toEqual({ a: ['nahuel', 'vctp', 'sk105', 'libre', 'comprar', '|', 'tam', 'patagon'], viejo: 0, btns: true, sel: ['tam', 'tam', true], arbol: 'ar', b: ['nahuel', 'vctp', 'sk105', 'libre', 'comprar', '|', 'tam2c', 'tam', 'patagon'] });
+  expect(r).toEqual({ a: ['nahuel', 'vctp', 'sk105', 'libre', 'comprar', '|', 'tam', 'patagon', 'tam2c'], viejo: 0, btns: true, sel: ['tam', 'tam', true], arbol: 'ar', b: ['nahuel', 'vctp', 'sk105', 'libre', 'comprar', '|', 'tam2c', 'tam', 'patagon'] });
+  sinErrores(errores);
+});
+
+// La flechita abre el árbol; la bandera solo cambia de nación (31/12/2026, pedido de Sebastián)
+test('hangar: la bandera cambia de nación y la flechita abre el árbol', async ({ page }) => {
+  const errores = await abrir(page);
+  const r = await page.evaluate(() => {
+    PROG.train = 0; PROG.guia = 1; giveReserves(); for (const n of ['ar', 'us', 'de']) (PROG.nat = PROG.nat || {})[n] = 1; PROG.stats = { battles: 9 }; chosenNation = 'ar'; hgSel = null; menuScreen = 'hangar'; mainMenu();
+    const o = [], q = s => document.querySelector(s), b = [...document.querySelectorAll('.hgN[data-n]:not(.sel)')].find(b => !b.classList.contains('lock') && !b.querySelector('svg')) || q('.hgN[data-n=us]');
+    const n = b.dataset.n; b.click(); o.push(chosenNation === n, !!arbolHangar.abierto(), q('.hgRow').children.length); q('.hgN.sel .arFl').click(); o.push(arbolHangar.abierto() === n); q('.hgN.sel .arFl').click(); o.push(!!arbolHangar.abierto()); return o; });
+  expect(r).toEqual([true, false, 9, true, false]);
+  sinErrores(errores);
+});
+
+// La nuke se pilota (31/12/2026): se suelta solo en el medio del mapa, se puede derribar y la siguiente cuesta más
+test('nuke pilotada: medio del mapa, derribo y precio', async ({ page }) => {
+  test.setTimeout(300_000);
+  const errores = await abrir(page);
+  await page.evaluate(() => { LISTO.on = false; PROG.train = 0; PROG.stats.battles = 9; giveReserves(); startBattle(false, 'puente'); });
+  await page.waitForFunction(() => state === 'brief', null, { timeout: 60000 });
+  await page.evaluate(() => document.getElementById('briefGo').click());
+  await page.waitForFunction(() => state !== 'brief');
+  const r = await page.evaluate(async () => { const o = {}; if (state !== 'play') doDeploy(); window.requestAnimationFrame = () => 0; renderer.render = () => {}; APCINE.ok = () => false; updateAI = () => {}; updateAA = () => {}; player.immuneT = 1e6;
+    const c = playerCrew, vuela = async f => { for (let k = 0; k < 2400 && nuke && !nuke.hit; k++) { frame(.04); if (f()) break; if (k % 50 === 0) await new Promise(r => setTimeout(r, 0)); } };
+    c.sp = 5000; window.aCubierto = () => false; o.vista = callNuke(player); window.aCubierto = () => true; o.pide = callNuke(player); o.sp = c.sp;
+    const m = [0, 1].map(t => W.sp[t].reduce((a, q) => a + q.x / W.sp[t].length, 0)); o.medio = Math.abs(nuke.p.x - (m[0] + m[1]) / 2) < 261;
+    let lejos = 0; await vuela(() => { if (PILOTO.S && nuke.plane.P) { mouseDown = true; lejos++; return lejos > 40; } }); mouseDown = false; o.lejos = [!!PILOTO.S, nuke.plane.dropped];
+    const P = nuke.plane.P; for (let i = 0; i < 40 && nuke; i++) { wplaneHit(P, 59, player); frame(.04); } o.cae = [!!nuke, c.nkF, nukeCost(c), tickets[1] > 0, state];
+    for (let i = 0; i < 200; i++) frame(.04);
+    c.sp = 5000; o.otra = callNuke(player); o.sp2 = c.sp; await vuela(() => { if (PILOTO.S && nuke.plane.P) { pauseOpen(); return true; } }); o.esc = [PILOTO.on, nuke.plane.P.pil.aut]; await vuela(() => false); for (let i = 0; i < 60; i++) frame(.05);
+    o.fin = [!!(nuke && nuke.hit), tickets[1]]; return o; });
+  expect(r).toEqual({ vista: false, pide: true, sp: 3000, medio: true, lejos: [true, false], cae: [false, 1, 2500, true, 'play'], otra: true, sp2: 2500, esc: [false, true], fin: [true, 0] });
   sinErrores(errores);
 });

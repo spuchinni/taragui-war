@@ -128,7 +128,7 @@ function hostData(conn,d){
     else if((d.k==='arty'||d.k==='air')&&window.aCubierto&&!aCubierto(t)) tell(t,'Un enemigo te ve: ponete a cubierto para pedir apoyo','var(--enemy)');
     else if(d.k==='arty'){ if(!callArtillery(t,P)) tell(t,c.artyCD>0?`Artillería del equipo en espera: ${Math.ceil(c.artyCD)} s`:`Artillería: te faltan ${ARTY_COST-c.sp} puntos`,'var(--paper)'); }
     else if(d.k==='air'){ const A=airInfo(t); if(!callAirstrike(t,P)) tell(t,A.cd>0?`${A.caza?'Cazas':'Bombardeo'} del equipo en espera: ${Math.ceil(A.cd)} s`:`Ataque aéreo: te faltan ${A.cost-c.sp} puntos`,'var(--paper)'); }
-    else if(d.k==='nuke'){ if(!callNuke(t)) tell(t,nuke?'Ya hay un ataque nuclear en curso':`Nuke: te faltan ${NUKE_COST-c.sp} puntos`,'var(--paper)'); }
+    else if(d.k==='nuke'){ if(!callNuke(t)){ const x=nukeNo(t); if(x) tell(t,x,'var(--paper)'); } }
   } else if(d.t==='ping'){
     if(!Array.isArray(d.p)) return; const P=d.p.map(Number); if(!P.every(isFinite)) return; makePing(c.team,P[0],P[1],P[2],d.k,c.name,d.zid,true);
   } else if(d.t==='ext'){ const t=c.tank; if(t&&!t.dead) extinguish(t);

@@ -53,9 +53,9 @@ function hgGetHTML(k,S){
   if(S.res) return `<div class="lvl">Investigando: ${S.have.toLocaleString('es-AR')} / ${S.cost.toLocaleString('es-AR')} PI<i class="pb"><i style="width:${Math.round(S.have/S.cost*100)}%"></i></i><small>Ganás PI en cada batalla con esta nación. Después lo comprás con ${YP}.</small></div>`;
   if(S.can) return `<div class="lvl">Se puede investigar · ${S.cost.toLocaleString('es-AR')} PI${S.have?` (llevás ${S.have.toLocaleString('es-AR')})`:''}<div class="btns"><button class="hgB" id="hgRes">Investigar este</button></div></div>`;
   return `<div class="lvl"> ${S.why} · ${S.cost.toLocaleString('es-AR')} PI</div>`; }
-// Lo que sigue en la barra del hangar: el elegido si no lo llevás, los dos más baratos que ya podés comprar y el que estás investigando
-function hgSiguen(n,G,sel){ const L=Object.keys(VEH).filter(k=>VEH[k].nation===n&&!VEH[k].static&&!VEH[k].support&&!owned(k)&&researched(k)&&(!VEH[k].special||k===sel)).sort((a,b)=>buyCost(a)-buyCost(b)).slice(0,2), r=nextResearch(n);
-  if(r&&!owned(r)&&!L.includes(r)) L.push(r); if(sel&&!G.includes(sel)&&!L.includes(sel)) L.unshift(sel); return L; }
+// Lo que sigue en la barra del hangar, siempre 3: el elegido si no lo llevás, lo más barato que ya podés comprar, el que estás investigando y, para que no queden huecos, los próximos de la línea
+function hgSiguen(n,G,sel){ const L=[], ok=k=>VEH[k].nation===n&&!VEH[k].static&&!VEH[k].support&&!owned(k)&&!VEH[k].special, mas=k=>{ if(k&&L.length<3&&!L.includes(k)&&!G.includes(k)) L.push(k); }, r=nextResearch(n), T=Object.keys(VEH).filter(ok), C=T.filter(researched).sort((a,b)=>buyCost(a)-buyCost(b));
+  mas(sel); mas(C[0]); if(r&&!owned(r)) mas(r); mas(C[1]); const b0=Math.max(0,...G.map(k=>VEH[k].br)); T.sort((a,b)=>canResearch(b)-canResearch(a)||(VEH[a].br<b0)-(VEH[b].br<b0)||VEH[a].br-VEH[b].br).forEach(mas); return L; }
 function renderHangar(){
   if(!PROG) loadProg(); menuScreen='hangar'; document.body.classList.remove('home');
   const NN=Object.fromEntries(lineNations().map(k=>[k,NATIONS[k]])); if(!NN[chosenNation]) chosenNation=Object.keys(NN)[0];
@@ -70,7 +70,7 @@ function renderHangar(){
   const G0=garageOf(chosenNation), sig=hgSiguen(chosenNation,G0,hgSel);
   const card=k=>{ const W2=VEH[k], s=hgStatus(k), g=G0.includes(k);
     return `<button class="hgc${k===hgSel?' sel':''}${s.own?'':' lock'}${g?' lleva':''}" data-k="${k}"><span class="br">${RANK_ROMAN[rankOf(k)]} · ${brTxt(W2.br)}</span>
-      <b>${W2.label}</b><small>${s.own?(g?'':'En reserva'):s.done?`<u class="cp" data-notr>${window.LANG==='en'?'Buy':'Comprar'} · </u>${ypTxt(s.yc)}`:s.res?'Investigando':s.can?'Se puede investigar':' Bloqueado'}</small>
+      <b data-notr>${I18N.t(W2.label).replace(/ \([A-ZÁÉÍÓÚ][a-záéíóúñ .]+\)$/,'')}</b><small>${s.own?(g?'':'En reserva'):s.done?`<u class="cp" data-notr>${window.LANG==='en'?'Buy':'Comprar'} · </u>${ypTxt(s.yc)}`:s.res?'Investigando':s.can?'Se puede investigar':' Bloqueado'}</small>
       ${s.res&&!s.own?`<i class="pb"><i style="width:${Math.round(s.have/s.cost*100)}%"></i></i>`:''}</button>`; };
   const upg=[2,3,4,5].map(l=>`<li class="${lv>=l?'ok':''}"><b>Nv ${l}</b> ${lvUp(l,hgSel).n}</li>`).join('');
   const modes={battle:'Batalla',camp:'Campaña',...(curEra===5?{esp:'Ctes. vs. Resistencia'}:{}),watch:'Ver partida',tut:'Tutorial'}; if(!modes[playMode]) playMode='battle';
@@ -92,7 +92,7 @@ function renderHangar(){
         <div class="btns"><button class="hgB" id="hgGar">${S.inG?'Quitar del garaje':'Al garaje'}</button><button class="hgB" id="hgCam">Camuflaje</button><button class="hgB" id="hgTut">Tutorial</button></div>`
        :hgGetHTML(hgSel,S)}
     </div>
-    <div class="hgRow">${G0.map(card).join('')}<i class="hgSep"></i>${sig.map(card).join('')}</div>
+    <div class="hgRow">${G0.map(card).join('')}<i class="hgSep"></i>${sig.map(card).join('')}${'<i class="hgLu nada"></i>'.repeat(3-sig.length)}</div>
     <div class="hgRank"><div class="hgG">${(()=>{ const xp=PROG.pxp||0, r=rankIdx(xp), nx=RANKS[r+1], f=v=>v.toLocaleString('es-AR'); return `<b>${RANKS[r][1]}</b>${nx?`<i class="pb"><i style="width:${Math.round((xp-RANKS[r][0])/(nx[0]-RANKS[r][0])*100)}%"></i></i>`:''}<small data-notr>${f(xp)}${nx?' / '+f(nx[0]):''} XP</small><span data-notr> ${PROG.medals||0}</span><span title="${YP}" data-notr>${ypTxt(PROG.yp||0)}</span>`; })()}</div>
       <div class="btns"><button class="hgB" id="hgCh">Desafíos ${(()=>{const D=ensureDaily(); return D.list.filter(c=>c.done).length+'/'+D.list.length;})()}</button><button class="hgB" id="hgTree">Árbol ▸</button></div></div>
     <div class="hgGo"><div class="garTxt">BR de batalla ${brTxt(garageBR(chosenNation))} · Enemigos: ${skillName(enemySkill())}</div>
@@ -283,7 +283,7 @@ function renderTab(){
   const tb=tm=>{ const rows=R.filter(r=>r.team===tm).sort((a,b)=>b.score-a.score);
     return `<div><h2 class="${tm===0?'ally':'foe'}"><span>${NATIONS[tm===0?allyNation:foeNation].label}</span><span>${Math.max(0,Math.round(tickets[tm]))} tickets</span></h2><table class="sum"><colgroup><col style="width:27%"><col><col style="width:9.5%"><col style="width:9.5%"><col style="width:11%"><col style="width:9%"><col style="width:11%"></colgroup><thead><tr><th>Jugador</th><th>Tanque</th><th class="n">Bajas</th><th class="n">Asist.</th><th class="n">Muertes</th><th class="n">Capt.</th><th class="n">Puntos</th></tr></thead><tbody>${
       rows.map(r=>`<tr class="${r.me?'me':''} ${r.alive?'':'dead'}"><td title="${esc(r.name)}">${esc(r.name)}</td><td>${r.tk&&VEH[r.tk]?VEH[r.tk].label:'—'}</td><td class="n">${r.kills}</td><td class="n">${r.assists}</td><td class="n">${r.deaths}</td><td class="n">${r.caps}</td><td class="n">${r.score}</td></tr>`).join('')}</tbody></table></div>`; };
-  $('tabB').innerHTML=`<div class="cols">${tb(0)}${tb(1)}</div><div class="ft">${W.label} · Artillería del equipo: ${sup(playerCrew?playerCrew.artyCD:0)} · Bombardeo: ${sup(playerCrew?playerCrew.airCD:0)} · Cazas: ${sup(playerCrew?playerCrew.cazaCD||0:0)} · Nuke: ${NUKE_COST} pts (gana la partida)</div>`;
+  $('tabB').innerHTML=`<div class="cols">${tb(0)}${tb(1)}</div><div class="ft">${W.label} · Artillería del equipo: ${sup(playerCrew?playerCrew.artyCD:0)} · Bombardeo: ${sup(playerCrew?playerCrew.airCD:0)} · Cazas: ${sup(playerCrew?playerCrew.cazaCD||0:0)} · Nuke: ${nukeCost(playerCrew)} pts (gana la partida)</div>`;
 }
 function tabBoard(on){ tabOn=on&&battleOn(); $('tabB').classList.toggle('on',tabOn); if(tabOn) renderTab(); }
 document.addEventListener('keydown',e=>{
@@ -321,7 +321,7 @@ document.addEventListener('keydown',e=>{
   if(state==='play'&&e.code===binds.troops&&player&&!player.dead&&!dismount(player)) hitMsg(player.T.troops?'Ya bajaste a la infantería':'Este vehículo no lleva tropas','var(--paper)');
   if(state==='play'&&player&&!player.dead){
     if(e.code===binds.nuke&&!RULE().sup.nuke) hitMsg('No hay armas nucleares en esta época','var(--paper)');
-    else if(e.code===binds.nuke&&!callNuke(player)) hitMsg(nuke?'Ya hay un ataque nuclear en curso':`Nuke: te faltan ${NUKE_COST-playerCrew.sp} puntos`,'var(--paper)');
+    else if(e.code===binds.nuke&&!callNuke(player)) { const x=nukeNo(player); if(x) hitMsg(x,'var(--paper)'); };
     if(e.code===binds.thermal){ if(player.T.thermal) player.thermal=!player.thermal; else hitMsg('Este tanque no tiene visión térmica','var(--paper)'); } } });
 document.addEventListener('keyup',e=>{keys[e.code]=false; if(e.code==='Tab') tabBoard(false);});
 // Si la ventana pierde el foco (Alt+Tab, Win+Shift+S, etc.) el keyup nunca llega: soltamos todo para que no queden teclas trabadas.

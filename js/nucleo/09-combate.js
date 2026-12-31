@@ -565,11 +565,16 @@ function updateArty(dt){
       F.smT-=dt; if(F.smT<=0){ F.smT=.28; puff(new THREE.Vector3(F.x+rand(-.15,.15),F.y+.6,F.z+rand(-.15,.15)),M.smoke,rand(.9,1.4),rand(2.2,3.2),1.6,.42); } } }
 }
 const NUKE_COST=2000; let nuke=null;
+const nukeCost=c=>NUKE_COST+500*Math.min(2,(c&&c.nkF)||0);   // nkF = las que te derribaron en esta partida: 2.000, 2.500 y después siempre 3.000
+// por qué no se puede pedir ('' = se puede); la dirige el jugador: a cubierto, como los otros aviones (encubierto.js)
+const nukeNo=t=>{ const c=t&&t.crew||playerCrew; return nuke?'Ya hay un ataque nuclear en curso':c.sp<nukeCost(c)?`Nuke: te faltan ${nukeCost(c)-c.sp} puntos`:t&&(c.isPlayer||c.peer)&&window.aCubierto&&!aCubierto(t)?'Un enemigo te ve: ponete a cubierto para pedir apoyo':''; };
+// el blanco: el punto de captura del medio del mapa, o el medio justo entre las dos bases si no hay ninguno cerca (31/12/2026, Sebastián: "tiene que ser en un punto medio, para agregar algo de dificultad")
+function nukeBlanco(){ const c=[0,1].map(t=>W.sp[t].reduce((a,q)=>[a[0]+q.x/W.sp[t].length,a[1]+q.z/W.sp[t].length],[0,0])), p=new THREE.Vector3((c[0][0]+c[1][0])/2,0,(c[0][1]+c[1][1])/2); let b=null, bd=260; for(const Z of zones){ const d=Math.hypot(Z.x-p.x,Z.z-p.z); if(d<bd){ bd=d; b=Z; } } if(b){ p.x=b.x; p.z=b.z; p.zona=b.id; } p.y=heightAt(p.x,p.z); return p; }
 function callNuke(by){
-  const c=by.crew; if(!RULE().sup.nuke||nuke||!c||c.sp<NUKE_COST||!['play','spectate','deploy','paused','brief'].includes(state)) return false;
-  c.sp-=NUKE_COST; if(c.isPlayer) $('spT').textContent=c.sp;
-  const foe=1-by.team, pts=W.sp[foe], p=new THREE.Vector3(0,0,0);
-  pts.forEach(q=>{p.x+=q.x;p.z+=q.z;}); p.x/=pts.length; p.z/=pts.length; p.x*=.85; p.z*=.85; p.y=heightAt(p.x,p.z);
+  const c=by.crew; if(!RULE().sup.nuke||nuke||!c||c.sp<nukeCost(c)||!['play','spectate','deploy','paused','brief'].includes(state)) return false;
+  if((c.isPlayer||c.peer)&&nukeNo(by)) return false;
+  c.sp-=nukeCost(c); if(c.isPlayer) $('spT').textContent=c.sp;
+  const p=nukeBlanco();
   nuke={by,team:by.team,p,t:now+12,phase:0}; markZone(p,90,0xff2a1a,now+16);
   { const home=W.sp[by.team], hx=home.reduce((a,q)=>a+q.x,0)/home.length, hz=home.reduce((a,q)=>a+q.z,0)/home.length;
     const dir=new THREE.Vector3(p.x-hx,0,p.z-hz); if(dir.lengthSq()<1) dir.set(1,0,0); dir.normalize();
@@ -581,7 +586,7 @@ function callNuke(by){
     const tf=Math.sqrt(2*(alt-32.5)/G), start=p.clone().addScaledVector(dir,-(v*12)); start.y=p.y+alt;
     const g=makeB29(); g.position.copy(start); g.lookAt(start.clone().add(dir)); scene.add(g);
     nuke.plane={g,dir,v,rel:v*tf,dropped:false,snd:movingLoop(SFX.plane&&SFX.plane.length?'plane':'flyover',3.6,{rate:.72,start:rand(0,15),ref:160,lp:3500})}; }
-  supNet('nuke',by,p); banner('¡Ataque nuclear!',`${by.name} lo pidió. Impacto en 12 s`,4); feed(`${by.name} pidió un ataque nuclear`,'var(--enemy)');
+  supNet('nuke',by,p); banner('¡Ataque nuclear!',`${by.name} lo pidió`,4); feed(`${by.name} pidió un ataque nuclear`,'var(--enemy)');
   if(AC&&SFX.siren&&SFX.siren.length){ sfx('siren',null,.9); }
   else if(AC){ const t=AC.currentTime, o=AC.createOscillator(), g=AC.createGain(); o.type='sawtooth'; o.frequency.setValueAtTime(420,t);
     for(let i=0;i<12;i++){o.frequency.linearRampToValueAtTime(820,t+i+.5);o.frequency.linearRampToValueAtTime(420,t+i+1);}
@@ -660,19 +665,17 @@ function makeFatMan(){
   for(const r of [0,Math.PI/2]){ const f=new THREE.Mesh(new THREE.BoxGeometry(2.4,.08,1),m); f.position.z=-1.9; f.rotation.z=r; g.add(f); }
   return g;
 }
+// Suelta la bomba desde donde está el avión, con la velocidad v (piloto.js, soltarNuke)
+function nukeDrop(v){ const N=nuke, PL=N&&N.plane; if(!PL||PL.dropped) return 0; PL.dropped=true; const bm=makeFatMan(); bm.position.copy(PL.g.position).setY(PL.g.position.y-2.5); scene.add(bm); N.bomb={m:bm,v:v.clone()};
+  let tf=6, q=bm.position.clone(); for(let k=0;k<5;k++){ q.set(bm.position.x+v.x*tf,0,bm.position.z+v.z*tf); q.y=heightAt(q.x,q.z)+30; tf=Math.sqrt(Math.max(1,2*(bm.position.y-q.y)/G)); }
+  N.t=now+tf; incoming(q,tf,.8,'nuke'); banner('¡Bomba lanzada!',`El ${PL.g.userData.nukeName||'B-29'} abrió la bodega`,2); return tf; }
 function updateNuke(dt){
   if(!nuke) return;
   if(nuke.cloud&&!nuke.cloud.done) animNukeCloud(nuke.cloud,dt);
-  const PL=nuke.plane;
-  if(PL){ PL.g.position.addScaledVector(PL.dir,PL.v*dt); if(PL.snd) PL.snd.set(PL.g.position);
-    if(!PL.dropped){ const rel=nuke.p.clone().sub(PL.g.position); rel.y=0;
-      if(rel.dot(PL.dir)<=PL.rel){ PL.dropped=true; const bm=makeFatMan(); bm.position.copy(PL.g.position).setY(PL.g.position.y-2.5); scene.add(bm);
-        nuke.bomb={m:bm,v:PL.dir.clone().multiplyScalar(PL.v)}; banner('¡Bomba lanzada!',`El ${PL.g.userData.nukeName||'B-29'} abrió la bodega`,2);
-        { const gh=heightAt(nuke.p.x,nuke.p.z), tf=Math.sqrt(Math.max(1,2*(bm.position.y-gh-30)/G)); incoming(nuke.p.clone().setY(gh+30),tf,.8,'nuke'); } } }
-    if(PL.g.position.distanceTo(nuke.p)>1700){ if(PL.snd) PL.snd.stop(); scene.remove(PL.g); nuke.plane=null; } }
+  { const PL=nuke.plane; if(PL&&!PL.P){ PL.g.position.addScaledVector(PL.dir,PL.v*dt); if(PL.snd) PL.snd.set(PL.g.position); } }   // después lo vuela piloto.js como un avión más (se puede derribar)
   if(nuke.bomb){ const B=nuke.bomb; B.v.y-=G*dt; B.m.position.addScaledVector(B.v,dt); B.m.lookAt(B.m.position.clone().add(B.v));
     if(B.m.position.y<=heightAt(B.m.position.x,B.m.position.z)+30){ scene.remove(B.m); nuke.bomb=null; nuke.p.x=B.m.position.x; nuke.p.z=B.m.position.z; nuke.p.y=heightAt(nuke.p.x,nuke.p.z); nuke.hit=true; } }
-  if(nuke.phase===0){ const left=Math.ceil(nuke.t-now); if(left!==nuke.left&&!PL?.dropped){nuke.left=left; if(left>0) banner('¡Ataque nuclear!',`${(PL&&PL.g.userData.nukeName)||'B-29'} en camino: ${left} s`,1.2);}
+  if(nuke.phase===0){
     if(!nuke.hit&&now<nuke.t+8) return;
     nuke.phase=1; nuke.end=now+1.6; const p=nuke.p, by=nuke.by;
     $('nflash').style.transition='none'; $('nflash').style.opacity=1; setTimeout(()=>{$('nflash').style.transition='opacity 3s';$('nflash').style.opacity=0;},120);

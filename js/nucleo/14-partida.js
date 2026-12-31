@@ -218,7 +218,7 @@ function buildTutSteps(P){
   if(T.arc!=null) S.splice(2,0,{t:'Sin torre',x:`Tu ${T.label} no tiene torre: el cañón gira solo ${Math.round(T.arc*180/Math.PI)}° a cada lado${T.m.ww1==='rhombo'?' (dispara el de la barbeta del costado hacia donde apuntás)':''}. Para apuntar más allá, girá el casco: dá media vuelta con ${K('left')} o ${K('right')}.`,enter:U=>{U.h0=player.heading;},ok:U=>Math.abs(wrap(player.heading-U.h0))>1.4});
   if(!RULE().sup.nuke) S.push({t:'¡Contraataque enemigo!',x:`¡Entran 5 tanques enemigos! Esperalos de frente, apuntá a los costados y destruí al menos dos. Tu tanque está protegido en esta prueba.`,
     enter:U=>{ player.immuneT=120; tutAttack(U); },ok:U=>U.attack&&U.attack.filter(t=>t.dead).length>=2});
-  else S.push({t:'¡Ataque enemigo! Nuke',x:`¡Entran 5 tanques enemigos! Te damos ${NUKE_COST} puntos: apretá ${K('nuke')}. Un B-29 cruza, suelta la bomba y arrasa a todos. Tu tanque está protegido en esta prueba.`,
+  else S.push({t:'¡Ataque enemigo! Nuke',x:`¡Entran 5 tanques enemigos! Te damos ${NUKE_COST} puntos: apretá ${K('nuke')}. Despega un B-29: cuando te dé la mira, llevá la cruz al círculo rojo del medio del mapa y soltá la bomba. Tu tanque está protegido en esta prueba.`,
     enter:U=>{ playerCrew.sp=Math.max(playerCrew.sp,NUKE_COST); $('spT').textContent=playerCrew.sp; player.immuneT=90; tutAttack(U); },ok:()=>nuke&&nuke.phase>=1});
   const nx=[2,3,4,5].filter(l=>l>P.lv).map(l=>`nivel ${l}: ${lvUp(l,P.key).n.toLowerCase()}`);
   S.push({t:'Listo',x:`¡Terminaste! ${nx.length?`Este tanque mejora con la experiencia (${nx.join(', ')}); cada mejora suma su práctica a este tutorial.`:'Este tanque ya tiene todas las mejoras.'} También tenés la vista aérea (${K('aerial')}).`,ok:()=>false});
@@ -269,7 +269,7 @@ function tutDone(failed){
 }
 function guide(){
   $('panel').innerHTML=`<h1>Cómo jugar</h1><div class="guide">
-  <h2>Objetivo</h2><p>Cada bando empieza con 400 tickets. Bajan cuando el enemigo controla más puntos de captura (A, B y C) y cuando perdés tanques. Gana quien deja al otro en cero o sin tanques para salir. La nuke, a los 1500 puntos, gana la batalla de una.</p>
+  <h2>Objetivo</h2><p>Cada bando empieza con 400 tickets. Bajan cuando el enemigo controla más puntos de captura (A, B y C) y cuando perdés tanques. Gana quien deja al otro en cero o sin tanques para salir. La nuke, a los 2000 puntos, gana la batalla si llevás el bombardero hasta el medio del mapa y soltás la bomba sin que lo derriben.</p>
   <h2>Tu línea de tanques</h2><p>Elegís un tanque ligero, medio o principal. Cada uno sale una vez y puede reaparecer otra si te alcanzan los puntos de reaparición. Los ganás penetrando, destruyendo, capturando y abatiendo infantería. El tanque de élite sale una sola vez.</p>
   <h2>Controles</h2><p>W/S acelerar y frenar, A/D girar, mouse para mirar, clic izquierdo cañón, clic derecho zoom, Espacio ametralladora, Shift entra y sale de la mira, F artillería, G ataque aéreo, N nuke, T visión térmica, V vista aérea, Esc pausa.</p>
   <h2>Apuntar en modo realista</h2><p>Los tanques con telémetro compensan solos la caída del proyectil. En los demás usá la escala de la mira: las marcas 2, 4 y 6 son 200, 400 y 600 metros. A más distancia, apuntá más arriba.</p>
