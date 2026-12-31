@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+{id:'2026-12-31e',fecha:'31/12/2026',es:['El juego ya no va juntando memoria batalla tras batalla. Después de varias seguidas, el navegador podía ponerse lento o cerrar el juego solo.'],
+ en:['The game no longer piles up memory battle after battle. After several in a row, the browser could slow down or close the game on its own.']},
 {id:'2026-12-31d',fecha:'31/12/2026',es:['Menos tirones cuando cae la artillería, cuando un tanque rompe una pared y cuando se destruyen varios tanques juntos.','La prueba de rendimiento anota el peor tirón de cada escena, así sabemos qué arreglar en tu equipo.'],
  en:['Less stutter when artillery lands, when a tank breaks through a wall and when several tanks are destroyed at once.','The performance test now records the worst stutter in each scene, so we know what to fix on your device.']},
 {id:'2026-12-31c',fecha:'31/12/2026',es:['La nuke ahora se pilota: el bombardero despega solo, tomás la mira y tenés que soltar la bomba en el medio del mapa, con viento de costado. Se pide a cubierto, a los 2.000 puntos.','La nuke se puede derribar: si cae antes de soltar la bomba, no explota y la partida sigue. La siguiente cuesta 2.500 puntos y después 3.000.','Hangar: bandeja nueva con lugares siempre iguales. Tocar una bandera solo cambia de nación; el árbol se abre con la flechita.'],

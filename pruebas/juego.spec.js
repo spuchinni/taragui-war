@@ -512,3 +512,23 @@ test('nuke pilotada: medio del mapa, derribo y precio', async ({ page }) => {
   expect(r).toEqual({ vista: false, pide: true, sp: 3000, medio: true, lejos: [true, false], cae: [false, 1, 2500, true, 'play'], otra: true, sp2: 2500, esc: [false, true], fin: [true, 0] });
   sinErrores(errores);
 });
+
+// Memoria: cada batalla dejaba unos 250 MB sin soltar y el navegador terminaba cerrando la pestaña (limpieza.js). También la caja negra de los cierres.
+test('memoria: el mapa y los tanques de la batalla anterior se sueltan', async ({ page }) => {
+  await page.addInitScript(() => { if (!sessionStorage.cj) { sessionStorage.cj = 1; localStorage.setItem('tw2_caja', JSON.stringify({ f: Date.now() - 60000, m: 'centro', q: 'media', min: 5, n: 8, mb: 1900, pl: 0 })); } });
+  const errores = await abrir(page);
+  expect(await page.evaluate(() => LIMPIEZA.cortes().join())).toContain('minuto 5 de la batalla 8');
+  const vuelta = async () => {
+    await page.evaluate(() => startBattle(true, 'centro'));
+    await page.waitForFunction(() => state === 'brief', null, { timeout: 90_000 });
+    await page.click('#briefGo');
+    await page.waitForFunction(() => state === 'spectate');
+    return page.evaluate(async () => { await new Promise(r => setTimeout(r, 1500)); for (let i = 0; i < 4; i++) frame(.04); const en = renderer.info.memory.geometries;
+      clearBattle(); mainMenu(); for (let i = 0; i < 4; i++) frame(.04); return [en, renderer.info.memory.geometries]; });
+  };
+  const a = await vuelta(), b = await vuelta(), c = await vuelta();
+  expect(a[0], 'no se dibujó la batalla').toBeGreaterThan(300);
+  expect(c[1], `geometrías en la placa al volver al menú: ${a[1]}, ${b[1]}, ${c[1]}`).toBeLessThan(b[1] + 350);
+  expect(await page.evaluate(() => LIMPIEZA.on), 'la limpieza se apagó por un error').toBe(true);
+  sinErrores(errores);
+});

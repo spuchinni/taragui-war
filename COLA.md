@@ -17,7 +17,7 @@ Este archivo es público: resumir, nunca copiar contactos ni nombres.
 3. **Sumar el Panzer IV Ausf. G** — idea · 1 jugador
    - Ya estaba entre los tanques que faltan (CLAUDE.md). Va entre el F2 (BR 4.0) y el H (4.3); se puede partir del modelo `p4c` de `tanda8.js`. Chequear datos con fuentes.
 4. **El juego se cierra solo en plena batalla** — error · 1 jugador (18 batallas, versión del 30/12, mapa Centro, calidad media) · contestado
-   - Se le cerró con 10 minutos en el reloj y la partida sin terminar. Causa sin investigar. Se le pidió mapa, tanque y qué pasaba justo antes si se repite.
+   - Se le cerró con 10 minutos en el reloj y la partida sin terminar. Causa más probable (31/12): el juego juntaba unos 250 MB por batalla y el navegador cerraba la pestaña; arreglado en `limpieza.js`, falta que un jugador lo confirme. Se le pidió mapa, tanque y qué pasaba justo antes si se repite.
 5. **Menos lag** — error · 1 jugador (27 batallas, placa Intel, calidad media, Prokhorovka) · contestado
    - Se le sugirió bajar la calidad y mandar la prueba de rendimiento de Ajustes. Relacionado con el 1.
 6. **Las luces de freno del Abrams no andan** — error · 1 jugador (35 batallas) · contestado

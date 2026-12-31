@@ -105,6 +105,7 @@
     if(res.nuke){ const n=res.nuke; L.push(`Nuke en ${n.q}: ${Math.round(n.fps)} fps (bajo ${Math.round(n.bajo)}) ${n.ms.toFixed(1)}ms js ${n.js.toFixed(1)}${tir(n)}`); }
     if(res.azar) L.push(`Al azar en ${res.azar.m}, ${res.azar.q}: `+res.azar.L.map(v=>`${v.es} ${Math.round(v.fps)} (bajo ${Math.round(v.bajo)}) ${v.ms.toFixed(1)}ms js ${v.js.toFixed(1)}${tir(v)}`).join(' | '));
     if(res.det) L.push(`Desglose ${res[0].q} (ms): `+res.det.map(([k,v])=>k+' '+v.toFixed(1)).join(', '));
+    { const c=window.LIMPIEZA&&LIMPIEZA.cortes?LIMPIEZA.cortes():[]; if(c.length) L.push('Cierres inesperados: '+c.join('; ')); }
     if(bt.length) L.push('Batallas: '+bt.map(b=>`${b.m} ${b.q} ${b.f} fps (bajo ${b.b})${b.r<100?' res '+b.r+'%':''}`).join('; '));
     return {res,rec,soft,placa:p,texto:L.join('\n').slice(0,1500),f}; }
   function mostrar(I,mandar){ const R=I.res, col=v=>v>=55?'#8fe07a':v>=30?'#ffd24a':'#ff8a70', cel=m=>`<td style="color:${col(puede(m))}">${Math.min(999,puede(m))}</td>`, u=R[R.length-1], js=u.combate.js/u.combate.ms;
