@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+{id:'2026-12-31i',fecha:'31/12/2026',es:['Tu nombre de jugador ahora es solo tuyo: nadie más lo puede usar, y es el mismo en todos tus aparatos si iniciás sesión. Se elige en el hangar o en Ajustes.'],
+ en:['Your player name is now yours alone: nobody else can use it, and it is the same on all your devices if you sign in. Choose it in the hangar or in Settings.']},
 {id:'2026-12-31h',fecha:'31/12/2026',es:['Ajustes más parejo: los desplegables quedan alineados en columnas del mismo alto.'],
  en:['Tidier Settings: the sections now line up in columns of the same height.']},
 {id:'2026-12-31g',fecha:'31/12/2026',es:['Cada tanque tiene su propia tripulación: junta experiencia el que usás, según el tiempo y los puntos que hiciste con él. No perdés nada: tus tanques conservan los niveles y la experiencia guardada sirve para cualquiera de esa nación. Mejorar cuesta la mitad.','Cielo de noche nuevo: luna, Vía Láctea, estrellas que titilan y nubes iluminadas por la luna.','El agua se distingue de noche y de día, con la orilla marcada. Un aviso te dice a cuántos metros se pone honda y, si te metés, tenés 2,5 segundos para volver.','Aves nuevas (palomas, cuervos, gaviotas, garzas, biguás y buitres) con plumas y alas que se doblan, y los demás animales con pelo.'],

@@ -11,7 +11,7 @@ const progJugado=s=>{ const P=progDe(s); return P?((P.stats&&P.stats.battles)||0
 const progT=s=>{ const P=progDe(s); return (P&&P.t)||0; };
 const leerLS=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
 const nubeAnon=()=>!!(nube.user&&nube.user.isAnonymous);
-const nubeNombre=()=>nube.user?(nube.user.displayName||String(nube.user.email||'').split('@')[0]||(typeof netName!=='undefined'&&netName)||'Jugador'):'';
+const nubeNombre=()=>nube.user?((PROG&&PROG.nom)||nube.user.displayName||String(nube.user.email||'').split('@')[0]||(typeof netName!=='undefined'&&netName)||'Jugador'):'';
 
 // Recarga el progreso de la clave actual y redibuja el menú si se está viendo (sin cortar una sala online)
 function nubeCargarLocal(){ nube.busca=false; loadProg(); if(state==='menu'&&!net.on) mainMenu(); else nubeChip(); }
@@ -22,7 +22,7 @@ async function nubeSesion(u){
   if(!u){ nubeUsarClave('tw2_progress'); nubeVista(); nubeInvisible(); return; }
   // con el mail sin verificar también se guarda en la nube (antes quedaba solo en el navegador y se podía perder; 25/11/2026)
   if(!u.isAnonymous&&!u.emailVerified&&nube.vista) nube.vista='verificar';
-  if(!netName&&!u.isAnonymous) netName=cleanName(nubeNombre());
+  if(!netName&&!u.isAnonymous){ if((u.providerData||[]).some(p=>p&&p.providerId==='password')) netName=cleanName(u.displayName); else if(window.NOMBRE) NOMBRE.sug=u.displayName||''; }   // el de Google es el nombre real de la persona: solo se le propone (nombre.js)
   // la clave de la cuenta se usa recién cuando llegó lo de la nube: si el juego guardaba mientras tanto, pisaba la cuenta con el progreso
   // sin cuenta (o vacío) más nuevo y eso se subía (así se perdió el progreso de Sebastián)
   const KEY='tw2_progress@'+u.uid; nube.msg='Cargando tu progreso…'; nubeChip(); nubeVista();
@@ -97,6 +97,7 @@ function progMerge(A,B){ const M=JSON.parse(JSON.stringify(A));
   { const T={}, falta=P=>k=>P.owned&&P.owned[k]?!!(P.sinT&&P.sinT[k]):null, a=falta(A), b=falta(B); for(const k in M.owned){ const x=a(k), y=b(k); if((x===null||x)&&(y===null||y)&&(x||y)) T[k]=1; } M.sinT=T; }   // comprado sin tripulación: sigue sin tripulación, salvo que en el otro aparato ya se haya entrenado (hasta el 30/12/2026 se perdía y quedaba entrenada gratis)
   if(M.puerta===1&&B.puerta!==1&&!B.train) delete M.puerta;   // si en el otro aparato se empezó por la 2ª Guerra, quedan los de reserva de siempre
   if(typeof apJunta==='function') apJunta(M,A,B);   // rama Apoyos
+  if(!M.nom&&B.nom) M.nom=B.nom;   // nombre de jugador (nombre.js)
   if(typeof crewJunta==='function') crewJunta(M,B);   // tripulación de cada tanque
   if(!M.rec&&B.rec) M.rec=B.rec;   // el código de recuperación no se pierde al juntar
   M.rp=M.rp||{}; for(const x in (B.rp||{})) if(!M.unlocked[x]) M.rp[x]=Math.max(M.rp[x]||0,B.rp[x]); for(const x in M.rp) if(M.unlocked[x]) delete M.rp[x];
@@ -135,7 +136,7 @@ function nubeGoogle(){ nubeAccion(async()=>{ const P=new firebase.auth.GoogleAut
   const cur=nubeAuth().currentUser;
   if(cur&&cur.isAnonymous){   // cuenta invisible: se le agrega Google y sigue siendo la misma cuenta, con su progreso
     try{ const r=await cur.linkWithPopup(P); await nubeVinculada(r.user); return; }
-    catch(e){ if(e.code==='auth/credential-already-in-use'&&e.credential){ nubeGuardarInvisible(); return nubeAuth().signInWithCredential(e.credential); }   // ese Google ya tenía cuenta: se entra a esa
+    catch(e){ if(e.code==='auth/credential-already-in-use'&&e.credential){ nubeGuardarInvisible(); await NOMBRE.soltar(); return nubeAuth().signInWithCredential(e.credential); }   // ese Google ya tenía cuenta: se entra a esa
       if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment') return cur.linkWithRedirect(P); throw e; } }
   try{ await nubeAuth().signInWithPopup(P); }
   catch(e){ if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment') return nubeAuth().signInWithRedirect(P); throw e; } }); }
@@ -152,7 +153,7 @@ function nubeInvisible(){ if(!nube.on||nubeAnonTry>=2||leerLS('tw2_sinAnon')==='
   nubeAuth().signInAnonymously().catch(e=>{ console.warn('cuenta invisible',e&&e.code); }); }
 const campo=n=>{ const el=document.querySelector(`#acct [name="${n}"]`); return el?el.value.trim():''; };
 const NUBE_FORM={
-  'mail-entrar':()=>nubeAccion(()=>{ if(nubeAnon()) nubeGuardarInvisible(); return nubeAuth().signInWithEmailAndPassword(campo('mail'),campo('pass')); }),
+  'mail-entrar':()=>nubeAccion(async()=>{ if(nubeAnon()){ nubeGuardarInvisible(); await NOMBRE.soltar(); } return nubeAuth().signInWithEmailAndPassword(campo('mail'),campo('pass')); }),
   'mail-crear':()=>nubeAccion(async()=>{ const nom=cleanName(campo('nombre'));
     if(!nom){ nube.msg='Elegí un nombre de jugador (letras y números).'; return; }
     const cur=nubeAuth().currentUser; let r;

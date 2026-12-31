@@ -47,6 +47,22 @@ service cloud.firestore {
       allow read: if esAdmin();   // el panel muestra las cuentas que ya había
     }
 
+    // Nombres de jugador únicos (js/nombre.js): el id es el nombre sin tildes, mayúsculas ni signos. Lo reserva una cuenta (también la invisible) y solo ella
+    // lo cambia o lo suelta. Se lee de a uno, para saber si está libre.
+    match /nombres/{id} {
+      allow get: if true;
+      allow list: if esAdmin();
+      allow create: if nombreOk(id);
+      allow update: if nombreOk(id) && resource.data.o == request.auth.uid;
+      allow delete: if esAdmin() || (request.auth != null && resource.data.o == request.auth.uid);
+    }
+    function nombreOk(id) {
+      return request.auth != null && id.matches('^[a-z0-9]{3,16}$')
+        && request.resource.data.keys().hasOnly(['u', 'o', 't']) && request.resource.data.o == request.auth.uid
+        && request.resource.data.u is string && request.resource.data.u.size() >= 3 && request.resource.data.u.size() <= 16
+        && request.resource.data.t == request.time;
+    }
+
     // Código de recuperación sin mail (js/nube.js): el id es sha256("tw2:"+código+":"+PIN), así que solo lo encuentra
     // quien sabe el código y el PIN. Se lee de a uno (no se puede listar) y no se borra.
     match /recup/{id} {

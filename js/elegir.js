@@ -34,13 +34,7 @@ function hgMaps(){ const box=$('hgModal'); if(!box) return; const cur=mapSel();
 
 // ---- nombre del jugador sin cuenta ----
 { const _jo=jugarOnline; jugarOnline=function(){ if(netName) return _jo.apply(this,arguments);
-    salaPanel(`<h2>¿Cómo te llamás?</h2><p class="s">Es el nombre que ven los demás jugadores. Lo podés cambiar en Ajustes.</p>
-      <input id="nmIn" class="txt" maxlength="16" placeholder="Ej.: Seba" autocomplete="nickname"><div class="note" id="nmErr"></div>
-      <button class="go" id="nmOk">¡A la batalla!</button><button class="go alt" id="lbQuit">Cancelar</button>`);
-    const inp=$('nmIn'); setTimeout(()=>inp.focus(),50);
-    const ok=()=>{ const n=cleanName(inp.value); if(n.length<2){ $('nmErr').textContent='Poné al menos 2 letras'; $('nmErr').style.color='var(--enemy)'; return; }
-      netName=n; try{ localStorage.setItem('tw-name',n); }catch(e){} _jo(); };
-    $('nmOk').onclick=ok; inp.onkeydown=e=>{ if(e.key==='Enter') ok(); }; $('lbQuit').onclick=()=>mainMenu(); }; }
+    NOMBRE.pedir(()=>_jo()); }; }   // js/nombre.js
 { const _rs=renderSettings; renderSettings=function(){ const r=_rs.apply(this,arguments); const h=document.querySelector('#panel h2');
     if(h&&!$('setName')){ h.insertAdjacentHTML('beforebegin',`<h2>Tu nombre</h2><input id="setName" class="txt" maxlength="16" placeholder="Ej.: Seba" value="${esc(netName)}" style="max-width:260px">`);
       $('setName').oninput=e=>{ netName=cleanName(e.target.value); try{ localStorage.setItem('tw-name',netName); }catch(_){} }; }

@@ -350,6 +350,19 @@ test('cartel de opinión: sale en el hangar y manda la sugerencia', async ({ pag
   sinErrores(errores);
 });
 
+// Nombre único (js/nombre.js): se pide al que no tiene, avisa si está ocupado, sin distinguir tildes ni mayúsculas, y al cambiarlo suelta el viejo.
+test('nombre de jugador: único y pedido en el hangar', async ({ page }) => {
+  const errores = await abrir(page);
+  const r = await page.evaluate(async () => { const o = {}, B = { yagua: { u: 'Yaguá', o: 'otro' } }, espera = ms => new Promise(r => setTimeout(r, ms));
+    const doc = k => ({ k, get: async () => ({ exists: !!B[k], data: () => B[k] }), delete: async () => { delete B[k]; } }); NOMBRE.base = () => ({ doc }); NOMBRE.tx = f => f({ get: d => d.get(), set: (d, v) => { B[d.k] = v; }, delete: d => { delete B[d.k]; } });
+    if (typeof firebase === 'undefined') window.firebase = {}; firebase.firestore = Object.assign(() => ({}), { FieldValue: { serverTimestamp: () => 0 } }); nubeSubir = () => {}; netName = ''; delete PROG.nom; PROG.train = 0; PROG.guia = 1; giveReserves(); PROG.stats = { battles: 3 }; nube.on = nube.ok = true; nube.user = { uid: 'yo', isAnonymous: false, emailVerified: true };
+    await NOMBRE.repasa(); o.falta = NOMBRE.estado; NOMBRE.pedir(); const q = s => document.querySelector('#nomB ' + s), manda = async v => { q('input').value = v; q('form').requestSubmit(); await espera(60); };
+    await manda('YAGUA'); o.ocupado = !!q('.g button') && netName === ''; await manda('a!'); o.corto = !!q('.e').textContent; await manda('Ñandú 7'); o.cerro = !q('.c'); o.nom = [netName, PROG.nom, B.nandu7.o, localStorage['tw-name']];
+    NOMBRE.pedir(); await manda('Tincho'); o.suelta = [Object.keys(B).sort().join(), netName]; o.junta = progMerge({ v: 1, owned: {}, unlocked: {} }, PROG).nom; PROG.nom = netName = 'Yaguá'; nube.user = { uid: 'yo2', isAnonymous: true }; await NOMBRE.repasa(); o.repetido = NOMBRE.estado; nube.on = nube.ok = false; nube.user = null; return o; });
+  expect(r).toEqual({ falta: 'falta', ocupado: true, corto: true, cerro: true, nom: ['Ñandú 7', 'Ñandú 7', 'yo', 'Ñandú 7'], suelta: ['tincho,yagua', 'Tincho'], junta: 'Tincho', repetido: 'ocupado' });
+  sinErrores(errores);
+});
+
 // Ajustes (js/ajustes.js): desplegables en columnas, silencio y el aviso de lentitud que hace la prueba y la manda.
 test('ajustes: desplegables, silencio y aviso de lentitud', async ({ page }) => {
   const errores = await abrir(page);
