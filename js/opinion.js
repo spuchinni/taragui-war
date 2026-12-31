@@ -35,7 +35,7 @@
   // cola local: lo que no se pudo mandar
   const qGet=()=>{ try{ return JSON.parse(LSg('tw2_opin')||'[]'); }catch(e){ return []; } }, qSet=a=>LSs('tw2_opin',JSON.stringify(a.slice(-10)));
   // quién la manda, para poder contestarle: el aparato (el mismo id al azar de conexiones.js) y el nombre de jugador. No va si apagó las estadísticas.
-  const quien=()=>{ try{ if(LSg('tw2_sinStats')==='1'||navigator.doNotTrack==='1'||navigator.globalPrivacyControl) return {}; const d=LSg('tw2_cxD')||''; if(!/^[0-9a-f]{24}$/.test(d)) return {};
+  const quien=()=>{ try{ if(LSg('tw2_sinStats')==='1'||navigator.doNotTrack==='1'||navigator.globalPrivacyControl) return {}; const d=(typeof CONEX!=='undefined'&&CONEX.d)||LSg('tw2_cxD')||''; if(!/^[0-9a-f]{24}$/.test(d)) return {};
     return {d,u:String((typeof netName!=='undefined'&&netName)||(nube.user&&!nube.user.isAnonymous&&nube.user.displayName)||'').slice(0,24)}; }catch(e){ return {}; } };
   function send(d){ if(!(typeof nube!=='undefined'&&nube.on&&window.firebase&&firebase.firestore)||!navigator.onLine) return Promise.reject(new Error('sin red'));
     const doc=Object.assign({},d,{t:firebase.firestore.FieldValue.serverTimestamp()});
@@ -106,7 +106,7 @@
     document.body.appendChild(D); LSs('tw2_opR',String(Math.max(...L.map(m=>+m.t||0))));
     const sale=()=>{ removeEventListener('keydown',k,true); D.remove(); }, k=e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); sale(); } }; addEventListener('keydown',k,true);
     D.querySelector('[data-x]').onclick=sale; D.querySelector('[data-c]').onclick=()=>{ sale(); open('respuesta'); }; D.querySelector('[data-x]').focus(); }
-  const buscaRes=()=>{ const d=LSg('tw2_cxD')||''; if(!gGet().ok||!/^[0-9a-f]{24}$/.test(d)||!(typeof nube!=='undefined'&&nube.on&&window.firebase&&firebase.firestore)) return Promise.resolve([]);
+  const buscaRes=()=>{ const d=(typeof CONEX!=='undefined'&&CONEX.d)||LSg('tw2_cxD')||''; if(!gGet().ok||!/^[0-9a-f]{24}$/.test(d)||!(typeof nube!=='undefined'&&nube.on&&window.firebase&&firebase.firestore)) return Promise.resolve([]);
     return firebase.firestore().collection('respuestas').doc(d).get().then(s=>{ const v=+LSg('tw2_opR')||0, m=s.exists&&s.data().m; return (Array.isArray(m)?m:[]).filter(x=>x&&x.x&&+x.t>v); }).catch(()=>[]); };
   // espera a que el hangar esté quieto y sin nada encima; con true, la muestra ya
   window.opinionRespuestas=ya=>buscaRes().then(L=>{ if(!L.length) return 0; if(ya===true){ respuesta(L); return L.length; } let n=0; const iv=setInterval(()=>{ try{ n=libre()?n+1:0; if(n>=2){ clearInterval(iv); respuesta(L); } }catch(e){} },1000); return L.length; });

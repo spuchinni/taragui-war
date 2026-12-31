@@ -294,6 +294,18 @@ test('estadísticas: ficha y visita sin datos privados, y el panel abre', async 
   sinErrores(errores);
 });
 
+// Compu compartida: cada cuenta tiene su ficha, y en el aparato de Sebastián no se marcan como suyas las visitas de otra cuenta.
+test('estadísticas: dos cuentas en el mismo aparato', async ({ page }) => {
+  const errores = await abrir(page);
+  const r = await page.evaluate(() => { window.firebase = { firestore: { FieldValue: { serverTimestamp: () => 0 } } }; const F = []; CONEX.prueba = (c, i, d) => { if (c === 'fichas') F.push(d); };
+    const entra = (uid, mio) => { nube.user = { uid, isAnonymous: false }; superUser.mio = mio; superUser.de = uid; CONEX.cambia(); };
+    localStorage.setItem('tw2_super', '1'); superUser.on = true; nube.on = false; nube.busca = false; nube.user = { uid: 'sebasebaseba', isAnonymous: false }; superUser.mio = true; superUser.de = 'sebasebaseba'; conexEmpieza();
+    entra('andreaandrea', false); entra('sebasebaseba', true); entra('andreaandrea', false); nube.user = null; superUser.on = false; return F.map(f => [f.d, f.yo, f.nv]); });
+  expect(r.map(x => x[1])).toEqual([true, false, true, false]); expect(r.map(x => x[2])).toEqual([1, 1, 2, 2]);
+  expect(r[0][0]).toBe(r[2][0]); expect(r[1][0]).toBe(r[3][0]); expect(r[0][0]).not.toBe(r[1][0]);
+  sinErrores(errores);
+});
+
 // Entrenamiento y naciones (30/12/2026): no suma nada salvo el premio final, y se arranca con una sola nación y sus dos tanques de reserva.
 test('entrenamiento: sin experiencia, premio de 2.000 y una sola nación', async ({ page }) => {
   const errores = await abrir(page);

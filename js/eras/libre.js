@@ -185,9 +185,9 @@
   try{ if(localStorage.getItem('tw2_super')==='1') SU.on=true; }catch(e){}
   if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&/[?&]super=1/.test(location.search)) SU.on=true;
   let suMail='';
-  setInterval(async()=>{ const u=typeof nube!=='undefined'&&nube.user; const m=u&&u.emailVerified?String(u.email||'').toLowerCase():''; if(m===suMail) return; suMail=m;
+  setInterval(async()=>{ const u=typeof nube!=='undefined'&&nube.user; const m=u&&u.emailVerified?String(u.email||'').toLowerCase():''; if(m===suMail) return; suMail=m; const de=u&&u.uid;
     if(!m||!crypto.subtle) return; const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(m)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-    if(h===SU_H){ SU.on=true; try{ localStorage.setItem('tw2_super','1'); }catch(e){} } },2000);
+    if(m!==suMail) return; SU.mio=h===SU_H; SU.de=de; if(SU.mio){ SU.on=true; try{ localStorage.setItem('tw2_super','1'); }catch(e){} } },2000);
   bar.insertAdjacentHTML('beforeend',mk('fcSpd',' ×1','Velocidad de la batalla (V)')+mk('fcMap',' Mapa','Pasar al mapa siguiente (N)'));
   const st2=document.createElement('style'); st2.textContent='body.spec.su #mm{pointer-events:auto;cursor:crosshair}'; document.head.appendChild(st2);
   const SU_ONLY=['fcFree','fcList','fcSpd','fcMap'];
