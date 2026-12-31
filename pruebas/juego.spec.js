@@ -357,12 +357,13 @@ test('ajustes: desplegables, silencio y aviso de lentitud', async ({ page }) => 
     PROG.train = 0; PROG.guia = 1; giveReserves(); PROG.stats = { battles: 9 }; menuScreen = 'settings'; mainMenu();
     const G = () => [...document.querySelectorAll('#panel .ajG')], de = id => G().find(d => d.dataset.id === id), o = {};
     o.cols = document.querySelectorAll('.ajC>div').length; o.abiertos = G().filter(d => d.open).map(d => d.dataset.id).sort(); o.sueltos = document.querySelectorAll('.settings>h2').length; o.pasto = !!de('gfxR').querySelector('#pastoR');
+    { const n = [...document.querySelectorAll('.ajC')[0].children].map(c => c.children.length); o.parejo = Math.max(...n) === Math.min(...n); superUser.on = true; renderSettings(); o.panel = document.getElementById('ajMas').textContent.includes('Panel y opiniones'); superUser.on = false; renderSettings(); }
     o.pie = [...document.querySelectorAll('.ajF>button')].map(b => b.id).includes('back');
     de('teclas').querySelector('summary').click(); await new Promise(r => setTimeout(r, 50)); document.querySelector('.kb').click(); o.sigue = de('teclas').open && !!document.querySelector('.kb.cap');   // al redibujar queda abierto
     initAudio(); const v = volMaster; document.getElementById('muB').click(); o.mudo = [MUDO, MUTE.gain.value, localStorage.tw2_mudo, volMaster === v]; document.getElementById('muB').click(); o.suena = [MUDO, MUTE.gain.value];
     PRUEBA.correr = x => { o.correr = x; return Promise.resolve({}); }; lentoVer({ f: 21 }); o.txt = document.getElementById('lento').textContent.includes('21'); document.querySelector('#lento [data-s]').click(); await new Promise(r => setTimeout(r, 50));
     o.cerro = !document.getElementById('lento'); o.env = JSON.parse(localStorage.tw2_lento).env > 0; return o; });
-  expect(r).toMatchObject({ cols: 3, abiertos: ['gfxR', 'volR'], sueltos: 0, pasto: true, pie: true, sigue: true, mudo: [true, 0, '1', true], suena: [false, 1], correr: { mandar: 1 }, txt: true, cerro: true, env: true });
+  expect(r).toMatchObject({ cols: 4, parejo: true, panel: true, abiertos: ['gfxR', 'volR'], sueltos: 0, pasto: true, pie: true, sigue: true, mudo: [true, 0, '1', true], suena: [false, 1], correr: { mandar: 1 }, txt: true, cerro: true, env: true });
   sinErrores(errores);
 });
 

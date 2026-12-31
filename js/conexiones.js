@@ -32,7 +32,6 @@ const CONEX={on:false,id:'',d:'',err:0,prueba:null};
   if(!local) (function espera(){ setTimeout(()=>{ if(!PROG||state==='intro'&&Date.now()-t0<60e3||typeof LISTO!=='undefined'&&LISTO.telon){ espera(); return; } empieza(); },4000); })();
   // Ajustes: se puede apagar
   { const _r=renderSettings; renderSettings=function(){ const r=_r.apply(this,arguments); try{ const f=document.getElementById('fluA'), a=f?f.closest('label'):document.getElementById('gfxR'); if(a&&!document.getElementById('cxA')){ const l=document.createElement('label'); l.className='chk'; l.setAttribute('data-notr','');
-      if(yo()){ const b=document.createElement('button'); b.className='hgB'; b.id='cxP'; b.setAttribute('data-notr',''); b.textContent='Panel de estadísticas'; b.onclick=()=>open('panel/','_blank'); a.insertAdjacentElement('afterend',b); }
       l.innerHTML=`<input type="checkbox" id="cxA" ${g('tw2_sinStats')==='1'?'':'checked'}> ${window.LANG==='en'?'Share usage statistics with the developers (visits and progress, never your e-mail)':'Compartir estadísticas de uso con los que hacen el juego (visitas y avance, nunca tu mail)'}`; a.insertAdjacentElement('afterend',l);
       l.querySelector('input').onchange=e=>{ s('tw2_sinStats',e.target.checked?'0':'1'); if(!e.target.checked) CONEX.on=false; else if(!local) empieza(); }; } }catch(e){ console.warn('conexiones',e); } return r; }; }
 })();
