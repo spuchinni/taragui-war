@@ -646,3 +646,25 @@ test('cámara de muerte: casos que fallaban', async ({ page }) => {
   expect(r.alta, 'la cámara se va al cielo por una casa baja').toBe(false); expect(r.giros, 'la cámara tiembla').toBeLessThan(2); expect(r.salto, 'la cámara pega un salto').toBeLessThan(4);
   sinErrores(errores);
 });
+
+test('radio: no repite la frase por cada impacto', async ({ page }) => {
+  test.setTimeout(150000); const errores = await abrir(page, 'evento=1');
+  await page.evaluate(() => { startBattle(true, eraMaps(3)[0]); });
+  const r = await page.evaluate(() => {
+    let T = 100, n = 0, cola = []; const nodo = () => new Proxy(function () {}, { get: (o, k) => k === Symbol.toPrimitive ? () => 0 : nodo(), set: () => true, apply: () => nodo() });
+    const viejo = AC, st = state; const falso = new Proxy({}, { get: (o, k) => k === 'currentTime' ? T : k === 'createBufferSource' ? () => { return nodo(); } : () => nodo() });
+    AC = falso; state = 'play'; radioOn = true; const to = window.setTimeout; window.setTimeout = f => { cola.push(f); return 0; };
+    for (const l of VO_LANGS) VO[l] = Array.from({ length: 14 }, () => ({ duration: 1 }));
+    const mide = (dur, paso, f) => { let c = 0, ant = radioNow; const fin = T + dur; while (T < fin) { f(); if (radioNow !== ant) { c++; ant = radioNow; } T += paso; } T += 60; radioPend = null; cola = []; return c; };
+    const o = {};
+    try {
+      radioK = 'normal'; o.antiaereo = mide(30, .15, () => radio('¡Nos penetraron!', 2));
+      o.tiros = mide(30, 6, () => radio('¡Penetración!'));
+      radio('¡Nos penetraron!', 2); const a = radioNow; radio('¡Oruga rota!', 2); o.encima = radioNow !== a; T += 3; cola.forEach(f => f()); o.despues = radioNow !== a; T += 60; cola = [];
+      radioK = 'poco'; o.poco = mide(30, .15, () => radio('¡Nos penetraron!', 2)); o.fuego = mide(1, 1, () => radio('¡Fuego a bordo!', 2));
+    } finally { AC = viejo; state = st; window.setTimeout = to; radioK = 'normal'; }
+    return o; });
+  console.log(JSON.stringify(r));
+  expect(r).toEqual({ antiaereo: 2, tiros: 5, encima: false, despues: true, poco: 0, fuego: 1 });
+  sinErrores(errores);
+});

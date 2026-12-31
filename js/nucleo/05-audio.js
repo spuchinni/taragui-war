@@ -235,11 +235,28 @@ const RADIO_IDX={'¡Cargado!':0,'¡Cargador listo!':0,'¡Penetración!':1,'¡Reb
   '¡Rebotó en el blindaje!':6,'El blindaje aguantó.':7,'¡Oruga rota!':8,'¡Motor destruido!':9,'¡Fuego a bordo!':10,'¡Cañón dañado!':11,'¡Tripulación lista! ¡Adelante!':13};
 const LANG_OF={uk:'en-gb',us:'en-us',de:'de',ru:'ru'};
 let radioBusy=0, radioCurve=null, mgLastShot=-1;
+// Cuánto habla la tripulación (31/12/2026, pedido de Sebastián: con un antiaéreo repetía la misma frase por cada impacto).
+// Cada frase espera un rato antes de repetirse y, si el fuego sigue, cada vez más (10, 20 y 40 s); 20 s de calma la reinician.
+// Con cañón común cada tiro propio se sigue anunciando. 'poco' = solo lo importante (fuego, motor, oruga, cañón, bajas, blanco destruido).
+let radioK='normal', radioNow=null, radioPend=null; const radioG={};
+const RADIO_POCO=[0,1,2,3,5,6,7];
+function radioGrupo(idx){ const auto=!!(player&&player.T&&player.T.auto);
+  return idx===5?['pen',10]:idx===6||idx===7?['aguanta',10]:idx===0?['carga',auto?12:0]:idx<4?['tiro',auto?8:0]:['e'+idx,idx===12?3:8]; }
+function radioDeja(idx){ if(radioK==='poco'&&RADIO_POCO.includes(idx)) return false;
+  const [k]=radioGrupo(idx), n=AC.currentTime, G=radioG[k]||(radioG[k]={sig:0,rep:0,vio:-99}); if(n-G.vio>20){ G.rep=0; G.sig=0; } G.vio=n; return n>=G.sig; }
+function radioDijo(idx){ const [k,b]=radioGrupo(idx), G=radioG[k]; G.sig=AC.currentTime+b*Math.pow(2,Math.min(G.rep,2)); G.rep++; }
 function radio(msg,prio=1){
   if(!radioOn||!AC||state!=='play') return;
   const idx=RADIO_IDX[msg]??(String(msg).startsWith('¡Perdimos')?12:-1); if(idx<0) return;
   const nat=(playerCrew&&playerCrew.nation)||allyNation, lang=LANG_OF[nat]||'es', buf=VO[lang]&&VO[lang][idx]; if(!buf) return;
-  const t0=AC.currentTime+.12; if(prio<2&&t0<radioBusy) return;
+  if(!radioDeja(idx)) return;
+  const t0=AC.currentTime+.12;
+  if(t0<radioBusy){ if(prio<2) return;
+    if(radioNow&&radioNow.prio>=2){   // nunca dos urgentes a la vez: la última importante espera su turno
+      if(idx===5&&radioPend) return; const P=radioPend={}; setTimeout(()=>{ if(radioPend===P){ radioPend=null; radio(msg,prio); } },Math.max(50,(radioBusy-t0)*1000+60));
+      return; }
+    if(radioNow){ const n=AC.currentTime; radioNow.out.gain.setTargetAtTime(0,n,.02); try{ radioNow.src.stop(n+.1); }catch(e){} } }
+  radioDijo(idx);
   if(!radioCurve){ radioCurve=new Float32Array(2048); for(let i=0;i<2048;i++){ const x=i/1023.5-1, y=Math.tanh(x*5)/Math.tanh(5); radioCurve[i]=Math.round(y*24)/24; } } // saturación + cuantizado (equipo viejo)
   const urgent=prio>=2, rate=urgent?1.16:1.1;
   // Cadena: compresor fuerte → banda de radio (450-2700 Hz) con pico nasal → saturación → recorte final
@@ -263,7 +280,7 @@ function radio(msg,prio=1){
     n.connect(g).connect(bus); n.start(t0-.07,off); n.stop(t0+dur+.15); };
   bg('static',.22,LOOP_LEN.static,.2+Math.random()*2); bg('drive',.35,LOOP_LEN.drive,.2+Math.random()*2);
   if(urgent&&SFX.mgshot&&Math.random()<.6) for(let i=0;i<5;i++){ const m=AC.createBufferSource(); m.buffer=SFX.mgshot[0]; const mg=AC.createGain(); mg.gain.value=.25; m.connect(mg).connect(bus); m.start(t0+dur*.3+i*.09); }
-  src.start(t0);
+  src.start(t0); radioNow={out,src,prio};
   // Corte de transmisión
   if(SFX.squelch&&SFX.squelch.length){ const sq=AC.createBufferSource(); sq.buffer=SFX.squelch[0]; const qg=AC.createGain(); qg.gain.value=.6; sq.connect(qg).connect(out); sq.start(t0+dur+.03); }
   radioBusy=t0+dur+.45;

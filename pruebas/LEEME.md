@@ -14,6 +14,7 @@ el juego anda sin conexión, con bots.
 | cámara de muerte | Te destruye un tanque enemigo: la cámara vuela hasta él con el cartel "Te destruyó…" y Espacio la saltea |
 | cámara de muerte, casos que fallaban | Recuadro de otro tiro, tecla apretada, pausa, casa baja en el medio y final limpio |
 | munición recomendada | Botón del despliegue y ventana con la animación y los ángulos |
+| radio | Con 30 s de fuego continuo la frase sale 2 veces, los tiros propios se siguen anunciando y dos urgentes no se pisan |
 
 ## Correrlas
 

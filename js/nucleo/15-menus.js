@@ -186,7 +186,8 @@ function renderSettings(){
     <h2>Mouse</h2><label class="sens">Sensibilidad <input type="range" id="sens" min="0.4" max="3" step="0.1" value="${sens}"><span id="sensV">${sens.toFixed(1)}</span></label>
     <p class="s">Clic izquierdo: cañón. Clic derecho: zoom (queda puesto; otro clic lo saca). Espacio: ametralladora. Mayús: entrar y salir de la mira. Rueda: aumento de la mira.</p>
     <h2>Sonido</h2><label class="sens">Volumen <input type="range" id="volR" min="0" max="1" step="0.05" value="${volMaster}"><span id="volV">${Math.round(volMaster*100)} %</span></label>
-    <label class="chk"><input type="checkbox" id="radioC" ${radioOn?'checked':''}> Radio de la tripulación (voces en el idioma de cada nación)</label>
+    <p class="s" style="margin:8px 0 4px"><b>Radio de la tripulación</b></p><div class="hgOpt" id="radioR">${[['normal','Normal'],['poco','Solo lo importante'],['nada','Apagada']].map(([k,n])=>`<button class="${(radioOn?radioK:'nada')===k?'sel':''}" data-r="${k}">${n}</button>`).join('')}</div>
+    <p class="s">Solo lo importante: avisa fuego, motor, orugas, cañón, bajas y blancos destruidos. No comenta cada tiro.</p>
     <h2>Dificultad de los enemigos</h2><div class="hgOpt" id="difR">${Object.entries(DIF).map(([k,D])=>`<button class="${difficulty===k?'sel':''}" data-d="${k}">${D.n}</button>`).join('')}</div>
     <p class="s">Fácil y Normal: apuntan peor y piden artillería y aviones con menos frecuencia. "Se adapta a vos" sube o baja según cómo jugás. Se aplica en la próxima partida.</p>
     <h2>Calidad gráfica</h2><div class="hgOpt" id="gfxR">${['retro','baja','media','alta',...(window.ULTRA&&ULTRA.puede()?['ultra']:[])].map(k=>`<button class="${gfx===k?'sel':''}" data-q="${k}">${k==='retro'?'Retro (PS1)':k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
@@ -198,7 +199,7 @@ function renderSettings(){
     <button class="go alt" id="resetB">Restablecer teclas</button><button class="go alt" id="guideB">Guía completa</button><button class="go" id="back">Volver</button></div>`;
   $('sens').oninput=e=>{sens=+e.target.value;$('sensV').textContent=sens.toFixed(1);saveSettings();};
   $('volR').oninput=e=>{volMaster=+e.target.value;$('volV').textContent=Math.round(volMaster*100)+' %'; if(master) master.gain.value=volMaster; saveSettings();};
-  $('radioC').onchange=e=>{radioOn=e.target.checked; saveSettings();};
+  document.querySelectorAll('#radioR button').forEach(b=>b.onclick=()=>{ const k=b.dataset.r; radioOn=k!=='nada'; if(radioOn) radioK=k; saveSettings(); renderSettings(); });
   $('fsC').onchange=e=>{fsAuto=e.target.checked; saveSettings();};
   $('introB').onclick=goWrap(()=>{ bindCapture=null; introStart(); });
   document.querySelectorAll('#difR button').forEach(b=>b.onclick=()=>{ difficulty=b.dataset.d; saveSettings(); renderSettings(); });
@@ -412,7 +413,7 @@ function frame(dt){
   cullUpdate(); if(!(hangarOn()&&hgRender(dt))&&state!=='menu') renderer.render(scene,camera);
   drawOverlay(); if(state!=='menu'&&state!=='summary') drawMinimap();
 }
-try{ const S=JSON.parse(localStorage.getItem('tw_settings')||'null'); if(S){ if(S.sens) sens=+S.sens; if(S.binds) binds={...DEF_BINDS,...S.binds}; if(S.vol!=null) volMaster=+S.vol; if(S.radio!=null) radioOn=!!S.radio; if(S.fs!=null) fsAuto=!!S.fs; if(DIF[S.dif]) difficulty=S.dif; } }catch(e){}
+try{ const S=JSON.parse(localStorage.getItem('tw_settings')||'null'); if(S){ if(S.sens) sens=+S.sens; if(S.binds) binds={...DEF_BINDS,...S.binds}; if(S.vol!=null) volMaster=+S.vol; if(S.radio!=null) radioOn=!!S.radio; if(S.radioK==='poco') radioK='poco'; if(S.fs!=null) fsAuto=!!S.fs; if(DIF[S.dif]) difficulty=S.dif; } }catch(e){}
 
 // ---- Apoyos desde el mapa (artillería con F, bombardeo con G): la tecla agranda el mapa, clic elige el lugar
 // (o la misma tecla otra vez: donde apunta la mira); Esc cancela. El bombardeo pasa en línea desde tu tanque hacia el punto. ----
