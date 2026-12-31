@@ -169,7 +169,7 @@ test('agua honda: aviso y tiempo para salir', async ({ page }) => {
   await page.evaluate(() => { PROG.train = 0; giveReserves(); startBattle(false, 'costanera', null, true); });
   await page.waitForFunction(() => state === 'deploy' || state === 'play', null, { timeout: 60000 });
   const r = await page.evaluate(() => { if (state !== 'play') doDeploy(); window.requestAnimationFrame = () => 0; let g = null;
-    for (let x = -W.bx + 40; x < W.bx - 40 && !g; x += 6) for (let z = -W.bz + 40; z < W.bz - 40 && !g; z += 6) if (W.water - heightAt(x, z) > 1.6) for (let a = 0; a < 6.28; a += .3) { const X = x + Math.sin(a) * 6, Z = z + Math.cos(a) * 6; if (heightAt(X, Z) > W.water + .1) { g = [x, z, X, Z, a + Math.PI]; break; } }
+    for (let x = -W.bx + 40; x < W.bx - 40 && !g; x += 6) for (let z = -W.bz + 40; z < W.bz - 40 && !g; z += 6) if (W.water - heightAt(x, z) > 1.4) for (let a = 0; a < 6.28; a += .3) { const X = x + Math.sin(a) * 6, Z = z + Math.cos(a) * 6; if (W.water - heightAt(X, Z) < 1.1) { g = [x, z, X, Z, a + Math.PI]; break; } }
     const t = player, pon = (x, z) => { t.pos.set(x, heightAt(x, z), z); t.heading = g[4]; t.speed = 0; }; pon(g[2], g[3]); const seco = aguaAviso(t); pon(g[0], g[1]); t.sinkT = 1; const dentro = aguaAviso(t), sale = canMove(t); t.sinkT = 3; return { d: seco && seco.d > 0, q: dentro.q, sale, tarde: canMove(t) }; });
   expect(r).toEqual({ d: true, q: 4, sale: true, tarde: false });
   sinErrores(errores);
