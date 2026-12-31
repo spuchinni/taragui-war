@@ -148,6 +148,21 @@ test('economía: tripulación, reparaciones y proyectiles', async ({ page }) => 
   sinErrores(errores);
 });
 
+// Mejora automática de la tripulación: reparte según el tipo de tanque, no gasta de más y saltea al cargador si es automático.
+test('tripulación: mejora automática según el tanque', async ({ page }) => {
+  const errores = await abrir(page);
+  const r = await page.evaluate(() => { PROG.train = 0; PROG.guia = 1; giveReserves(); const de = (k, x) => { const n = VEH[k].nation; PROG.crews = {}; crewOf(n).x = x; crewAuto(n, k); return { l: CREW_SK.map(S => crewOf(n).s[S.id] | 0), x: crewOf(n).x }; };
+    const au = Object.keys(VEH).find(k => VEH[k].autoL && NATIONS[VEH[k].nation]), todo = de('tiger1', 1e6), P = de('tiger1', 2228), A = de(au, 1e6);
+    PROG.owned.tiger1 = 1; PROG.sinT = {}; PROG.llegaPend = {}; PROG.crews = { de: { x: 2228, s: {} } }; chosenNation = 'de'; hgSel = 'tiger1'; menuScreen = 'hangar'; mainMenu(); crewModal('de', 'tiger1');
+    const antes = document.getElementById('crAuto').textContent; document.getElementById('crAuto').click();
+    return { todo: todo.l, gasto: 1e6 - todo.x, P, A: A.l, antes, dps: CREW_SK.map(S => crewOf('de').s[S.id] | 0), no: document.getElementById('crAuto').disabled }; });
+  expect(r.todo).toEqual([5, 5, 5, 5, 5]); expect(r.gasto).toBe(7600 * 5);
+  expect(r.P.x).toBeGreaterThanOrEqual(0); expect(r.P.x).toBeLessThan(300); expect(r.P.l[4], 'el pesado mejora primero la resistencia').toBeGreaterThan(r.P.l[0]);
+  expect(r.A, 'el cargador automático no gasta en cargador').toEqual([5, 5, 0, 5, 5]);
+  expect(r.antes).toContain('XP'); expect(r.dps).toEqual(r.P.l); expect(r.no).toBe(true);
+  sinErrores(errores);
+});
+
 // Tripulación: otro toma el puesto del artillero, el relevo a pie llega, y las paredes de ruinas tapan la vista.
 test('tripulación: cambio de puesto, relevo a pie y paredes de ruinas', async ({ page }) => {
   const errores = await abrir(page);

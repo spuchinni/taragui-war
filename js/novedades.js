@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+{id:'2026-12-31f',fecha:'31/12/2026',es:['Tripulación: nuevo botón de mejora automática. Reparte la experiencia según el tipo de tanque y te muestra antes qué va a subir.'],
+ en:['Crew: new auto upgrade button. It spends the XP according to the type of tank and shows you first what it will raise.']},
 {id:'2026-12-31e',fecha:'31/12/2026',es:['El juego ya no va juntando memoria batalla tras batalla. Después de varias seguidas, el navegador podía ponerse lento o cerrar el juego solo.'],
  en:['The game no longer piles up memory battle after battle. After several in a row, the browser could slow down or close the game on its own.']},
 {id:'2026-12-31d',fecha:'31/12/2026',es:['Menos tirones cuando cae la artillería, cuando un tanque rompe una pared y cuando se destruyen varios tanques juntos.','La prueba de rendimiento anota el peor tirón de cada escena, así sabemos qué arreglar en tu equipo.'],
