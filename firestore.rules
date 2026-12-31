@@ -60,7 +60,14 @@ service cloud.firestore {
       return request.auth != null && id.matches('^[a-z0-9]{3,16}$')
         && request.resource.data.keys().hasOnly(['u', 'o', 't']) && request.resource.data.o == request.auth.uid
         && request.resource.data.u is string && request.resource.data.u.size() >= 3 && request.resource.data.u.size() <= 16
+        && sinSignos(request.resource.data.u) == id   // el nombre que se ve tiene que ser el reservado
         && request.resource.data.t == request.time;
+    }
+    // Lo mismo que hace js/nombre.js para armar el id: minúsculas, sin tildes ni signos. Si cambia allá, cambiar acá.
+    // Las mayúsculas con tilde van en la lista porque lower() no las convierte.
+    function sinSignos(u) {
+      return u.replace('[áàäâãåÁÀÄÂÃÅ]', 'a').replace('[éèëêÉÈËÊ]', 'e').replace('[íìïîÍÌÏÎ]', 'i').replace('[óòöôõÓÒÖÔÕ]', 'o')
+        .replace('[úùüûÚÙÜÛ]', 'u').replace('[ñÑ]', 'n').replace('[çÇ]', 'c').replace('[^a-zA-Z0-9]', '').lower();
     }
 
     // Código de recuperación sin mail (js/nube.js): el id es sha256("tw2:"+código+":"+PIN), así que solo lo encuentra
@@ -105,7 +112,14 @@ service cloud.firestore {
         && request.resource.data.ua is string && request.resource.data.ua.size() <= 160
         && request.resource.data.get('d', '') is string && request.resource.data.get('d', '').matches('^([0-9a-f]{24})?$')   // quién la mandó: aparato y nombre de jugador
         && request.resource.data.get('u', '') is string && request.resource.data.get('u', '').size() <= 24
+        && corto(request.resource.data, 'v') && corto(request.resource.data, 'b') && corto(request.resource.data, 'e')
+        && corto(request.resource.data, 'm') && corto(request.resource.data, 'tk') && corto(request.resource.data, 'mov')
+        && corto(request.resource.data, 'lang') && corto(request.resource.data, 'w') && corto(request.resource.data, 'h')
         && request.resource.data.t == request.time;
+    }
+    // Dato chico: puede faltar; si está, es sí/no, número o texto de hasta 40 letras (nada de listas ni textos enormes).
+    function corto(D, k) {
+      return D.get(k, null) == null || D[k] is bool || D[k] is number || (D[k] is string && D[k].size() <= 40);
     }
 
     // Respuestas a esas opiniones: las escribe el panel y cada aparato lee solo la suya (hay que saber su id al azar; no se pueden listar).

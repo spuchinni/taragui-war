@@ -6,7 +6,9 @@
    Va después de elegir.js y antes de ajustes.js. NOMBRE.base = la colección (las pruebas ponen una de mentira). */
 const NOMBRE=(()=>{
   const T=(a,b)=>window.LANG==='en'?b:a, LSs=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
-  const clave=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,16);
+  // Tiene que dar lo mismo que sinSignos() de firestore.rules: si cambia acá, cambiar allá (si no coinciden, Firebase rechaza el nombre)
+  const TIL=[[/[áàäâãå]/gi,'a'],[/[éèëê]/gi,'e'],[/[íìïî]/gi,'i'],[/[óòöôõ]/gi,'o'],[/[úùüû]/gi,'u'],[/ñ/gi,'n'],[/ç/gi,'c']];
+  const clave=n=>TIL.reduce((a,[r,l])=>a.replace(r,l),String(n||'').normalize('NFC')).replace(/[^a-zA-Z0-9]/g,'').toLowerCase().slice(0,16);
   const auto=n=>/^(Jugador|Player)\d{4}$/.test(n||''), mio=()=>nube.on&&nube.ok&&nube.user?nube.user.uid:'';
   const N={estado:'',sug:'',visto:false,base:()=>firebase.firestore().collection('nombres'),clave,auto}; let hecho='', pausa=0, fuera=false, yendo=false;
   const ref=k=>N.base().doc(k), corre=f=>N.tx?N.tx(f):firebase.firestore().runTransaction(f);
