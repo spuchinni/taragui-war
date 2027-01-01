@@ -4,7 +4,7 @@ Lo que pidieron los jugadores, para ir haciéndolo **de a uno**. Las opiniones s
 Cómo se usa: se toma el primero que esté en **Pendiente**, se hace, se prueba, se sube y se pasa a **Hecho** con la fecha. No se empieza otro sin que Sebastián diga que siga. Al revisar opiniones nuevas, sumarlas acá (juntar las repetidas y subir el contador) y actualizar «Revisado hasta».
 Este archivo es público: resumir, nunca copiar contactos ni nombres.
 
-**Revisado hasta:** 30/12/2026 19:21 (13 opiniones; a 4 jugadores se les contestó desde el panel que lleva tiempo)
+**Revisado hasta:** 31/12/2026 16:19 (21 opiniones; el 30/12 se les contestó a 4 jugadores y el 1/1/2027 a 3 de ellos otra vez, que lleva tiempo)
 
 ## Pendiente
 
@@ -20,11 +20,21 @@ Este archivo es público: resumir, nunca copiar contactos ni nombres.
    - Se le cerró con 10 minutos en el reloj y la partida sin terminar. Causa más probable (31/12): el juego juntaba unos 250 MB por batalla y el navegador cerraba la pestaña; arreglado en `limpieza.js`, falta que un jugador lo confirme. Se le pidió mapa, tanque y qué pasaba justo antes si se repite.
 5. **Menos lag** — error · 1 jugador (27 batallas, placa Intel, calidad media, Prokhorovka) · contestado
    - Se le sugirió bajar la calidad y mandar la prueba de rendimiento de Ajustes. Relacionado con el 1.
+   - Prueba de rendimiento de otro jugador (31/12, Mac con Apple M1, versión 20261231-1306): ~25 cuadros por segundo en baja, ~16 en media y ~5 en alta. Se le sugirió jugar en baja.
 6. **Las luces de freno del Abrams no andan** — error · 1 jugador (35 batallas) · contestado
    - Dice que «no titilan». Falta comprobarlo contra los demás tanques de la Guerra Fría.
+   - 31/12: aclaró que la luz quedó metida adentro de la oruga y no en los focos de atrás. Se le contestó que se va a revisar.
 7. **Partidas personalizadas para usar tanques de nivel alto (como el Panther)** — idea · 1 jugador (19 batallas) · no se le puede contestar
 8. **Sumar el Leopard 2A8 (Alemania)** — idea · 1 jugador (lo pidió 2 veces) · contestado, sin fecha
 9. **Sumar el T-90 (Rusia)** — idea · 1 jugador (lo pidió 2 veces) · contestado, sin fecha
+10. **Los sacan de la partida sin motivo** — error · 1 jugador, dice que también a sus amigos (21 batallas, versión 20261231-1306) · contestado
+   - Jugaban batallas por separado y charlaban. Causa sin investigar. Se le preguntó si sale algún mensaje, si les pasa a todos a la vez y cuánto llevaban jugando. Ver si tiene relación con el 4.
+11. **El mapa y los modelos se ponen totalmente blancos** — error · 1 jugador (25 batallas, versión 20261231-1306, jugando sin conexión) · contestado
+   - Pasa de a ratos. Causa sin investigar. Se le pidió mapa, tanque y qué pasaba justo antes.
+12. **Opción para apagar las cinemáticas de la artillería y los demás apoyos** — idea · 1 jugador (25 batallas) · contestado, sin fecha
+13. **Blindaje adicional para el tanque (placas laterales)** — idea · 1 jugador (25 batallas) · contestado, sin fecha
+14. **Sumar el M2A3 Bradley (EE. UU.)** — idea · 1 jugador (41 batallas) · contestado, sin fecha
+15. **Sumar el M1A1 o el M1A2 Abrams (EE. UU.)** — idea · 1 jugador (41 batallas; cualquiera de los dos) · contestado, sin fecha
 
 ## Para confirmar
 
