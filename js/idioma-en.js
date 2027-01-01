@@ -929,6 +929,7 @@ I18N.add({
 "Ese código no sirve. Copialo de nuevo completo.": "That code doesn't work. Copy it again in full.",
 "Se había pisado y volvimos a tu copia": "It had been overwritten and we went back to your backup",
 "Pasando la partida a otro jugador…": "Handing the battle to another player…",
+"Volviendo a la misma partida…": "Returning to the same battle…",
 "Se cortó la partida": "The battle was cut off",
 "El anfitrión": "The host",
 "{} se fue: la partida sigue en la PC de {}": "{} left: the battle continues on {}'s PC",

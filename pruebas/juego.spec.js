@@ -409,6 +409,25 @@ test('sala con bots: el que entra saca a un bot y nadie rebota', async ({ page }
   sinErrores(errores);
 });
 
+// Latido: el que arma el mapa o está trabado no se fue (16-online.js); el que pierde el enlace sale a los 10 s y, si vuelve, recupera su lugar.
+test('latido: espera al que carga, no cuenta la traba propia y el que vuelve recupera su lugar', async ({ page }) => {
+  const errores = await abrir(page);
+  await page.evaluate(() => { PROG.train = 0; giveReserves(); chosenMap = 'rand';
+    Object.assign(net, { on: true, host: true, guest: false, conns: [], code: 'ABCDE', name: 'Ana', quick: true, mode: 'vs', o: 0, peer: { id: 'yo', destroy() {}, off() {}, on() {} } }); startBattle(false); });
+  await page.waitForFunction(() => battleOn(), null, { timeout: 90_000 });
+  const r = await page.evaluate(() => {
+    const entra = (i, ice) => { const c = { peer: 'p' + i, open: true, env: [], h: {}, peerConnection: { iceConnectionState: ice }, on(e, f) { this.h[e] = f; }, send(d) { this.env.push(d.t); }, close() {} }; hostAccept(c); c.h.data({ t: 'hi', name: 'J' + i, nation: 'us', garage: [] }); return c; };
+    const sigue = (c, calla, traba = 0) => { const T = performance.now(); c.lastT = T - calla; latT = T - 2000 - traba; latido(); return net.conns.includes(c); };
+    const a = entra('a', 'connected'), b = entra('b', 'disconnected'), o = {};
+    o.trabado = sigue(a, 20000); a.h.data({ t: 'carga' }); o.carga = sigue(a, 40000); a.h.data({ t: 'listo' });
+    o.propia = sigue(b, 15000, 13000); o.muerto9 = sigue(b, 9000); const lugar = b.crew; o.muerto11 = sigue(b, 11000); o.ia = /\(IA\)/.test(lugar.name);
+    const b2 = entra('b', 'connected'); o.vuelve = b2.crew === lugar && lugar.name === 'Jb';
+    const b3 = entra('b', 'connected'); o.doble = b3.crew === lugar && lugar.name === 'Jb' && !net.conns.includes(b2);   // la conexión vieja todavía figuraba
+    o.colgado = sigue(a, 31000); b3.h.data({ t: 'bye' }); o.chau = net.conns.includes(b3); return o; });
+  expect(r).toEqual({ trabado: true, carga: true, propia: true, muerto9: true, muerto11: false, ia: true, vuelve: true, doble: true, colgado: false, chau: false });
+  sinErrores(errores);
+});
+
 // Tripulación: solo la traen los de reserva, también al juntar el progreso de dos aparatos y en los tanques regalados.
 test('tanque nuevo sin tripulación: también al juntar dos aparatos y en los regalados', async ({ page }) => {
   const errores = await abrir(page);

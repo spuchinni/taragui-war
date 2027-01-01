@@ -2,7 +2,7 @@
    Cada 2 s el anfitrión manda a los invitados lo necesario para seguir ('mig'): orden de reemplazo, tripulaciones (puntos, bajas,
    tanques usados) y el estado de cada tanque vivo (tripulantes, módulos). Las posiciones ya las tienen por las instantáneas.
    Cuando se corta: el primero de la lista pasa a ser el anfitrión con su mismo peer; los demás se conectan a él y recuperan su lugar
-   (joinBattle los reconoce por el nombre). Mientras vuelven, la IA maneja sus tanques.
+   (joinBattle los reconoce por el nombre; hostData 'hi', por el peer). Mientras vuelven, la IA maneja sus tanques.
    Marco de equipos: cada anfitrión numera los bandos desde el suyo. net.o = cuánto difiere su numeración de la del mapa original. */
 function migTick(){
   if(!net.on||!net.host||!net.conns.length) return;
@@ -47,7 +47,7 @@ function asumir(M){
       const c=mine&&pr?pr:newCrew(String(name).slice(0,24),tm,nation,false);
       if(!mine){ c.lineup=(Array.isArray(lineup)?lineup:[]).filter(k=>VEH[k]); if(!c.lineup.length) c.lineup=NATIONS[nation].lineup.slice(); }
       Object.assign(c,{uses:uses||{},spawns,sp,kills,assists,deaths,caps,score,out:!!out,st:st||c.st,tk:tk||c.tk});
-      if(human&&!mine){ const base=String(name).replace(/ \(IA\)$/,''); c.peer=null; c.rejoin=base; c.name=base+' (IA)'; }
+      if(human&&!mine){ const base=String(name).replace(/ \(IA\)$/,''); c.peer=null; c.rejoin=base; c.rejoinP=typeof peer==='string'&&!peer.startsWith('r:')?peer:null; c.name=base+' (IA)'; }
       const t=tid?(player&&player.id===tid?player:netTanks.get(tid)):null;
       if(t&&!t.dead){ c.tank=t; t.crew=c; t.name=c.name; t.team=tm; t.tgt=null;
         if(!mine){ t.isPlayer=false; t.net=false; } const d=tkD.get(tid);
@@ -60,9 +60,9 @@ function asumir(M){
     if(traffic.length){ for(const C of traffic) scene.remove(C.g); traffic.length=0; if(RULE().civ) spawnTraffic(W.city?16:streetSegs.length>20?8:0); }
     feed(`${M.host||'El anfitrión'} se fue: la partida sigue en la PC de ${net.name}`,'var(--paper)');
   }
-  for(const c of net.pend||[]) hostAccept(c); net.pend=null;
+  for(const c of net.pend||[]) if(c.open||!(c._cola&&c._cola.length)) hostAccept(c); net.pend=null;
   net.peer.off&&net.peer.off('connection'); net.peer.on('connection',hostAccept);
-  if(net.quick) salaAbrir();
+  if(net.quick){ salaAbrir(); setTimeout(salaPublicar,2500); }   // otra vez: el aviso de cierre del que se fue puede llegar después
   if(sum&&state==='summary'){ const b=$('again'); if(b){ b.disabled=false; b.onclick=()=>{ initAudio(); startBattle(false); }; } if($('menuB')) $('menuB').textContent='Cerrar la sala'; salaSeguir(); }
   else if(sum){ startBattle(false); }
   banner('Ahora sos el anfitrión','La partida sigue en tu PC: no cierres esta pestaña',3.5);

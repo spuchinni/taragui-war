@@ -15,6 +15,7 @@ el juego anda sin conexión, con bots.
 | cámara de muerte, casos que fallaban | Recuadro de otro tiro, tecla apretada, pausa, casa baja en el medio y final limpio |
 | munición recomendada | Botón del despliegue y ventana con la animación y los ángulos |
 | radio | Con 30 s de fuego continuo la frase sale 2 veces, los tiros propios se siguen anunciando y dos urgentes no se pisan |
+| latido | En línea se espera al que arma el mapa o está trabado, no se cuenta la traba propia, y el que se corta recupera su lugar al volver |
 
 ## Correrlas
 

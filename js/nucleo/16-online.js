@@ -54,6 +54,7 @@ function hostAccept(conn){
   net.conns.push(conn); conn.lastT=performance.now();
   conn.on('data',d=>{ try{ hostData(conn,d); }catch(e){ console.error(e); } });
   conn.on('close',()=>hostDrop(conn)); conn.on('error',()=>hostDrop(conn));
+  const q=conn._cola; conn._cola=null; if(q) for(const d of q) try{ hostData(conn,d); }catch(e){ console.error(e); }   // llamó antes de que esta compu asumiera: lo que ya dijo (el 'hi') no se pierde
 }
 function lobbyInfo(){ return {t:'lobby',code:net.code,host:net.name,mode:net.mode,players:[[net.name,chosenNation,0],...net.conns.filter(c=>c.ready).map(c=>[c.name,c.nation,sideOf(c)])]}; }
 const plOne=([n,nat],i)=>esc(n)+(NATIONS[nat]?' · '+esc(NATIONS[nat].label):'')+(i===0?' (anfitrión)':'');
@@ -82,10 +83,15 @@ const battleOn=()=>['brief','play','deploy','spectate','end','paused'].includes(
 function hostData(conn,d){
   if(!d||typeof d!=='object') return;
   conn.lastT=performance.now(); if(d.t==='p') return;
+  if(d.t==='carga'||d.t==='listo'){ conn.carga=d.t==='carga'?conn.lastT:0; return; }   // está armando el mapa: se lo espera más (latido)
+  if(d.t==='bye'){ hostDrop(conn); try{ conn.close(); }catch(e){} return; }   // se fue a propósito
   if(d.t==='side'){ if(battleOn()) return; /* en plena batalla no se puede cambiar de bando */ conn.side=d.s?1:0; if(state==='lobby') hostLobby(); else conn.send(lobbyInfo()); return; }
   if(d.t==='who'){ conn.send({t:'whoR',p:[[net.name,chosenNation,garageBR(chosenNation)],...net.conns.filter(c=>c.ready).map(c=>[c.name,c.nation,Math.max(1,...(c.garage||[]).map(k=>VEH[k].br))])]}); net.conns=net.conns.filter(c=>c!==conn); setTimeout(()=>{ try{ conn.close(); }catch(e){} },1500); return; }   // alguien pregunta quién juega (salas.js, salaQuien): contesta y no ocupa lugar
   if(d.t==='hi'){
-    let n=cleanName(d.name)||'Invitado'; const used=new Set([net.name,...net.conns.filter(c=>c.ready).map(c=>c.name)]); let k=2,b=n; while(used.has(n)) n=b+' '+(k++);
+    // vuelve el mismo aparato por otra conexión y la vieja todavía figura: se la da de baja para devolverle su lugar
+    for(const v of net.conns.filter(c=>c!==conn&&c.ready&&c.peer===conn.peer)){ hostDrop(v); try{ v.close(); }catch(e){} }
+    const lugar=crews.find(x=>!x.peer&&!x.isPlayer&&x.rejoin&&x.rejoinP===conn.peer);
+    let n=cleanName(d.name)||'Invitado'; const used=new Set([net.name,...net.conns.filter(c=>c.ready).map(c=>c.name)]); let k=2,b=n; while(used.has(n)) n=b+' '+(k++); if(lugar) n=lugar.rejoin;
     // llena = 10 personas de verdad; con un solo bot (o un lugar que dejó alguien y maneja la IA) se entra. El que vuelve a su lugar entra siempre.
     if(net.conns.filter(c=>c.ready&&c!==conn).length>=MAX_GUESTS){ conn.send({t:'full'}); net.conns=net.conns.filter(c=>c!==conn); setTimeout(()=>{ try{ conn.close(); }catch(e){} },500); return; }
     conn.name=n; conn.ready=true; conn.side=d.side?1:0;
@@ -146,7 +152,7 @@ function hostData(conn,d){
 // 2) si es nuevo, reemplaza a un bot de su bando (el bot termina su vida y no reaparece); si su bando no tiene bots, va al otro.
 function joinBattle(conn,n){
   const back=crews.find(x=>!x.peer&&!x.isPlayer&&x.rejoin&&x.rejoin===n);
-  if(back){ back.peer=conn.peer; back.name=n; back.rejoin=null; back.out=false; conn.crew=back; conn.side=back.team;
+  if(back){ back.peer=conn.peer; back.name=n; back.rejoin=back.rejoinP=null; back.out=false; conn.crew=back; conn.side=back.team;
     if(back.tank&&!back.tank.dead) back.tank.name=n;
     feed(`${n} volvió a la batalla`,'var(--ally)'); return back; }
   // primero los bots; si no queda ninguno, el lugar de alguien que se fue y maneja la IA
@@ -160,7 +166,7 @@ function joinBattle(conn,n){
 function hostDrop(conn){
   const i=net.conns.indexOf(conn); if(i<0) return; net.conns.splice(i,1); salaPublicar();
   const c=conn.crew;
-  if(c){ c.peer=null; c.rejoin=conn.name; c.name=conn.name+' (IA)'; if(c.tank){ c.tank.net=false; c.tank.name=c.name; c.tank.tgt=null; } else c.respawnT=3;
+  if(c){ c.peer=null; c.rejoin=conn.name; c.rejoinP=conn.peer; c.name=conn.name+' (IA)'; if(c.tank){ c.tank.net=false; c.tank.name=c.name; c.tank.tgt=null; } else c.respawnT=3;
     if(battleOn()) feed(`${conn.name} se desconectó; la IA toma su lugar hasta que vuelva`,'var(--paper)'); }
   if(state==='lobby') hostLobby();
 }
@@ -205,8 +211,8 @@ async function netJoin(code,onFail,quick,peerId){
   try{ await loadPeer(); }catch(e){ if(quick) jugarSolo('No se pudo cargar la red: jugás con bots.'); else netErr(e.message); return; }
   !quick&&$('onErr')&&($('onErr').textContent='Conectando…');
   const peer=new Peer(undefined,peerOpts()); let opened=false;
-  peer.on('connection',c=>{ if(net.host) hostAccept(c); else (net.pend=net.pend||[]).push(c); }); // por si después le toca ser el anfitrión
-  peer.on('error',e=>{ if(!net.on||!opened){ try{peer.destroy();}catch(_){} if(onFail){ const f=onFail; onFail=null; f(); return; } if(!onFail&&quick) return; netErr(e.type==='peer-unavailable'?'No existe una sala con ese código, o ya se cerró.':'No se pudo conectar ('+e.type+').'); try{peer.destroy();}catch(_){} } else console.warn(e); });
+  peer.on('connection',c=>{ if(net.host) hostAccept(c); else { c._cola=[]; c.on('data',d=>{ if(c._cola) c._cola.push(d); }); (net.pend=net.pend||[]).push(c); } }); // por si después le toca ser el anfitrión
+  peer.on('error',e=>{ if(!net.on||!opened){ try{peer.destroy();}catch(_){} if(onFail){ const f=onFail; onFail=null; f(); return; } if(!onFail&&quick) return; netErr(e.type==='peer-unavailable'?'No existe una sala con ese código, o ya se cerró.':'No se pudo conectar ('+e.type+').'); try{peer.destroy();}catch(_){} } else { if(e.type==='peer-unavailable'&&net.volv&&String(e.message).includes(net.volv.id)) net.volv.no=true; console.warn(e); } });
   peer.on('open',()=>{
     guestConnect(peer,peerId||ROOM_PFX+code.toLowerCase(),code,quick,()=>{ opened=true; });
     if(onFail) setTimeout(()=>{ if(!opened&&onFail){ const f=onFail; onFail=null; try{peer.destroy();}catch(_){} f(); } },9000); // la sala no contesta: la siguiente
@@ -218,12 +224,30 @@ function guestConnect(peer,target,code,quick,onOpen){
   conn.on('open',()=>{ onOpen&&onOpen(); net.lastT=performance.now(); Object.assign(net,{on:true,host:false,guest:true,peer,hostConn:conn,code,name:myName(),quick:!!quick}); sala.busca=false;
     conn.send({t:'hi',ap:typeof apBits==='function'?apBits(chosenNation):7,name:net.name,side:net.side?1:0,nation:chosenNation,garage:listosDe(chosenNation),lvs:Object.fromEntries(garageOf(chosenNation).map(k=>[k,modCode(k)])),crw:typeof crewLvs==='function'?Object.fromEntries(garageOf(chosenNation).map(k=>[k,crewLvs(k)])):{},cams:typeof camoDe==='function'?Object.fromEntries(garageOf(chosenNation).map(k=>[k,camoDe(k)])):PROG.camo||{},own:Object.keys(PROG.camoOwn||{})});
     if(!battleOn()&&state!=='summary') guestWait(null); });
-  conn.on('data',d=>{ try{ guestData(d); }catch(e){ console.error(e); } });
+  conn.on('data',d=>{ if(net.hostConn&&net.hostConn!==conn) return; if(net.volv&&net.hostConn===conn) volverFin(); try{ guestData(d); }catch(e){ console.error(e); } });
   conn.on('close',()=>{ if(net.guest&&net.hostConn===conn) hostGone(); });
   return conn;
 }
+// Se cortó con el anfitrión pero puede seguir ahí (se trabó, nos dio de baja, falló la red un momento): durante ms se intenta volver a la misma sala.
+// El anfitrión nos reconoce por el peer y devuelve el lugar y el tanque. Si la conexión vieja revive, sigue esa. Si no se pudo, recién ahí el relevo.
+function volverFin(){ const V=net.volv; net.volv=null; if(V&&V.c&&V.c!==net.hostConn) try{ V.c.close(); }catch(e){} }
+function volver(id,ms){
+  if(net.volv) return; let T0=performance.now(); const V=net.volv={id,fin:T0+ms,c:null,t:0,no:false};
+  banner('Se cortó la conexión','Volviendo a la misma partida…',3);
+  const paso=()=>{ if(net.volv!==V) return; if(!net.on||!net.guest){ volverFin(); return; }
+    const T=performance.now(), ex=T-T0-500; T0=T; if(ex>1000) V.fin+=ex;   // trabada esta compu: ese tiempo no cuenta
+    if(V.no||T>=V.fin){ volverFin(); hostGone(true); return; }
+    if(net.peer.disconnected){ try{ net.peer.reconnect(); }catch(e){} }   // sin el servidor de PeerJS no se puede volver a llamar
+    else if(!V.c||T-V.t>6000){ if(V.c) try{ V.c.close(); }catch(e){} V.t=T;
+      V.c=guestConnect(net.peer,id,net.code,net.quick,()=>{ const v=net.hostConn; net.volv=null; net.hostConn=null; if(v) try{ v.close(); }catch(e){} }); }
+    setTimeout(paso,500); };
+  paso();
+}
 // Se fue el anfitrión: si hay datos para seguir, la partida pasa a otro jugador (relevo.js); si no, se corta
-function hostGone(){
+function hostGone(seguro){
+  const h=net.hostConn;
+  if(!seguro){ if(net.volv){ net.hostConn=null; return; } if(h){ net.hostConn=null; volver(h.peer,15000); return; } }   // no avisó que se iba: primero, volver a la misma sala
+  volverFin(); net.hostConn=null; if(h) try{ h.close(); }catch(e){}
   if(net.mig&&relevo()) return;
   const q=net.quick; netLeave(true); mainMenu();
   if(q){ banner('El anfitrión se fue','Buscando otra sala…',4); jugarOnline(); } else banner('Se cortó la conexión','El anfitrión cerró la sala o se desconectó',4);
@@ -243,7 +267,7 @@ function guestStart(m){
   const sw=(m.sw!=null?m.sw:m.side)?1:0; // sw: mi bando en el mapa original; side: mi bando para el anfitrión actual
   if(net.startMsg&&net.startMsg.seed===m.seed&&builtKey===m.map&&['play','deploy','paused','end','brief'].includes(state)){ // el anfitrión nuevo sigue la misma batalla
     net.swap=m.side?1:0; net.startMsg=m; if(player&&!player.dead) hostSend({t:'sp',key:player.key,i:0}); return; }
-  net.swap=m.side?1:0; net.startMsg=m;
+  netCarga(); net.swap=m.side?1:0; net.startMsg=m;
   curEra=WORLDS[m.map].era||5; applyEraNations(curEra); tut=null; curSpecial=null; spectating=false; allyNation=sw?m.foe:m.ally; foeNation=sw?m.ally:m.foe; builtKey=m.map; battleBR=+m.br||1; allyMixed=false; summary._done=false; menuScreen=pantInicio();
   netInf.clear(); withSeed(m.seed,()=>{ clearBattle(); assignSpawns(m.ally); if(sw){ const a=W.sp[0]; W.sp[0]=W.sp[1]; W.sp[1]=a; if(W.infSp){ const b=W.infSp[0]; W.infSp[0]=W.infSp[1]; W.infSp[1]=b; } } }); applyWeather(m.wx||'dia'); $('feed').innerHTML=''; netTanks.clear();
   const gn=garageOf(chosenNation).length||eraNations(curEra).includes(chosenNation)?chosenNation:allyNation;
@@ -306,6 +330,8 @@ function guestData(d){
   if(!d||typeof d!=='object') return;
   net.lastT=performance.now(); if(d.t==='p') return;
   switch(d.t){
+    case 'carga': case 'listo': if(net.hostConn) net.hostConn.carga=d.t==='carga'?net.lastT:0; break;
+    case 'bye': hostGone(true); break;   // cerró el juego o la sala: el relevo arranca en el acto
     case 'lobby': if(state==='lobby') guestWait(d); break;
     case 'full': { const q=net.quick; if(q) sala.llena[net.code]=Date.now(); netLeave(); if(q){ mainMenu(); jugarOnline(); } else netErr('La sala está llena.'); } break;
     case 'start': guestStart(d); break;
@@ -314,7 +340,7 @@ function guestData(d){
     case 'ok': {
       if(!VEH[d.key]) return;
       if(player&&player.id===d.id&&!player.dead){ playerCrew.tank=player; if(state==='deploy'){ state='play'; $('overlay').style.display='none'; document.body.classList.remove('deploy'); } break; } // el anfitrión nuevo le devolvió su tanque
-      if(player&&player.dead){ removeTank(player); } { const dup=netTanks.get(d.id); if(dup){ removeTank(dup); netTanks.delete(d.id); } }
+      if(player){ removeTank(player); } { const dup=netTanks.get(d.id); if(dup){ removeTank(dup); netTanks.delete(d.id); } }
       player=makeTank(playerCrew,d.key,+d.x,+d.z,+d.h,d.id); playerCrew.tank=player;
       camYaw=player.heading; camPitch=.02; camDist=14; state='play'; syncIntro(); setTimeout(()=>radio('¡Tripulación lista! ¡Adelante!',2),600);
       $('overlay').style.display='none'; document.body.classList.remove('deploy');
@@ -341,11 +367,29 @@ function guestData(d){
       finish((d.w?1:0)^net.swap); break; }
   }
 }
-// Latido: si alguien deja de responder 10 s, se lo da por desconectado
-setInterval(()=>{ if(!net.on) return; const T=performance.now();
-  if(net.host){ for(const c of net.conns.slice()){ if(c.open) c.send({t:'p'}); if(c.lastT&&T-c.lastT>10000){ try{c.close();}catch(e){} hostDrop(c); } } }
-  else if(net.guest&&net.hostConn){ if(net.hostConn.open) hostSend({t:'p'}); if(net.lastT&&T-net.lastT>10000){ const c=net.hostConn; net.hostConn=null; try{c.close();}catch(e){} hostGone(); } }
-},2000);
+// Latido. Armar un mapa pesado traba la compu (medido el 1/1/2027: 4 s en una rápida, 14–28 s en una lenta) y mientras tanto no contesta, pero no se fue:
+// - el que va a armar el mapa avisa antes ('carga') y cuando anda fluido otra vez ('listo'): en el medio se lo espera NET_CARGA;
+// - si no avisó pero el enlace (ICE, que corre aparte del juego) sigue vivo, está trabado: NET_TRABADO;
+// - con el enlace muerto se cerró de golpe o se quedó sin red: NET_MUERTO, como siempre. El que sale o recarga avisa con 'bye' y no se espera nada (al cerrar la pestaña el aviso puede no llegar a salir);
+// - el tiempo que estuvo trabada esta misma compu no se le cuenta al otro.
+const NET_LATE=2000, NET_MUERTO=10000, NET_TRABADO=30000, NET_CARGA=45000;
+const netVivo=c=>{ const P=c&&c.peerConnection; return !!P&&['connected','completed'].includes(P.iceConnectionState); };
+const netLimite=(c,T)=>!netVivo(c)?NET_MUERTO:c.carga&&T-c.carga<180000?NET_CARGA:NET_TRABADO;
+function netManda(msg){ if(net.host){ for(const c of net.conns) if(c.open) c.send(msg); } else hostSend(msg); }
+function netCarga(){ if(!net.on) return; net.cargando=true; net.calma=0; netManda({t:'carga'}); }   // llamar justo antes de armar el mapa
+function netChau(){ if(net.on) try{ netManda({t:'bye'}); }catch(e){} }
+addEventListener('pagehide',netChau);
+let latT=performance.now();
+function latido(){ const T=performance.now(), ex=T-latT-NET_LATE; latT=T; if(!net.on) return;
+  if(ex>1000){ for(const c of net.conns) if(c.lastT) c.lastT=Math.min(T,c.lastT+ex); if(net.lastT) net.lastT=Math.min(T,net.lastT+ex); }
+  if(net.cargando){ net.calma=ex>1000?0:net.calma+1; if(net.calma>=3){ net.cargando=false; netManda({t:'listo'}); } }   // los primeros cuadros también traban
+  netManda({t:'p'});
+  if(net.host){ for(const c of net.conns.slice()) if(c.lastT&&T-c.lastT>netLimite(c,T)){ try{c.close();}catch(e){} hostDrop(c); } }
+  else if(net.guest&&net.hostConn&&net.lastT){ const c=net.hostConn, s=T-net.lastT;
+    if(s>netLimite(c,T)){ if(!net.volv) hostGone(true); }
+    else if(s>NET_MUERTO/2&&!netVivo(c)) volver(c.peer,NET_MUERTO-s); }   // se cayó el enlace: se prueba volver mientras corre el plazo de siempre
+}
+setInterval(latido,NET_LATE);
 // Apoyos online: el anfitrión los ejecuta y avisa a todos para que vean la artillería, los aviones y la nuke
 function supNet(k,by,p){ if(!net.host||!p) return; netAll({t:'sup',k,x:p.x,y:p.y,z:p.z,team:by.team,name:by.name,bx:by.pos?by.pos.x:0,bz:by.pos?by.pos.z:0}); }
 function supFx(d){
@@ -355,8 +399,8 @@ function supFx(d){
 }
 function netLeave(silent){
   const p=net.peer;
-  if(net.host){ netAll({t:'bye'}); salaCerrar(); }
-  Object.assign(net,{on:false,host:false,guest:false,peer:null,conns:[],hostConn:null,inBattle:false,startMsg:null,quick:false,mig:null,pend:null,o:0});
+  netChau(); if(net.host) salaCerrar();
+  Object.assign(net,{on:false,host:false,guest:false,peer:null,conns:[],hostConn:null,inBattle:false,startMsg:null,quick:false,mig:null,pend:null,volv:null,cargando:false,o:0});
   netTanks.clear();
   if(p) setTimeout(()=>{ try{p.destroy();}catch(e){} },300);
 }

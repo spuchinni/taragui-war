@@ -63,7 +63,7 @@ function startBattle(spectator=false,forceMap=null,special=null,noBrief=false){ 
   builtKey=forceMap||(chosenMap==='rand'||(WORLDS[chosenMap]&&(WORLDS[chosenMap].era||5)!==era)?nextRandomMap(era):chosenMap);
   battleBR=special?null:spectator?pick([...new Set(NK.flatMap(n=>vehTreeE(n,era)).map(k=>VEH[k].br))]):garageBR(chosenNation); const hist=(WORLDS[builtKey]&&WORLDS[builtKey].hist||[]).filter(n=>foes.includes(n));   // el enemigo histórico del mapa, si es del bando contrario
   foeNation=special?special.foe:pick(hist.length?hist:foes.length?foes:NK.filter(k=>k!==allyNation));
-  net.seed=(Math.random()*1e9)|0; withSeed(net.on?net.seed:0,()=>{clearBattle(); assignSpawns(allyNation);}); applyWeather(noBrief||special&&!special.mission?'dia':special&&special.wx?special.wx:pickWeather()); $('feed').innerHTML='';
+  if(net.host) netCarga(); net.seed=(Math.random()*1e9)|0; withSeed(net.on?net.seed:0,()=>{clearBattle(); assignSpawns(allyNation);}); applyWeather(noBrief||special&&!special.mission?'dia':special&&special.wx?special.wx:pickWeather()); $('feed').innerHTML='';
   const guests=net.host?net.conns.filter(c=>c.ready):[], gA=guests.filter(c=>sideOf(c)===0), gB=guests.filter(c=>sideOf(c)===1);
   // Aliados: cada tripulación de la IA sale de una nación al azar de tu bando (puede no ser la tuya). En el modo especial y en las misiones, todos de la misma.
   const used=new Set(), allyCrews=[], nA=special&&special.nAlly!=null?special.nAlly:(window.TEAM_N?TEAM_N[0]:4), nE=special&&special.nFoe!=null?special.nFoe:(window.TEAM_N?TEAM_N[1]:5);   // TEAM_N: primeras.js (menos tanques en las primeras batallas)
