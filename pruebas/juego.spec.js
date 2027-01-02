@@ -428,6 +428,18 @@ test('latido: espera al que carga, no cuenta la traba propia y el que vuelve rec
   sinErrores(errores);
 });
 
+// Abrams y Leopard 2A4: tanques comunes. Se investigan después del principal anterior y la primera salida es gratis.
+test('Abrams y Leopard 2A4: mismas reglas que los demás', async ({ page }) => {
+  const errores = await abrir(page);
+  const r = await page.evaluate(() => { const o = {}; o.req = [reqOf('abrams'), VEH[reqOf('leo2a4')].cls];
+    for (const k of vehLine('us')) if (k !== 'abrams' && k !== 'm60a3') PROG.unlocked[k] = 1; delete PROG.unlocked.abrams; delete PROG.unlocked.m60a3; delete PROG.rp.abrams;
+    o.sin = canResearch('abrams'); PROG.rp.abrams = 50; o.empezado = canResearch('abrams'); delete PROG.rp.abrams; PROG.unlocked.m60a3 = 1; o.con = canResearch('abrams');
+    const c = { isPlayer: true, lineup: ['abrams', 'leo2a4', 'abr_ale'], uses: {}, sp: 0, spawns: 0 }; o.gratis = c.lineup.map(k => costOf(c, k)); o.sale = c.lineup.every(k => available(c, k));
+    c.spawns = 1; c.uses.abrams = 1; c.sp = 1000; o.vuelve = [costOf(c, 'abrams'), available(c, 'abrams'), costOf(c, 'm60a3'), usesLim(c, 'abrams') === usesLim(c, 'm60a3')]; return o; });
+  expect(r).toEqual({ req: ['m60a3', 'principal'], sin: false, empezado: true, con: true, gratis: [0, 0, 0], sale: true, vuelve: [315, true, 210, true] });
+  sinErrores(errores);
+});
+
 // Fluidez automática: primero el detalle de lejos y las sombras; la resolución tiene piso, se recupera y avisa una sola vez.
 test('fluidez automática: no deja la pantalla borrosa', async ({ page }) => {
   const errores = await abrir(page);

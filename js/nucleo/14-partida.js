@@ -137,7 +137,7 @@ function renderDeploy(){
   const pts=spawnPoints(0); if(selSp>=pts.length) selSp=0;
   const sp=pts.map((p,i)=>({k:String(i),label:p.label}));
   $('panel').innerHTML=`<h1>${c.spawns?'Reaparecer':'Despliegue'}</h1>
-    <p>Puntos de reaparición: <span class="sp">${c.sp}</span>. Podés reaparecer las veces que quieras mientras te alcancen los puntos. El primero es gratis; volver con un tanque que ya usaste cuesta 50 % más. El de élite sale una sola vez. Ganás puntos al penetrar (+15), destruir (+90) y capturar (+60).</p>
+    <p>Puntos de reaparición: <span class="sp">${c.sp}</span>. Podés reaparecer las veces que quieras mientras te alcancen los puntos. El primero es gratis; volver con un tanque que ya usaste cuesta 50 % más. Ganás puntos al penetrar (+15), destruir (+90) y capturar (+60).</p>
     <h2>Vehículo</h2>${cardsHTML(veh,'veh',selKey)}
     <h2>Punto de reaparición</h2>${cardsHTML(sp,'sp',String(selSp))}
     <button class="go" id="deployBtn">Desplegar</button><button class="go alt" id="specBtn">Mirar desde el aire</button><button class="go alt" id="quit">Abandonar</button>
@@ -270,7 +270,7 @@ function tutDone(failed){
 function guide(){
   $('panel').innerHTML=`<h1>Cómo jugar</h1><div class="guide">
   <h2>Objetivo</h2><p>Cada bando empieza con 400 tickets. Bajan cuando el enemigo controla más puntos de captura (A, B y C) y cuando perdés tanques. Gana quien deja al otro en cero o sin tanques para salir. La nuke, a los 2000 puntos, gana la batalla si llevás el bombardero hasta el medio del mapa y soltás la bomba sin que lo derriben.</p>
-  <h2>Tu línea de tanques</h2><p>Elegís un tanque ligero, medio o principal. Cada uno sale una vez y puede reaparecer otra si te alcanzan los puntos de reaparición. Los ganás penetrando, destruyendo, capturando y abatiendo infantería. El tanque de élite sale una sola vez.</p>
+  <h2>Tu línea de tanques</h2><p>Elegís un tanque ligero, medio o principal. Cada uno sale una vez y puede reaparecer otra si te alcanzan los puntos de reaparición. Los ganás penetrando, destruyendo, capturando y abatiendo infantería.</p>
   <h2>Controles</h2><p>W/S acelerar y frenar, A/D girar, mouse para mirar, clic izquierdo cañón, clic derecho zoom, Espacio ametralladora, Shift entra y sale de la mira, F artillería, G ataque aéreo, N nuke, T visión térmica, V vista aérea, Esc pausa.</p>
   <h2>Apuntar en modo realista</h2><p>Los tanques con telémetro compensan solos la caída del proyectil. En los demás usá la escala de la mira: las marcas 2, 4 y 6 son 200, 400 y 600 metros. A más distancia, apuntá más arriba.</p>
   <h2>Munición</h2><p>Se elige sola mientras recargás, según lo que tengas en la mira. La maciza (AP, APCBC) pierde fuerza con la distancia; la que lleva carga (APHE) explota adentro; la subcalibre rígida (APCR) perfora mucho de cerca y rebota fácil; la APDS y la flecha (APFSDS) llegan lejos; la carga hueca (HEAT) perfora igual a cualquier distancia; la HESH ignora la inclinación; la explosiva sirve contra infantería, edificios y blindados livianos. En el garaje, «Munición» te explica cada una.</p>

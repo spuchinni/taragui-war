@@ -42,7 +42,7 @@ function gunCal(V){ const n=(V.ammo&&V.ammo[0]&&V.ammo[0].n)||''; let m;
   if((m=n.match(/(\d+)\s*in\b/))) return (+m[1]*25.4).toFixed(1).replace('.',',')+' mm';
   if((m=n.match(/\b(\d{2})\/\d{2}\b/))) return m[1]+' mm';
   return ''; }
-const CLS_ES={ligero:'Ligero',medio:'Medio',pesado:'Pesado',principal:'Principal',cazatanques:'Cazatanques','antiaéreo':'Antiaéreo','de élite':'De élite','cañón':'Cañón'};
+const CLS_ES={ligero:'Ligero',medio:'Medio',pesado:'Pesado',principal:'Principal',cazatanques:'Cazatanques','antiaéreo':'Antiaéreo','cañón':'Cañón'};
 // Estado de un tanque: comprado (own), investigado sin comprar (bought=false), investigándose (res), investigable (can) o bloqueado (why)
 function hgStatus(k){ const own=owned(k), done=researched(k), inG=garageOf(chosenNation).includes(k), res=!done&&k===nextResearch(VEH[k].nation);
   return {own,done,inG,res,can:canResearch(k),have:PROG.rp[k]||0,cost:rpCost(k),yc:buyCost(k),why:lockReason(k)}; }

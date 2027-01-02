@@ -323,7 +323,7 @@ const TRAV_DEG={pz3j:18,pz4f2:14,pz4h:14,stug3g:10,panther:18,tiger1:10,tiger2:1
   matilda2:20,crusader3:25,cromwell:24,churchill7:20,firefly:24,repot:24,comet:24,valentine:20,achilles:10,nahuel:15,
   l640:12,m1340:10,sem7518:8,p40:12,hago:20,chiha:12,chihe:14,chinu:10,h39:10,s35f:10,b1f:8,m4a2fr:24,v6cn:20,t26cn:15,m3a3cn:30,m4a4cn:24};
 // Guerra Fría: esos tanques no llevan `era` (vale 5). Antes caían en las clases de la 2ª Guerra y el Leopard 2 giraba a 16°/s (27/12/2026)
-const TRAV_FRIA={ligero:25,medio:24,principal:40,'de élite':40};
+const TRAV_FRIA={ligero:25,medio:24,principal:40};
 const TRAV_CLS={ligero:25,medio:18,pesado:11,cazatanques:9,principal:40};
 for(const k in VEH){ const V=VEH[k]; if(V.static||V.aa||V.support||V.era<=1) continue;
   const d=TRAV_DEG[k]||((V.era||5)>=5?(TRAV_FRIA[V.cls]||24):V.era===2?Math.min(18,TRAV_CLS[V.cls]||16):TRAV_CLS[V.cls]||16); V.trav=d*deg; }

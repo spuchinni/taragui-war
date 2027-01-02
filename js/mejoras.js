@@ -16,9 +16,9 @@ const MOD_DEF=[
   {id:'bom',bit:256,xp:6000,n:'Pedir bombardeo',en:'Call a bombing run',d:'Apuntás vos desde la mira del bombardero, con 6 bombas pesadas: 400 puntos cada vez',de:'You aim from the bombsight, with 6 heavy bombs: 400 points each time'}];
 // ---- Apoyos como mejoras (28/12/2026, pedido de Sebastián): cada clase pide lo suyo ----
 //   2ª Guerra: livianos → artillería · medios → artillería y cazas · cazatanques → cazas · pesados → bombardeo
-//   actualidad: livianos → artillería · medios → artillería y cazas · principales y de élite → artillería y bombardeo
+//   actualidad: livianos → artillería · medios → artillería y cazas · principales → artillería y bombardeo
 //   1ª Guerra y Entreguerras (sin aviones de ataque): todos los tanques, solo artillería. Cañones, antiaéreos y vehículos de apoyo no piden nada.
-const SUP_CLS={3:{ligero:['art'],medio:['art','caz'],cazatanques:['caz'],pesado:['bom']},5:{ligero:['art'],medio:['art','caz'],principal:['art','bom'],'de élite':['art','bom']}}, SUP_K={sherman:['art','caz'],tiran:['art','caz']};
+const SUP_CLS={3:{ligero:['art'],medio:['art','caz'],cazatanques:['caz'],pesado:['bom']},5:{ligero:['art'],medio:['art','caz'],principal:['art','bom']}}, SUP_K={sherman:['art','caz'],tiran:['art','caz']};
 const SUP_BIT={art:64,caz:128,bom:256};
 function supOf(k){ const V=VEH[k]; if(!V||V.support||V.cls==='cañón'||V.cls==='antiaéreo') return []; const e=V.era||5, E=ERAS[e];
   if(!(E&&E.sup&&E.sup.air)) return ['art']; return SUP_K[k]||(SUP_CLS[e<5?3:5][V.cls])||[]; }

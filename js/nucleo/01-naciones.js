@@ -1,6 +1,6 @@
 /* ---------- Naciones y vehículos ---------- */
-const COST={ligero:120,medio:170,principal:210,'de élite':260};
-const SP_START=180, USES=Infinity;   // cada tanque: salida inicial + una reaparición (los de élite salen una sola vez)
+const COST={ligero:120,medio:170,principal:210};
+const SP_START=180, USES=Infinity;   // cada tanque: salida inicial + una reaparición
 const usesMax=key=>VEH[key].uses||USES;
 // Jugadores (25/11/2026, pedido de Sebastián): cada tanque sale como mucho 2 veces por partida; el Nahuel 3 (por ahora su línea es un solo tanque).
 // Los bots siguen sin tope para que la batalla no se quede sin tanques.
@@ -12,9 +12,9 @@ const NATIONS={
       names:['Sgt. Hughes','Cpl. Walsh','Lt. Barker','Pte. Doyle','Sgt. Price'],camo:['#4b5237','#5f5c40','#1f211a']},
   de:{label:'Alemania',desc:'Ru 251, Leopard 1A1 y Leopard 1A5.',lineup:['ru251','leopard1','leo1a5'],
       names:['Fw. Schulz','Uffz. Becker','Lt. Weber','Gefr. Koch','Fw. Wagner'],camo:['#4f5540','#6a5639','#26271f']},
-  us:{label:'Estados Unidos',desc:'M551 Sheridan, M60A1, M60A3 TTS y el M1 Abrams de élite.',lineup:['sheridan','m60','m60a3','abrams'],
+  us:{label:'Estados Unidos',desc:'M551 Sheridan, M60A1, M60A3 TTS y M1 Abrams.',lineup:['sheridan','m60','m60a3','abrams'],
       names:['Sgt. Miller','Cpl. Johnson','Lt. Davis','Pvt. Wilson','Sgt. Moore'],camo:['#4c4f33','#56583a','#3b3d28']},
-  cl:{label:'Chile',desc:'Marder 1A3, Leopard 1V y el Leopard 2A4 de élite.',lineup:['marder','leo1v','leo2a4'],
+  cl:{label:'Chile',desc:'Marder 1A3, Leopard 1V y Leopard 2A4.',lineup:['marder','leo1v','leo2a4'],
       names:['Sgto. Muñoz','Cabo Rojas','Tte. Soto','Sgto. Contreras','Cabo Silva'],camo:['#5a5f3e','#7a7350','#2c2d22']},
   uy:{label:'Uruguay',desc:'EE-9 Cascavel, M41 y Tiran-5Sh, en versiones modernizadas de ficción.',lineup:['ee9','m41u','tiran'],
       names:['Sgto. Pereira','Cabo Rodríguez','Tte. Sosa','Sgto. Olivera','Cabo Suárez'],camo:['#5b6440','#7c7a54','#30301f']},
@@ -43,7 +43,7 @@ const VEH={
   leo1v:{nation:'cl',cls:'medio',label:'Leopard 1V',desc:'Leopard 1 de origen holandés con blindaje adicional en la torre. Cañón L7 de 105 mm.',
     maxF:17.5,maxR:6,turn:.95,trav:.85,reload:6,pen:330,hp:105,armor:{hull:{front:70,side:35,rear:25,top:15},turret:{front:120,side:50,rear:25,top:15}},
     m:{L:7.1,W:3.3,H:1.15,wr:.38,wheels:7,skirts:1,tur:'wedge',bustle:1,tz:0,tw:2.9,th:.95,tl:3.3,gl:5.4,gr:.1,evac:1}},
-  leo2a4:{nation:'cl',cls:'de élite',uses:1,label:'Leopard 2A4',desc:'Cañón de 120 mm, blindaje compuesto y control de tiro de primera. Sale una sola vez y nunca es gratis.',
+  leo2a4:{nation:'cl',cls:'principal',label:'Leopard 2A4',desc:'Cañón de 120 mm, blindaje compuesto y control de tiro de primera.',
     maxF:19.4,maxR:8,turn:1.0,trav:1.0,reload:6.5,pen:480,hp:150,armor:{hull:{front:380,side:70,rear:40,top:30},turret:{front:420,side:100,rear:45,top:30}},
     m:{L:7.7,W:3.75,H:1.25,wr:.4,wheels:7,skirts:1,tur:'facet',bustle:1,tz:.2,tw:3.4,th:.95,tl:4.2,gl:5.3,gr:.12,longGlacis:1}},
   ee9:{nation:'uy',cls:'ligero',label:'EE-9 Cascavel',desc:'Blindado brasileño a ruedas, 6×6 y muy rápido. Cañón de 90 mm: carga hueca, HESH y explosiva.',
@@ -103,7 +103,7 @@ const VEH={
   m60a3:{nation:'us',cls:'principal',label:'M60A3 TTS',desc:'M60 con telémetro láser, visión térmica y munición moderna de 105 mm.',
     maxF:13.5,maxR:4,turn:.8,trav:.8,reload:6.5,pen:380,hp:125,armor:{hull:{front:140,side:70,rear:40,top:25},turret:{front:180,side:100,rear:50,top:30}},
     m:{L:6.9,W:3.6,H:1.3,wr:.4,wheels:6,tur:'round',bustle:1,tz:.1,tw:3.0,th:1.05,tl:3.5,gl:5.6,gr:.1,evac:1}},
-  abrams:{nation:'us',cls:'de élite',uses:1,label:'M1 Abrams',desc:'Blindaje compuesto, turbina y 105 mm estabilizado. Sale una sola vez y nunca es gratis.',
+  abrams:{nation:'us',cls:'principal',label:'M1 Abrams',desc:'Blindaje compuesto, turbina y 105 mm estabilizado.',
     maxF:20,maxR:7,turn:1.0,trav:1.0,reload:6,pen:420,hp:150,armor:{hull:{front:350,side:60,rear:40,top:30},turret:{front:400,side:100,rear:45,top:30}},
     m:{L:7.9,W:3.65,H:1.2,wr:.4,wheels:7,skirts:1,tur:'big',bustle:1,tz:.3,tw:3.2,th:.9,tl:4.0,gl:5.4,gr:.1,evac:1,longGlacis:1}},
   pt76:{nation:'ru',cls:'ligero',label:'PT-76B',desc:'Anfibio de reconocimiento, casco largo y liviano. Cañón de 76 mm.',

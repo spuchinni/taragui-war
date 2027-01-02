@@ -3,7 +3,7 @@
    los tanques en columnas por tipo, de menor a mayor BR. Tocar un tanque lo pone en el hangar. También lo abren "Árbol" y el cartel de la época de la fila de abajo. */
 (()=>{
   const T=(a,b)=>window.LANG==='en'?b:a, ORD=['ligero','medio','pesado','principal','cazatanques','antiaéreo'];
-  const CL={ligero:['Ligeros','Light'],medio:['Medianos','Medium'],pesado:['Pesados','Heavy'],principal:['Principales','Main battle'],cazatanques:['Cazatanques','Tank destroyers'],'antiaéreo':['Antiaéreos','Anti-air'],'de élite':['De élite','Elite']};
+  const CL={ligero:['Ligeros','Light'],medio:['Medianos','Medium'],pesado:['Pesados','Heavy'],principal:['Principales','Main battle'],cazatanques:['Cazatanques','Tank destroyers'],'antiaéreo':['Antiaéreos','Anti-air']};
   let ab=null, op=new Set(), sc=0;   // nación abierta, épocas desplegadas, por dónde iba
   const esp=n=>Object.keys(VEH).filter(k=>VEH[k].special&&VEH[k].nation===n&&owned(k)).sort((a,b)=>VEH[a].br-VEH[b].br);
   const anio=e=>window.LANG==='en'?ERAS[e].y.replace('hoy','today'):ERAS[e].y;

@@ -30,7 +30,7 @@ function crewJunta(M,B){ crewMig(M); B=JSON.parse(JSON.stringify(B)); crewMig(B)
 // Mejora automática (31/12/2026, idea de Sebastián): reparte la experiencia según lo que hace bueno a ese tanque. Pesos por habilidad en el orden de CREW_SK (conductor, artillero, cargador, mecánico, resistencia).
 const CREW_VIR={ligero:{w:[4,3,2,2,1],es:'liviano: moverse y apuntar rápido',en:'light: move and aim fast'},medio:{w:[2,4,3,2,2],es:'medio: puntería y recarga',en:'medium: aim and reload'},principal:{w:[3,4,3,2,2],es:'principal: puntería y movilidad',en:'main battle tank: aim and mobility'},
   pesado:{w:[1,2,3,3,4],es:'pesado: aguantar y recargar',en:'heavy: endure and reload'},cazatanques:{w:[2,4,4,1,1],es:'cazatanques: puntería y recarga',en:'tank destroyer: aim and reload'}};
-CREW_VIR['antiaéreo']={w:[3,4,3,2,1],es:'antiaéreo: puntería y movilidad',en:'anti-aircraft: aim and mobility'}; CREW_VIR['de élite']=Object.assign({},CREW_VIR.principal,{es:'de élite: puntería y movilidad',en:'elite: aim and mobility'});
+CREW_VIR['antiaéreo']={w:[3,4,3,2,1],es:'antiaéreo: puntería y movilidad',en:'anti-aircraft: aim and mobility'};
 const crewVir=k=>{ const V=VEH[k]||{}; return CREW_VIR[V.cls]||CREW_VIR.medio; };
 // qué subiría: en cada paso, lo que más rinde por la experiencia que cuesta. Con cargador automático el cargador no suma nada: no se le gasta
 function crewPlan(k){ const c=crewOf(k), V=VEH[k]||{}, w=crewVir(k).w.slice(), l=CREW_SK.map(S=>c.s[S.id]|0), L=[]; let x=crewX(k); if(V.autoL||V.auto) w[2]=0;

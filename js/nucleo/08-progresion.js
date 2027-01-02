@@ -46,7 +46,7 @@ const owned=k=>!!(PROG&&PROG.owned&&PROG.owned[k]);
 const rankNeed=(n,r)=>{ const pr=prevRank(n,r); return r<=RANK_ENTRY||!pr?0:Math.min(RANK_NEED,vehTreeE(n,pr).length); };
 const rankHave=(n,r)=>{ const pr=prevRank(n,r); return pr?vehTreeE(n,pr).filter(researched).length:0; };
 function rankOpen(n,r){ return rankHave(n,r)>=rankNeed(n,r); }
-const canResearch=k=>!researched(k)&&rankOpen(VEH[k].nation,rankOf(k))&&(!reqOf(k)||researched(reqOf(k)));
+const canResearch=k=>!researched(k)&&rankOpen(VEH[k].nation,rankOf(k))&&(!reqOf(k)||researched(reqOf(k))||PROG.rp[k]>0);   // lo que ya se empezó a investigar se puede terminar (2/1/2027: el Abrams y el Leopard 2A4 pasaron a pedir el principal anterior)
 function lockReason(k){ const n=VEH[k].nation, r=rankOf(k);
   if(!rankOpen(n,r)){ const pr=prevRank(n,r), f=rankNeed(n,r)-rankHave(n,r); return `Investigá ${f} tanque${f>1?'s':''} más de rango ${RANK_ROMAN[pr]} para abrir el ${RANK_ROMAN[r]}`; }
   const q=reqOf(k); return q&&!researched(q)?`Requiere investigar el ${VEH[q].label}`:''; }
