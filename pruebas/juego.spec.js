@@ -320,6 +320,21 @@ test('estadísticas: ficha y visita sin datos privados, y el panel abre', async 
   sinErrores(errores);
 });
 
+// Panel: las opiniones en otro idioma salen en español con el original debajo (traductor de Chrome, acá uno de mentira).
+test('estadísticas: opiniones traducidas al español', async ({ page }) => {
+  const errores = []; page.on('pageerror', x => errores.push(x.message));
+  await page.addInitScript(() => { window._baj = false;
+    window.LanguageDetector = { availability: async () => 'available', create: async () => ({ detect: async t => [{ detectedLanguage: /\bthe\b/.test(t) ? 'en' : 'es', confidence: .9 }] }) };
+    window.Translator = { availability: async () => window._baj ? 'available' : 'downloadable', create: async () => { window._baj = true; return { translate: async () => 'Agrandá <el> mapa', destroy() {} }; } }; });
+  await page.goto('./panel/?demo=1'); await expect(page.locator('#tb table')).toBeVisible();
+  const antes = await page.evaluate(() => { D.opin[0].x = 'Make the <map> bigger'; D.opin[0].lang = 'en'; D.opin[1].lang = 'en'; return D.opin[1].x; });
+  await page.locator('nav button[data-k=opi]').click(); await expect(page.locator('#tr')).toBeVisible();
+  await page.click('#tr'); await expect(page.locator('#tb .m').first()).toHaveText('Agrandá <el> mapaOriginal en inglés: Make the <map> bigger');
+  await expect(page.locator('#tr')).toBeHidden(); await expect(page.locator('#tb .m').nth(1)).toHaveText(antes);   // escrita en español aunque juegue en inglés
+  await page.locator('#tb button.l').first().click(); await expect(page.locator('#fi .m').first()).toContainText('Agrandá');
+  expect(errores).toEqual([]);
+});
+
 // Compu compartida: cada cuenta tiene su ficha, y en el aparato de Sebastián no se marcan como suyas las visitas de otra cuenta.
 test('estadísticas: dos cuentas en el mismo aparato', async ({ page }) => {
   const errores = await abrir(page);
