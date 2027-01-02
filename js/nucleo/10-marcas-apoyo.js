@@ -45,13 +45,14 @@ function makeA10(){
   return g;
 }
 // Cañón GAU-8: si no hay grabación real cargada, se sintetiza el "BRRRT" (30 mm a ~65 disparos por segundo)
-function gau8Sound(pos,dur){
-  if(!AC) return; const p47=(W.era||5)<5; if(!p47&&SFX.gau8&&SFX.gau8.length){ const d=pos.distanceTo(camera.position), v=clamp(1.25-d/1800,.3,1.15); setTimeout(()=>sfx('gau8',null,v,{near:true}),d/343*1000); return; }
+// Solo el A-10: los aviones de la 2ª Guerra y el Pucará (nat = quién tira, k = el avión) suenan con tiros de verdad (avionTira, sonidos-gfx.js).
+function gau8Sound(pos,dur,nat,k){
+  if(!AC) return; const viejo=(W.era||5)<5; if(viejo||nat==='ar'){ if(window.avionTira) avionTira(pos,dur,viejo?nat||'us':'pucara',k); return; } if(SFX.gau8&&SFX.gau8.length){ const d=pos.distanceTo(camera.position), v=clamp(1.25-d/1800,.3,1.15); setTimeout(()=>sfx('gau8',null,v,{near:true}),d/343*1000); return; }
   const d=pos.distanceTo(camera.position), t0=AC.currentTime+d/343, v=clamp(1.15-d/1600,.12,1)*.55;
-  const lfo=AC.createOscillator(); lfo.type='square'; lfo.frequency.value=p47?105:65;
-  const n=AC.createBufferSource(); n.buffer=noiseBuf; n.loop=true; const bp=AC.createBiquadFilter(); bp.type='lowpass'; bp.frequency.value=p47?2600:1300;
+  const lfo=AC.createOscillator(); lfo.type='square'; lfo.frequency.value=65;
+  const n=AC.createBufferSource(); n.buffer=noiseBuf; n.loop=true; const bp=AC.createBiquadFilter(); bp.type='lowpass'; bp.frequency.value=1300;
   const am=AC.createGain(); am.gain.value=.5; const lg=AC.createGain(); lg.gain.value=.5; lfo.connect(lg).connect(am.gain);
-  const o=AC.createOscillator(); o.type='sawtooth'; o.frequency.value=p47?105:65; const og=AC.createGain(); og.gain.value=.35;
+  const o=AC.createOscillator(); o.type='sawtooth'; o.frequency.value=65; const og=AC.createGain(); og.gain.value=.35;
   const out=AC.createGain(); out.gain.setValueAtTime(.0001,t0); out.gain.exponentialRampToValueAtTime(v,t0+.06); out.gain.setValueAtTime(v,t0+dur); out.gain.exponentialRampToValueAtTime(.0001,t0+dur+.5);
   n.connect(bp).connect(am).connect(out); o.connect(og).connect(out); out.connect(master);
   [lfo,n,o].forEach(x=>{ x.start(t0); x.stop(t0+dur+.6); });

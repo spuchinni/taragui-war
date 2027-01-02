@@ -428,6 +428,27 @@ test('latido: espera al que carga, no cuenta la traba propia y el que vuelve rec
   sinErrores(errores);
 });
 
+// Fluidez automática: primero el detalle de lejos y las sombras; la resolución tiene piso, se recupera y avisa una sola vez.
+test('fluidez automática: no deja la pantalla borrosa', async ({ page }) => {
+  const errores = await abrir(page);
+  const r = await page.evaluate(() => { const o = {}, baja = q => { gfx = q; applyGfx(); let f = 20, n = 1e6, L = []; for (let i = 0; i < 12; i++) { f *= 1.06; if (f > 40) f = 20; L.push(fluidezPrueba(f, .2, n += 2000)); } return L; };
+    const m = baja('media'); o.primero = m.slice(0, 2).map(x => [x[0], x[1]]); o.media = Math.min(...m.map(x => x[2])); o.baja = Math.min(...baja('baja').map(x => x[2]));
+    baja('media'); let n = 2e6; for (let i = 0; i < 40; i++) fluidezPrueba(55, .2, n += 2000); o.vuelve = fluidezPrueba(55, .2, n += 2000); return o; });
+  expect(r).toEqual({ primero: [[0, 1], [0, 2]], media: .76, baja: .66, vuelve: [0, 0, 1] });
+  sinErrores(errores);
+});
+
+// Aviones de la 2ª Guerra y Pucará: tiros grabados, no el zumbido de gatling; mientras se sigue tirando es una sola ráfaga.
+test('sonido de las armas de los aviones: cada uno con las suyas', async ({ page }) => {
+  const errores = await abrir(page);
+  await page.evaluate(() => initAudio()); await page.waitForFunction(() => SFX.m2quad && SFX.m2quad.length && SFX.gau8.length && SFX.m2tail.length, null, { timeout: 30_000 });
+  const r = await page.evaluate(() => { const p = camera.position.clone(), L = [], _a = avionTira, e0 = W.era, k = {}; avionTira = window.avionTira = (...a) => { const v = _a(...a); L.push([a[2], v.src.length]); return v; };
+    const o = {}; W.era = 3; for (const n of ['us', 'uk', 'ru', 'de', 'it', 'ar']) gau8Sound(p, .2, n); gau8Sound(p, .2);
+    W.era = 5; gau8Sound(p, .2, 'us'); gau8Sound(p, .2); gau8Sound(p, .2, 'ar'); W.era = e0; o.L = L; const a = _a(p, .5, 'us', k), b = _a(p, .5, 'us', k); o.una = a === b; a.stop(); return o; });
+  expect(r).toEqual({ L: [['us', 2], ['uk', 2], ['ru', 1], ['de', 1], ['it', 1], ['ar', 1], ['us', 2], ['pucara', 2]], una: true });
+  sinErrores(errores);
+});
+
 // Tripulación: solo la traen los de reserva, también al juntar el progreso de dos aparatos y en los tanques regalados.
 test('tanque nuevo sin tripulación: también al juntar dos aparatos y en los regalados', async ({ page }) => {
   const errores = await abrir(page);

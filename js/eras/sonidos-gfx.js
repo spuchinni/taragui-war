@@ -16,7 +16,10 @@
    · M16 MGMC (22/11/2026, pedido de Sebastián: "no tiene un sonido real al disparar"): en vez del golpe sintético por tiro, mientras
      tira suena m2quad_0 (las 4 M2 del montaje Maxson sin sincronizar, armado con herramientas/sonidos/m16.py a partir de los tiros
      de una .50 real, qubodup #160355, CC0; bucle de 2,76 s, 0,3 s de margen) con posición (el jugador lo oye de cerca) y al soltar
-     el gatillo, el eco (m2tail_0). */
+     el gatillo, el eco (m2tail_0).
+   · Ametralladoras y cañones de los aviones de la 2ª Guerra y del Pucará (2/1/2027, pedido de Sebastián: sonaban a gatling, era un
+     zumbido sintético de 105 Hz): los mismos tiros reales de m2quad_0, en 1 o 2 capas corridas para que se oigan tiros sueltos.
+     Cada avión según sus armas: más rápido y agudo = ametralladoras, más lento y grave = cañones. */
 (function(){
   if(typeof SND_FILES!=='undefined') Object.assign(SND_FILES,{smg:1,hatcho:1,hatchc:1,pass:1,mag:1,magshot:1,tool:1,chain:1,truck:1,fighter:1,m2quad:1,m2tail:1});
   const ready=()=>{ if(typeof AC==='undefined'||!AC||typeof SFX==='undefined') return false;
@@ -64,6 +67,17 @@
     const v=Math.abs(t.speed||0), n=AC.currentTime;
     L.src.playbackRate.setTargetAtTime(Math.min(1.45,.9+v*.05),n,.2); L.g.gain.setTargetAtTime(.55+Math.min(.35,v*.03),n,.2); L.f.frequency.value=Math.max(600,5000*Math.exp(-d/400)); }
   // M16 MGMC: bucle de las 4 M2 mientras tira, eco al soltar
+  const TIRA={us:[1.28,1.2],uk:[.74,.68],ru:[.62],de:[.95],ar:[1.35],pucara:[.8,1.3]}, VOZ=new WeakMap();   // P-47 8×12,7 · Typhoon 4×20 · Il-2 2×23 · Ju 87 · Northrop 8A · Pucará 2×20 + 4×7,62
+  const GR={fr:'us',cn:'us',it:'de',jp:'de'};
+  window.avionTira=(pos,dur,nat,k)=>{ if(!ready()||!SFX.m2quad.length) return null; const n=AC.currentTime, d=pos.distanceTo(camera.position), R=TIRA[nat]||TIRA[GR[nat]]||TIRA.us;
+    const mueve=L=>{ if(L.pn.positionX){ L.pn.positionX.value=pos.x; L.pn.positionY.value=pos.y; L.pn.positionZ.value=pos.z; } else L.pn.setPosition(pos.x,pos.y,pos.z); L.f.frequency.value=Math.max(900,9000*Math.exp(-d/500)); };
+    const corta=(L,t)=>{ L.fin=t; L.g.gain.cancelScheduledValues(n); L.g.gain.setTargetAtTime(.9,Math.max(n,L.t0),.008); L.g.gain.setTargetAtTime(0,t,.03); for(const s of L.src) s.stop(t+.3);
+      if(L.eco) try{ L.eco.stop(); }catch(e){} L.eco=null; if(SFX.m2tail.length){ const e=L.eco=AC.createBufferSource(); e.buffer=SFX.m2tail[0]; e.playbackRate.value=Math.min(1.1,R[0]); e.connect(L.eg); e.start(t); } };
+    let L=k&&VOZ.get(k); if(L&&!L.dead&&n<L.fin+.05){ mueve(L); corta(L,n+dur); return L; }   // sigue apretando: la misma ráfaga, sin volver a empezar
+    const g=AC.createGain(), eg=AC.createGain(), f=AC.createBiquadFilter(), pn=AC.createPanner(), t0=n+Math.min(2,d/343); g.gain.value=0; eg.gain.value=.8; f.type='lowpass'; pn.panningModel='equalpower'; pn.distanceModel='inverse'; pn.refDistance=110; pn.rolloffFactor=1;
+    g.connect(f); eg.connect(f); f.connect(pn).connect(extBus); const src=R.map((r,i)=>{ const s=AC.createBufferSource(), v=AC.createGain(); s.buffer=SFX.m2quad[0]; s.loop=true; s.loopStart=.3; s.loopEnd=.3+M2_LEN; s.playbackRate.value=r; v.gain.value=1/Math.sqrt(R.length); s.connect(v).connect(g); s.start(t0,.3+Math.random()*M2_LEN); return s; });
+    L={dead:false,src,g,eg,f,pn,t0,eco:null,fin:0,stop(){ if(L.dead) return; L.dead=true; liveLoops.delete(L); try{ for(const s of src) s.stop(); if(L.eco) L.eco.stop(); }catch(e){} }};
+    src[0].onended=()=>{ L.dead=true; liveLoops.delete(L); }; liveLoops.add(L); if(k) VOZ.set(k,L); mueve(L); corta(L,t0+dur); return L; };
   const M2Q={m16mgmc:1}, M2_LEN=2.76, m2=new Map(); let m2Mute=0;
   const _bm=boom; boom=function(){ if(m2Mute) return; return _bm.apply(this,arguments); };
   function m2Loop(t){ const near=!!t.isPlayer, src=AC.createBufferSource(); src.buffer=SFX.m2quad[0]; src.loop=true; src.loopStart=.3; src.loopEnd=.3+M2_LEN;

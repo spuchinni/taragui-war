@@ -3,7 +3,8 @@
       los aviones estacionados, hangares, pozos y piezas de artillería eran entre 200 y 1.000 órdenes de dibujo por cuadro.
       No junta lo que tiene userData.noMerge (hojas de los hangares), personas ni instancias. Llamarla con todo ya puesto en su lugar.
    2) Ajuste automático (solo compu; el celular tiene el suyo en movil.js): en batalla mide los cuadros por segundo. Si no llega, primero se fija
-      quién frena: la placa (baja la resolución de a poco) o el procesador (menos detalle de lejos y sombras cada más cuadros). Cuando sobra, vuelve a subir.
+      si alcanza con menos detalle de lejos y sombras cada más cuadros; recién después baja la resolución, de a poco y con un piso (2/1/2027: llegaba al 52 %
+      y dos jugadores veían la pantalla borrosa). Cuando sobra, vuelve a subir. La primera vez que baja la resolución avisa dónde se apaga.
       Se apaga en Ajustes (localStorage tw_fluidez='0'). fluidezInfo() muestra en qué anda. */
 (()=>{
   const _i=new THREE.Matrix4(), _c=new THREE.Color(), _hv=new THREE.Vector3();
@@ -37,22 +38,26 @@
   // ---- ajuste automático ----
   const A={on:true,res:1,cpu:0,fps:0,js:0,t0:0,n:0,sum:0,calma:0,veto:0,antes:null}; try{ A.on=localStorage.getItem('tw_fluidez')!=='0'; }catch(e){}
   window.FLUIDEZ=A;
-  const movil=typeof MOVIL!=='undefined'&&MOVIL, RES=[1,.88,.77,.68,.6,.52], CPU=[[1,2],[.7,3],[.5,4]];                        // [distancia de detalle, sombra cada tantos cuadros]
-  let ri=0;
-  function poner(){ A.res=RES[ri]; window.LODK=CPU[A.cpu][0]; if(typeof ORUGAS_LUZ!=='undefined') ORUGAS_LUZ.cada=CPU[A.cpu][1]; if(movil||Q().retro) return;
-    const pr=Math.max(.5,Math.min(devicePixelRatio,Q().pr)*A.res); if(Math.abs(renderer.getPixelRatio()-pr)>.01){ renderer.setPixelRatio(pr); renderer.setSize(innerWidth,innerHeight,false); } }
+  const movil=typeof MOVIL!=='undefined'&&MOVIL, RES=[1,.88,.76,.64,.52], CPU=[[1,2],[.7,3],[.5,4]];                        // [distancia de detalle, sombra cada tantos cuadros]
+  let ri=0, avisar=false;
+  // piso: 76 % en una pantalla común (en calidad baja, que ya arranca en 75 %, 66 % de la pantalla); en las de mucha densidad, un punto por cada punto de la página, que no se ve borroso
+  const base=()=>Math.min(devicePixelRatio,Q().pr), piso=b=>b>1?Math.max(1,.52*b):Math.max(.66,.76*b), prDe=i=>Math.max(piso(base()),base()*RES[i]), tope=()=>{ let i=0; while(i<RES.length-1&&prDe(i+1)<prDe(i)-.005) i++; return i; };
+  function aviso(){ if(!avisar||tut||state!=='play'||bannerT>0) return; avisar=false; try{ if(localStorage.getItem('tw2_fluAviso')) return; localStorage.setItem('tw2_fluAviso','1'); }catch(e){ return; }
+    const en=window.LANG==='en'; banner(en?'Resolution lowered a little':'Bajamos un poco la resolución',en?'So the battle runs smoothly. Turn it off in Settings: Auto smoothness':'Para que la batalla no se trabe. Se apaga en Ajustes: Fluidez automática',6); }
+  function poner(){ ri=Math.min(ri,tope()); A.res=prDe(ri)/base(); window.LODK=CPU[A.cpu][0]; if(typeof ORUGAS_LUZ!=='undefined') ORUGAS_LUZ.cada=CPU[A.cpu][1]; if(movil||Q().retro) return;
+    const pr=prDe(ri); if(Math.abs(renderer.getPixelRatio()-pr)>.01){ renderer.setPixelRatio(pr); renderer.setSize(innerWidth,innerHeight,false); } }
   function decidir(fps,js,n){ // js = parte del cuadro que gasta el procesador
-    if(A.antes){ const a=A.antes; A.antes=null; if(a.baja&&fps<a.fps*1.05){ a.que==='res'?(ri=a.ri,A.vR=n+45000):(A.cpu=a.cpu,A.vC=n+45000); poner(); return; }                 // no sirvió: vuelve atrás y prueba lo otro
+    if(A.antes){ const a=A.antes; A.antes=null; if(a.baja&&fps<a.fps*1.05){ a.que==='res'?(ri=a.ri,A.vR=n+45000):(A.cpu=a.cpu,A.vC=n+45000); poner(); return; } if(a.baja&&a.que==='res') avisar=true;                 // no sirvió: vuelve atrás y prueba lo otro
       if(!a.baja&&fps<48){ ri=a.ri; A.cpu=a.cpu; A.veto=n+60000; poner(); return; } }
-    if(fps<48){ A.calma=0; const pRes=ri<RES.length-1&&n>(A.vR||0), pCpu=A.cpu<CPU.length-1&&n>(A.vC||0), cpu=pCpu&&(js>.6||!pRes); if(!cpu&&!pRes) return; A.antes={baja:1,fps,ri,cpu:A.cpu,que:cpu?'cpu':'res'}; if(cpu) A.cpu++; else ri=Math.min(RES.length-1,ri+(fps<30?2:1)); poner(); }
-    else if(fps>57&&(ri||A.cpu)&&n>A.veto){ if(++A.calma>=4){ A.calma=0; A.antes={baja:0,fps,ri,cpu:A.cpu}; if(ri) ri--; else A.cpu--; poner(); } } else A.calma=0; }
+    if(fps<48){ A.calma=0; const pRes=ri<tope()&&n>(A.vR||0), pCpu=A.cpu<CPU.length-1&&n>(A.vC||0), cpu=pCpu; if(!cpu&&!pRes) return; A.antes={baja:1,fps,ri,cpu:A.cpu,que:cpu?'cpu':'res'}; if(cpu) A.cpu++; else ri=Math.min(tope(),ri+(fps<30?2:1)); poner(); }
+    else if(fps>54&&(ri||A.cpu)&&n>A.veto){ if(++A.calma>=4){ A.calma=0; A.antes={baja:0,fps,ri,cpu:A.cpu}; if(ri) ri--; else A.cpu--; poner(); } } else A.calma=0; }
   let jsT=0; { const _f=frame; frame=function(){ const t=performance.now(); try{ return _f.apply(this,arguments); }finally{ jsT+=performance.now()-t; } }; }
   let ult=0; const tick=n=>{ requestAnimationFrame(tick); const d=n-ult; ult=n; if(!A.on||movil||state!=='play'||document.hidden||d>400){ A.n=0; A.sum=0; jsT=0; return; } A.n++; A.sum+=d; if(A.sum<2000) return;
-    A.fps=A.n*1000/A.sum; A.js=jsT/A.sum; A.n=0; A.sum=0; jsT=0; decidir(A.fps,A.js,n); };
+    A.fps=A.n*1000/A.sum; A.js=jsT/A.sum; A.n=0; A.sum=0; jsT=0; decidir(A.fps,A.js,n); aviso(); };
   requestAnimationFrame(tick);
   { const _a=applyGfx; applyGfx=function(){ const r=_a.apply(this,arguments); ri=0; A.cpu=0; A.antes=null; A.vR=A.vC=A.veto=0; poner(); return r; }; }
   window.fluidezInfo=()=>({on:A.on,fps:+A.fps.toFixed(1),procesador:+(A.js*100).toFixed(0)+'%',resolucion:Math.round(A.res*100)+'%',detalle:A.cpu});
-  window.fluidezPrueba=(fps,js,n)=>{ decidir(fps,js,n); return [ri,A.cpu]; };
+  window.fluidezPrueba=(fps,js,n)=>{ decidir(fps,js,n); return [ri,A.cpu,+renderer.getPixelRatio().toFixed(2)]; };
   { const _r=renderSettings; renderSettings=function(){ const r=_r.apply(this,arguments); try{ const g=document.getElementById('gfxR'); if(g&&!movil&&!document.getElementById('fluA')){ const T=(a,b)=>window.LANG==='en'?b:a, l=document.createElement('label'); l.className='chk'; l.setAttribute('data-notr','');
         l.innerHTML=`<input type="checkbox" id="fluA" ${A.on?'checked':''}> ${T('Fluidez automática: baja la resolución y el detalle de lejos cuando la batalla se pone pesada','Auto smoothness: lowers resolution and far detail when the battle gets heavy')}`; g.insertAdjacentElement('afterend',l);
         l.querySelector('input').onchange=e=>{ A.on=e.target.checked; try{ localStorage.setItem('tw_fluidez',A.on?'1':'0'); }catch(_){} ri=0; A.cpu=0; poner(); }; } }catch(e){ console.warn('fluidez',e); } return r; }; }

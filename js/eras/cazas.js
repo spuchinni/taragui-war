@@ -26,7 +26,7 @@
     const T1=C.tg[0], T2=C.tg[1]; for(const T of [T1,T2]) if(T&&!T.dead) (T._cz||(T._cz=V(0,0,0))).copy(T.pos);
     const A1=T1?T1._cz:C.p, A2=T2?T2._cz:A1, aim=A1.clone().lerp(A2,T2&&C.n>=4?.5:0), to=aim.clone().sub(p), dh=Math.hypot(to.x,to.z), pas=to.x*d.x+to.z*d.z<0, gh=heightAt(p.x,p.z);
     if(C.ph===0){ const w=to.normalize(); w.y=dh>450?Math.max(0,(gh+55-p.y)*.01):Math.max(w.y,-.34); d.lerp(w,Math.min(1,dt*1.5)).normalize();
-      if(dh<360&&!C.g){ C.g=1; try{ gau8Sound(p.clone(),1.7); }catch(e){} }
+      if(dh<360&&!C.g){ C.g=1; try{ gau8Sound(p.clone(),1.7,natOf(P),P); }catch(e){} }
       if(dh<360&&dh>125){ const k=clamp((360-dh)/170,0,1); C.gt-=dt; if(C.gt<=0){ C.gt=.045; const f=V(d.x,0,d.z).normalize(), h=aim.clone().addScaledVector(f,-48*(1-k)+rand(-2.5,2.5)); h.x+=rand(-2.2,2.2); h.z+=rand(-2.2,2.2); h.y=heightAt(h.x,h.z);
           const sd=V(-f.z,0,f.x); C.gs=-(C.gs||1); tracer(p.clone().addScaledVector(d,5).addScaledVector(sd,C.gs*1.9),h,0xffd080); C.gn=(C.gn||0)+1; if(C.gn%2) a10Crack(h); puff(h,W.dust||0xb6a27f,rand(1.2,2.2),rand(.5,.9),1.2,.55); if(C.gn%3===0) debris(h,2,dirtMat,4,.5);
           if(!net.guest&&C.gn%3===0){ infBlast(h,2.4,P.by); for(const t of C.tg) if(!t.dead&&!(t.immuneT>0)&&t.pos.distanceTo(h)<4.5&&t.T.armor.hull.top<=25) damage(t,3,P.by,false); } } }
@@ -39,7 +39,7 @@
   function step(dt){ for(let i=RK.length-1;i>=0;i--){ const R=RK[i]; R.t+=dt; const s=Math.min(R.L,R.t*R.sp*(R.g37?1:Math.min(1,.45+R.t))), q=R.o.clone().addScaledVector(R.v,s);
       if(R.m){ R.m.position.copy(q); R.sm-=dt; if(R.sm<=0){ R.sm=.035; puff(q.clone().addScaledVector(R.v,-1.2),0xd6d2c8,.9,.8,.15,.5); puff(q.clone().addScaledVector(R.v,-.9),0xffa040,.6,.06,0,1,true); } }
       if(s>=R.L){ if(R.m) scene.remove(R.m); RK.splice(i,1); const h=R.q.clone().setY(heightAt(R.q.x,R.q.z)); blast(h,R.g37?.45:.75); if(!R.g37) addCrater(h,1.8,.45); splash(h,R.by,R.g37?5:7.5,R.g37?PW.g37:PW.rk,R.g37?50:110); } } }
-  const PW={rk:.32,g37:.27}; window.CAZAS={PW,RK,launch,g37:P=>(W.era||5)<5&&AX(natOf(P))};
+  const PW={rk:.32,g37:.27}; window.CAZAS={PW,RK,launch,natOf,g37:P=>(W.era||5)<5&&AX(natOf(P))};
   const _ua=updateArty; updateArty=function(dt){ const r=_ua.apply(this,arguments); try{ step(dt); }catch(e){ if(!window._czErr){ window._czErr=1; console.warn('cazas',e); } } return r; };
   const _cb=clearBattle; clearBattle=function(){ for(const R of RK) if(R.m) scene.remove(R.m); RK.length=0; return _cb.apply(this,arguments); };
 })();

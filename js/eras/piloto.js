@@ -88,7 +88,7 @@
   function bombas(P,dt){ const s=P.pil; if(s.nk){ if(s.rt>s.rk) soltarNuke(P); return; } s.cd-=dt; if(s.rt<=s.rk||s.cd>0) return; s.cd=.28; s.rk++; const c=cae1(P), m=new THREE.Mesh(bombGeo,darkMat); m.position.copy(P.g.position); m.position.y-=1; m.scale.setScalar(1.3); scene.add(m);
     bombs.push({m,v:V(c.vx+rand(-.5,.5),0,c.vz+rand(-.5,.5)),by:P.by}); incoming(c.p.clone(),c.t,.6,'bomb'); if(s.own){ S.ups=(S.ups||[]).filter(u=>now-u.t<9); S.ups.push({p:c.p,t:now}); S.up=S.ups.reduce((v,u)=>v.addScaledVector(u.p,1/S.ups.length),V(0,0,0)); if(s.rk>=s.max) S.ult=now+c.t+2; } }
   function armas(P,dt){ if(P.pil.bom) return bombas(P,dt); const s=P.pil, C=P.caza, p=P.g.position, d=P.dir, sd=V(-d.z,0,d.x).normalize();
-    if(s.f&&s.am>0){ s.gt-=dt; s.sn=(s.sn||0)-dt; if(s.sn<=0){ s.sn=.4; try{ gau8Sound(p.clone(),.42); }catch(e){} }
+    if(s.f&&s.am>0){ s.gt-=dt; s.sn=(s.sn||0)-dt; if(s.sn<=0){ s.sn=.4; try{ gau8Sound(p.clone(),.5,CAZAS.natOf(P),P); }catch(e){} }
       let k=0; while(s.gt<=0&&k++<6&&s.am>0){ s.gt+=.045; s.am--; s.gn++; s.gs=-(s.gs||1); const o=p.clone().addScaledVector(d,5).addScaledVector(sd,s.gs*1.9), dd=d.clone().add(V(rand(-1,1),rand(-1,1),rand(-1,1)).multiplyScalar(.0055)).normalize(), H=pega(P,p.clone().addScaledVector(d,5),dd,900);
         const h=H?H.p:o.clone().addScaledVector(dd,900); tracer(o,h,0xffd080); if(!H) continue; if(s.gn%2) a10Crack(h);
         if(H.k==='avion'){ debris(h,2,sparkMat,3,.4); if(!net.guest) wplaneHit(H.a,5,P.by,h); continue; }
