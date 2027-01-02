@@ -1,6 +1,8 @@
 /* ---------- Prueba de rendimiento con informe (29/12/2026, idea de Sebastián) ----------
-   Ajustes → "Probar rendimiento" (o ?prueba=1): arma siempre la misma escena (Villers-Bocage de día, 12 tanques en marcha y el tuyo) y la recorre con
+   Ajustes → "Probar rendimiento" (o ?prueba=1): arma una escena (12 tanques en marcha y el tuyo) y la recorre con
    cámara propia en cada calidad: paisaje, tanques de cerca y combate (humo, explosiones y tiros); con la mejor calidad que aguantó, también la nuke.
+   Desde el 2/1/2027 (pedido de Sebastián: "siempre sale la misma") cada corrida sortea mapa, lugar, tanques y tomas, y cada calidad tiene su toma; el informe dice
+   el mapa. PRUEBA.correr({fija:1}) usa la de antes (Villers-Bocage, mismos tanques), para comparar dos equipos o dos versiones.
    En cada parte: primero se deja correr (cuadros por segundo de verdad, con el tope del monitor) y después se mide cada cuadro esperando a la placa
    (readPixels): eso da el tiempo real aunque el monitor esté fijo a 60, separado en procesador (js) y placa. Va de Baja a Ultra y corta si ya no llega.
    No da premios ni toca el progreso. El informe se copia, o se manda por el camino de "Dar opinión" solo si se toca el botón.
@@ -38,23 +40,32 @@
   const tir=v=>v.peor>Math.max(70,v.ms*3)?` peor ${Math.round(v.peor)}ms (juego ${Math.round(v.pjs)}${v.ppr>0?', programas '+v.ppr:''})`:'';
 
   // ---- escena ----
+  const azarTK=R=>{ const L=Object.keys(VEH).filter(k=>{ const V=VEH[k]; return V.era===3&&!V.static&&!V.support&&!V.special; }); for(let i=L.length-1;i>0;i--){ const j=(R()*(i+1))|0; [L[i],L[j]]=[L[j],L[i]]; } return L.slice(0,13); };
   const TK=['m4a1','panther','t34','pz4h','kv1','firefly','cromwell','tiger','pz3j','is2','m10','stug'];
   { const _u=updateAI; updateAI=function(t,dt){ if(PR.on){ t.target=null; t.infT=null; drive(t,.55,t._pv||.25,dt); aimAt(t,new THREE.Vector3(t.pos.x+Math.sin(now*.3+t.id)*90,t.pos.y+4,t.pos.z+Math.cos(now*.3+t.id)*90),dt); return; } return _u.apply(this,arguments); };
     const _t=updateTutorial; updateTutorial=function(dt){ if(!PR.on) return _t.apply(this,arguments); tickets[0]=tickets[1]=400; };
     const no=(f)=>function(){ if(PR.on) return; return f.apply(this,arguments); }; damage=no(damage); E.romper=destroy; destroy=no(destroy); if(typeof killInf==='function') killInf=no(killInf); if(typeof exposedKill==='function'){ const e=exposedKill; exposedKill=function(){ return PR.on?false:e.apply(this,arguments); }; } }
-  function armar(mapa='normandia'){ const R=mulberry0(2912); E.rng=R; E.ef=0; battleBR=null; startBattle(false,mapa,null,true); battleBR=null; tut={perf:1,d:[],step:0,okT:0}; applyWeather('dia');
+  // toma de cámara: gira alrededor del centro o sigue a un tanque, para un lado o el otro, más cerca o más lejos
+  const FIJA={a:0,d:1,r:15,h:3.2,i:0,pr:190,ph:34,nu:0};
+  function toma(){ if(E.fija){ E.v=FIJA; return; } const r=Math.random, k=r(); E.v={a:r()*6.283,d:r()<.5?-1:1,r:11+k*9,h:2.2+k*4,i:r()<.5?0:1+(r()*11|0),pr:130+r()*100,ph:18+r()*40,nu:r()*6.283}; }
+  // que ningún edificio tape la toma: sube la cámara hasta ver por encima de los techos (sube=1) o la acerca al tanque
+  const ry=new THREE.Ray(), q0=new THREE.Vector3(), o0=new THREE.Vector3();
+  function tapado(o,p,aire){ const D=ry.origin.copy(o).distanceTo(p); ry.direction.copy(p).sub(o).normalize(); let L=D; for(const B of buildings) if(B.hp>0&&B.box&&!B.box.dead){ if(B.box.distanceToPoint(p)<aire) L=Math.min(L,D-.01); if(ry.intersectBox(B.box,q0)) L=Math.min(L,q0.distanceTo(o)); } return L<D?L:0; }
+  function libre(cam,x,y,z,sube){ if(E.fija) return; const o=o0.set(x,y,z), p=cam.position; let L=tapado(o,p,sube?9:1); if(!L) return; if(!sube){ p.copy(o).addScaledVector(ry.direction,Math.max(5,L-1.2)); return; }
+    for(let i=0;i<14&&L;i++){ p.y+=8; L=tapado(o,p,9); } }
+  function armar(mapa){ const R=mulberry0(E.fija?2912:Math.random()*1e9|0); E.rng=R; if(!E.v) toma(); E.ef=0; battleBR=null; startBattle(false,mapa,null,true); battleBR=null; tut={perf:1,d:[],step:0,okT:0}; applyWeather('dia');
     infantry.slice().forEach(removeInf); tanks.slice().forEach(removeTank); crews=[playerCrew]; const nac=n=>['de','it','jp'].includes(n)?1:0;
     // lugar despejado cerca del centro, siempre el mismo
     let c={x:0,z:0}, best=-1; for(let i=0;i<60;i++){ const x=(R()-.5)*500, z=(R()-.5)*500; let m=1e9; for(const b of buildings) m=Math.min(m,Math.hypot(b.x-x,b.z-z)); for(const t of trees) m=Math.min(m,Math.hypot(t.x-x,t.z-z)*1.6); m=Math.min(m,70); if(m>best){ best=m; c={x,z}; } } E.c=c;
-    const L=TK.filter(k=>VEH[k]); playerCrew.sp=400; playerCrew.lineup=['m4a1']; player=spawnCrew(playerCrew,'m4a1',{label:'',x:c.x,z:c.z}); player.pos.x=c.x; player.pos.z=c.z;
+    const L=E.fija?TK.filter(k=>VEH[k]):azarTK(R), mio=E.fija?'m4a1':L.pop(); playerCrew.sp=400; playerCrew.lineup=[mio]; player=spawnCrew(playerCrew,mio,{label:'',x:c.x,z:c.z}); player.pos.x=c.x; player.pos.z=c.z;
     L.forEach((k,i)=>{ const a=i/L.length*6.283, r=i%2?26:44, w=newCrew('P'+i,nac(VEH[k].nation),VEH[k].nation,false); w.out=true; crews.push(w); const t=spawnCrew(w,k,{label:'',x:c.x+Math.cos(a)*r,z:c.z+Math.sin(a)*r}); t.pos.x=c.x+Math.cos(a)*r; t.pos.z=c.z+Math.sin(a)*r; t.heading=a; t.immuneT=0; t._pv=i%2?.35:-.35; });
     player.immuneT=0; camYaw=.6; camPitch=.1; camDist=14; state='play'; $('overlay').style.display='none'; document.body.classList.remove('deploy','menu','home'); document.body.classList.add('tut','perf');
     if(document.pointerLockElement) document.exitPointerLock(); let t0=now, ef=0; const P=new THREE.Vector3();
     APCINE.start({dur:1e6,title:'',upd:(k,t,cam)=>{ E.n++; const u=now-t0; cam.far=5000; cam.fov=55;
-      if(E.modo==='paisaje'){ const a=u*.12; cam.position.set(c.x+Math.cos(a)*190,heightAt(c.x,c.z)+34,c.z+Math.sin(a)*190); cam.lookAt(c.x,heightAt(c.x,c.z)+4,c.z); }
-      else if(E.modo==='nuke'){ cam.position.set(c.x-60,Math.max(heightAt(c.x-60,c.z),heightAt(c.x,c.z))+30,c.z); cam.lookAt(c.x+500,heightAt(c.x,c.z)+130,c.z); }
-      else if(E.modo==='aire'||E.modo==='artilleria'){ const a=u*.2, x=c.x+Math.cos(a)*58, z=c.z+Math.sin(a)*58; cam.position.set(x,Math.max(heightAt(x,z),heightAt(c.x,c.z))+13,z); cam.lookAt(c.x,heightAt(c.x,c.z)+(E.modo==='aire'?14:3),c.z); }
-      else { const a=u*.25; cam.position.set(c.x+Math.cos(a)*15,heightAt(c.x+Math.cos(a)*15,c.z+Math.sin(a)*15)+3.2,c.z+Math.sin(a)*15); cam.lookAt(c.x,heightAt(c.x,c.z)+1.4,c.z); }
+      const V=E.v; if(E.modo==='paisaje'){ const a=V.a+V.d*u*.12, x=c.x+Math.cos(a)*V.pr, z=c.z+Math.sin(a)*V.pr; cam.position.set(x,Math.max(heightAt(c.x,c.z),E.fija?-1e9:heightAt(x,z)-12)+V.ph,z); libre(cam,c.x,heightAt(c.x,c.z)+4,c.z,1); cam.lookAt(c.x,heightAt(c.x,c.z)+4,c.z); }
+      else if(E.modo==='nuke'){ const s=Math.cos(V.nu), q=Math.sin(V.nu), x=c.x-60*s, z=c.z-60*q; cam.position.set(x,Math.max(heightAt(x,z),heightAt(c.x,c.z))+30,z); cam.lookAt(c.x+500*s,heightAt(c.x,c.z)+130,c.z+500*q); }
+      else if(E.modo==='aire'||E.modo==='artilleria'){ const a=V.a+V.d*u*.2, x=c.x+Math.cos(a)*58, z=c.z+Math.sin(a)*58; cam.position.set(x,Math.max(heightAt(x,z),heightAt(c.x,c.z))+13,z); libre(cam,c.x,heightAt(c.x,c.z)+3,c.z,1); cam.lookAt(c.x,heightAt(c.x,c.z)+(E.modo==='aire'?14:3),c.z); }
+      else { const a=V.a+V.d*u*.25, o=V.i&&tanks[V.i]?tanks[V.i].pos:c, x=o.x+Math.cos(a)*V.r, z=o.z+Math.sin(a)*V.r; cam.position.set(x,Math.max(heightAt(x,z),E.fija?-1e9:heightAt(o.x,o.z)-1)+V.h,z); libre(cam,o.x,heightAt(o.x,o.z)+2.2,o.z); cam.lookAt(o.x,heightAt(o.x,o.z)+1.4,o.z); }
       // escenas al azar: aviones que bombardean, artillería que cae seguido y tanques que se destruyen
       if(E.modo==='aire'&&now-E.ef>1.6&&planes.length<5){ E.ef=now; const L=tanks.filter(q=>q!==player), a=R()*6.283; if(L.length) airPass(L[(R()*L.length)|0],P.set(c.x+(R()-.5)*50,0,c.z+(R()-.5)*50).clone().setY(heightAt(P.x,P.z)),new THREE.Vector3(Math.cos(a),0,Math.sin(a))); }
       if(E.modo==='artilleria'&&now-E.ef>.28){ E.ef=now; const a=R()*6.283, r=14+R()*40, x=c.x+Math.cos(a)*r, z=c.z+Math.sin(a)*r; P.set(x,heightAt(x,z),z); blast(P.clone(),1.2); if(R()<.3) addCrater(P.clone(),2.3,.6); }
@@ -65,7 +76,7 @@
   function placa(){ let s=''; try{ const x=gl.getExtension('WEBGL_debug_renderer_info'); s=String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)); }catch(e){} return s.replace(/^ANGLE \((.*)\)$/,'$1').slice(0,110); }
   const sinPlaca=s=>/swiftshader|llvmpipe|softpipe|basic render|software/i.test(s), naveg=()=>{ const u=navigator.userAgent, m=/(Edg|OPR|Firefox|Chrome|Version)\/(\d+)/.exec(u.replace(/Chrome(?=.*(Edg|OPR))/,'x'))||[]; return ({Edg:'Edge',OPR:'Opera',Version:'Safari'}[m[1]]||m[1]||'?')+' '+(m[2]||'')+' · '+(/Windows|Android|iPhone|Mac|Linux/.exec(u)||['?'])[0]; };
   // además de las tres fijas (sirven para comparar equipos), tres al azar en otro mapa: pedido de Sebastián, 30/12/2026
-  const AZAR=[['aire','Bombardeo aéreo','Air strike'],['artilleria','Artillería pesada','Heavy artillery'],['destruccion','Tanques destruidos','Tanks destroyed'],['lluvia','Combate con lluvia','Combat in the rain'],['noche','Combate de noche','Night combat']], MAPAZ=['berlin','stalingrado','ardenas','cassino','prokhorovka','alamein','kasserine'];
+  const AZAR=[['aire','Bombardeo aéreo','Air strike'],['artilleria','Artillería pesada','Heavy artillery'],['destruccion','Tanques destruidos','Tanks destroyed'],['lluvia','Combate con lluvia','Combat in the rain'],['noche','Combate de noche','Night combat']], MAPAZ=['normandia','berlin','stalingrado','ardenas','cassino','prokhorovka','alamein','kasserine'];
   const ESC=[['paisaje','Paisaje','Landscape'],['tanques','Tanques','Tanks'],['combate','Combate','Combat']];
   // 30/12/2026: desglose. Con la escena quieta se dibuja el mismo cuadro sacando una cosa por vez; lo que baja es lo que cuesta en ESA placa (acá no hay una para medir)
   async function desglose(){ const R=[], T0=E.modo; E.modo='tanques'; await hasta(700,6,4000); PR.quieto=true; const cl=cullList.splice(0), ro=new Set(tanks.map(t=>t.root)), G={tanques:[],suelo:[],mapa:[],cielo:[]};
@@ -81,16 +92,16 @@
   async function correr(o={}){ if(PR.on||net.on||(state!=='menu'&&state!=='summary')) return null; const g0=gfx, era0=curEra, nac0=chosenNation, br0=battleBR, FL=window.FLUIDEZ, fl0=FL&&FL.on, movil=typeof MOVIL!=='undefined'&&MOVIL;
     if(!PROG) loadProg(); const mods0=JSON.stringify(PROG.mods); const QS=o.calidades||['baja','media','alta',...(window.ULTRA&&ULTRA.puede()?['ultra']:[])], ms=o.ms||4000, res=[]; let err=null;
     box.style.display='none'; bar.style.display='block'; const pinta=(t,k)=>{ bar.innerHTML=`${t}<div style="font-size:14px;color:#cfc6b0">${T('No toques nada. Esc para cancelar.','Hands off. Esc to cancel.')}</div><i style="width:${Math.round(k*100)}%"></i>`; };
-    pinta(T('Armando la escena…','Building the scene…'),0); await esp(80); E.fin=null; if(FL) FL.on=false; const vol=typeof master!=='undefined'&&master?master.gain.value:null;
-    try{ gfx=QS[0]; applyGfx(); PR.on=true; if(vol!=null) master.gain.value=0; armar(); const AZ=o.azar===false?[]:Array.isArray(o.azar)?AZAR.filter(a=>o.azar.includes(a[0])):AZAR.slice().sort(()=>Math.random()-.5).slice(0,3).sort((a,b)=>(a[0]==='destruccion')-(b[0]==='destruccion')), tot=QS.length*3+1+AZ.length; let i=0, buena=null;
-      for(const q of QS){ gfx=q; applyGfx(); const r={q,w:renderer.domElement.width,h:renderer.domElement.height}; res.push(r);
+    pinta(T('Armando la escena…','Building the scene…'),0); await esp(80); E.fin=null; if(FL) FL.on=false; E.fija=!!o.fija; E.v=null; const pide=o.inicio; const mapas=MAPAZ.filter(k=>WORLDS[k]&&!FOCO.hideMaps.includes(k)), sortea=(...no)=>{ const L=mapas.filter(k=>!no.includes(k)); return L[(Math.random()*L.length)|0]; }, m0=E.fija?'normandia':pide||sortea(leer('tw2_prMapa')); res.mapa=m0; if(!E.fija) dejar('tw2_prMapa',m0); const vol=typeof master!=='undefined'&&master?master.gain.value:null;
+    try{ gfx=QS[0]; applyGfx(); PR.on=true; if(vol!=null) master.gain.value=0; armar(m0); const AZ=o.azar===false?[]:Array.isArray(o.azar)?AZAR.filter(a=>o.azar.includes(a[0])):AZAR.slice().sort(()=>Math.random()-.5).slice(0,3).sort((a,b)=>(a[0]==='destruccion')-(b[0]==='destruccion')), tot=QS.length*3+1+AZ.length; let i=0, buena=null;
+      for(const q of QS){ toma(); gfx=q; applyGfx(); const r={q,w:renderer.domElement.width,h:renderer.domElement.height}; res.push(r);
         await esp(700); if(window.precompilarAviones) precompilarAviones();   // que no mida el armado de los programas
         for(const [k,es,en] of ESC){ E.modo=k; pinta(`${nom(q)} · ${T(es,en)}`,i++/tot); r[k]=await medir(ms); }
         if(q===QS[0]&&o.desglose!==false){ pinta(`${nom(q)} · ${T('Desglose','Breakdown')}`,i/tot); res.det=await desglose(); }
         if(!buena||puede(r.combate)>=28) buena=q; if(puede(r.combate)<14&&!o.todas) break; }
-      if(o.nuke!==false){ gfx=buena; applyGfx(); E.modo='nuke'; pinta(`${nom(buena)} · Nuke`,.97); const p=new THREE.Vector3(E.c.x+500,0,E.c.z); p.y=heightAt(p.x,p.z); nuke={p,team:0,phase:2,end:now,plane:null,t:now,cloud:nukeCloud(p)}; const v=await medir(ms*1.3); v.q=buena; res.nuke=v; nuke=null; }
-      if(AZ.length){ const L=MAPAZ.filter(k=>WORLDS[k]&&!FOCO.hideMaps.includes(k)), mp=o.mapa||L[(Math.random()*L.length)|0]; gfx=buena; applyGfx(); pinta(T('Armando otro mapa…','Building another map…'),.93); await esp(80); PR.on=false; clearBattle(); PR.on=true; E.modo='tanques'; armar(mp); await esp(700); res.azar={m:mp,q:buena,L:[]};
-        for(const [k,es,en] of AZ){ applyWeather(['lluvia','noche'].includes(k)?k:'dia'); E.modo=k; pinta(`${nom(buena)} · ${T(es,en)}`,.94+.05*res.azar.L.length/AZ.length); const v=await medir(ms*1.2); v.k=k; v.es=es; v.en=en; res.azar.L.push(v); } } }
+      if(o.nuke!==false){ gfx=buena; applyGfx(); E.modo='nuke'; pinta(`${nom(buena)} · Nuke`,.97); const p=new THREE.Vector3(E.c.x+500*Math.cos(E.v.nu),0,E.c.z+500*Math.sin(E.v.nu)); p.y=heightAt(p.x,p.z); nuke={p,team:0,phase:2,end:now,plane:null,t:now,cloud:nukeCloud(p)}; const v=await medir(ms*1.3); v.q=buena; res.nuke=v; nuke=null; }
+      if(AZ.length){ const mp=o.mapa||sortea(m0); gfx=buena; applyGfx(); pinta(T('Armando otro mapa…','Building another map…'),.93); await esp(80); PR.on=false; clearBattle(); PR.on=true; E.modo='tanques'; armar(mp); await esp(700); res.azar={m:mp,q:buena,L:[]};
+        for(const [k,es,en] of AZ){ toma(); applyWeather(['lluvia','noche'].includes(k)?k:'dia'); E.modo=k; pinta(`${nom(buena)} · ${T(es,en)}`,.94+.05*res.azar.L.length/AZ.length); const v=await medir(ms*1.2); v.k=k; v.es=es; v.en=en; res.azar.L.push(v); } } }
     catch(e){ err=e; if(e!=='esc') console.warn('prueba',e&&e.stack||e); }
     M=null; try{ clearBattle(); }catch(e){ console.warn(e); } nuke=null; PR.on=false; tut=null; document.body.classList.remove('perf','tut','cine'); bar.style.display='none'; if(vol!=null) master.gain.value=vol;
     if(FL) FL.on=fl0; gfx=g0; applyGfx(); curEra=era0; chosenNation=nac0; battleBR=br0; try{ applyEraNations(curEra); }catch(e){} if(mods0===undefined) delete PROG.mods; else PROG.mods=JSON.parse(mods0); menuScreen='home'; mainMenu();
@@ -101,7 +112,7 @@
   function informe(res,g0){ const p=placa(), soft=sinPlaca(p), f=puede, nvl=q=>Math.min(f(q.combate),f(q.tanques)), firme=q=>ESC.every(([k])=>q[k].bajo>=22||1000/q[k].ms>=45);   // sin tirones largos en ninguna escena
     let rec=res[0].q; for(const r of res) if(nvl(r)>=(soft?30:45)&&firme(r)) rec=r.q;
     const c=r=>`${r.q[0].toUpperCase()+r.q.slice(1)} ${r.w}x${r.h}: `+ESC.map(([k,es])=>{ const m=r[k]; return `${es} ${Math.round(m.fps)} fps (bajo ${Math.round(m.bajo)}) ${m.ms.toFixed(1)}ms js ${m.js.toFixed(1)}${tir(m)}`; }).join(' | ')+` | ${r.combate.calls} dib ${(r.combate.tris/1e6).toFixed(2)}M tri`;
-    const bt=leer('tw2_rend')||[], L=[`TaraWar rendimiento v${window.GAME_V||'?'} ${new Date().toISOString().slice(0,10)}`,`Placa: ${p||'?'}${soft?' (SIN PLACA: dibuja el procesador)':''}`,`Equipo: ${navigator.hardwareConcurrency||'?'} núcleos, ${navigator.deviceMemory?navigator.deviceMemory+(navigator.deviceMemory>=8?'+':'')+' GB':'memoria ?'}, ${naveg()}`,`Pantalla: ${innerWidth}x${innerHeight} x${(+devicePixelRatio).toFixed(2)}, usa ${g0} · Sugerida: ${rec}`,...res.map(c)];
+    const bt=leer('tw2_rend')||[], L=[`TaraWar rendimiento v${window.GAME_V||'?'} ${new Date().toISOString().slice(0,10)}`,`Placa: ${p||'?'}${soft?' (SIN PLACA: dibuja el procesador)':''}`,`Equipo: ${navigator.hardwareConcurrency||'?'} núcleos, ${navigator.deviceMemory?navigator.deviceMemory+(navigator.deviceMemory>=8?'+':'')+' GB':'memoria ?'}, ${naveg()}`,`Pantalla: ${innerWidth}x${innerHeight} x${(+devicePixelRatio).toFixed(2)}, usa ${g0} · Sugerida: ${rec}`,`Escena: ${res.mapa}${E.fija?' (fija)':''}`,...res.map(c)];
     if(res.nuke){ const n=res.nuke; L.push(`Nuke en ${n.q}: ${Math.round(n.fps)} fps (bajo ${Math.round(n.bajo)}) ${n.ms.toFixed(1)}ms js ${n.js.toFixed(1)}${tir(n)}`); }
     if(res.azar) L.push(`Al azar en ${res.azar.m}, ${res.azar.q}: `+res.azar.L.map(v=>`${v.es} ${Math.round(v.fps)} (bajo ${Math.round(v.bajo)}) ${v.ms.toFixed(1)}ms js ${v.js.toFixed(1)}${tir(v)}`).join(' | '));
     if(res.det) L.push(`Desglose ${res[0].q} (ms): `+res.det.map(([k,v])=>k+' '+v.toFixed(1)).join(', '));

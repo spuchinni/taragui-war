@@ -50,7 +50,8 @@
     {w:12,rar:1,make:()=>({boost:'xp',n:1})},
     {w:10,rar:2,make:()=>({boost:'ag',n:2})},
     {w:12,rar:2,make:()=>({acc:1}),ok:()=>Object.keys(ACC).some(k=>!cos().acc[k])},
-    {w:6,rar:3,make:()=>({camo:1}),ok:()=>DAILY_CAMOS.some(k=>!(PROG.camoOwn||{})[k])}];
+    {w:6,rar:3,make:()=>({camo:1}),ok:()=>DAILY_CAMOS.some(k=>!(PROG.camoOwn||{})[k])},
+    {w:2,rar:3,make:()=>({ajrm:1}),ok:()=>!!window.ajrmPuede&&ajrmPuede()}];   // Abrams «AJRM» (alejandro.js): cerca del 2 % por giro
   const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const today=()=>ymd(new Date()), yesterday=()=>{ const d=new Date(); d.setDate(d.getDate()-1); return ymd(d); };
   const racha=()=>{ PROG.racha=PROG.racha||{last:null,n:0,ciclo:0}; return PROG.racha; };
@@ -62,6 +63,7 @@
   const algo=o=>{ const L=Object.keys(o); return L[Math.random()*L.length|0]; };
   // lo que muestra cada tarjeta de la ruleta
   function cardOf(r,c){ if(r.tank){ const S=specialOf(c); return {i:(window.cajaRegaloImg?cajaRegaloImg(72):''),t:T2('Tanque especial','Special tank'),s:S?T2(S.es,S.en):''}; }
+    if(r.ajrm) return {i:(window.cajaRegaloImg?cajaRegaloImg(72):''),t:'M1 Abrams «AJRM»',s:T2('tanque especial','special tank')};
     if(r.yp) return {i:'',t:`${r.yp.toLocaleString('es-AR')} Yaguaretés`,s:`+${r.xp.toLocaleString('es-AR')} XP`};
     if(r.stk) return {i:fotoA(r.m=r.m||algo(STK),64),t:T2('Calcomanía','Sticker'),s:T2('para tu tanque','for your tank')};
     if(r.acc) return {i:fotoA(r.m=r.m||algo(ACC),64),t:T2('Accesorio','Accessory'),s:T2('para tu tanque','for your tank')};
@@ -73,6 +75,7 @@
     if(r.stk){ const k=pickNew(STK,C.stk); if(k){ C.stk[k]=1; r.m=k; msg=' '+T2('Calcomanía','Sticker')+': '+fotoA(k,44)+' '+T2(STK[k].es,STK[k].en); } else { PROG.yp+=800; msg=' 800'; } }
     if(r.acc){ const k=pickNew(ACC,C.acc); if(k){ C.acc[k]=1; r.m=k; msg=' '+T2(ACC[k].es,ACC[k].en)+' '+fotoA(k,44); } else { PROG.yp+=800; msg=' 800'; } }
     if(r.camo){ PROG.camoOwn=PROG.camoOwn||{base:1}; const k=DAILY_CAMOS.find(x=>!PROG.camoOwn[x]); if(k){ PROG.camoOwn[k]=1; msg=' '+T2('Camuflaje','Camo')+': '+CAMOS[k].n; } else { PROG.yp+=1000; msg=' 1.000'; } }
+    if(r.ajrm){ ajrmGana(); msg=(window.cajaRegaloImg?cajaRegaloImg(30):'')+' M1 Abrams «AJRM» · '+T2('ya es tuyo: Argentina, Especiales','it is yours: Argentina, Special'); }
     if(r.boost){ C.boost[r.boost]=(C.boost[r.boost]||0)+(r.n||1); }
     if(r.tank){ const S=specialOf(c); if(S){ msg=(window.cajaRegaloImg?cajaRegaloImg(30):'')+' '+T2(S.es,S.en); const V=VEH[S.k]; if(!owned(S.k)) (PROG.sinT=PROG.sinT||{})[S.k]=1; /* solo los de reserva traen tripulación */ PROG.unlocked[S.k]=1; PROG.owned[S.k]=1; const g=garRef(V.nation,eraOf(S.k)); const i=g.indexOf(S.k); if(i>=0) g.splice(i,1); g.unshift(S.k); if(g.length>3) g.length=3; } }
     return msg; }
@@ -141,7 +144,7 @@
         box.querySelector('.dots').innerHTML=dotsHTML(-1,C2.tank?DAYS:C2.day+1);
         document.getElementById('dayRes').innerHTML=(C2.tank?T2('¡Tanque especial! Ya está en tu garaje: ','Special tank! It\'s in your garage: '):T2('¡Ganaste! ','You won! '))+C2.msg;
         try{ sfx('metal',null,.5,{near:true,rate:1.5}); }catch(e){} try{ if(typeof cgCall==='function') cgCall(S=>S.game.happytime()); }catch(e){} },dur+120); }; }
-  window.showDaily=showDaily;
+  window.showDaily=showDaily; window.RULETA={POOL,rollPool,give,cardOf};
   // botón en el menú principal y apertura sola una vez por día
   let shownDay=null;
   const _mm=mainMenu; mainMenu=function(){ const r=_mm.apply(this,arguments);

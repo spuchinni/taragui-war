@@ -35,6 +35,8 @@ Este archivo es público: resumir, nunca copiar contactos ni nombres.
 
 ## Hecho
 
+- 2/1/2027 · El Abrams «AJRM» ya no se regala: sale al azar en la ruleta diaria, y al que lo tenía regalado se le saca (pedido de Sebastián).
+- 2/1/2027 · La prueba de rendimiento mostraba siempre la misma animación: ahora sortea mapa, tanques y cámara en cada corrida (pedido de Sebastián).
 - 2/1/2027 · **Poder salir con el Abrams desde el principio de la batalla** (2 jugadores). Decisión de Sebastián: ya no hay tanques «de élite». El M1 Abrams, el «AJRM» y el Leopard 2A4 son principales comunes: se investigan en su BR después del principal anterior, la primera salida es gratis y pueden volver a salir.
 - 2/1/2027 · **La pantalla se ve borrosa o pixelada en batalla** (2 jugadores; falta que lo confirmen). El ajuste automático bajaba la resolución primero y hasta el 52 % (39 % de la pantalla en calidad baja), y casi no la recuperaba.
   - Ahora baja antes el detalle de lejos y las sombras; la resolución no pasa del 76 % (66 % de la pantalla en calidad baja), vuelve a subir desde 54 cuadros por segundo y la primera vez avisa dónde se apaga. En una compu muy justa puede ir algo más lento que antes.

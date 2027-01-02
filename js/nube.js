@@ -99,6 +99,7 @@ function progMerge(A,B){ const M=JSON.parse(JSON.stringify(A));
   if(typeof apJunta==='function') apJunta(M,A,B);   // rama Apoyos
   if(!M.nom&&B.nom) M.nom=B.nom;   // nombre de jugador (nombre.js)
   if(typeof crewJunta==='function') crewJunta(M,B);   // tripulación de cada tanque
+  if(B.ajrmR) M.ajrmR=1;   // el AJRM ganado en la ruleta (alejandro.js)
   if(!M.rec&&B.rec) M.rec=B.rec;   // el código de recuperación no se pierde al juntar
   M.rp=M.rp||{}; for(const x in (B.rp||{})) if(!M.unlocked[x]) M.rp[x]=Math.max(M.rp[x]||0,B.rp[x]); for(const x in M.rp) if(M.unlocked[x]) delete M.rp[x];
   return M; }

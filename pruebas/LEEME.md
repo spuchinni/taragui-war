@@ -15,6 +15,7 @@ el juego anda sin conexión, con bots.
 | cámara de muerte, casos que fallaban | Recuadro de otro tiro, tecla apretada, pausa, casa baja en el medio y final limpio |
 | munición recomendada | Botón del despliegue y ventana con la animación y los ángulos |
 | radio | Con 30 s de fuego continuo la frase sale 2 veces, los tiros propios se siguen anunciando y dos urgentes no se pisan |
+| AJRM | No se regala, se le saca al que lo tenía, y sale una sola vez en la ruleta |
 | Abrams y Leopard 2A4 | Piden el principal anterior, primera salida gratis y pueden volver |
 | fluidez automática | Baja primero el detalle, respeta el piso de resolución y la recupera |
 | armas de los aviones | La gatling es solo del A-10; cada avión de la 2ª Guerra y el Pucará con sus tiros |

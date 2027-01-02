@@ -2,7 +2,7 @@
    Versión del Abrams de juguete que le regaló su amigo Alejandro (sacada del video que pasó): gris azulado con manchas blancas y gris
    oscuro y cuadraditos "digitales", orugas negras, luces de atrás violetas, rollos atrás en la popa y freno de boca en el cañón.
    Argentina, Guerra Fría (época 5). Mismos números que el M1 Abrams (como los tanques especiales de diario.js), fuera del árbol:
-   se regala y va directo al garaje argentino de la época 5. En lugar de las cruces del juguete lleva escarapelas argentinas
+   se gana solo en la ruleta del premio diario (2/1/2027; antes se regalaba). En lugar de las cruces del juguete lleva escarapelas argentinas
    y el nombre AJRM (27/12/2026; antes decía el nombre completo) a los costados de la torre. Va después de diario.js. */
 (()=>{
   if(!VEH.abrams) return;
@@ -52,13 +52,13 @@
     // freno de boca grueso como el del juguete
     const gl=M.gl, r=M.gr; for(const dz of [0,.16]){ const c=cyl(G.barrel,r*2.1,r*2.1,.1,0,0,gl-.08-dz,12,mat); c.rotation.x=Math.PI/2; } };
 
-  // ---- se regala: queda investigado, comprado y primero en el garaje argentino de la Guerra Fría ----
-  const give=()=>{ if(!PROG||!PROG.unlocked||!PROG.owned||!PROG.garage) return false; if(PROG.owned[K]&&PROG.regaloAle) return false; if(PROG.train||PROG.lockN&&!(PROG.openN||[]).includes('ar')) return false;   // 30/12/2026: a los nuevos les llega cuando se les abre la Argentina
-    if(!PROG.owned[K]) (PROG.sinT=PROG.sinT||{})[K]=1;   // solo los de reserva traen tripulación
-    PROG.unlocked[K]=1; PROG.owned[K]=1; PROG.regaloAle=1;
-    if(PROG.lockN) return true;   // recién abierta: es tuyo pero no entra solo en la fila (llevaría las batallas a BR 10)
-    const g=garRef('ar',5); if(!g.includes(K)){ g.unshift(K); if(g.length>3) g.length=3; } return true; };
-  const _load=loadProg; loadProg=function(){ const r=_load.apply(this,arguments); give(); return r; };
-  const _save=saveProg; saveProg=function(){ give(); return _save.apply(this,arguments); };
-  window.regaloAlejandro=give;
+  // ---- solo sale en la ruleta del premio diario (2/1/2027, pedido de Sebastián: antes se regalaba a todos) ----
+  // PROG.ajrmR = lo ganó. Al que lo tenía regalado se le saca; sus mejoras y su tripulación quedan guardadas por si lo gana.
+  const ar=()=>!PROG.train&&(!PROG.lockN||(PROG.openN||[]).includes('ar'));
+  const quita=()=>{ if(!PROG||!PROG.owned||!PROG.unlocked||PROG.ajrmR||!(PROG.owned[K]||PROG.unlocked[K])) return; delete PROG.owned[K]; delete PROG.unlocked[K];
+    for(const n in PROG.garage||{}){ const g=PROG.garage[n], i=Array.isArray(g)?g.indexOf(K):-1; if(i<0) continue; g.splice(i,1); if(!g.length){ const k=vehLine('ar').find(k=>owned(k)&&trained(k)); if(k) g.push(k); } } };
+  window.ajrmPuede=()=>!!PROG&&!PROG.ajrmR&&ar();
+  window.ajrmGana=()=>{ PROG.ajrmR=1; if(!PROG.owned[K]&&!PROG.regaloAle) (PROG.sinT=PROG.sinT||{})[K]=1; PROG.unlocked[K]=PROG.owned[K]=1; saveProg(); return ES; };   // solo los de reserva traen tripulación. No entra solo en la fila: llevaría las batallas a BR 10
+  const _load=loadProg; loadProg=function(){ const r=_load.apply(this,arguments); quita(); return r; };
+  const _save=saveProg; saveProg=function(){ quita(); return _save.apply(this,arguments); };
 })();

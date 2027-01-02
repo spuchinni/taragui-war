@@ -317,11 +317,11 @@ test('entrenamiento: sin experiencia, premio de 2.000 y una sola nación', async
       o.push({ b: PROG.stats.battles, yp: PROG.yp, pxp: PROG.pxp || 0, med: PROG.medals || 0, pi: Object.values(PROG.rp).reduce((a, x) => a + x, 0), txp: Object.keys(PROG.txp || {}).length, adornos: JSON.stringify(PROG).includes('"kills":4') }); }
     const fin = { nac: nac(), tq: Object.keys(PROG.owned).length, dos: ['de'].map(n => [vehTreeE(n, 3)[0], reserve2(n)])[0].every(owned), uk: natReqLocked('uk') };
     PROG.stats.wins = PROG.winBase + 2; saveProg(); loadProg(); checkNations(); fin.dos2 = nac(); document.getElementById('natOk').click();
-    PROG.stats.wins = PROG.winBase + 7; checkNations(); fin.elige = document.querySelectorAll('#natPick [data-n]').length; document.querySelector('#natPick [data-n="uk"]').click(); fin.siete = nac(); fin.tq3 = Object.keys(PROG.owned).length;   // 6 de reserva y el AJRM, que llega con la Argentina
+    PROG.stats.wins = PROG.winBase + 7; checkNations(); fin.elige = document.querySelectorAll('#natPick [data-n]').length; document.querySelector('#natPick [data-n="uk"]').click(); fin.siete = nac(); fin.tq3 = Object.keys(PROG.owned).length;   // los 6 de reserva
    
     return { o, fin }; });
   for (const [i, x] of r.o.entries()) expect(x).toEqual({ b: i + 1, yp: i === 2 ? 2000 : 0, pxp: 0, med: 0, pi: 0, txp: 0, adornos: false });
-  expect(r.fin).toMatchObject({ nac: ['de'], tq: 2, dos: true, uk: true, dos2: ['ar', 'de'], siete: ['ar', 'de', 'uk'], tq3: 7 });
+  expect(r.fin).toMatchObject({ nac: ['de'], tq: 2, dos: true, uk: true, dos2: ['ar', 'de'], siete: ['ar', 'de', 'uk'], tq3: 6 });
   sinErrores(errores);
 });
 
@@ -440,6 +440,17 @@ test('Abrams y Leopard 2A4: mismas reglas que los demás', async ({ page }) => {
   sinErrores(errores);
 });
 
+// Abrams «AJRM»: no se regala; sale en la ruleta, una sola vez, y al que lo tenía regalado se le saca.
+test('AJRM: solo en la ruleta', async ({ page }) => {
+  const errores = await abrir(page);
+  const r = await page.evaluate(() => { const o = {}, K = 'abr_ale', P = RULETA.POOL.find(p => p.make(1).ajrm); PROG.train = 0; delete PROG.lockN; giveReserves(); saveProg(); loadProg(); o.nuevo = owned(K);
+    PROG.owned[K] = PROG.unlocked[K] = 1; PROG.garage.ar = [K]; PROG.mods = { ...PROG.mods, [K]: { x: 1 } }; saveProg(); loadProg(); o.viejo = [owned(K), garRef('ar').includes(K), garRef('ar').length > 0, !!PROG.mods[K]];
+    o.puede = P.ok(); PROG.lockN = 2; PROG.openN = ['de']; o.cerrada = P.ok(); delete PROG.lockN; RULETA.give(P.make(1), 0); saveProg(); loadProg(); o.gano = [owned(K), trained(K), P.ok()];
+    const otro = { unlocked: {}, owned: {}, rp: {} }; o.nube = [progMerge(otro, PROG).ajrmR, progMerge(PROG, otro).ajrmR]; return o; });
+  expect(r).toEqual({ nuevo: false, viejo: [false, false, true, true], puede: true, cerrada: false, gano: [true, false, false], nube: [1, 1] });
+  sinErrores(errores);
+});
+
 // Fluidez automática: primero el detalle de lejos y las sombras; la resolución tiene piso, se recupera y avisa una sola vez.
 test('fluidez automática: no deja la pantalla borrosa', async ({ page }) => {
   const errores = await abrir(page);
@@ -466,7 +477,7 @@ test('tanque nuevo sin tripulación: también al juntar dos aparatos y en los re
   const errores = await abrir(page);
   const r = await page.evaluate(() => { PROG.train = 0; giveReserves(); const de = o => ({ unlocked: {}, owned: {}, rp: {}, ...o });
     const viejo = de({ owned: { pz3j: 1 } }), sin = de({ owned: { pz3j: 1, tiger1: 1 }, sinT: { tiger1: 1 } }), con = de({ owned: { tiger1: 1 }, sinT: {} }), T = (a, b) => !!progMerge(a, b).sinT.tiger1;
-    delete PROG.owned.ajrm; const K = Object.keys(VEH).find(k => /AJRM/.test(VEH[k].label)); delete PROG.owned[K]; delete PROG.regaloAle; delete PROG.lockN; regaloAlejandro();
+    delete PROG.owned.ajrm; const K = Object.keys(VEH).find(k => /AJRM/.test(VEH[k].label)); delete PROG.lockN; ajrmGana();
     return { nube: T(viejo, sin), aca: T(sin, viejo), entrenada: T(sin, con) || T(con, sin), reserva: !!progMerge(viejo, sin).sinT.pz3j, ajrm: owned(K) && trained(K), reservaOk: trained('pz3j') }; });
   expect(r).toEqual({ nube: true, aca: true, entrenada: false, reserva: false, ajrm: false, reservaOk: true });
   // el hangar lo dice y el botón grande entrena en vez de salir
@@ -488,7 +499,7 @@ test('puerta de los primeros tanques: entrenamiento, reservas y naciones', async
     for (let i = 0; i < 3; i++) { state = 'play'; summary._done = false; playerCrew.uses = { mk4m: 1 }; finish(0); state = 'summary'; summary(0); }
     const mios = () => Object.keys(PROG.owned).sort(); loadProg();
     o.fin = mios(); o.gar = garageOf('uk'); o.res = [isReserve('mk4m'), trained('mk4m'), repairCost('mk4m')]; o.sigue = VEH[nextResearch('uk')].era; o.ww2 = canResearch(vehTreeE('uk', 3)[0]);
-    PROG.stats.wins = PROG.winBase + 7; checkNations(); document.getElementById('natOk').click(); document.querySelector('#natPick [data-n="fr"]').click(); o.nac = mios().filter(k => k !== 'abr_ale'); return o; });
+    PROG.stats.wins = PROG.winBase + 7; checkNations(); document.getElementById('natOk').click(); document.querySelector('#natPick [data-n="fr"]').click(); o.nac = mios(); return o; });
   expect(r).toMatchObject({ k: 'mk4m', era: 1, mapa: 1, fin: ['mk1', 'mk4m'], res: [true, true, 0], sigue: 1, ww2: true });
   expect(r.gar.slice().sort()).toEqual(['mk1', 'mk4m']);
   expect(r.nac).toEqual(expect.arrayContaining(['mk1', 'mk4m', 'ft17', 'schneider'])); expect(r.nac.length).toBe(6);

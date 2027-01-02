@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+{id:'2027-01-02c',fecha:'2/1/2027',es:['El Abrams «AJRM» ya no se regala: ahora es un premio raro de la ruleta diaria. Si lo tenías, sale de tu garaje; si lo ganás, vuelve con las mejoras que le habías puesto.','La prueba de rendimiento cambia de mapa, de tanques y de cámara cada vez.'],
+ en:['The “AJRM” Abrams is no longer given away: it is now a rare prize of the daily spin. If you had it, it leaves your garage; if you win it, it comes back with the upgrades you had put on it.','The performance test now changes map, tanks and camera every time.']},
 {id:'2027-01-02b',fecha:'2/1/2027',es:['El M1 Abrams y el Leopard 2A4 ya no son tanques de élite: se investigan en su BR como todos, podés empezar la batalla con ellos gratis y volver a salir si te alcanzan los puntos.'],
  en:['The M1 Abrams and the Leopard 2A4 are no longer elite tanks: you research them at their BR like any other, you can start the battle with them for free and go out again if you have enough points.']},
 {id:'2027-01-02a',fecha:'2/1/2027',es:['La pantalla ya no se pone borrosa en plena batalla: si el juego se pone pesado, primero baja el detalle de lejos y las sombras, y la resolución baja mucho menos que antes.','Los aviones de la 2ª Guerra y el Pucará ya no suenan a gatling cuando ametrallan: cada uno tiene el sonido de sus armas.'],
