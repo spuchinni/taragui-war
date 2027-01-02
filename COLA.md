@@ -14,8 +14,6 @@ Este archivo es público: resumir, nunca copiar contactos ni nombres.
 - **6/1:** nación Israel (hecha el 2/1, `js/israel.js`; se abre sola ese día, para verla antes `?israel=1`). **18/1:** nación Ucrania, sin empezar. Regla (2/1): las naciones que arrancan alto (BR 4 o más) no regalan nada, se compran todos los tanques, como ya hacen Israel, Brasil y Latinoamérica (requisito `abre`).
 - **Sin fecha:** portaaviones y buques artilleros; falta definir el alcance con él.
 
-0. **«Se me reinició la cuenta y perdí todo el progreso»** — error · 1 jugador (35 batallas, versión 20270101-2025) · primero de la fila
-   - No lo perdió: a los 8 minutos ya jugaba otra vez con lo suyo. Causa (2/1/2027, reproducida): mientras la nube no contesta se abre `tw2_progress`, que con la cuenta invisible queda congelado en las primeras batallas (`nube.js`).
 1. **Sumar el Panzer IV Ausf. G** — idea · 1 jugador
    - Ya estaba entre los tanques que faltan (CLAUDE.md). Va entre el F2 (BR 4.0) y el H (4.3); se puede partir del modelo `p4c` de `tanda8.js`. Chequear datos con fuentes.
 2. **El juego se cierra solo en plena batalla** — error · 1 jugador (18 batallas, versión del 30/12, mapa Centro, calidad media) · contestado
@@ -48,6 +46,8 @@ Este archivo es público: resumir, nunca copiar contactos ni nombres.
 
 ## Hecho
 
+- 2/1/2027 · **«Se me reinició la cuenta y perdí todo el progreso»** (1 jugador; no lo había perdido, falta que lo confirme). Mientras la nube no contestaba se abría `tw2_progress`, que con la cuenta invisible queda congelado en las primeras batallas.
+  - Ahora se abre el último progreso de la cuenta guardado en ese navegador (`nubePrevia`, `nube.js`), y si otro aparato guardó mientras tanto, se juntan. Prueba automática: «cuenta: al abrir se ve su progreso».
 - 2/1/2027 · Entrenamiento más claro (pedido de Sebastián): lista de pasos siempre a la vista, tecla O para volver a ver qué hacer (en batalla, objetivo y secundarios), dos cajas con dos tanques que llegan en camión y no se pierden, y cartel «En fábrica» en el hangar.
 - 2/1/2027 · El Abrams «AJRM» ya no se regala: sale al azar en la ruleta diaria, y al que lo tenía regalado se le saca (pedido de Sebastián).
 - 2/1/2027 · La prueba de rendimiento mostraba siempre la misma animación: ahora sortea mapa, tanques y cámara en cada corrida (pedido de Sebastián).
