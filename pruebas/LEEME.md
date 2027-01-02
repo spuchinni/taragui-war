@@ -23,6 +23,8 @@ el juego anda sin conexión, con bots.
 | fin del entrenamiento | Las dos cajas esperan aunque se recargue, no salen arriba de una batalla y los dos tanques quedan en camino |
 | ayuda (tecla O) | Pasos del entrenamiento y lo ya explicado; en batalla, objetivo y secundarios sin frenar |
 | cartel de fábrica | Novedades por llegar, etapas y fabricación en 3D |
+| Reyes Magos | La animación pasa por los tres regalos, lleva al cartel de fábrica y el hangar vuelve |
+| Israel (`?israel=1`) | Los ocho tanques, el requisito de la nación y una batalla con el Merkava |
 
 ## Correrlas
 

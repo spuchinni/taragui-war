@@ -383,6 +383,31 @@ test('cartel de fábrica: novedades por llegar y cómo se fabrican', async ({ pa
   sinErrores(errores);
 });
 
+// Reyes Magos (eras/reyes.js): llegan al pesebre, dejan los tres regalos y el hangar vuelve como estaba.
+test('Reyes Magos: la animación se ve, se salta y lleva al cartel de fábrica', async ({ page }) => {
+  const errores = await abrir(page);
+  await page.evaluate(() => { PROG.train = 0; PROG.guia = 1; giveReserves(); PROG.stats = { battles: 9 }; saveProg(); PROG.llegaPend = {}; menuScreen = 'hangar'; mainMenu(); });
+  await page.waitForFunction(() => LISTO.fin, null, { timeout: 90_000 });
+  expect(await page.evaluate(() => reyesVer())).toBe(true); await page.waitForFunction(() => REYES.S.t > 0);
+  for (const [t, txt] of [[12, 'Panzer IV'], [18, 'todos contra todos'], [23, 'nación nueva']]) { await page.evaluate(t => { REYES.S.t = t; }, t); await expect(page.locator('#ryT')).toContainText(txt); }
+  await page.evaluate(() => { REYES.S.t = 28; }); await page.locator('#ryF').click(); await expect(page.locator('.fabM')).toHaveCount(1);
+  expect(await page.evaluate(() => [REYES.S.on, document.body.classList.contains('reyes'), PROG.reyes])).toEqual([false, false, new Date().getFullYear()]);
+  sinErrores(errores);
+});
+
+// Israel (israel.js): no existe hasta su fecha; con ?israel=1 están los ocho tanques, cerrados hasta investigar el Easy Eight, y se puede pelear con ellos.
+test('Israel: escondida hasta su fecha, requisito y batalla con el Merkava', async ({ page }) => {
+  const errores = await abrir(page, '&israel=1');
+  expect(await page.evaluate(() => Object.keys(VEH).filter(k => VEH[k].nation === 'il').length)).toBe(8);
+  await page.evaluate(() => { PROG.train = 0; PROG.guia = 1; giveReserves(); saveProg(); });
+  expect(await page.evaluate(() => !!natReqLocked('il'))).toBe(true);
+  await page.evaluate(() => { for (const k in VEH) if (VEH[k].nation === 'il') PROG.owned[k] = 1; chosenNation = 'il'; garRef('il').splice(0, 9, 'merk_il'); hgSel = 'merk_il'; startBattle(false, eraMaps(5)[0]); });
+  await page.waitForFunction(() => state === 'brief', null, { timeout: 90_000 }); await page.click('#briefGo'); await page.waitForFunction(() => state === 'deploy');
+  await page.evaluate(() => { selKey = 'merk_il'; doDeploy(); }); await page.waitForFunction(() => state === 'play' && player && !player.dead, null, { timeout: 30_000 });
+  expect(await page.evaluate(() => player.key)).toBe('merk_il'); await jugar(page, 15);
+  sinErrores(errores);
+});
+
 // Cartel «¿Te está gustando?» (opinion.js): sale en el hangar después de una batalla y la opinión se manda a Firestore (acá, uno de mentira).
 test('cartel de opinión: sale en el hangar y manda la sugerencia', async ({ page }) => {
   const errores = await abrir(page);
