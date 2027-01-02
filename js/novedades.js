@@ -6,6 +6,8 @@
   const EN=()=>window.LANG==='en';
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const NOV=[
+{id:'2027-01-02h',fecha:'2/1/2027',es:['Los obreros de la fábrica y los Reyes Magos ahora son como las personas de la batalla: caras, manos y brazos que agarran lo que tienen que agarrar.','Los camellos estrenan manta tejida, silla, alforjas y riendas. Mirá la caravana en «Novedades y eventos».'],
+ en:['The factory workers and the Three Kings now look like the people in battle: faces, hands and arms that hold what they should.','The camels get a woven blanket, a saddle, saddlebags and reins. See the caravan in “News and events”.']},
 {id:'2027-01-02g',fecha:'2/1/2027',es:['El cartel del hangar ahora es «Novedades y eventos»: con las flechas o los botoncitos pasás de una novedad a otra.','Mirá cómo se fabrica un tanque en una fábrica de verdad: los planos, el puente grúa que baja el casco, los soldadores, las ruedas, la torreta y la pintura.'],
  en:['The hangar sign is now “News and events”: use the arrows or the little buttons to move between items.','See how a tank is built in a real factory: the drawings, the overhead crane lowering the hull, the welders, the wheels, the turret and the paint.']},
 {id:'2027-01-02f',fecha:'2/1/2027',es:['El modo todos contra todos llega el 6 de enero, en el hangar: 30 minutos, sin equipos y con cualquier tanque tuyo, de la nación que sea. Gana el que más puntos suma. Empieza contra bots.','Se sale con la mitad de la munición: cada 2 o 3 minutos un avión tira suministros: munición y repuestos, o tripulantes. Frená al lado para cargar.'],

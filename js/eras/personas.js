@@ -107,11 +107,16 @@
 
   const CERO=new THREE.BufferGeometry(); CERO.setAttribute('position',new THREE.BufferAttribute(new Float32Array(0),3)); CERO.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(0),3)); CERO.userData.lo=[];
 
+  // la mano de un brazo (armL / armR) a un punto H, en el espacio de la cadera; el codo va hacia `polo`
+  { const v=()=>new THREE.Vector3(), S=v(), D=v(), N=v(), P_=v(), E_=v(), q=new THREE.Quaternion(), ab=new THREE.Vector3(0,-1,0), L=.29;
+    window.brazoA=(A,H,polo)=>{ const F=A.userData.fore; if(!F) return; S.copy(A.position); D.subVectors(H,S); const d=Math.min(Math.max(D.length(),.05),L*2-.004); N.copy(D).normalize(); const h=Math.sqrt(Math.max(0,L*L-d*d/4)); P_.copy(polo); P_.addScaledVector(N,-P_.dot(N)).normalize(); E_.copy(S).addScaledVector(N,d/2).addScaledVector(P_,h);
+      D.subVectors(E_,S).normalize(); A.quaternion.setFromUnitVectors(ab,D); D.copy(S).addScaledVector(N,d).sub(E_).normalize().applyQuaternion(q.copy(A.quaternion).invert()); F.quaternion.setFromUnitVectors(ab,D); return E_.copy(S).addScaledVector(N,d); }; }
+
   personMesh=function(o){
-    const kind=o.kind, civ=kind==='civ', crew=kind==='crew', g=o.g||new THREE.Group(), era=(typeof W!=='undefined'&&W&&W.era)||5, old=era<=4;
+    const kind=o.kind, civ=kind==='civ', crew=kind==='crew', g=o.g||new THREE.Group(), era=o.era||(typeof W!=='undefined'&&W&&W.era)||5, old=era<=4, fijo=!!o.estilo;   // estilo, era, top, bot, piel, pelo, female, gorra: para las escenas armadas (fabrica3d.js, reyes.js); sin eso, al azar como siempre
     const child=civ&&(o.child||window._kidNext); window._kidNext=0;
-    const female=civ?rnd()<.5:(!crew&&RULE().female!==0&&rnd()<.08);
-    const skinC=pick(SKINS), hairH=rnd()<.12&&civ&&!child?0x8a8478:pick(HAIRS.slice(0,6)), skin=pMat(skinC), hairC=pMat(hairH);
+    const female=civ?(o.female!=null?!!o.female:rnd()<.5):(!crew&&RULE().female!==0&&rnd()<.08);
+    const skinC=o.piel||pick(SKINS), hairH=o.pelo?o.pelo:rnd()<.12&&civ&&!child?0x8a8478:pick(HAIRS.slice(0,6)), skin=pMat(skinC), hairC=pMat(hairH);
     const nat=o.nat||(o.team===0?allyNation:foeNation), NN=NATIONS[nat]||{};
     const camo=NN.uni||NN.camo?new THREE.Color((NN.uni||NN.camo)[0]).multiplyScalar(NN.uni?1:.85).getHex():0x4a5236;
     const warm=typeof facadeStyle==='function'&&facadeStyle()===1, cold=(typeof WX!=='undefined'&&WX&&/nieve/.test(WX.key||''))||/ardenas|stalingrado|berlin/.test(typeof builtKey==='string'?builtKey:'');
@@ -123,13 +128,14 @@
     else if(child){ footG=PG.shoe; foot=pick([0x2a2622,0x4a3626]); if(female){ style='girl'; top=pick([0x8a3a3a,0x3a4a6a,0xb8a888,0x6a7a5a,0xc8b0a0]); bot=top; legLow=pick([0xd8d0c0,0xb89a80]); }
       else { style='boy'; top=pick([0xe8e0d0,0xb8b0a0,0x8a9aaa,0x6a5a4a]); bot=pick([0x3a3a3a,0x4a4038,0x2e3442]); legLow=pick([0x5a5a5a,0x8a8070,0x3a3a3a]); } }
     else if(female){ style='woman'; top=pick([0xd8d0c0,0x8a3a3a,0x3a4a6a,0x6a5a7a,0xb8a888,0x5a6a5a,0xe8e0d0]); bot=pick([0x2a2a2e,0x3a3428,0x4a3a3a,0x2e3442,0x5a4a3a,0x6a6458]); legLow=pick([0xb89a80,0x9a8070,skinC]); footG=PG.shoe; foot=pick([0x2a2622,0x4a3626]); }
-    else { const r=rnd(); style=r<.35?'suit':r<.7?'worker':'farmer'; footG=PG.shoe; foot=pick([0x2a2622,0x3a2a1e]);
+    else { const r=rnd(); style=o.estilo||(r<.35?'suit':r<.7?'worker':'farmer'); footG=PG.shoe; foot=pick([0x2a2622,0x3a2a1e]);
       if(style==='suit'){ top=bot=pick([0x2e2e30,0x3a342c,0x2a3040,0x4a4238,0x55504a]); shirtC=0xe8e4d8; }
       else if(style==='worker'){ top=pick([0xe8e0d0,0xb8c4cc,0xc8b898,0x8a9aaa]); bot=pick([0x4a3b2a,0x3a3a3a,0x5a5040,0x2e3442]); sleeve=rnd()<.5?'rolled':'long'; }
       else { top=pick([0xd8ccb0,0x8a7a5a,0x6a7a8a]); bot=pick([0x3a4a6a,0x4a3b2a,0x5a5040]); } }
+    if(fijo){ if(o.estilo==='tunica'){ style='tunica'; foot=0x5a3a22; legLow=null; } if(o.top) top=o.top; if(o.bot) bot=o.bot; if(style==='tunica') bot=top; else if(style==='worker'||style==='farmer'){ footG=PG.boot; foot=0x2a2622; } }
     // ---- oficios (médicos, enfermeras, policías, curas, monjas, bomberos, carteros, panaderos, granjeros, obreros, vendedoras) ----
     let job=null;
-    if(civ&&!child&&(o.job||rnd()<(o.jobP??.35))){ job=o.job||pick(female?['enfermera','enfermera','monja','medico','vendedora','policia']:['policia','policia','medico','cura','bombero','cartero','panadero','granjero',...(old?['granjero']:['obrero','obrero'])]);
+    if(civ&&!child&&!fijo&&(o.job||rnd()<(o.jobP??.35))){ job=o.job||pick(female?['enfermera','enfermera','monja','medico','vendedora','policia']:['policia','policia','medico','cura','bombero','cartero','panadero','granjero',...(old?['granjero']:['obrero','obrero'])]);
       if(female&&job==='policia'&&era<=3) job='vendedora';                       // en esa época casi no había mujeres policías de calle
       style='job'; sleeve='long'; footG=PG.shoe; foot=0x1e1c1a; legLow=null;
       const J={medico:[0xf2f2ee,0x3a3a40],enfermera:[0xf2f2ee,0xf2f2ee],monja:[0x1a1a1e,0x1a1a1e],policia:era<=3?[0x1e2638,0x1e2638]:[0x8aa8c8,0x1e2638],cura:[0x161618,0x161618],
@@ -144,7 +150,7 @@
     add(torso,PG.neck,skinC,0,.33,0);
     const head=new THREE.Mesh(Q.head[female||child?1:0],skin); head.position.y=.74; hip.add(head);
     { Q.cara(add,head,skinC,hairH,{iris:pick(skinC===0xe3bc9a||skinC===0xd4a882?[0x3a2a1a,0x4a5a3a,0x3a5068,0x2a1c12]:[0x2a1c12,0x1e140e])});
-      if(!female&&!child&&old&&rnd()<(civ?.35:.18)) add(head,X.mous2||(X.mous2=Q.grid(7,6,(i,j)=>{ const u=i/6*2-1, a=j/6*Math.PI*2, r=1-u*u*.75; return [u*.026,-.0425-u*u*.006+Math.cos(a)*.0052*r,.0925-u*u*.011+Math.sin(a)*.005*r]; },{cap:3})),hairH,0,0,0); }
+      if(!female&&!child&&old&&(o.bigote!=null?o.bigote:rnd()<(civ?.35:.18))) add(head,X.mous2||(X.mous2=Q.grid(7,6,(i,j)=>{ const u=i/6*2-1, a=j/6*Math.PI*2, r=1-u*u*.75; return [u*.026,-.0425-u*u*.006+Math.cos(a)*.0052*r,.0925-u*u*.011+Math.sin(a)*.005*r]; },{cap:3})),hairH,0,0,0); }
     // piernas: muslo + pierna (dos tramos para pantalones cortos, medias, polleras y botas)
     const lx=female?.085:.1;
     const legMesh=x=>{ const L=new THREE.Mesh(female?X.thighF:X.thighM,pMat(style==='dress'||style==='girl'?(legLow||skinC):style==='boy'?skinC:bot)); L.position.x=x;
@@ -174,6 +180,8 @@
         else if(J==='granjero'){ add(head,PG.hairS,hairH,0,.002,0); if(old&&!warm&&rnd()<.4) add(head,X.beret,0x1e1e22,0,.075,0,0,0,.2); else { hat(X.strawC,0xc8b070,.1); hat(X.straw,0xd0b878,.065); } }
         else if(J==='obrero'){ add(head,PG.hairS,hairH,0,.002,0); hat(X.hardHat,pick([0xe8c020,0xf0f0ea,0xe86a1a]),.04); hat(X.hardBrim,0xe8c020,.03); }
         else if(J==='vendedora') add(head,PG.scarf,pick([0x8a2a2a,0x3a4a6a,0xd8d0b8,0x5a6a3a]),0,0,0); }
+      else if(style==='tunica'){ if(o.velo){ add(head,PG.scarf,o.velo,0,0,0); add(head,X.veilBack,o.velo,0,-.12,-.1,.15); } else add(head,female?PG.hairL:PG.hairS,hairH,0,.002,0); }
+      else if(o.gorra){ add(head,PG.hairS,hairH,0,.002,0); if(o.gorra!=='no'){ hat(X.flatCap,o.gorra,.045); hat(X.capPeak,dark(o.gorra,.7),.04,.1); } }
       else if(child&&female){ add(head,PG.hairL,hairH,0,.002,0); for(const sx of [-1,1]) add(head,X.braid,hairH,sx*.08,-.02,-.06,.25,0,sx*.15); if(rnd()<.5) add(head,X.bow,pick([0xb33a3a,0xeeeeee,0x3a4a8a]),0,.1,-.08); }
       else if(child){ add(head,PG.hairS,hairH,0,.002,0); if(rnd()<.5){ hat(X.flatCap,pick([0x4a4238,0x3a3a3a,0x5a5040]),.045); hat(X.capPeak,0x3a3a3a,.04,.1); } }
       else if(female&&old){ const r=rnd(); if(r<.4) add(head,PG.scarf,pick([0x8a2a2a,0x3a4a6a,0xd8d0b8,0x5a6a3a,0x6a4a6a,0xb8a070]),0,0,0);
@@ -252,6 +260,7 @@
         else if(J==='granjero'){ add(torso,X.bib,bot,0,-.12,front+.006); for(const sx of [-1,1]) add(torso,X.strap,bot,sx*.075,.05,front+.01); add(torso,PG.collar,top,0,.29,0); add(armR,X.fork,0x6a4e30,0,-.5,.03); }
         else if(J==='obrero'){ add(torso,female?X.vestShellF:X.vestShell,0xe86a1a,0,0,0,0,0,0,[1.03,1,1.05]); for(const y of [-.05,.12]) add(torso,X.band(.205),0xd8d8c8,0,y,0); add(torso,PG.belt,0x3a2a1e,0,-.27,0); add(torso,X.holster,0x5a3a22,.17,-.34,.02); }
         else if(J==='vendedora'){ add(torso,X.skirtL,bot,0,-.27,0); add(torso,X.delantal,0xe8e0d0,0,-.27,0); add(armL,X.basket,0x8a6a3a,0,-.6,.1); } }
+      else if(style==='tunica'){ add(torso,X.tunic(.165,.85,1.75),top,0,-.22,0); add(torso,PG.collar,o.cinto||dark(top,.8),0,.29,0); add(torso,PG.belt,o.cinto||0x8a6a3a,0,-.25,0,0,0,0,[1.05,1,1.07]); }
       else if(style==='suit'){ add(torso,X.tunic(.16,.18,1.12),top,0,-.25,0); add(torso,X.collarW,shirtC,0,.29,.06); add(torso,X.tie,pick([0x6a1a1a,0x1a1a2a,0x3a2a1a,0x2a4a3a]),0,.17,front+.004);
         for(const sx of [-1,1]) add(torso,X.lapel,dark(top,.85),sx*.05,.17,front+.002,0,0,sx*.4); }
       else if(style==='worker'){ if(rnd()<.5) add(torso,female?X.vestShellF:X.vestShell,pick([0x2a2622,0x3a342c,0x4a4238]),0,0,0); else for(const sx of [-1,1]) add(torso,X.strap,0x3a2a1e,sx*.075,0,front+.01); add(torso,PG.collar,top,0,.29,0); }
@@ -260,8 +269,8 @@
       else if(style==='girl'){ add(torso,X.skirtS,top,0,-.27,0); add(torso,PG.collar,0xeeeeee,0,.29,0); }
       else if(style==='boy'){ for(const sx of [-1,1]) add(torso,X.strap,0x3a2a1e,sx*.075,0,front+.01); }
       else if(style==='dress') add(torso,PG.skirt,top,0,-.21,0);
-      if(!job&&old&&!child&&(cold?rnd()<.6:rnd()<.25)&&style!=='farmer'){ const cc=pick([0x3a3a3a,0x4a4038,0x5a4a38,0x2a2e3a,0x6a5e4a]); add(torso,X.tunic(.18,female?.6:.55,1.4),cc,0,-.2,0); add(torso,female?X.vestShellF:X.vestShell,cc,0,.01,0,0,0,0,[1.06,1,1.08]); }
-      if(!job&&!child&&rnd()<.3) add(torso,PG.bag,pick([0x5a3a22,0x2a2a2a,0x8a2a2a,0xc8b090]),female?-.2:-.24,-.22,0); }
+      if(!fijo&&!job&&old&&!child&&(cold?rnd()<.6:rnd()<.25)&&style!=='farmer'){ const cc=pick([0x3a3a3a,0x4a4038,0x5a4a38,0x2a2e3a,0x6a5e4a]); add(torso,X.tunic(.18,female?.6:.55,1.4),cc,0,-.2,0); add(torso,female?X.vestShellF:X.vestShell,cc,0,.01,0,0,0,0,[1.06,1,1.08]); }
+      if(!fijo&&!job&&!child&&rnd()<.3) add(torso,PG.bag,pick([0x5a3a22,0x2a2a2a,0x8a2a2a,0xc8b090]),female?-.2:-.24,-.22,0); }
     // ---- arma ----
     let wep=null;
     if(kind==='rifle'||kind==='eng'){ wep=rifleMesh(1); wep.position.set(.1,.36,.3); }

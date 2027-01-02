@@ -51,34 +51,27 @@
   function abrir(id,e){ const L=L0(), F=L.find(x=>x.id===id)||L[0], box=$('hgModal'); if(!F||!box) return; cerrar(); S={F,e:F.tipo==='tanque'?e||0:F.etapa,t:0,todo:F.tipo==='tanque'&&e==null}; iC=L.indexOf(F); tC=-20; pinta(); const ot=d=>L[(L.indexOf(F)+d+L.length)%L.length].id, EV=F.tipo==='evento';
     box.innerHTML=`<div class="hgM fabM" data-notr><button class="fx" id="fabX" aria-label="${T2('Cerrar','Close')}"><svg viewBox="0 0 20 20" width="16" height="16"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="3"/></svg></button>
       ${L.length>1?`<div class="tb"><button class="hgB fl" data-id="${ot(-1)}" aria-label="${T2('Anterior','Previous')}">${FL(-1)}</button>${L.map(x=>`<button class="hgB${x===F?' sel':''}" data-id="${x.id}">${T2(...x.n)}</button>`).join('')}<button class="hgB fl" data-id="${ot(1)}" aria-label="${T2('Siguiente','Next')}">${FL(1)}</button></div>`:''}
-      <div class="fg"><div class="fv"><canvas width="${F.tipo==='tanque'?FABRICA3D.W:560}" height="${F.tipo==='tanque'?FABRICA3D.H:315}"></canvas><div class="cap"></div></div>
+      <div class="fg"><div class="fv"><canvas width="${F.tipo==='tanque'||EV?FABRICA3D.W:560}" height="${F.tipo==='tanque'||EV?FABRICA3D.H:315}"></canvas><div class="cap"></div></div>
       <div class="fi"><h2>${T2(...F.n)}</h2><p class="s">${T2(...F.s)}</p><div class="fe">${T2('Llega','Arrives')}: <b>${fe(F)}</b></div><p>${T2(...F.d)}</p>${F.f.map(x=>`<div class="fd"><span>${T2(x[0],x[2])}</span><b>${T2(x[1],x[3])}</b></div>`).join('')}</div></div>
       ${EV?'':`<div class="ets">${ET[F.tipo].map((x,i)=>`<button data-e="${i}" class="${i<F.etapa?'ok':i===F.etapa?'ya':''}"><i></i>${T2(...x)}${i===F.etapa?`<small>${T2('estamos acá','we are here')}</small>`:''}</button>`).join('')}</div>`}
       <div class="bt">${EV&&F.ver&&Date.now()>=F.desde?`<button class="go" id="fabE">${T2('Verlo ahora','Watch now')}</button>`:''}${F.tipo==='tanque'?`<button class="go" id="fabT">${T2('Ver la fabricación completa','Watch the whole build')}</button>`:''}<button class="go alt" id="fabN">${T2('Lo que ya llegó','What already arrived')}</button></div></div>`;
     S.cv=box.querySelector('canvas'); S.cap=box.querySelector('.cap');
     $('fabX').onclick=cerrar; $('fabN').onclick=()=>{ cerrar(); if(window.showNov) showNov(); }; if($('fabE')) $('fabE').onclick=()=>{ cerrar(); F.ver(); }; if($('fabT')) $('fabT').onclick=()=>{ S.todo=true; S.e=0; S.t=0; marca(); };
     box.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>abrir(b.dataset.id)); box.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{ S.todo=false; S.e=+b.dataset.e; S.t=0; marca(); });
-    marca(); last=performance.now(); const s=S; if(F.tipo==='tanque') setTimeout(()=>{ if(S===s) try{ ini3D(s); }catch(e){ console.warn('fábrica',e); } },60); requestAnimationFrame(loop); }
+    marca(); last=performance.now(); const s=S; if(F.tipo==='tanque'||EV) setTimeout(()=>{ if(S===s) try{ ini3D(s); }catch(e){ console.warn('fábrica',e); } },60); requestAnimationFrame(loop); }
   window.fabricaVer=abrir;
   function marca(){ document.querySelectorAll('.fabM [data-e]').forEach(b=>b.classList.toggle('ve',+b.dataset.e===S.e)); leyenda(S); }
   function leyenda(s){ const x=s.F.tipo==='tanque'?FABRICA3D.texto(s.e,cl(s.t/FABRICA3D.DUR[s.e])):''; if(s.cap.textContent!==x) s.cap.textContent=x; s.cap.style.display=x?'':'none'; }
   document.addEventListener('keydown',e=>{ if(S&&e.key==='Escape'){ e.stopPropagation(); cerrar(); } },true);
   let last=0;
   function loop(){ const s=S; if(!s) return; if(!hangarOn()||!s.cv.isConnected){ cerrar(); return; } requestAnimationFrame(loop); const n=performance.now(), dt=Math.min(.1,(n-last)/1000); last=n; s.t+=dt;
-    try{ if(s.F.tipo==='modo') dib2D(s,n/1000); else if(s.F.tipo==='nacion') dibBan(s,n/1000); else if(s.F.tipo==='evento') dibEst(s,n/1000); else if(s.M) dib3D(s,n/1000); }catch(e){ console.warn('fábrica',e); cerrar(); } }
+    try{ if(s.F.tipo==='modo') dib2D(s,n/1000); else if(s.F.tipo==='nacion') dibBan(s,n/1000); else if(s.F.tipo==='evento'&&s.M) s.M.dib(s.cv.getContext('2d'),dt); else if(s.M) dib3D(s,n/1000); }catch(e){ console.warn('fábrica',e); cerrar(); } }
 
   // ---- fabricación en 3D (js/eras/fabrica3d.js) ----
   const cl=u=>u<0?0:u>1?1:u;
-  function ini3D(s){ s.M=FABRICA3D.crea(s.F.modelo); last=performance.now(); s.t=0; }
+  function ini3D(s){ s.M=s.F.tipo==='evento'?REYES.vista.abre():FABRICA3D.crea(s.F.modelo); last=performance.now(); s.t=0; }
   function fin3D(s){ if(s.M) s.M.suelta(); s.M=null; }
   function dib3D(s,n){ let u=s.t/FABRICA3D.DUR[s.e]; if(u>1.1){ s.t=u=0; if(s.todo){ s.e=(s.e+1)%5; marca(); } } leyenda(s); s.M.dib(s.cv.getContext('2d'),s.e,cl(u),n); }
-
-  // ---- evento de Reyes: la estrella y los tres camellos ----
-  function dibEst(s,n){ const x=s.cv.getContext('2d'), W=560, H=315, g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#0c1534'); g.addColorStop(.7,'#33406e'); g.addColorStop(1,'#a8764e'); x.fillStyle=g; x.fillRect(0,0,W,H); for(let i=0;i<90;i++){ x.fillStyle=`rgba(255,255,240,${.35+.3*Math.sin(n*2+i*1.7)})`; x.fillRect((i*137.5)%W,(i*61.3)%190,1.6,1.6); }
-    const ex=410, ey=70, k=1+.07*Math.sin(n*3), co=x.createLinearGradient(ex,ey,ex+170,ey-60); co.addColorStop(0,'rgba(255,226,140,.75)'); co.addColorStop(1,'rgba(255,226,140,0)'); x.fillStyle=co; x.beginPath(); x.moveTo(ex-4,ey-9); x.lineTo(ex+180,ey-84); x.lineTo(ex+5,ey+9); x.fill(); const h=x.createRadialGradient(ex,ey,2,ex,ey,58*k); h.addColorStop(0,'rgba(255,240,190,.95)'); h.addColorStop(1,'rgba(255,220,120,0)'); x.fillStyle=h; x.fillRect(ex-62,ey-62,124,124); x.fillStyle='#fff6d8'; x.beginPath(); for(let i=0;i<16;i++){ const a=i*Math.PI/8, r=(i%2?6:i%4?15:30)*k; x.lineTo(ex+Math.cos(a)*r,ey+Math.sin(a)*r); } x.fill();
-    x.fillStyle='#6d5237'; x.beginPath(); x.moveTo(0,235); x.quadraticCurveTo(150,195,300,232); x.quadraticCurveTo(430,262,560,222); x.lineTo(560,315); x.lineTo(0,315); x.fill(); x.fillStyle='#3a2b20'; x.beginPath(); x.moveTo(0,272); x.quadraticCurveTo(190,246,360,270); x.quadraticCurveTo(470,284,560,262); x.lineTo(560,315); x.lineTo(0,315); x.fill();
-    for(let i=0;i<3;i++){ const X=(n*13+i*92)%(W+190)-95, Y=262+Math.sin(X*.011+.6)*-5, f=n*3+i; x.save(); x.translate(X,Y+Math.sin(f*2)*.8); x.fillStyle=x.strokeStyle='#17110d'; x.lineCap=x.lineJoin='round'; x.lineWidth=4; for(const [a,p] of [[-15,0],[-12,3.1],[13,1.6],[16,4.7]]){ const q=Math.sin(f+p)*6; x.beginPath(); x.moveTo(a,-22); x.lineTo(a+q*.4+1,-9); x.lineTo(a+q,4); x.stroke(); } x.beginPath(); x.ellipse(0,-29,21,9,0,0,7); x.fill(); x.beginPath(); x.ellipse(-1,-38,9,9,0,0,7); x.fill(); x.lineWidth=6; x.beginPath(); x.moveTo(18,-30); x.quadraticCurveTo(31,-28,32,-49); x.stroke(); x.beginPath(); x.ellipse(37,-51,8,4,.2,0,7); x.fill(); x.lineWidth=2; x.beginPath(); x.moveTo(-20,-31); x.lineTo(-25,-18); x.stroke();
-      x.fillStyle=['#8c2f3a','#2f6a58','#5a3f86'][i]; x.beginPath(); x.moveTo(-10,-34); x.quadraticCurveTo(-8,-62,0,-63); x.quadraticCurveTo(9,-60,11,-34); x.fill(); x.fillStyle=['#d8a987','#b98560','#4e3426'][i]; x.beginPath(); x.arc(1,-67,5,0,7); x.fill(); x.fillStyle='#ffd24a'; x.beginPath(); x.moveTo(-5,-70); x.lineTo(-6,-78); x.lineTo(-2,-74); x.lineTo(1,-79); x.lineTo(4,-74); x.lineTo(8,-78); x.lineTo(7,-70); x.fill(); x.restore(); } }
 
   // ---- nación nueva: la bandera flameando en su mástil ----
   function dibBan(s,n){ const x=s.cv.getContext('2d'), W=560, H=315; if(!s.im){ s.im=new Image(); s.im.src='data:image/svg+xml,'+encodeURIComponent(BAN[s.F.id].replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="660" height="440" preserveAspectRatio="none" ')); }
