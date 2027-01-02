@@ -410,17 +410,21 @@ test('ayuda: qué tengo que hacer, en el entrenamiento y en batalla', async ({ p
   sinErrores(errores);
 });
 
-// Cartel «En fábrica» del hangar (fabrica.js): lista de lo que llega, etapas y fabricación en 3D sin dejar cambiado el modelo ni el renderer de las miniaturas.
+// Cartel «Novedades y eventos» del hangar (fabrica.js): lista de lo que llega, etapas y fabricación en 3D sin dejar cambiado el modelo ni el renderer de las miniaturas.
 test('cartel de fábrica: novedades por llegar y cómo se fabrican', async ({ page }) => {
   const errores = await abrir(page);
   await page.evaluate(() => { PROG.train = 0; PROG.guia = 1; giveReserves(); PROG.stats = { battles: 9 }; saveProg(); PROG.llegaPend = {}; menuScreen = 'hangar'; mainMenu(); });
   await expect(page.locator('#fabC')).toContainText('todos contra todos');
+  // flechas y botoncitos del cartel
+  await page.evaluate(() => document.querySelector('#fabC [data-d="1"]').click()); await expect(page.locator('#fabC')).toContainText('Reyes Magos');
+  await page.evaluate(() => document.querySelector('#fabC [data-d="-1"]').click()); await expect(page.locator('#fabC')).toContainText('todos contra todos');
+  await page.evaluate(() => { const b = document.querySelectorAll('#fabC [data-i]'); b[b.length - 1].click(); }); await expect(page.locator('#fabC')).toContainText('Panzer IV');
   const pinta = () => page.evaluate(() => { const c = document.querySelector('.fabM canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, s = new Set(); for (let i = 0; i < d.length; i += 404) s.add(d[i] >> 4 << 8 | d[i + 1] >> 4 << 4 | d[i + 2] >> 4); return s.size; });
   await page.evaluate(() => fabricaVer('p4g', 4)); await expect.poll(pinta).toBeGreaterThan(12);
   await page.evaluate(() => document.querySelectorAll('.fabM [data-e]')[3].click()); await page.waitForTimeout(1500); expect(await pinta()).toBeGreaterThan(8);
-  for (const id of ['ffa', 'il', 'ua']) { await page.evaluate(i => fabricaVer(i), id); await page.waitForTimeout(500); await expect.poll(pinta).toBeGreaterThan(8); }
+  for (const id of ['ffa', 'reyes', 'il', 'ua']) { await page.evaluate(i => fabricaVer(i), id); await page.waitForTimeout(500); await expect.poll(pinta).toBeGreaterThan(8); }
   await page.evaluate(() => $('fabX').click()); await expect(page.locator('.fabM')).toHaveCount(0);
-  expect(await page.evaluate(() => [mini.r.autoClear, mini.r.localClippingEnabled])).toEqual([true, false]);
+  expect(await page.evaluate(() => [mini.r.autoClear, mini.r.localClippingEnabled, mini.r.domElement.width])).toEqual([true, false, 560]);
   sinErrores(errores);
 });
 

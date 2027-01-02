@@ -8,7 +8,7 @@ Este archivo es público: resumir, nunca copiar contactos ni nombres.
 
 ## Pendiente
 
-**Lanzamientos con fecha (Sebastián, 2/1/2027; están en el cartel «En fábrica», `js/fabrica.js`: si cambia una fecha o una etapa, actualizarla ahí):**
+**Lanzamientos con fecha (Sebastián, 2/1/2027; están en el cartel «Novedades y eventos», `js/fabrica.js`: si cambia una fecha o una etapa, actualizarla ahí):**
 - **6/1:** modo todos contra todos: 30 minutos, mapa al azar, cualquier tanque, munición limitada, aviones que tiran munición y reparaciones cada 2 o 3 minutos. Reglas confirmadas el 2/1: gana el que más puntos suma (se reaparece), primero contra bots, cualquier tanque contra cualquiera. Hecho el 2/1 contra bots (`js/eras/ffa.js`): el botón del hangar aparece solo ese día; para verlo antes, `?ffa=1`. Falta: que se pueda jugar online.
 - **5 y 6/1:** animación de los Reyes Magos en el hangar (hecha el 2/1, `js/eras/reyes.js`; para verla antes, `?reyes=1`).
 - **6/1:** nación Israel (hecha el 2/1, `js/israel.js`; se abre sola ese día, para verla antes `?israel=1`). **18/1:** nación Ucrania, sin empezar. Regla (2/1): las naciones que arrancan alto (BR 4 o más) no regalan nada, se compran todos los tanques, como ya hacen Israel, Brasil y Latinoamérica (requisito `abre`).

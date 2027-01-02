@@ -6,9 +6,9 @@
 (()=>{
   const EN=()=>window.LANG==='en', T=(a,b)=>EN()?b:a, $=i=>document.getElementById(i), PI=Math.PI, Q=/[?&]reyes=1/.test(location.search);
   const REGALOS=[{r:['Melchor','Melchior'],t:['el Panzer IV Ausf. G','the Panzer IV Ausf. G'],s:['En los planos: fecha a confirmar','On the drawing board: date to be confirmed']},
-    {r:['Gaspar','Caspar'],t:['el modo todos contra todos','the free for all mode'],s:['30 minutos, sin equipos y con cajas que caen del cielo','30 minutes, no teams, and crates falling from the sky']},
+    {r:['Gaspar','Caspar'],t:['el modo todos contra todos','the free for all mode'],s:['30 minutos, sin equipos y con suministros que caen del cielo','30 minutes, no teams, and supplies falling from the sky']},
     {r:['Baltasar','Balthazar'],t:['una nación nueva','a new nation'],s:['No espíes debajo de la lona hasta el 6 de enero','No peeking under the tarp until January 6']}];
-  if(Date.now()>=+new Date(2027,0,6)) REGALOS[1].s=['Ya podés jugarlo: 30 minutos, sin equipos y con cajas que caen del cielo','Playable now: 30 minutes, no teams, and crates falling from the sky'];
+  if(Date.now()>=+new Date(2027,0,6)) REGALOS[1].s=['Ya podés jugarlo: 30 minutos, sin equipos y con suministros que caen del cielo','Playable now: 30 minutes, no teams, and supplies falling from the sky'];
   if(VEH.merk_il) Object.assign(REGALOS[2],{t:['Israel, la nación nueva','Israel, the new nation'],s:['Ocho tanques, del Sherman al Merkava: ya podés jugarla','Eight tanks, from the Sherman to the Merkava: playable now']});
   const hoy=()=>{ const d=new Date(); return d.getFullYear()+'-'+d.getDate(); };
   const fecha=()=>{ const d=new Date(); return d.getMonth()===0&&(d.getDate()===5||d.getDate()===6); };
@@ -92,7 +92,7 @@
     texto(t,act,fin); }
   let dicho=''; function texto(t,act,fin){ const k=fin?'f':act<0?(t<LLEGA?'a':'b'):'r'+act; if(k===dicho) return; dicho=k; const b=$('ryT'); if(!b) return; if(k==='a') b.innerHTML=`<small>${T('Noche de Reyes','Epiphany Eve')}</small><b>${T('Tres Reyes cruzan el desierto siguiendo una estrella…','Three Kings cross the desert following a star…')}</b>`;
     else if(k==='b') b.innerHTML=`<b>${T('…y este año no traen oro, incienso ni mirra','…and this year they bring no gold, frankincense or myrrh')}</b>`;
-    else if(k==='f') b.innerHTML=`<b class="g">${T('¡Felices Reyes!','Happy Three Kings Day!')}</b><div class="bt"><button class="go" id="ryF">${T('Ver lo que está en fábrica','See what is in the works')}</button><button id="ryH">${T('Ir al hangar','Go to the hangar')}</button></div>`;
+    else if(k==='f') b.innerHTML=`<b class="g">${T('¡Felices Reyes!','Happy Three Kings Day!')}</b><div class="bt"><button class="go" id="ryF">${T('Ver las novedades','See the news')}</button><button id="ryH">${T('Ir al hangar','Go to the hangar')}</button></div>`;
     else { const R=REGALOS[act], e=EN()?1:0; b.innerHTML=`<small>${R.r[e]} ${T('trae','brings')}</small><b>${R.t[e]}</b><i>${R.s[e]}</i>`; }
     b.classList.remove('x'); void b.offsetWidth; b.classList.add('x'); const s=$('ryS'); if(s) s.style.display=fin?'none':''; const f=$('ryF'); if(f){ f.onclick=()=>{ cierra(); if(window.fabricaVer) fabricaVer(); }; $('ryH').onclick=cierra; } }
   const css=document.createElement('style'); css.textContent=`#reyes{position:fixed;inset:0;z-index:62;display:none;font-family:TWTit,system-ui,sans-serif;color:#fff8e6;cursor:default} body.reyes #reyes{display:block} body.reyes #overlay,body.reyes #gusta,body.reyes #navBox,body.reyes #mFs,body.reyes #iSnd,body.reyes .iMute{visibility:hidden!important}
