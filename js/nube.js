@@ -10,6 +10,12 @@ const progDe=s=>{ try{ const P=JSON.parse(s||'null'); return P&&P.v===PROG_V?P:n
 const progJugado=s=>{ const P=progDe(s); return P?((P.stats&&P.stats.battles)||0)+Object.keys(P.camp||{}).length:0; };
 const progT=s=>{ const P=progDe(s); return (P&&P.t)||0; };
 const leerLS=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
+// Mientras Firebase contesta se abre el último progreso de la cuenta que quedó en este navegador. Antes se abría tw2_progress, que con la cuenta invisible
+// queda congelado en las primeras batallas: el jugador veía su cuenta reiniciada hasta que llegaba la nube (2/1/2027, «perdí todo mi progreso»).
+function nubePrevia(){ if(leerLS('tw2_cta')!=='1'||(typeof PLATAFORMA!=='undefined'&&PLATAFORMA.id!=='web')) return; let k='', t=0;
+  try{ for(let i=0;i<localStorage.length;i++){ const c=localStorage.key(i); if(!/^tw2_progress@[^#]+$/.test(c)) continue; const x=progT(leerLS(c)); if(x>t){ k=c; t=x; } } }catch(e){}
+  if(k){ PROG_KEY=k; nube.previa={k,t}; } }
+nubePrevia();
 const nubeAnon=()=>!!(nube.user&&nube.user.isAnonymous);
 const nubeNombre=()=>nube.user?((PROG&&PROG.nom)||nube.user.displayName||String(nube.user.email||'').split('@')[0]||(typeof netName!=='undefined'&&netName)||'Jugador'):'';
 
@@ -31,7 +37,10 @@ async function nubeSesion(u){
   catch(e){ if(nube.user!==u) return; { const inv=leerLS('tw2_progress'); if(!leerLS(KEY)&&progJugado(inv)>0) try{ localStorage.setItem(KEY,inv); }catch(_){} }   // sin la nube y sin nada de la cuenta acá: se sigue con lo de este navegador (no con uno vacío)
     PROG_KEY=KEY; nube.msg='No se pudo conectar. Tu progreso se guarda en este navegador y se sube la próxima vez que entres.'; nubeCargarLocal(); nubeVista(); return; }
   if(nube.user!==u) return; // cerró sesión mientras cargaba
-  PROG_KEY=KEY; const cache=leerLS(PROG_KEY);
+  PROG_KEY=KEY; let cache=leerLS(PROG_KEY); const pv=nube.previa; nube.previa=null;
+  // otro dispositivo guardó después de la última vez en este, y acá ya se tocó algo mientras cargaba: se juntan (si no, este parecería el más nuevo y taparía lo del otro)
+  if(remoto&&cache&&pv&&pv.k===KEY&&progT(remoto)>pv.t&&progT(cache)>pv.t){ const R=progDe(remoto), C=progDe(cache), M=progBat(C)>progBat(R)?progMerge(C,R):progMerge(R,C); M.t=Date.now();
+    cache=JSON.stringify(M); try{ localStorage.setItem(PROG_KEY+'#copia',remoto); localStorage.setItem(PROG_KEY,cache); }catch(e){} }
   // gana el que tiene más batallas jugadas (nunca bajan); si empatan, el más nuevo
   if(remoto&&cache&&progJugado(remoto)!==progJugado(cache)){ const keep=progJugado(remoto)>progJugado(cache)?remoto:cache, other=keep===remoto?cache:remoto;
     try{ localStorage.setItem(PROG_KEY+'#copia',other); localStorage.setItem(PROG_KEY,keep); }catch(e){} nube.ok=true; nube.msg=''; nubeRegaloAviso(); if(['menu','mail-entrar','mail-crear','olvide'].includes(nube.vista)) nube.vista=null; nubeCargarLocal(); if(keep===cache) saveProg(); nubeVista(); return; }

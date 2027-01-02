@@ -259,6 +259,32 @@ test('jugador viejo: entra al hangar con su último tanque', async ({ page }) =>
   sinErrores(errores);
 });
 
+// Mientras la nube no contesta se ve el progreso de la cuenta, no el de antes de tenerla (un jugador: «se me reinició la cuenta»).
+test('cuenta: al abrir se ve su progreso aunque la nube tarde', async ({ page }) => {
+  const errores = await abrir(page);
+  await page.evaluate(() => { PROG.train = 0; PROG.stats.battles = 3; giveReserves(); saveProg();   // lo viejo, de antes de la cuenta invisible
+    const P = JSON.parse(JSON.stringify(PROG)); P.stats.battles = 35; P.t = Date.now() - 1000; localStorage.setItem('tw2_progress@uno', JSON.stringify(P)); localStorage.setItem('tw2_cta', '1'); });
+  await page.reload();
+  await page.waitForFunction(() => typeof state !== 'undefined' && state === 'intro', null, { timeout: 90_000 });
+  await page.evaluate(() => introEnd());
+  expect(await page.evaluate(() => [PROG_KEY, PROG.stats.battles])).toEqual(['tw2_progress@uno', 35]);
+  const r = await page.evaluate(async () => { const o = {}, K = Object.keys(VEH).filter(k => !PROG.owned[k] && !VEH[k].support && !VEH[k].static), vieja = JSON.parse(localStorage.getItem('tw2_progress')).stats.battles;
+    let remoto = null; window.firebase = { firestore: () => ({ collection: () => ({ doc: () => ({ get: async () => ({ exists: !!remoto, data: () => ({ prog: remoto }) }) }) }), runTransaction: () => Promise.reject(0) }) };
+    const entra = async (uid, f) => { const P = JSON.parse(localStorage.getItem('tw2_progress@uno')); f(P); remoto = JSON.stringify(P); await nubeSesion({ uid, isAnonymous: true, providerData: [] }); };
+    const t = nube.previa.t;
+    PROG.owned[K[0]] = 1; saveProg();                                                                   // se compra uno acá antes de que conteste la nube
+    await entra('uno', P => { delete P.owned[K[0]]; P.owned[K[1]] = 1; P.t = t + 500; });               // y otro aparato había comprado otro
+    o.junta = [PROG.stats.battles, !!PROG.owned[K[0]], !!PROG.owned[K[1]]];
+    await entra('uno', P => { P.stats.battles = 50; P.t = t; }); o.mas = PROG.stats.battles;            // gana siempre el de más batallas
+    localStorage.setItem('tw2_sinAnon', '1'); await nubeSesion(null); o.sin = [PROG_KEY, PROG.stats.battles === vieja]; return o; });
+  expect(r).toEqual({ junta: [35, true, true], mas: 50, sin: ['tw2_progress', true] });
+  // cerró la sesión: no se abre el progreso de la cuenta
+  await page.reload();
+  await page.waitForFunction(() => typeof state !== 'undefined' && state === 'intro', null, { timeout: 90_000 });
+  expect(await page.evaluate(() => PROG_KEY)).toBe('tw2_progress');
+  sinErrores(errores);
+});
+
 // Tutorial por partes: cada parte arranca y se completa salteando pasos con Enter.
 test('tutorial del tanque: las tres partes y la nuke llegan al final', async ({ page }) => {
   test.setTimeout(480_000);   // arma cuatro mapas seguidos: en GitHub (sin placa de video) no entraba en 3 minutos
