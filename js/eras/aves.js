@@ -26,7 +26,9 @@
     geo(){ for(let i=0;i<I.length;i+=3){ const [a,b,d]=[I[i]*3,I[i+1]*3,I[i+2]*3], ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],wx=P[d]-P[a],wy=P[d+1]-P[a+1],wz=P[d+2]-P[a+2]; if((uy*wz-uz*wy)*N[a]+(uz*wx-ux*wz)*N[a+1]+(ux*wy-uy*wx)*N[a+2]<0){ const q=I[i+1]; I[i+1]=I[i+2]; I[i+2]=q; } }
       const g=new THREE.BufferGeometry(); for(const [k,a] of [['position',P],['normal',N],['color',C],['aW',A]]) g.setAttribute(k,new THREE.Float32BufferAttribute(a,3)); g.setIndex(I); return g; } }; }
   // pluma: lámina con raquis claro, ancha en el medio y punta redonda. d = dirección (en el plano x,z)
-  function pluma(M,x,y,z,dx,dz,l,w,c0,c1,aw,n=[0,1,0],caida=0){ const px=-dz, pz=dx, T=[[0,.45],[.3,.95],[.75,1],[.93,.72],[1,.16]], F=[]; for(const [t,q] of T){ const k=mez(c0,c1,Math.pow(t,1.6)), h=k.clone().multiplyScalar(.84); F.push([1,0,-1].map(s=>M.v(x+dx*l*t+px*w*q*s*.5,y-caida*l*t*t+(s?-.0012:.0012),z+dz*l*t+pz*w*q*s*.5,n,s?h:k,aw))); }
+  let LIV=false; const poco=()=>gfx==='baja'||gfx==='retro'||gfx==='media';   // Baja y Media: unos 900 triángulos por ave en vez de 3.400 (un cuervo mide medio metro)
+  function pluma(M,x,y,z,dx,dz,l,w,c0,c1,aw,n=[0,1,0],caida=0){ const px=-dz, pz=dx; if(LIV){ const F=[[0,.5],[.62,1],[1,.42]].map(([t,q])=>[1,-1].map(s=>M.v(x+dx*l*t+px*w*q*s*.5,y-caida*l*t*t,z+dz*l*t+pz*w*q*s*.5,n,mez(c0,c1,Math.pow(t,1.6)),aw))); for(let i=0;i<2;i++) M.I.push(F[i][0],F[i][1],F[i+1][0],F[i][1],F[i+1][1],F[i+1][0]); return; }
+    const T=[[0,.45],[.3,.95],[.75,1],[.93,.72],[1,.16]], F=[]; for(const [t,q] of T){ const k=mez(c0,c1,Math.pow(t,1.6)), h=k.clone().multiplyScalar(.84); F.push([1,0,-1].map(s=>M.v(x+dx*l*t+px*w*q*s*.5,y-caida*l*t*t+(s?-.0012:.0012),z+dz*l*t+pz*w*q*s*.5,n,s?h:k,aw))); }
     for(let i=0;i<4;i++) for(let s=0;s<2;s++){ const a=F[i][s],b=F[i][s+1],d=F[i+1][s],e=F[i+1][s+1]; M.I.push(a,b,d,b,e,d); } }
   function hacer(k){ const E=ESP[k], C=E.C, out=[]; for(const vuela of [0,1]){
       const M=Malla(), l=E.l, r=E.r, inc=vuela?0:E.inc, ca=Math.cos(inc), sa=Math.sin(inc), y0=vuela?0:Math.max(E.pat+r*.8,sa*l*.8), zp=k==='bigua'?-l*.2:-l*.03, R=(x,y,z)=>[x,y0+y*ca+z*sa,z*ca-y*sa];   // R: del cuerpo acostado al parado
@@ -42,7 +44,7 @@
       const pie=(a,b,s)=>{ for(const q of [-.5,0,.5]) X.push([tubo(b,[b[0]+Math.sin(q)*E.pat*.0+Math.sin(q)*(.018+l*.12),.004,b[2]+Math.cos(q)*(.018+l*.12)],.0035+r*.018,.0025,4),C.pat]); X.push([tubo(b,[b[0],.004,b[2]-l*.09],.0035+r*.012,.002,4),C.pat]); };
       if(!vuela) for(const s of [1,-1]){ const h=[s*r*.45,y0-r*.35,zp], ro=[s*r*.46,E.pat*.52,zp-E.pat*.1], f=[s*r*.48,.006,zp+E.pat*.02]; X.push([tubo(h,ro,r*.24,r*.075+.002,6),E.ese?C.pat:C.panza],[tubo(ro,f,r*.05+.0025,r*.045+.002,5),C.pat]); pie(ro,f,s); }
       else if(E.ese) for(const s of [1,-1]) X.push([tubo([s*.02,-r*.2,-l*.45],[s*.015,-r*.1,-l*.45-E.pat*.85],.009,.006,5),C.pat],[tubo([s*.015,-r*.1,-l*.45-E.pat*.85],[s*.02,-r*.16,-l*.45-E.pat*1.02],.005,.002,4),C.pat]);
-      const S=PIELES.red(L,Math.max(.0034,r*.115),r*.42), pv=[base[1],base[2]], dN=Math.hypot(hd[1]-base[1],hd[2]-base[2]);
+      const S=PIELES.red(L,Math.max(.0034,r*.115)*(LIV?1.55:1),r*.42), pv=[base[1],base[2]], dN=Math.hypot(hd[1]-base[1],hd[2]-base[2]);
       const G=PIELES.pinta(S,C,(x,y,z,nx,ny,nz,o)=>{ if(k==='paloma'&&y>base[1]&&ny<.6){ const q=Math.sin(nx*5+y*60)*.5+.5; o[0]+=.05*q; o[2]+=.05*q; } },X);
       M.suma(G,(x,y,z)=>{ const w=vuela?0:Math.min(1,Math.max(0,(((y-pv[0])*(hd[1]-pv[0])+(z-pv[1])*(hd[2]-pv[1]))/(dN*dN))*1.5)); return [pv[0],-w,pv[1]]; });
       // cola: abanico abierto en vuelo, casi cerrado parada
@@ -61,7 +63,7 @@
         for(let i=0;i<13;i++){ const x=sh*.7+(mu-sh*.7)*(i/12), q=i/12; pluma(M,s*x,y+.004+.0005*i,zz(Math.max(sh,x))+cu*.06,s*(.08+q*.5),-1+q*.12,cu*(.56-.14*q),W*.66/13*2.1,C.ala,mez(C.ala,C.pl,.45).getHex(),aw); }                                   // cobertoras
         const br=[[sh*.5,z0],[el,zz(el)],[mu,zz(mu)],[mu+W*.05,zz(mu)-W*.03]], gr=[r*.34,r*.22,r*.12,r*.04]; for(let i=0;i<3;i++){ const g=tubo([s*br[i][0],y+.002,br[i][1]+cu*.02],[s*br[i+1][0],y+.002,br[i+1][1]+cu*.02],gr[i],gr[i+1],7); g.translate(0,-y,0); g.scale(1,.75,1); g.translate(0,y,0); const n=g.attributes.position.count, q=new Float32Array(n*3), cc=col(C.ala); for(let u=0;u<n;u++){ q[u*3]=cc.r; q[u*3+1]=cc.g; q[u*3+2]=cc.b; } g.setAttribute('color',new THREE.BufferAttribute(q,3)); M.suma(g,()=>aw); } }   // brazo y mano
       out.push(M.geo()); } return out; }
-  const GEO={}, geo=k=>GEO[k]||(GEO[k]=hacer(k));
+  const GEO={}, geo=k=>{ LIV=poco(); const q=k+(LIV?'-':''); return GEO[q]||(GEO[q]=hacer(k)); };
   const mat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
   mat.onBeforeCompile=S=>{ S.vertexShader=S.vertexShader.replace('#include <common>',`#include <common>
     attribute vec3 aW; attribute vec2 aF;

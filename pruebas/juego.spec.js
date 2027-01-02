@@ -441,6 +441,16 @@ test('Reyes Magos: la animación se ve, se salta y lleva al cartel de fábrica',
   sinErrores(errores);
 });
 
+// Menos geometría en Baja y Media: copas livianas de lejos, terreno de afuera en sectores y aves simples; en Alta todo queda como estaba.
+test('rendimiento: Baja dibuja versiones livianas de lejos y Alta no', async ({ page }) => {
+  const errores = await abrir(page);
+  const mide = q => page.evaluate(q => { gfx = q; buildWorld('normandia'); const l = cullList.filter(c => c.lod && c.lod.m.userData.copa);
+    return { copas: l.length, menos: l.every(c => c.lod.m.geometry.attributes.position.count < c.o.geometry.attributes.position.count * .75 && c.lod.m.count === c.o.count), afuera: worldGroup.children.filter(o => o.userData.afuera).length, ave: AVES.geo('cuervo')[1].index.count / 3 }; }, q);
+  const b = await mide('baja'); expect(b.copas).toBeGreaterThan(50); expect(b.menos).toBe(true); expect(b.afuera).toBeGreaterThan(15); expect(b.ave).toBeLessThan(1600);
+  const a = await mide('alta'); expect(a.copas).toBe(0); expect(a.ave).toBeGreaterThan(2500);
+  sinErrores(errores);
+});
+
 // Israel (israel.js): no existe hasta su fecha; con ?israel=1 están los ocho tanques, cerrados hasta investigar el Easy Eight, y se puede pelear con ellos.
 test('Israel: escondida hasta su fecha, requisito y batalla con el Merkava', async ({ page }) => {
   const errores = await abrir(page, '&israel=1');

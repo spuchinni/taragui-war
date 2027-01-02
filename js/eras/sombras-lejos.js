@@ -22,7 +22,7 @@ const sunL=new THREE.DirectionalLight(0x000000,0);
   // el momento de dibujar: justo antes de las sombras de siempre
   const SM=renderer.shadowMap, _r=SM.render;
   function dibuja(cam){ const t0=performance.now(), L=luz(), R=LEJOS.R, off=[], prop=L===sun;
-    for(const c of cullList){ const d=Math.hypot(c.s.center.x-cx,c.s.center.z-cz)-c.s.radius, v=d<R*1.25&&c.maxD>150, lod=c.lod&&c.lod.m; off.push(c.o,c.o.visible,null); c.o.visible=v&&!lod; if(lod){ off.push(lod,lod.visible,lod.castShadow); lod.visible=v; lod.castShadow=true; lod.receiveShadow=false; } }
+    for(const c of cullList){ const d=Math.hypot(c.s.center.x-cx,c.s.center.z-cz)-c.s.radius, v=d<R*1.25&&c.maxD>150, lod=c.lod&&c.lod.m; off.push(c.o,c.o.visible,null); c.o.visible=v&&!lod; if(lod){ off.push(lod,lod.visible,lod.castShadow); lod.visible=v; lod.castShadow=true; lod.receiveShadow=lod.userData.copa?!prop:false; } }
     if(typeof treeSets!=='undefined') for(const k in treeSets){ const t=treeSets[k][1]; if(t) t.receiveShadow=!prop; }   // la copa no se oscurece con su propia versión liviana
     if(prop){ P.copy(sun.position); T.copy(sun.target.position); }
     L.target.position.copy(C); L.position.copy(C).addScaledVector(D,450); L.updateMatrixWorld(); L.target.updateMatrixWorld(); L.shadow.needsUpdate=true;

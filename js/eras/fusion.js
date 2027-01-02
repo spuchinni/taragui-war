@@ -140,6 +140,12 @@
     try{ if(typeof pegarPiezas==='function') pegarPiezas(t); }catch(e){ console.warn('pegar',e); }   // las chicas que quedaron a unos centímetros (pegado.js)
     try{ if(window.FUSION!==false) fuse(t); }catch(e){ console.warn('fusion',e); } return t; };
   window.fuseTank=fuse; window.ruedasSync=skinSync;
+  // 2/1/2027, rendimiento: las texturas de huesos de las ruedas se subían a la placa de a una en medio del dibujo (en las Apple puede cortar el cuadro; es una sospecha).
+  // Ahora se suben todas juntas antes de empezar, y la de un tanque que no movió ninguna rueda no se vuelve a subir. HUESOS_RUEDAS.on=false lo apaga.
+  const HR=window.HUESOS_RUEDAS={on:true,sub:0};
+  function quietas(sk){ const _u=sk.update; let M0=null; sk.update=function(){ const t=this.boneTexture, v=t?t.version:0; _u.call(this); const M=this.boneMatrices; if(t&&HR.on&&M0&&M0.length===M.length){ let i=0; while(i<M.length&&Math.abs(M[i]-M0[i])<1e-5) i++; if(i===M.length){ t.version=v; return; } } if(!M0||M0.length!==M.length) M0=new Float32Array(M.length); M0.set(M); }; }
+  { const _o=scene.onBeforeRender; scene.onBeforeRender=function(r){ _o.apply(this,arguments); if(!HR.on||typeof tanks==='undefined'||!r.capabilities.floatVertexTextures) return; const f=r.info.render.frame; HR.sub=0;
+      for(const t of tanks){ const S=t._fu&&t._fu.sk&&t._fu.sk.sk; if(!S||!t.root.visible) continue; if(!S._q){ S._q=1; quietas(S); } if(!S.boneTexture) continue; const v=S.boneTexture.version; if(S.frame!==f){ S.update(); S.frame=f; } if(S.boneTexture.version!==v) HR.sub++; r.initTexture(S.boneTexture); } }; }
 
   // ---- rendimiento.js: las mallas unidas chicas siguen siendo "detalle"; las ruedas de verdad de cerca y la copia de lejos ----
   if(typeof lodScan==='function'){

@@ -39,6 +39,10 @@
     cy(.02,.02,.3,0,4).rotateX(Math.PI/2).translate(0,6.95,0),cy(.02,.02,.3,0,4).rotateX(Math.PI/2).translate(0,6.35,0)].concat(STEPS));   // pernos y escalones
   const INS=[[-.75,7.0],[-.32,7.0],[.32,7.0],[.75,7.0],[-.55,6.4],[.55,6.4]];
   const teleIns=merge(INS.flatMap(([x,y])=>[cy(.018,.018,.08,y-.02,5).translate(x,0,0),cy(.06,.04,.06,y+.03,8).translate(x,0,0),cy(.04,.025,.06,y+.08,8).translate(x,0,0)]));   // perno, campana y cabeza
+  // Baja y Media: sin escalones ni pernos, y los aisladores de una pieza (eran 52.000 triángulos en los postes de un mapa)
+  const telePole1=merge([cy(.12,.16,7.55,-.4,7),cy(.0,.12,.16,7.15,7),cy(.17,.19,.5,-.05,7),bx(1.75,.1,.11,0,6.95,0),bx(1.35,.09,.1,0,6.35,0),
+    bx(.035,.62,.03,.3,6.62,.07).rotateZ(-.62),bx(.035,.62,.03,-.3,6.62,.07).rotateZ(.62),bx(.035,.55,.03,.25,6.07,.06).rotateZ(-.62),bx(.035,.55,.03,-.25,6.07,.06).rotateZ(.62)]);
+  const teleIns1=merge(INS.map(([x,y])=>cy(.03,.055,.14,y,5).translate(x,0,0))), poco=()=>gfx==='baja'||gfx==='retro'||gfx==='media';
   const hydrant=merge([cy(.16,.18,.08,0,8),cy(.12,.12,.62,.08,8),cy(.15,.15,.06,.5,8),new THREE.SphereGeometry(.12,8,5,0,Math.PI*2,0,Math.PI/2).translate(0,.7,0),cy(.03,.03,.05,.82,6),
     cy(.05,.05,.12,0,6).rotateZ(Math.PI/2).translate(.17,.42,0),cy(.05,.05,.12,0,6).rotateZ(Math.PI/2).translate(-.05,.42,0)]);
   const columnBody=cy(.62,.62,2.7,.25,14), columnTop=merge([cy(.68,.68,.25,0,14),cy(.7,.64,.14,2.95,14),cy(.66,.12,.5,3.09,14),cy(.05,.0,.3,3.59,6)]);
@@ -115,7 +119,7 @@
     // ---- mallas ----
     const flat=poles.flat(), war=era<=3;
     const L1=mkIM(gasPost,CAST,lamps.length), L2=mkIM(gasGlass,GLASS,lamps.length,false);
-    const T1=mkIM(telePole,WOOD,flat.length), T2=mkIM(teleIns,PORC,flat.length,false);
+    const T1=mkIM(poco()?telePole1:telePole,WOOD,flat.length), T2=mkIM(poco()?teleIns1:teleIns,PORC,flat.length,false);
     const H1=mkIM(hydrant,HYD,hyd.length), C1=mkIM(columnBody,POSTER,cols.length), C2=mkIM(columnTop,CAST,cols.length);
     const B1=mkIM(benchWood,BENCH,benches.length), B2=mkIM(benchIron,CAST,benches.length,false);
     const put=(list,ims,r,f)=>list.forEach((o,i)=>{ const P={kind:'street',ims,i,x:o.x,z:o.z,y:heightAt(o.x,o.z)-.05,a:o.a,r,t:0}; if(f) f(P,o); addProp(P); o.P=P; });

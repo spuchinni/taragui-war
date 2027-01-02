@@ -20,7 +20,7 @@ Este archivo es público: resumir, nunca copiar contactos ni nombres.
    - Se le cerró con 10 minutos en el reloj y la partida sin terminar. Causa más probable (31/12): el juego juntaba unos 250 MB por batalla y el navegador cerraba la pestaña; arreglado en `limpieza.js`, falta que un jugador lo confirme. Se le pidió mapa, tanque y qué pasaba justo antes si se repite.
 3. **Menos lag** — error · 1 jugador (27 batallas, placa Intel, calidad media, Prokhorovka) · contestado
    - Se le sugirió bajar la calidad y mandar la prueba de rendimiento de Ajustes. Relacionado con la pantalla borrosa (hecho el 2/1/2027).
-   - Prueba de rendimiento de otro jugador (31/12, Mac con Apple M1, versión 20261231-1306): ~25 cuadros por segundo en baja, ~16 en media y ~5 en alta. Se le sugirió jugar en baja.
+   - Prueba de rendimiento de otro jugador (31/12, Mac con Apple M1, versión 20261231-1306): ~25 cuadros por segundo en baja, ~16 en media y ~5 en alta. Se le sugirió jugar en baja. En la rama `claude/menos-geometria` (2/1, sin publicar) Baja dibuja ~28 % menos triángulos y Media ~35 %. Falta que repita la prueba con `PRUEBA.correr({fija:1})`: enchufada, sin Modo de bajo consumo, con las otras pestañas cerradas y con WebGL en «Hardware accelerated» en chrome://gpu.
 4. **Las luces de freno del Abrams no andan** — error · 1 jugador (35 batallas) · contestado
    - Dice que «no titilan». Falta comprobarlo contra los demás tanques de la Guerra Fría.
    - 31/12: aclaró que la luz quedó metida adentro de la oruga y no en los focos de atrás. Se le contestó que se va a revisar.

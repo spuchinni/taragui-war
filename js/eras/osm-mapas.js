@@ -357,7 +357,7 @@ function osmOuter(){
     pos.setY(i,W.groundH(mx,mz)-(inside?6:.08)); uv.setXY(i,(EX-mx)/(2*EX),(mz+EZ)/(2*EZ)); }
   g.computeVertexNormals();
   const terr=worldGroup.children.find(o=>o.isMesh&&o.userData.ground);
-  const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:terr?terr.material.map:null,color:0xe0dcd4})); m.receiveShadow=true; worldGroup.add(m);
+  afueraSectores(g,E,EX-9,EZ-9,new THREE.MeshLambertMaterial({map:terr?terr.material.map:null,color:0xe0dcd4}));
 }
 // Los mapas de la Guerra Fría que pasan a ser reales (reemplazan a los comprimidos)
 for(const k in OSM_CFG){ const C=OSM_CFG[k], D0=WORLDS[k]||{};

@@ -37,23 +37,23 @@
 
   const tipo=(sp,S)=>{ if(['junco','tussac'].includes(sp)) return 'mata'; if(['pindo','palmera'].includes(sp)) return 'palma'; if(sp==='muerto') return 'seco'; if(sp==='tocon') return 'tocon'; return S.layers?'pino':'ancha'; };
   function ancha(L,sp,S,R,poco){ const rn=(a,b)=>a+R()*(b-a), b=S.crown(); b.computeBoundingSphere(); const r=b.boundingSphere.radius, A=V3(r*S.cs[0],r*S.cs[1],r*S.cs[2]), m=Math.cbrt(A.x*A.y*A.z), q=clamp(m*.8,.55,2.7);
-    const area=4*Math.PI*(A.x*A.y+A.x*A.z+A.y*A.z)/3, n=Math.round(clamp(area/(q*q)*2.1,22,66)*(poco?.58:1));
+    const area=4*Math.PI*(A.x*A.y+A.x*A.z+A.y*A.z)/3, n=Math.round(clamp(area/(q*q)*2.1,22,66)*(poco?.58:1)*(poco===2?.42:1)), gr=poco===2?1.42:1;
     // bultos: la copa no es un huevo; cada dirección sale más o menos
     const B=[]; for(let i=0;i<6;i++) B.push(V3(rn(-1,1),rn(-.5,.9),rn(-1,1)).normalize()); const bulto=d=>{ let k=.74; for(const e of B) k=Math.max(k,.74+.32*Math.pow(Math.max(0,d.dot(e)),5)); return k; };
-    const c=new THREE.IcosahedronGeometry(1,1), p=c.attributes.position; for(let i=0;i<p.count;i++){ const d=V3(p.getX(i),p.getY(i),p.getZ(i)).normalize(), k=bulto(d)*(poco?.76:.68); p.setXYZ(i,d.x*A.x*k,d.y*A.y*k,d.z*A.z*k); } c.computeVertexNormals();
+    const c=new THREE.IcosahedronGeometry(poco===2?1.1:1,poco===2?0:1), p=c.attributes.position; for(let i=0;i<p.count;i++){ const d=V3(p.getX(i),p.getY(i),p.getZ(i)).normalize(), k=bulto(d)*(poco?.76:.68); p.setXYZ(i,d.x*A.x*k,d.y*A.y*k,d.z*A.z*k); } c.computeVertexNormals();
     { const N=c.attributes.normal; for(let i=0;i<p.count;i++){ const d=V3(p.getX(i)/A.x/A.x,p.getY(i)/A.y/A.y,p.getZ(i)/A.z/A.z).normalize(); N.setXYZ(i,d.x,d.y,d.z); } } L.geo(c,5,y=>.52+.26*(y.y/A.y*.5+.5));
-    for(let i=0;i<n;i++){ const y=1-2*(i+.5)/n, h=Math.sqrt(1-y*y), a=i*2.39996+rn(-.25,.25), d=V3(Math.cos(a)*h,y,Math.sin(a)*h), k=bulto(d)*rn(.84,.98), o=V3(d.x*A.x*k,d.y*A.y*k,d.z*A.z*k), s=q*rn(.8,1.2)*(d.y<-.4?.75:1);
+    for(let i=0;i<n;i++){ const y=1-2*(i+.5)/n, h=Math.sqrt(1-y*y), a=i*2.39996+rn(-.25,.25), d=V3(Math.cos(a)*h,y,Math.sin(a)*h), k=bulto(d)*rn(.84,.98), o=V3(d.x*A.x*k,d.y*A.y*k,d.z*A.z*k), s=q*gr*rn(.8,1.2)*(d.y<-.4?.75:1);
       const nn=V3(d.x/A.x,d.y/A.y,d.z/A.z).normalize(), pl=nn.clone().add(V3(rn(-1,1),rn(-.7,.7),rn(-1,1))/*inclinada*/.multiplyScalar(.5)).normalize(), u=V3(rn(-1,1),rn(-1,1),rn(-1,1)).cross(pl).normalize().multiplyScalar(s*.5), v=pl.clone().cross(u);
       const lz=nn.clone().add(V3(0,.35,0)).normalize(), som=.68+.44*(d.y*.5+.5)+rn(-.08,.08), P=(x,z)=>o.clone().addScaledVector(u,x).addScaledVector(v,z);
       L.quad(P(-1,-1),P(1,-1),P(1,1),P(-1,1),lz,i&1,som); } }
-  function pino(L,sp,S,R,poco){ const rn=(a,b)=>a+R()*(b-a), b=S.crown(); b.computeBoundingBox(); const bb=b.boundingBox, r=(bb.max.x-bb.min.x)/2, h=bb.max.y-bb.min.y, y0=-h/2, T=poco?6:8;
+  function pino(L,sp,S,R,poco){ const rn=(a,b)=>a+R()*(b-a), b=S.crown(); b.computeBoundingBox(); const bb=b.boundingBox, r=(bb.max.x-bb.min.x)/2, h=bb.max.y-bb.min.y, y0=-h/2, T=poco===2?4:poco?6:8, an=poco===2?1.5:1;
     const c=new THREE.ConeGeometry(r*.42,h*.96,7); L.geo(c,5,y=>.34+.2*((y.y-y0)/h));
-    for(let t=0;t<T;t++){ const f=t/(T-.35), y=y0+h*(.05+.88*f), Rr=r*(1.08-f)*rn(.94,1.08)+.18, n=Math.max(4,Math.round((poco?6:7)-f*3)), a0=rn(0,6);
-      for(let i=0;i<n;i++){ const a=a0+i/n*6.283+rn(-.12,.12), o=V3(0,y+Rr*.22,0), e=V3(Math.cos(a)*Rr,y-Rr*rn(.22,.4),Math.sin(a)*Rr), w=V3(-Math.sin(a),0,Math.cos(a)).multiplyScalar(Rr*.52), nn=V3(Math.cos(a)*.75,.75,Math.sin(a)*.75).normalize(), k=.62+.42*f;
+    for(let t=0;t<T;t++){ const f=t/(T-.35), y=y0+h*(.05+.88*f), Rr=r*(1.08-f)*rn(.94,1.08)+.18, n=Math.max(poco===2?3:4,Math.round((poco===2?5:poco?6:7)-f*3)), a0=rn(0,6);
+      for(let i=0;i<n;i++){ const a=a0+i/n*6.283+rn(-.12,.12), o=V3(0,y+Rr*.22,0), e=V3(Math.cos(a)*Rr,y-Rr*rn(.22,.4),Math.sin(a)*Rr), w=V3(-Math.sin(a),0,Math.cos(a)).multiplyScalar(Rr*.52*an), nn=V3(Math.cos(a)*.75,.75,Math.sin(a)*.75).normalize(), k=.62+.42*f;
         L.quad(o.clone().sub(w),e.clone().sub(w),e.clone().add(w),o.clone().add(w),nn,2,[k*.6,k*1.12,k*1.12,k*.6]); } }
     for(const a of [0,1.57]){ const w=V3(Math.cos(a),0,Math.sin(a)).multiplyScalar(r*.2); L.quad(V3(0,h*.3,0).sub(w),V3(0,h*.53,0).sub(w),V3(0,h*.53,0).add(w),V3(0,h*.3,0).add(w),V3(0,1,0),2,1); } }
-  function palma(L,sp,S,R,poco){ const rn=(a,b)=>a+R()*(b-a), b=S.crown(); b.computeBoundingBox(); const r=(b.boundingBox.max.x-b.boundingBox.min.x)/2*1.12, n=poco?10:14, SG=4;
-    for(let i=0;i<n;i++){ const a=i*2.39996, el=1.15-1.5*(i/n)+rn(-.1,.1), D=V3(Math.cos(a),0,Math.sin(a)), W=V3(-Math.sin(a),0,Math.cos(a)), pt=[]; let p=V3(0,sp==='pindo'?-.55:-.45,0), e=el; pt.push(p.clone()); for(let s=0;s<SG;s++){ p=p.clone().addScaledVector(D,Math.cos(e)*r/SG*1.15); p.y+=Math.sin(e)*r/SG*1.15; pt.push(p); e-=.52; }
+  function palma(L,sp,S,R,poco){ const rn=(a,b)=>a+R()*(b-a), b=S.crown(); b.computeBoundingBox(); const r=(b.boundingBox.max.x-b.boundingBox.min.x)/2*1.12, n=poco===2?8:poco?10:14, SG=poco===2?2:4;
+    for(let i=0;i<n;i++){ const a=i*2.39996, el=1.15-1.5*(i/n)+rn(-.1,.1), D=V3(Math.cos(a),0,Math.sin(a)), W=V3(-Math.sin(a),0,Math.cos(a)), pt=[]; let p=V3(0,sp==='pindo'?-.55:-.45,0), e=el; pt.push(p.clone()); for(let s=0;s<SG;s++){ p=p.clone().addScaledVector(D,Math.cos(e)*r/SG*1.15); p.y+=Math.sin(e)*r/SG*1.15; pt.push(p); e-=poco===2?1.04:.52; }
       const w=r*.2; for(let s=0;s<SG;s++){ const A=pt[s], B=pt[s+1], nn=B.clone().sub(A).cross(W).normalize(); if(nn.y<0) nn.negate(); nn.add(V3(0,.5,0)).normalize(); const k=.72+.3*(1-i/n);
         L.quad(A.clone().addScaledVector(W,-w),B.clone().addScaledVector(W,-w),B.clone().addScaledVector(W,w),A.clone().addScaledVector(W,w),nn,3,k,s/SG,(s+1)/SG); } }
     L.geo(new THREE.SphereGeometry(S.tr*1.5,6,5).translate(0,sp==='pindo'?-.6:-.5,0),5,()=>.5); }
@@ -65,6 +65,13 @@
   const CC={}, HACE={ancha,pino,palma,mata,seco};
   const _tc=treeCrown; treeCrown=function(sp,S){ const t=tipo(sp,S); if(!HACE[t]) return _tc(sp,S); const poco=!!(typeof MOVIL!=='undefined'&&MOVIL)||gfx==='baja'||gfx==='retro', key=sp+(poco?'p':''); if(CC[key]) return CC[key].clone();
     const L=lote(); HACE[t](L,sp,S,mulberry0(sp.length*7919+sp.charCodeAt(0)*31+sp.charCodeAt(1)),poco); const g=L.fin(); if(t==='ancha') g.scale(1/S.cs[0],1/S.cs[1],1/S.cs[2]); CC[key]=g; return g.clone(); };
+
+  // copa liviana para lo que está lejos (Baja y Media): menos ramitas y más grandes, unas 3 a 4 veces menos triángulos. Comparte posiciones y colores con la de cerca
+  const LD={retro:45,baja:45,media:90}, LC={}; function lejos(sp,S){ if(LC[sp]) return LC[sp].clone(); const t=tipo(sp,S), L=lote(); HACE[t](L,sp,S,mulberry0(sp.length*7919+sp.charCodeAt(0)*31+sp.charCodeAt(1)),2); const g=L.fin(); if(t==='ancha') g.scale(1/S.cs[0],1/S.cs[1],1/S.cs[2]); LC[sp]=g; return g.clone(); }
+  function aliviar(s,sp,S,t){ const d=LD[gfx]; if(!d||window.ALIVIAR===false) return; const cu=cullList.find(c=>c.o===s[1]); if(!cu||cu.lod) return;
+    const tr=cullList.find(c=>c.o===s[0]); if(tr&&S.cy<2.2) tr.maxD=Math.min(tr.maxD,d+20);                          // el tronco de los arbustos queda adentro de la mata: de lejos no se ve
+    if(t!=='ancha'&&t!=='pino'&&t!=='palma') return; const g=lejos(sp,S); g.scale(...S.cs); g.translate(0,S.cy,0); if(g.attributes.position.count>s[1].geometry.attributes.position.count*.75) return;
+    const m=new THREE.InstancedMesh(g,s[1].material,s[1].count); m.instanceMatrix=s[1].instanceMatrix; m.instanceColor=s[1].instanceColor; m.customDepthMaterial=dep; m.castShadow=s[1].castShadow; m.receiveShadow=s[1].receiveShadow; m.frustumCulled=false; m.visible=false; m.userData.copa=1; m.raycast=()=>{}; worldGroup.add(m); cu.lod={m,d}; }
 
   const mat=()=>{ const m=new THREE.MeshLambertMaterial({color:0xffffff,map:tex,alphaTest:.42,vertexColors:true}); m.onBeforeCompile=viento; m.customProgramCacheKey=()=>'follaje'; return m; };
   const viento=sh=>{ sh.uniforms.uWT=WT;
@@ -85,7 +92,7 @@
     const o=THREE.BufferGeometryUtils.mergeBufferGeometries(L.map(x=>x.index?x.toNonIndexed():x)); o.computeVertexNormals(); return TC[sp]=o; }
 
   const _bt=buildTrees; buildTrees=function(){ const r=_bt.apply(this,arguments); for(const k in treeSets){ const s=treeSets[k], sp=k.split('@')[0], S=SPECIES[sp]; if(!S||s[1].userData.follaje) continue; const t=tipo(sp,S); if(!HACE[t]) continue; s[1].userData.follaje=1;
-      s[1].material=mat(); s[1].customDepthMaterial=dep; if(t!=='seco'&&t!=='mata') s[0].geometry=tronco(sp,S); s[0].material.color.set(sp==='abedul'?0xcfcabd:t==='palma'?0x7a6e5c:t==='seco'?0x4a4036:0x564a3c); }
+      s[1].material=mat(); s[1].customDepthMaterial=dep; if(t!=='seco'&&t!=='mata'&&!(LD[gfx]&&S.cy<2.2)) s[0].geometry=tronco(sp,S); s[0].material.color.set(sp==='abedul'?0xcfcabd:t==='palma'?0x7a6e5c:t==='seco'?0x4a4036:0x564a3c); aliviar(s,sp,S,t); }
     return r; };
   const _uf=updateFx; updateFx=function(dt){ WT.value=(WT.value+(dt||0)*1.15)%6283; return _uf.apply(this,arguments); };
   window.FOLLAJE={tex,WT,CC};

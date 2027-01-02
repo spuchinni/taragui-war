@@ -438,6 +438,14 @@ function ruinBuilding(b,collapse){
   wallsIM.instanceMatrix.needsUpdate=roofsIM.instanceMatrix.needsUpdate=gablesIM.instanceMatrix.needsUpdate=true; wallsIM.instanceColor.needsUpdate=true; if(rtankIM) rtankIM.instanceMatrix.needsUpdate=true;
 }
 
+// El terreno de afuera (ww1Outer, osmOuter) en 5 × 5 sectores, para no dibujar lo que la cámara no ve, y sin lo de adentro (±lx, ±lz), que queda tapado
+// por el terreno detallado. Era una sola malla de 64.800 triángulos que se dibujaba siempre entera (2/1/2027, rendimiento).
+function afueraSectores(g,E,lx,lz,ma){ const NS=5, pos=g.attributes.position, ix=g.index.array, hondo=i=>Math.abs(pos.getX(i))<lx&&Math.abs(pos.getZ(i))<lz, sec=Array.from({length:NS*NS},()=>[]), v=new THREE.Vector3();
+  const q=s=>Math.min(NS-1,Math.max(0,Math.floor((s/3+E)/(2*E)*NS)));
+  for(let k=0;k<ix.length;k+=3){ const a=ix[k], b=ix[k+1], c=ix[k+2]; if(hondo(a)&&hondo(b)&&hondo(c)) continue; sec[q(pos.getX(a)+pos.getX(b)+pos.getX(c))*NS+q(pos.getZ(a)+pos.getZ(b)+pos.getZ(c))].push(a,b,c); }
+  for(const I of sec){ if(!I.length) continue; const s=new THREE.BufferGeometry(); for(const n of ['position','normal','uv']) s.setAttribute(n,g.attributes[n]); s.setIndex(I);
+    const B=new THREE.Box3(); for(const i of I) B.expandByPoint(v.fromBufferAttribute(pos,i)); s.boundingBox=B; s.boundingSphere=B.getBoundingSphere(new THREE.Sphere());
+    const m=new THREE.Mesh(s,ma); m.receiveShadow=true; m.userData.afuera=1; worldGroup.add(m); } }
 // Alrededor del campo de batalla: un terreno grande y liviano (8 m entre vértices) que repite el relieve en espejo
 // y queda escondido debajo del terreno detallado. Reemplaza las copias en espejo de los otros mapas (mucho más pesadas).
 function ww1Outer(){
@@ -449,7 +457,7 @@ function ww1Outer(){
     pos.setY(i,y); uv.setXY(i,(MX-mx)/(2*MX),(mz+MZ)/(2*MZ)); }
   g.computeVertexNormals();
   const terr=worldGroup.children.find(o=>o.isMesh&&o.geometry.type==='PlaneGeometry'&&o.material.map);
-  const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:terr?terr.material.map:null,color:0xe8e4dc})); m.receiveShadow=true; worldGroup.add(m);
+  afueraSectores(g,E,MX-9,MZ-9,new THREE.MeshLambertMaterial({map:terr?terr.material.map:null,color:0xe8e4dc}));
   // árboles sueltos y tocones a lo lejos
   const R=mulberry(C.seed+7), list=[]; for(let i=0;i<160;i++){ const a=R()*Math.PI*2, r=MX+20+R()*260, x=Math.cos(a)*r, z=Math.sin(a)*r*.9; if(Math.abs(x)<MX+10&&Math.abs(z)<MZ+10) continue;
     if(C.coast){ const CO=C.coast, u=CO.side==='-z'?-z:CO.side==='+z'?z:CO.side==='-x'?-x:x; if(u>CO.f*W.bz-20) continue; }
