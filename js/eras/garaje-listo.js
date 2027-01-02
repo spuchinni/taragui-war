@@ -55,7 +55,7 @@ const LISTO={on:true,paso:'',n:0,ms:0,max:0,pct:0,fin:false,telon:null,t:{}};
   // ---- telón: solo si se entra antes de que esté listo ----
   function telon(){ if(LISTO.telon) return; const d=document.createElement('div'); d.id='telon'; d.setAttribute('data-notr',''); d.innerHTML=`<img src="img/logo-tarawar.webp" alt=""><b>${EN()?'Opening the hangar':'Abriendo el hangar'}</b><i><u></u></i>`; document.body.appendChild(d); LISTO.telon=d; LISTO.t.telon=Math.round(performance.now()); const g=()=>{ if(LISTO.telon!==d) return; d.querySelector('u').style.transform=`scaleX(${LISTO.pct.toFixed(3)})`; setTimeout(g,120); }; g(); }
   function abre(){ const d=LISTO.telon; if(!d) return; LISTO.telon=null; LISTO.t.abre=Math.round(performance.now()); d.querySelector('u').style.transform='scaleX(1)'; let n=0; const f=()=>{ if(++n<4){ requestAnimationFrame(f); return; } d.classList.add('fuera'); setTimeout(()=>d.remove(),700); }; requestAnimationFrame(f); }
-  function termina(){ LISTO.fin=true; LISTO.paso='listo'; LISTO.pct=1; LISTO.t.listo=Math.round(performance.now()); abre(); }
+  function termina(){ LISTO.fin=true; LISTO.pasa=false;   /* si cortó por tiempo en medio del último paso, quedaba prendida y la animación de Reyes no avanzaba */ LISTO.paso='listo'; LISTO.pct=1; LISTO.t.listo=Math.round(performance.now()); abre(); }
   let g=null, t0=0, esp=0;
   function vuelta(){ if(LISTO.fin) return; if(!LISTO.on){ termina(); return; }
     if(!PROG&&intr()) loadProg();
