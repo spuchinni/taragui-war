@@ -4,7 +4,7 @@ Lo que pidieron los jugadores, para ir haciéndolo **de a uno**. Las opiniones s
 Cómo se usa: se toma el primero que esté en **Pendiente**, se hace, se prueba, se sube y se pasa a **Hecho** con la fecha. No se empieza otro sin que Sebastián diga que siga. Al revisar opiniones nuevas, sumarlas acá (juntar las repetidas y subir el contador) y actualizar «Revisado hasta».
 Este archivo es público: resumir, nunca copiar contactos ni nombres.
 
-**Revisado hasta:** 31/12/2026 16:19 (21 opiniones; el 30/12 se les contestó a 4 jugadores y el 1/1/2027 a 3 de ellos otra vez, que lleva tiempo)
+**Revisado hasta:** 1/1/2027 21:39 (26 opiniones; el 30/12 se les contestó a 4 jugadores y el 1/1/2027 a 3 de ellos otra vez, que lleva tiempo)
 
 ## Pendiente
 
@@ -14,6 +14,8 @@ Este archivo es público: resumir, nunca copiar contactos ni nombres.
 - **6/1:** nación Israel (hecha el 2/1, `js/israel.js`; se abre sola ese día, para verla antes `?israel=1`). **18/1:** nación Ucrania, sin empezar. Regla (2/1): las naciones que arrancan alto (BR 4 o más) no regalan nada, se compran todos los tanques, como ya hacen Israel, Brasil y Latinoamérica (requisito `abre`).
 - **Sin fecha:** portaaviones y buques artilleros; falta definir el alcance con él.
 
+0. **«Se me reinició la cuenta y perdí todo el progreso»** — error · 1 jugador (35 batallas, versión 20270101-2025) · primero de la fila
+   - No lo perdió: a los 8 minutos ya jugaba otra vez con lo suyo. Causa (2/1/2027, reproducida): mientras la nube no contesta se abre `tw2_progress`, que con la cuenta invisible queda congelado en las primeras batallas (`nube.js`).
 1. **Sumar el Panzer IV Ausf. G** — idea · 1 jugador
    - Ya estaba entre los tanques que faltan (CLAUDE.md). Va entre el F2 (BR 4.0) y el H (4.3); se puede partir del modelo `p4c` de `tanda8.js`. Chequear datos con fuentes.
 2. **El juego se cierra solo en plena batalla** — error · 1 jugador (18 batallas, versión del 30/12, mapa Centro, calidad media) · contestado
@@ -24,7 +26,8 @@ Este archivo es público: resumir, nunca copiar contactos ni nombres.
 4. **Las luces de freno del Abrams no andan** — error · 1 jugador (35 batallas) · contestado
    - Dice que «no titilan». Falta comprobarlo contra los demás tanques de la Guerra Fría.
    - 31/12: aclaró que la luz quedó metida adentro de la oruga y no en los focos de atrás. Se le contestó que se va a revisar.
-5. **Partidas personalizadas para usar tanques de nivel alto (como el Panther)** — idea · 1 jugador (19 batallas) · no se le puede contestar
+5. **Partidas personalizadas para usar tanques de nivel alto (como el Panther)** — idea · 2 jugadores (19 y 36 batallas) · a uno no se le puede contestar
+   - El segundo (1/1) pide también un editor de mapas.
 6. **Sumar el Leopard 2A8 (Alemania)** — idea · 1 jugador (lo pidió 2 veces) · contestado, sin fecha
 7. **Sumar el T-90 (Rusia)** — idea · 1 jugador (lo pidió 2 veces) · contestado, sin fecha
 8. **El mapa y los modelos se ponen totalmente blancos** — error · 1 jugador (25 batallas, versión 20261231-1306, jugando sin conexión) · contestado
@@ -33,6 +36,10 @@ Este archivo es público: resumir, nunca copiar contactos ni nombres.
 10. **Blindaje adicional para el tanque (placas laterales)** — idea · 1 jugador (25 batallas) · contestado, sin fecha
 11. **Sumar el M2A3 Bradley (EE. UU.)** — idea · 1 jugador (41 batallas) · contestado, sin fecha
 12. **Sumar el M1A1 o el M1A2 Abrams (EE. UU.)** — idea · 1 jugador (41 batallas; cualquiera de los dos) · contestado, sin fecha
+13. **El King Tiger se siente flojo** — balance · 1 jugador (35 batallas; no sabe si es él o el tanque)
+   - Revisar datos contra las fuentes: blindaje, perforación, recarga y contra quién sale.
+14. **Que exploten los tanques de combustible del SU-100 y el T-34, y que el tanque se frene mientras arde** — idea · 1 jugador (38 batallas)
+15. **Mover, agrandar y achicar las calcomanías** — idea · 1 jugador (38 batallas)
 
 ## Para confirmar
 
