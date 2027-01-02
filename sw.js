@@ -1,7 +1,7 @@
 // Juego sin conexión (service worker). La primera vez que se abre con internet guarda todo el juego en el navegador
 // (lista en offline.json, la arma version.sh); después anda sin conexión: batallas con bots, campaña, tutorial.
 // version.sh cambia V en cada versión: el navegador baja el service worker nuevo, guarda la versión nueva y borra la vieja.
-const V='20270102-1321', CACHE='tw-'+V;
+const V='20270102-1340', CACHE='tw-'+V;
 
 // Sin robarle internet ni disco a la intro (30/12/2026): espera, baja de a dos, y lo que no cambió desde la versión anterior (offline-h.json) lo copia de lo guardado.
 const pausa=ms=>new Promise(f=>setTimeout(f,ms));

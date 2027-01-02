@@ -401,10 +401,35 @@ test('Israel: escondida hasta su fecha, requisito y batalla con el Merkava', asy
   expect(await page.evaluate(() => Object.keys(VEH).filter(k => VEH[k].nation === 'il').length)).toBe(8);
   await page.evaluate(() => { PROG.train = 0; PROG.guia = 1; giveReserves(); saveProg(); });
   expect(await page.evaluate(() => !!natReqLocked('il'))).toBe(true);
+  // al abrirse no regala ningún tanque: se compran todos
+  expect(await page.evaluate(() => { PROG.unlocked.m4a3e8 = PROG.owned.m4a3e8 = 1; checkReqNations(); return [!!natReqLocked('il'), Object.keys(VEH).filter(k => VEH[k].nation === 'il' && owned(k)).length].join(); })).toBe('false,0');
   await page.evaluate(() => { for (const k in VEH) if (VEH[k].nation === 'il') PROG.owned[k] = 1; chosenNation = 'il'; garRef('il').splice(0, 9, 'merk_il'); hgSel = 'merk_il'; startBattle(false, eraMaps(5)[0]); });
   await page.waitForFunction(() => state === 'brief', null, { timeout: 90_000 }); await page.click('#briefGo'); await page.waitForFunction(() => state === 'deploy');
   await page.evaluate(() => { selKey = 'merk_il'; doDeploy(); }); await page.waitForFunction(() => state === 'play' && player && !player.dead, null, { timeout: 30_000 });
   expect(await page.evaluate(() => player.key)).toBe('merk_il'); await jugar(page, 15);
+  sinErrores(errores);
+});
+
+// Todos contra todos (ffa.js): cada tripulación con su bando, cajas del avión, final con premio y que no deje nada roto para la batalla común.
+test('todos contra todos: bots, cajas, final y vuelta a la batalla normal', async ({ page }) => {
+  const errores = await abrir(page, '&ffa=1');
+  await page.evaluate(() => { PROG.train = 0; PROG.guia = 1; giveReserves(); PROG.sinT = {}; PROG.stats = { battles: 9 }; saveProg(); menuScreen = 'hangar'; mainMenu(); });
+  await expect(page.locator('#ffaB')).toHaveCount(1);
+  await page.evaluate(() => $('ffaB').click()); await expect(page.locator('#ffaGo')).toBeVisible({ timeout: 60_000 });
+  await page.evaluate(() => $('ffaGo').click()); await page.waitForFunction(() => state === 'play' && player && !player.dead, null, { timeout: 30_000 });
+  expect(await page.evaluate(() => [crews.length, new Set(crews.map(c => c.team)).size, zones.length, infantry.length].join())).toBe('12,12,0,0');
+  expect(await page.evaluate(() => player.ammoCount[0] <= Math.ceil(player.ammoMax[0] / 2))).toBe(true);
+  // el avión tira tres cajas; frenado al lado, la de munición se carga en unos 3 segundos
+  const r = await page.evaluate(() => { player.immuneT = 1e6; FFA.avionYa(); let t = 0; while ((FFA.cajas.length < 3 || FFA.cajas.some(k => k.cae)) && t < 60) { updateZones(.05); t += .05; }
+    const n = FFA.cajas.length, K = FFA.cajas.find(k => k.tipo === 'mun'); player.pos.x = K.x + 5; player.pos.z = K.z; player.speed = 0; for (let i = 0; i < 80; i++) updateZones(.05);
+    return { n, llena: player.ammoCount.join() === player.ammoMax.join(), pts: playerCrew.score }; });
+  expect(r.n).toBe(3); expect(r.llena).toBe(true); expect(r.pts).toBeGreaterThan(0);
+  await jugar(page, 12);
+  await page.evaluate(() => { FFA.t = FFA.C.dura; }); await expect(page.locator('#ffaM')).toBeVisible({ timeout: 60_000 });
+  expect(await page.evaluate(() => PROG.ffa.n)).toBe(1); await page.evaluate(() => $('ffaM').click());
+  expect(await page.evaluate(() => [FFA.on, curSpecial, document.body.classList.contains('ffa')].join())).toBe('false,,false');
+  await page.evaluate(() => startBattle(false, eraMaps(3)[0])); await page.waitForFunction(() => state === 'brief', null, { timeout: 90_000 }); await page.click('#briefGo'); await page.waitForFunction(() => state === 'deploy');
+  expect(await page.evaluate(() => zones.length > 0 && crews.every(c => c.team < 2))).toBe(true);
   sinErrores(errores);
 });
 

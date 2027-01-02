@@ -249,7 +249,7 @@
   /* ================= estado grave y pedido de rescate ================= */
   const rvs=[], shops=[];
   const myRV=t=>rvs.find(r=>r.rescue&&r.rescue.tgt===t&&!r.dead);
-  function canGrave(t){ return ERA_OK()&&!t.dead&&!t.T.support&&!t.T.static&&!isRemote(t)&&!t.net&&!(tut&&!tut.resc&&!tut.prb); }
+  function canGrave(t){ return ERA_OK()&&!(window.FFA&&FFA.on)&&!t.dead&&!t.T.support&&!t.T.static&&!isRemote(t)&&!t.net&&!(tut&&!tut.resc&&!tut.prb); }
   function rescue(t,quiet){ if(!t||t.dead||!t.grave||t.shop) return false;
     if(myRV(t)){ if(!quiet) tell(t,'El vehículo de rescate ya viene en camino','var(--paper)'); return false; }
     if(net.guest){ tell(t,'En la sala de otro jugador solo podés cambiar de tanque (J)','var(--paper)'); return false; }

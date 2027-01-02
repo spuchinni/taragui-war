@@ -8,6 +8,7 @@
   const REGALOS=[{r:['Melchor','Melchior'],t:['el Panzer IV Ausf. G','the Panzer IV Ausf. G'],s:['En los planos: fecha a confirmar','On the drawing board: date to be confirmed']},
     {r:['Gaspar','Caspar'],t:['el modo todos contra todos','the free for all mode'],s:['30 minutos, sin equipos y con cajas que caen del cielo','30 minutes, no teams, and crates falling from the sky']},
     {r:['Baltasar','Balthazar'],t:['una nación nueva','a new nation'],s:['No espíes debajo de la lona hasta el 6 de enero','No peeking under the tarp until January 6']}];
+  if(Date.now()>=+new Date(2027,0,6)) REGALOS[1].s=['Ya podés jugarlo: 30 minutos, sin equipos y con cajas que caen del cielo','Playable now: 30 minutes, no teams, and crates falling from the sky'];
   if(VEH.merk_il) Object.assign(REGALOS[2],{t:['Israel, la nación nueva','Israel, the new nation'],s:['Ocho tanques, del Sherman al Merkava: ya podés jugarla','Eight tanks, from the Sherman to the Merkava: playable now']});
   const hoy=()=>{ const d=new Date(); return d.getFullYear()+'-'+d.getDate(); };
   const fecha=()=>{ const d=new Date(); return d.getMonth()===0&&(d.getDate()===5||d.getDate()===6); };
