@@ -43,7 +43,7 @@
   const giftOpen=()=>{ const g=document.getElementById('pGift'); return g&&g.style.display&&g.style.display!=='none'; };
   // algo tapa el garaje (novedades, la caja, la ventana de naciones, el camión…): lo que está arriba del botón de jugar no es el botón
   const covered=()=>{ const pb=document.getElementById('hgPlay'); if(!pb||!vis(pb)) return true; const r=pb.getBoundingClientRect(), e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2); return !e||!(e===pb||pb.contains(e)); };
-  const busy=()=>giftOpen()||document.querySelector('#hgModal > *, #mdFloat.on')||covered();
+  const busy=()=>giftOpen()||(window.camionFalta&&camionFalta())||document.querySelector('#hgModal > *, #mdFloat.on')||covered();
   // espera a que el garaje esté quieto (sin la caja del regalo ni el camión) y arranca
   setInterval(()=>{ try{ if(G){ if(state!=='menu'||menuScreen!=='hangar') close(); else if(G.el&&!find(STEPS[G.i].q)) show(G.i); return; }
       if(due()&&!busy()){ G=null; setTimeout(()=>{ if(due()&&!busy()) start(); },600); } }catch(e){} },1000);

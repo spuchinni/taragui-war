@@ -8,6 +8,11 @@ Este archivo es público: resumir, nunca copiar contactos ni nombres.
 
 ## Pendiente
 
+**Lanzamientos con fecha (Sebastián, 2/1/2027; están en el cartel «En fábrica», `js/fabrica.js`: si cambia una fecha o una etapa, actualizarla ahí):**
+- **6/1 (si llegamos):** modo todos contra todos: 30 minutos, mapa al azar, cualquier tanque, munición limitada, aviones que tiran munición y reparaciones cada 2 o 3 minutos. Falta su OK a las reglas.
+- **11/1:** nación Israel. **18/1:** nación Ucrania. (El orden lo dejó a elección: Israel primero porque varios salen de modelos que ya están.)
+- **Sin fecha:** portaaviones y buques artilleros; falta definir el alcance con él.
+
 1. **Sumar el Panzer IV Ausf. G** — idea · 1 jugador
    - Ya estaba entre los tanques que faltan (CLAUDE.md). Va entre el F2 (BR 4.0) y el H (4.3); se puede partir del modelo `p4c` de `tanda8.js`. Chequear datos con fuentes.
 2. **El juego se cierra solo en plena batalla** — error · 1 jugador (18 batallas, versión del 30/12, mapa Centro, calidad media) · contestado
@@ -35,6 +40,7 @@ Este archivo es público: resumir, nunca copiar contactos ni nombres.
 
 ## Hecho
 
+- 2/1/2027 · Entrenamiento más claro (pedido de Sebastián): lista de pasos siempre a la vista, tecla O para volver a ver qué hacer (en batalla, objetivo y secundarios), dos cajas con dos tanques que llegan en camión y no se pierden, y cartel «En fábrica» en el hangar.
 - 2/1/2027 · El Abrams «AJRM» ya no se regala: sale al azar en la ruleta diaria, y al que lo tenía regalado se le saca (pedido de Sebastián).
 - 2/1/2027 · La prueba de rendimiento mostraba siempre la misma animación: ahora sortea mapa, tanques y cámara en cada corrida (pedido de Sebastián).
 - 2/1/2027 · **Poder salir con el Abrams desde el principio de la batalla** (2 jugadores). Decisión de Sebastián: ya no hay tanques «de élite». El M1 Abrams, el «AJRM» y el Leopard 2A4 son principales comunes: se investigan en su BR después del principal anterior, la primera salida es gratis y pueden volver a salir.

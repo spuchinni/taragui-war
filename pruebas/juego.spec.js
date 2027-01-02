@@ -325,6 +325,64 @@ test('entrenamiento: sin experiencia, premio de 2.000 y una sola nación', async
   sinErrores(errores);
 });
 
+// Fin del entrenamiento: dos cajas con un tanque cada una, guardadas hasta que se abren, y los dos en camino en el camión (primeras.js, camion.js).
+test('fin del entrenamiento: dos cajas que esperan y dos tanques en el camión', async ({ page }) => {
+  const errores = await abrir(page);
+  // la marca de las cajas y del camión sobrevive al final de la 3ª batalla (entrada.js deja todo lo demás como estaba)
+  await page.evaluate(() => { PROG.train = 1; PROG.stats.battles = 3; PROG.loan = { k: 'pz4h', n: 'de' }; PROG.unlocked.pz4h = PROG.owned.pz4h = 1; chosenNation = 'de'; startBattle(false, 'alamein'); });
+  await page.waitForFunction(() => { if (state === 'brief' && $('briefGo')) $('briefGo').click(); if (state === 'deploy') doDeploy(); return ['play', 'lesson'].includes(state); });
+  const r = await page.evaluate(() => { state = 'play'; summary(0); return { c: PROG.cajaPend, t: PROG.train, tx: $('trNoCuenta').textContent, pz4h: !!PROG.owned.pz4h }; });
+  expect(r.t).toBe(0); expect(r.c.n).toBe('de'); expect(r.c.k.length).toBe(2); expect(r.pz4h).toBe(false); expect(r.tx).toContain('abrí tus cajas');
+  // «Continuar» con las cajas sin abrir muestra las cajas, no otra batalla
+  await page.evaluate(() => $('again').click()); await page.waitForTimeout(200);
+  expect(await page.evaluate(() => [state, $('pGift').style.display])).toEqual(['summary', 'flex']);
+  // recargar no las pierde, y vuelven a salir en el menú
+  await page.reload(); await page.waitForFunction(() => typeof state !== 'undefined' && (state === 'intro' || state === 'menu')); await page.evaluate(() => { if (state === 'intro') introEnd(); });
+  await page.waitForFunction(() => $('pGift').style.display === 'flex');
+  await page.evaluate(() => { $('pGift').style.display = 'none'; menuScreen = 'home'; mainMenu(); });
+  await page.waitForFunction(() => $('pGift').style.display === 'flex');
+  const k = await page.evaluate(() => { const C = [...document.querySelectorAll('#pGift .caja')]; C[0].click(); const una = $('pGift').classList.contains('open'); C[1].click(); const n = [...document.querySelectorAll('#pGift .nm')].map(e => e.textContent), abierta = $('pGift').classList.contains('open');
+    const L = [], tr = camionTrae; camionTrae = k => { L.push(k); tr(k); }; $('pGiftOk').click(); return { una, abierta, n, L, caja: PROG.cajaPend, ms: menuScreen, nat: chosenNation }; });
+  expect(k).toMatchObject({ una: false, abierta: true, ms: 'hangar', nat: 'de' }); expect(k.caja).toBeUndefined(); expect(k.n.length).toBe(2); expect(k.L).toEqual(r.c.k);
+  sinErrores(errores);
+});
+
+// Tecla O (ayuda.js): en el entrenamiento, los pasos y lo ya explicado; en batalla, objetivo principal y secundarios sin frenar nada.
+test('ayuda: qué tengo que hacer, en el entrenamiento y en batalla', async ({ page }) => {
+  const errores = await abrir(page);
+  await page.evaluate(() => { PROG.train = 1; PROG.stats.battles = 1; PROG.unlocked.pz4h = PROG.owned.pz4h = 1; chosenNation = 'de'; startBattle(false, 'alamein'); });
+  const sale = () => page.waitForFunction(() => { if (state === 'brief' && $('briefGo')) $('briefGo').click(); if (state === 'deploy') doDeploy(); return ['play', 'lesson'].includes(state); });
+  await sale(); await page.waitForFunction(() => state === 'lesson'); await page.evaluate(() => pLesOk.click());
+  await expect(page.locator('#pasos')).toBeVisible();
+  const a = await page.evaluate(() => { const p0 = ayudaPasos().map(p => !!p.ok); selectAmmo(player, 0); playerCrew.caps = 1; return [p0, ayudaPasos().map(p => !!p.ok)]; });
+  expect(a).toEqual([[false, false, false, false], [true, true, false, false]]);
+  await page.waitForFunction(() => state === 'play'); await page.keyboard.press('o');
+  expect(await page.evaluate(() => state)).toBe('lesson');
+  await expect(page.locator('#pLesson .ayL summary').first()).toContainText('munición');
+  await page.keyboard.press('o'); expect(await page.evaluate(() => state)).toBe('play');
+  // batalla común
+  await page.evaluate(() => { clearBattle(); PROG.train = 0; PROG.guia = 1; giveReserves(); PROG.stats.battles = 20; startBattle(false, 'alamein'); });
+  await sale(); await page.waitForFunction(() => ASALTO.obj[1].length); await page.keyboard.press('o');
+  await expect(page.locator('#ayudaB')).toBeVisible(); await expect(page.locator('#ayudaB')).toContainText('La base enemiga'); expect(await page.evaluate(() => state)).toBe('play');
+  await page.keyboard.press('o'); await expect(page.locator('#ayudaB')).toBeHidden();
+  await page.evaluate(() => { pauseOpen(); }); await expect(page.locator('#pAyuda')).toBeVisible();
+  sinErrores(errores);
+});
+
+// Cartel «En fábrica» del hangar (fabrica.js): lista de lo que llega, etapas y fabricación en 3D sin dejar cambiado el modelo ni el renderer de las miniaturas.
+test('cartel de fábrica: novedades por llegar y cómo se fabrican', async ({ page }) => {
+  const errores = await abrir(page);
+  await page.evaluate(() => { PROG.train = 0; PROG.guia = 1; giveReserves(); PROG.stats = { battles: 9 }; saveProg(); PROG.llegaPend = {}; menuScreen = 'hangar'; mainMenu(); });
+  await expect(page.locator('#fabC')).toContainText('todos contra todos');
+  const pinta = () => page.evaluate(() => { const c = document.querySelector('.fabM canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, s = new Set(); for (let i = 0; i < d.length; i += 404) s.add(d[i] >> 4 << 8 | d[i + 1] >> 4 << 4 | d[i + 2] >> 4); return s.size; });
+  await page.evaluate(() => fabricaVer('p4g', 4)); await expect.poll(pinta).toBeGreaterThan(12);
+  await page.evaluate(() => document.querySelectorAll('.fabM [data-e]')[3].click()); await page.waitForTimeout(1500); expect(await pinta()).toBeGreaterThan(8);
+  for (const id of ['ffa', 'il', 'ua']) { await page.evaluate(i => fabricaVer(i), id); await page.waitForTimeout(500); await expect.poll(pinta).toBeGreaterThan(8); }
+  await page.evaluate(() => $('fabX').click()); await expect(page.locator('.fabM')).toHaveCount(0);
+  expect(await page.evaluate(() => [mini.r.autoClear, mini.r.localClippingEnabled])).toEqual([true, false]);
+  sinErrores(errores);
+});
+
 // Cartel «¿Te está gustando?» (opinion.js): sale en el hangar después de una batalla y la opinión se manda a Firestore (acá, uno de mentira).
 test('cartel de opinión: sale en el hangar y manda la sugerencia', async ({ page }) => {
   const errores = await abrir(page);

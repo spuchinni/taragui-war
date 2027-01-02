@@ -242,8 +242,10 @@
   // reemplaza el objeto PROG al juntar progresos y la marca se perdía; (3) al entrar al garaje, si hay un tanque en camino de esa nación y época,
   // el garaje lo elige solo (antes había que seleccionarlo: si lo compraste en el árbol o en el resumen, el camión no salía).
   let base=null, baseP=null; const enCamino=new Set();
-  const llegaOk=k=>VEH[k]&&!VEH[k].support&&!(PROG.loan&&PROG.loan.k===k);
+  const llegaOk=k=>VEH[k]&&!VEH[k].support&&!(PROG.loan&&!PROG.loan.done&&PROG.loan.k===k);
   const marcar=k=>{ (PROG.llegaPend=PROG.llegaPend||{})[k]=1; enCamino.add(k); };
+  window.camionTrae=k=>{ if(!PROG||!owned(k)||!llegaOk(k)) return; if(base) base.add(k); marcar(k); };                       // los premios del entrenamiento (primeras.js)
+  const caja=()=>!!(PROG&&PROG.cajaPend);                                                                            // con las cajas sin abrir, el camión espera
   function sync(){ if(!PROG) return; const own=PROG.owned||{};
     if(PROG!==baseP||!base){ baseP=PROG; base=new Set(Object.keys(own));                                     // progreso nuevo (al cargar, otra cuenta, la nube): base sin animar
       for(const k in (PROG.llegaPend||{})) enCamino.add(k);
@@ -254,19 +256,23 @@
   { const _l=loadProg; loadProg=function(){ const r=_l.apply(this,arguments); try{ sync(); }catch(e){} return r; }; }
   { const _b=buyTank; buyTank=function(k){ const r=_b.apply(this,arguments);
       try{ if(r&&PROG&&llegaOk(k)){ sync(); if(base) base.add(k); marcar(k); saveProg(); } }catch(e){ console.warn('camión',e); } return r; }; }
-  const pendHere=()=>{ if(!PROG||!PROG.llegaPend) return null; const G=garageOf(chosenNation);
+  const pendHere=()=>{ if(!PROG||!PROG.llegaPend||caja()) return null; const G=garageOf(chosenNation);
     return Object.keys(PROG.llegaPend).find(k=>VEH[k]&&owned(k)&&G.includes(k))||null; };
   { const _hs=hgShow; hgShow=function(key){ _hs.apply(this,arguments);
-      try{ if(!PROG||!hg||!hg.obj||!key||!VEH[key]||PROG.train) return; sync();
+      try{ if(!PROG||!hg||!hg.obj||!key||!VEH[key]||PROG.train||caja()) return; sync();
         if(owned(key)&&PROG.llegaPend&&PROG.llegaPend[key]){ delete PROG.llegaPend[key]; enCamino.delete(key); saveProg(); start(hg.obj,key); return; }
         const k=hangarOn()&&!L.on&&pendHere();
         if(k&&k!==key) setTimeout(()=>{ if(hangarOn()&&!L.on&&PROG.llegaPend&&PROG.llegaPend[k]){ hgSel=k; renderHangar(); } },0); }catch(e){ console.warn('camión',e); } }; }
+  // si quedó otro en camino (los dos del entrenamiento), sale apenas se va el primero; espera a que se cierre la ventana de la tripulación
+  const libre=()=>hangarOn()&&!L.on&&!document.hidden&&!document.querySelector('#hgModal > *,#mdFloat.on,#guia')&&!/\b(llega|taller)\b/.test(document.body.className);
+  let lib=0; setInterval(()=>{ try{ const k=libre()&&pendHere(); lib=k?lib+1:0; if(lib>=2){ lib=0; hgSel=k; renderHangar(); } }catch(e){ console.warn('camión',e); } },700);
+  window.camionFalta=()=>!!pendHere();                                                                               // la guía (guia.js) espera a que lleguen todos
   { const st=document.createElement('style'); st.textContent='body.llega #tallerBox{opacity:0!important}'; document.head.appendChild(st); }   // el cartel del taller espera a que se vaya el camión
   // 25/11/2026 (pedido de Sebastián: "terminé la partida, compré un tanque y no salió el camión"): después de la batalla "Salir de la partida"
   // vuelve a la portada del menú y de ahí "Jugar ahora" va derecho a otra batalla, así que el garaje nunca se mostraba. Ahora, si hay un tanque
   // en camino de la época, el menú abre el garaje de su nación con ese tanque y el camión lo trae en el acto.
   { const _mm=mainMenu; let busy=false; mainMenu=function(){ const r=_mm.apply(this,arguments);
-      try{ if(busy||window.irInicio||!PROG||PROG.train||state!=='menu'||L.on) return r; sync();
+      try{ if(busy||window.irInicio||!PROG||PROG.train||caja()||state!=='menu'||L.on) return r; sync();
         // 27/11/2026 (Sebastián: "el botón de inicio no va al inicio"): solo tanques que el garaje puede mostrar (nación visible, en su garaje);
         // antes uno que no se podía mostrar quedaba en camino para siempre y cada vuelta a la portada rebotaba al garaje
         const NV=typeof lineNations==='function'?lineNations():null;

@@ -240,6 +240,7 @@ I18N.add({
 "Punto de reaparición": "Spawn point",
 "Desplegar": "Deploy",
 "Mirar desde el aire": "Watch from the air",
+"Qué tengo que hacer (objetivos)": "What to do (objectives)",
 "Abandonar": "Leave",
 "Tickets: {}, {}. La batalla sigue mientras elegís.": "Tickets: {}, {}. The battle goes on while you choose.",
 "Desplegando…": "Deploying…",

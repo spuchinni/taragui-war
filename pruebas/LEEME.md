@@ -20,6 +20,9 @@ el juego anda sin conexión, con bots.
 | fluidez automática | Baja primero el detalle, respeta el piso de resolución y la recupera |
 | armas de los aviones | La gatling es solo del A-10; cada avión de la 2ª Guerra y el Pucará con sus tiros |
 | latido | En línea se espera al que arma el mapa o está trabado, no se cuenta la traba propia, y el que se corta recupera su lugar al volver |
+| fin del entrenamiento | Las dos cajas esperan aunque se recargue, no salen arriba de una batalla y los dos tanques quedan en camino |
+| ayuda (tecla O) | Pasos del entrenamiento y lo ya explicado; en batalla, objetivo y secundarios sin frenar |
+| cartel de fábrica | Novedades por llegar, etapas y fabricación en 3D |
 
 ## Correrlas
 

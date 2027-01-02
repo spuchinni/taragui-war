@@ -30,7 +30,7 @@
   { const _m=mainMenu; mainMenu=function(){ const r=_m.apply(this,arguments); try{ ver(); }catch(e){ console.warn('entrada',e); } return r; }; }
   { const _s=startBattle; startBattle=function(){ quitar(); return _s.apply(this,arguments); }; }
   // Entrenamiento: tampoco suman los contadores que otros archivos llevan al final de la batalla (adornos de Navidad, tripulación, mejoras…). Va por fuera de todos: lo que no esté en QUEDA vuelve a como estaba.
-  { const QUEDA=['stats','train','loan','puerta','lockN','openN','winBase','unlocked','owned','garage','yp','v','t','lsSnap','era','eraOpen','skill','rec'];
+  { const QUEDA=['stats','train','loan','puerta','lockN','openN','winBase','unlocked','owned','garage','yp','v','t','lsSnap','era','eraOpen','skill','rec','cajaPend','llegaPend'];
     const _s=summary; summary=function(){ const nc=PROG&&PROG.train&&!summary._done&&!tut&&!curSpecial, A=nc?JSON.parse(JSON.stringify(PROG)):null, r=_s.apply(this,arguments);
       if(nc){ for(const k of new Set([...Object.keys(A),...Object.keys(PROG)])) if(!QUEDA.includes(k)){ if(A[k]===undefined) delete PROG[k]; else PROG[k]=A[k]; } saveProg(); } return r; }; }
   // el último tanque y nación con los que se salió a pelear

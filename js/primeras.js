@@ -72,7 +72,9 @@
     #pGift .crate .q{position:absolute;left:0;right:0;bottom:22px;font:900 76px 'Saira Condensed',TWIco,system-ui,sans-serif;color:#ffd24a;text-shadow:0 3px 0 #4e3015}
     #pGift .crate.cnt{width:auto;height:auto} #pGift .crate.cnt img{display:block;width:210px;height:210px}
     #pGift .crate .star{position:absolute;left:50%;top:-34px;transform:translateX(-50%);font-size:30px}
-    #pGift.open .crate{display:none} #pGift.open .sub{display:none}
+    #pGift .cajas{display:flex;gap:min(60px,5vw);justify-content:center;align-items:center} #pGift .caja{width:min(400px,44vw);height:min(290px,46vh);display:flex;align-items:center;justify-content:center;cursor:pointer} #pGift .caja .tq{display:none;width:100%} #pGift .caja.ab{cursor:default} #pGift .caja.ab .crate{display:none} #pGift .caja.ab .tq{display:block;animation:gIn .7s ease-out both}
+    #pGift .tq img{width:100%;height:min(210px,31vh);object-fit:contain} #pGift .tq .nm{font:800 clamp(20px,2.6vw,34px) 'Saira Condensed',TWIco,system-ui,sans-serif;color:#ffd24a;line-height:1.1} #pGift .tq .ds{opacity:.8;font-size:16px}
+    #pGift.open .sub{display:none}
     #pGift .burst{position:fixed;left:50%;top:50%;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%) scale(0);background:radial-gradient(circle,rgba(255,236,170,.95),rgba(255,210,74,0) 70%);pointer-events:none}
     #pGift.open .burst{animation:gBurst 1.1s ease-out forwards}
     #pGift .prize{display:none;flex-direction:column;align-items:center} #pGift.open .prize{display:flex;animation:gIn .7s ease-out both .1s}
@@ -96,7 +98,7 @@
   // explicación que detiene la partida hasta que el jugador aprieta Seguir (state 'lesson': no corre la simulación)
   const les=document.createElement('div'); les.id='pLesson'; les.setAttribute('data-notr',''); document.body.appendChild(les);
   // opt.zoom: {p (THREE.Vector3), r (radio a encuadrar)} acerca la cámara · opt.marks: [{p,txt,col}] círculos que titilan · opt.low: cartel abajo
-  function lesson(title,html,opt){ if(state!=='play') return false; opt=opt||{};
+  function lesson(title,html,opt){ if(state!=='play') return false; opt=opt||{}; if(!opt.nolog&&B) (B.log=B.log||[]).push({t:title,h:html});   // queda anotado: la tecla de ayuda (ayuda.js) lo vuelve a mostrar
     state='lesson'; try{ mouseDown=false; rightDown=false; releaseAll(); if(engGain) engGain.gain.value=0; }catch(e){}
     if(document.pointerLockElement) document.exitPointerLock();
     hint.style.display='none'; hintT=0;
@@ -115,8 +117,9 @@
         Object.assign(e.style,{left:(r.left-3)+'px',top:(r.top-3)+'px',width:(r.width+6)+'px',height:(r.height+6)+'px',display:r.width?'block':'none'}); }); requestAnimationFrame(place); }; place(); }
     const go=()=>{ document.removeEventListener('keydown',kd,true); les.style.display='none'; if(fov0!=null){ camera.fov=fov0; camera.updateProjectionMatrix(); }
       if(state==='lesson'){ state='play'; try{ releaseAll(); }catch(e){} lock(); } };
-    const kd=e=>{ if(e.code==='Enter'||e.code==='Space'||e.code==='NumpadEnter'){ e.preventDefault(); e.stopPropagation(); go(); } };
+    const kd=e=>{ if(e.code==='Enter'||e.code==='Space'||e.code==='NumpadEnter'||(opt.nolog&&e.code===binds.help&&!e.repeat)){ e.preventDefault(); e.stopPropagation(); go(); } };
     document.addEventListener('keydown',kd,true); les.querySelector('#pLesOk').onclick=go; return true; }
+  window.primLesson=lesson;
   const LSg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, LSs=k=>{ try{ localStorage.setItem(k,'1'); }catch(e){} };
   const mob=()=>typeof MOVIL!=='undefined'&&!!MOVIL;
   const K=a=>`<kbd>${(typeof keyName==='function'?keyName(binds[a]):'')||'?'}</kbd>`;
@@ -414,35 +417,47 @@
   const NADA=['pxp','yp','rp','txp','mods','ex','crews','crewK','medals','daily','tstat'];
   { const _s=summary; summary=function(){ const nc=!summary._done&&noCuenta(), a=nc?JSON.stringify(NADA.map(k=>PROG[k]===undefined?null:PROG[k])):''; const r=_s.apply(this,arguments);
       if(nc&&PROG){ const A=JSON.parse(a); NADA.forEach((k,i)=>{ if(A[i]===null) delete PROG[k]; else PROG[k]=A[i]; }); saveProg();
-        try{ const c=document.querySelector('#panel .wtsChips'); if(c) c.innerHTML=`<span class="wchip" id="trNoCuenta" data-notr>${EN()?`Training · battle ${Math.min(3,battles())} of 3 · you get ${YP_START.toLocaleString('en-US')} Yaguaretés when you finish it`:`Entrenamiento · batalla ${Math.min(3,battles())} de 3 · al terminarlo te llevás ${YP_START.toLocaleString('es-AR')} Yaguaretés`}</span>`;
+        try{ const c=document.querySelector('#panel .wtsChips'); if(c) c.innerHTML=`<span class="wchip" id="trNoCuenta" data-notr>${EN()?`Training · battle ${Math.min(3,battles())} of 3 · you get two tanks and ${YP_START.toLocaleString('en-US')} Yaguaretés when you finish it`:`Entrenamiento · batalla ${Math.min(3,battles())} de 3 · al terminarlo te llevás dos tanques y ${YP_START.toLocaleString('es-AR')} Yaguaretés`}</span>`;
+          if(c&&battles()>=3) $('trNoCuenta').textContent=EN()?'Training complete: open your boxes':'Entrenamiento completo: abrí tus cajas';
           const L=document.querySelector('#panel .wtsL'); if(L){ L.remove(); document.querySelector('#panel .wts').classList.add('noL'); } }catch(e){} }
       return r; }; }
   const gift=document.createElement('div'); gift.id='pGift'; gift.setAttribute('data-notr',''); document.body.appendChild(gift);
-  window.giftBoxVer=k=>giftBox(k||'m4a1');                                                                         // para mirar la caja desde la consola (regala el tanque)
-  function giftBox(k){ const V=VEH[k]; if(!V) return; const E=EN(), R2=reservas(V.nation).find(x=>x!==k);
-    try{ PROG.unlocked[k]=1; PROG.owned[k]=1; const g=garRef(V.nation,eraOf(k)); if(!g.includes(k)){ if(g.length>=3) g.pop(); g.unshift(k); } saveProg(); }catch(e){}
-    gift.className=''; gift.innerHTML=`<h2>${E?'Training complete!':'¡Terminaste el entrenamiento!'}</h2><div class="sub">${E?'Here is your prize:':'Acá está tu premio:'}</div>
-      ${window.cajaRegaloImg?`<div class="crate cnt">${cajaRegaloImg(210)}</div>`:'<div class="crate"><div class="star"></div><div class="body"><div class="q">?</div></div><div class="lid"></div></div>'}<div class="burst"></div>
-      <div class="prize">${typeof miniHTML==='function'?miniHTML(k):''}<div class="nm">${V.label}</div>
-        ${R2?`<div class="ds" style="font-size:20px">${E?'and the':'y el'} <b>${VEH[R2].label}</b></div>`:''}<div class="ds" style="color:#ffd24a;font-size:22px">+ ${YP_START.toLocaleString(E?'en-US':'es-AR')} Yaguaretés</div>
-        <div class="ds">${E?'They are yours for good. Win battles to research and buy the next ones. Argentina opens with 2 wins, and then another nation every 5.':'Son tuyos para siempre. Ganá batallas para investigar y comprar los siguientes. Con 2 victorias se abre la Argentina, y después otra nación cada 5.'}</div>
-        <button class="go" id="pGiftOk">${EN()?'Great!':'¡Genial!'}</button></div>
-      <button class="go openB" id="pGiftOpen">${EN()?'Open the box':'Abrir la caja'}</button>`;
-    gift.style.display='flex';
-    const open=()=>{ if(gift.classList.contains('open')) return; gift.classList.add('open');
-      try{ if(typeof miniPedir==='function') miniPedir([k]); }catch(e){}
-      try{ if(typeof sfx==='function') sfx('metal',null,.6,{near:true,rate:1.4}); }catch(e){}
-      try{ if(typeof cgCall==='function') cgCall(S=>S.game.happytime()); }catch(e){} };
-    gift.querySelector('.crate').onclick=open; gift.querySelector('#pGiftOpen').onclick=open;
-    gift.querySelector('#pGiftOk').onclick=()=>{ gift.style.display='none'; }; }
+  // Dos cajas, un tanque en cada una (2/1/2027, pedido de Sebastián: "sale una sola caja y un solo tanque, además no llegan en camión"). El premio queda anotado en PROG.cajaPend
+  // {n: nación, k: [tanques]} hasta que se abren: si se recarga o se cierra el juego, la pantalla vuelve a salir en el resumen o en el menú, nunca arriba de una batalla.
+  // «¡Genial!» lleva al hangar de esa nación y los dos llegan en el camión, uno atrás del otro (camion.js); después arranca la guía.
+  window.giftBoxVer=(n='us')=>{ PROG.cajaPend={n,k:reservas(n)}; giftBox(); };                                      // para mirar las cajas desde la consola
+  const giftOn=()=>gift.style.display==='flex';
+  function giftBox(){ const D=PROG&&PROG.cajaPend; if(!D||giftOn()||!['summary','menu'].includes(state)) return false; const E=EN(), L=(D.k||[]).filter(k=>VEH[k]).slice(0,2); if(!L.length){ delete PROG.cajaPend; saveProg(); return false; }
+    const dos=L.length>1, img=window.cajaRegaloImg?cajaRegaloImg(190):'';
+    gift.className=''; gift.innerHTML=`<h2>${E?'Training complete!':'¡Terminaste el entrenamiento!'}</h2><div class="sub">${dos?(E?'You won two boxes, with a tank in each. Open them:':'Te ganaste dos cajas, con un tanque en cada una. Abrilas:'):(E?'Here is your prize:':'Acá está tu premio:')}</div>
+      <div class="cajas">${L.map((k,i)=>`<div class="caja" data-i="${i}"><div class="crate${img?' cnt':''}">${img||'<div class="star"></div><div class="body"><div class="q">?</div></div><div class="lid"></div>'}</div>
+        <div class="tq">${typeof miniHTML==='function'?miniHTML(k):''}<div class="nm">${VEH[k].label}</div><div class="ds">BR ${brTxt(VEH[k].br)}${VEH[k].year?' · '+VEH[k].year:''}</div></div></div>`).join('')}</div><div class="burst"></div>
+      <div class="prize"><div class="ds" style="color:#ffd24a;font-size:22px">+ ${YP_START.toLocaleString(E?'en-US':'es-AR')} Yaguaretés</div>
+        <div class="ds">${E?`${dos?'Both are':'It is'} yours for good. Win battles to research and buy the next ones. Argentina opens with 2 wins, and then another nation every 5.`:`${dos?'Los dos son tuyos':'Es tuyo'} para siempre. Ganá batallas para investigar y comprar los siguientes. Con 2 victorias se abre la Argentina, y después otra nación cada 5.`}</div>
+        <button class="go" id="pGiftOk">${E?'To the hangar!':'¡Genial! Ir al hangar'}</button></div>
+      <button class="go openB" id="pGiftOpen">${dos?(E?'Open both boxes':'Abrir las dos cajas'):(E?'Open the box':'Abrir la caja')}</button>`;
+    gift.style.display='flex'; if(document.pointerLockElement) document.exitPointerLock(); try{ if(typeof miniPedir==='function') miniPedir(L); }catch(e){}
+    const C=[...gift.querySelectorAll('.caja')];
+    const open=c=>{ if(c.classList.contains('ab')) return; c.classList.add('ab'); try{ if(typeof sfx==='function') sfx('metal',null,.6,{near:true,rate:1.4}); }catch(e){}
+      if(C.every(x=>x.classList.contains('ab'))){ gift.classList.add('open'); try{ if(typeof cgCall==='function') cgCall(S=>S.game.happytime()); }catch(e){} } };
+    C.forEach(c=>c.onclick=()=>open(c)); gift.querySelector('#pGiftOpen').onclick=()=>C.filter(c=>!c.classList.contains('ab')).forEach((c,i)=>setTimeout(()=>open(c),i*650));
+    gift.querySelector('#pGiftOk').onclick=()=>{ gift.style.display='none'; delete PROG.cajaPend; if(window.camionTrae) L.forEach(camionTrae); chosenNation=D.n; hgSel=L[0]; saveProg();
+      menuScreen='hangar'; mainMenu(); };
+    return true; }
+  window.cajaPendiente=()=>!!(PROG&&PROG.cajaPend);
+  // en el resumen, «Continuar» o «Menú» con las cajas sin abrir muestran las cajas; al volver al menú también. Si arranca una batalla por otro lado, se guardan para después.
+  document.addEventListener('click',e=>{ if(typeof state==='undefined'||state!=='summary'||!cajaPendiente()||!e.target.closest||!e.target.closest('#again,#menuB')) return; if(giftBox()){ e.stopPropagation(); e.preventDefault(); } },true);
+  { const _m=mainMenu; mainMenu=function(){ const r=_m.apply(this,arguments); if(cajaPendiente()) setTimeout(giftBox,400); return r; }; }
+  { const _s=startBattle; startBattle=function(){ gift.style.display='none'; return _s.apply(this,arguments); }; }
   // al terminar la 3ª batalla (fin del entrenamiento) se saca el tanque elegido y se regala el primero de la línea de esa nación (rapida.js)
   { const _sum=summary; summary=function(winner){ const r=_sum.apply(this,arguments);
       try{ if(PROG&&PROG.train&&!tut&&!curSpecial){ PROG.lsSnap=lsSnap(); saveProg(); } }catch(e){}
       try{ const L=PROG&&PROG.loan; if(PROG&&(PROG.train||(L&&!L.done))&&!tut&&!curSpecial&&battles()>=3&&state==='summary'){
         if(L&&window.returnLoan) returnLoan(); if(L) L.done=1; const n=(L&&L.n)||chosenNation, f=reservas(n)[0];
         if(PROG.train){ PROG.train=0; PROG.lockN=2; PROG.openN=[n]; PROG.winBase=PROG.stats.wins||0; giveReserves(); PROG.yp=Math.max(YP_START,PROG.yp||0); }   // una sola nación, con sus dos de reserva; las demás se abren jugando (rapida.js, 4)
+        if(f) PROG.cajaPend={n,k:reservas(n).slice(0,2)};
         if(f){ const G=garRef(n,3), i=G.indexOf(f); if(i>=0) G.splice(i,1); G.unshift(f); if(typeof hgSel!=='undefined') hgSel=f; chosenNation=n; }
-        saveProg(); if(f) setTimeout(()=>giftBox(f),900); } }catch(e){ console.warn('entrenamiento',e); }
+        saveProg(); if(f) setTimeout(giftBox,900); } }catch(e){ console.warn('entrenamiento',e); }
       return r; }; }
 
   // ---- CrazyGames: un jugador nuevo arranca con Estados Unidos y un Sherman ----
