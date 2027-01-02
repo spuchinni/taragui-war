@@ -11,7 +11,7 @@
     {id:'ffa',tipo:'modo',n:['Modo todos contra todos','Free for all mode'],s:['Modo de juego nuevo','New game mode'],fecha:['6 de enero, si llegamos','January 6, if we make it'],etapa:1,
       d:['Sin equipos: cada tanque pelea solo. Treinta minutos en un mapa al azar y con el tanque que quieras.','No teams: every tank fights alone. Thirty minutes on a random map, with any tank you like.'],
       f:[['Munición','Limitada: hay que cuidar cada tiro','Ammo','Limited: make every shot count'],['Aviones','Cada 2 o 3 minutos tiran cajas con munición y repuestos','Planes','Every 2 or 3 minutes they drop crates with ammo and spare parts']]},
-    {id:'il',tipo:'nacion',n:['Israel','Israel'],s:['Nación nueva','New nation'],fecha:['11 de enero','January 11'],etapa:3,sale:+new Date(2027,0,11),
+    {id:'il',tipo:'nacion',n:['Israel','Israel'],s:['Nación nueva','New nation'],fecha:['6 de enero','January 6'],etapa:3,sale:+new Date(2027,0,6),
       d:['Empezó con tanques de otros países y los fue transformando a su manera, hasta fabricar el suyo: el Merkava.','It started with tanks from other countries and reworked them its own way, until it built its own: the Merkava.'],
       f:[['Los que llegan','Sherman, M-50, M-51, Tiran-5Sh, Sho’t Kal, Magach 6A y 6B, y Merkava Mk.1','Tanks on the way','Sherman, M-50, M-51, Tiran-5Sh, Sho’t Kal, Magach 6A and 6B, and Merkava Mk.1'],['Cómo se abre','Investigando el M4A3E8 «Easy Eight» de Estados Unidos','How to open it','Research the American M4A3E8 “Easy Eight”']]},
     {id:'ua',tipo:'nacion',n:['Ucrania','Ukraine'],s:['Nación nueva','New nation'],fecha:['18 de enero','January 18'],etapa:0,

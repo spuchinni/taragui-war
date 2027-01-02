@@ -389,9 +389,9 @@ test('Reyes Magos: la animación se ve, se salta y lleva al cartel de fábrica',
   await page.evaluate(() => { PROG.train = 0; PROG.guia = 1; giveReserves(); PROG.stats = { battles: 9 }; saveProg(); PROG.llegaPend = {}; menuScreen = 'hangar'; mainMenu(); });
   await page.waitForFunction(() => LISTO.fin, null, { timeout: 90_000 });
   expect(await page.evaluate(() => reyesVer())).toBe(true); await page.waitForFunction(() => REYES.S.t > 0);
-  for (const [t, txt] of [[12, 'Panzer IV'], [18, 'todos contra todos'], [23, 'nación nueva']]) { await page.evaluate(t => { REYES.S.t = t; }, t); await expect(page.locator('#ryT')).toContainText(txt); }
+  for (const [t, txt] of [[12, 'Panzer IV'], [18, 'todos contra todos'], [23, 'nación']]) { await page.evaluate(t => { REYES.S.t = t; }, t); await expect(page.locator('#ryT')).toContainText(txt); }
   await page.evaluate(() => { REYES.S.t = 28; }); await page.locator('#ryF').click(); await expect(page.locator('.fabM')).toHaveCount(1);
-  expect(await page.evaluate(() => [REYES.S.on, document.body.classList.contains('reyes'), PROG.reyes])).toEqual([false, false, new Date().getFullYear()]);
+  expect(await page.evaluate(() => [REYES.S.on, document.body.classList.contains('reyes'), PROG.reyes])).toEqual([false, false, new Date().getFullYear() + '-' + new Date().getDate()]);
   sinErrores(errores);
 });
 

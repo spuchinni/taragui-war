@@ -11,7 +11,7 @@ Este archivo es público: resumir, nunca copiar contactos ni nombres.
 **Lanzamientos con fecha (Sebastián, 2/1/2027; están en el cartel «En fábrica», `js/fabrica.js`: si cambia una fecha o una etapa, actualizarla ahí):**
 - **6/1 (si llegamos):** modo todos contra todos: 30 minutos, mapa al azar, cualquier tanque, munición limitada, aviones que tiran munición y reparaciones cada 2 o 3 minutos. Falta su OK a las reglas.
 - **5 y 6/1:** animación de los Reyes Magos en el hangar (hecha el 2/1, `js/eras/reyes.js`; para verla antes, `?reyes=1`).
-- **11/1:** nación Israel (hecha el 2/1, `js/israel.js`; se abre sola ese día, para verla antes `?israel=1`). **18/1:** nación Ucrania, sin empezar.
+- **6/1:** nación Israel (hecha el 2/1, `js/israel.js`; se abre sola ese día, para verla antes `?israel=1`). **18/1:** nación Ucrania, sin empezar.
 - **Sin fecha:** portaaviones y buques artilleros; falta definir el alcance con él.
 
 1. **Sumar el Panzer IV Ausf. G** — idea · 1 jugador

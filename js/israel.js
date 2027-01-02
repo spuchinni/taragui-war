@@ -1,11 +1,11 @@
-/* ---------- Israel: nación con requisito (2/1/2027, pedido de Sebastián). Se abre sola el 11 de enero de 2027 ----------
+/* ---------- Israel: nación con requisito (2/1/2027, pedido de Sebastián). Se abre sola el 6 de enero de 2027, Día de Reyes ----------
    Antes de esa fecha no existe en el juego; para verla y probarla: ?israel=1 en la dirección. Se abre investigando el M4A3E8 «Easy Eight» (de los Sherman salieron los M-50 y M-51).
    Rango III: Sherman de 1948 y M-50. Rango V: M-51, Tiran-5Sh, Sho't Kal Alef, Magach 6A, Magach 6B y Merkava Mk.1. En la 2ª Guerra juega con los Aliados (licencia del juego, como el Stuart mexicano de 1947).
    En la chapa llevan la V blanca táctica, como los de verdad, no la bandera. Modelos: Sho't, Magach y Tiran usan los que ya estaban; M-50 (tanda14.js, I.m50), M-51 (tanda8.js, I.m51) y Merkava (eras/merkava.js).
    Fuentes (2/1/2027): en.wikipedia.org/wiki/Super_Sherman y /wiki/SA_50 (CN 75-50: 1.000 m/s, perforante PCOT-51P), wiki.warthunder.com (M-51: OCC 105 F1, 400 mm y 800 m/s, 42 km/h; CN 75-50: 202 mm a quemarropa),
    tanks-encyclopedia.com/coldwar/Israel/shot.php (Sho't Kal: motor AVDS-1790 de 750 HP, unos 48 km/h), en.wikipedia.org/wiki/Magach, globalsecurity.org y armyrecognition.com (Merkava Mk.1: 60 t, 46 km/h, M68 de 105 mm). */
 (()=>{
-  const D=new Date(2027,0,11), Q=/[?&]israel=1/.test(location.search);
+  const D=new Date(2027,0,6), Q=/[?&]israel=1/.test(location.search);
   if(typeof copiaVeh!=='function'||!(Q||Date.now()>=+D)) return;
   NATIONS.il={label:'Israel',desc:'Sherman, M-50 y M-51, Tiran, Sho\'t Kal, Magach y Merkava.',lineup:['sho_il','mag6_il','merk_il'],
     names:['Sgto. Levi','Cabo Mizrahi','Tte. Cohen','Sgto. Peretz','Cabo Biton'],camo:['#857a5e','#6f6850','#4b4838'],abre:{veh:'m4a3e8',txt:'Investigá el M4A3E8 «Easy Eight» de Estados Unidos'}};
